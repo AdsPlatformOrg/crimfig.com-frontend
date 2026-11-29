@@ -8,12 +8,18 @@ import { Input } from '../../ui/input';
 import { Badge } from '../../ui/badge';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../../ui/table';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '../../ui/tabs';
-import { Dialog, DialogPortal, DialogOverlay, DialogPanel, DialogHeader, DialogTitle, DialogDescription } from '../../ui/dialog';
+import { ImagePreparation, type PreparedImageAsset } from '../ImagePreparation';
+import { directTermsVersion } from './direct-terms';
 import styles from './AdStationWorkspace.module.css';
 
-type Preference = 'high' | 'medium' | 'low';
+const deliveryModes = [
+  ['off', 'Off'], ['low', 'Low'], ['medium', 'Medium'], ['high', 'High'], ['full', 'Full'],
+] as const;
+export type AdStationDeliveryMode = typeof deliveryModes[number][0];
 interface Slot {
   id: string; name: string; slotType: string; format: string; slotTagId: string;
+  slotDeliveryPreference?: AdStationDeliveryMode | null;
+  retiredAt?: string | null;
   lifecycleStatus?: string; isConsiderationSlot?: boolean; isConsiderationVerified?: boolean;
   adstationReadiness?: {
     networkActiveOnWebsite: boolean; manualReviewApprovedOnCurrentRevision: boolean;
@@ -23,9 +29,29 @@ interface Slot {
 interface Deal {
   id: string; clientName: string; campaignTitle: string; destinationUrl: string;
   targetImpressions: number; deliveredImpressions: number; deliveredClicks: number; status: string;
+  slotId?: string | null; imageUrl?: string | null; mediaAssetId?: string | null;
+  width?: number | null; height?: number | null; startsAt?: string; endsAt?: string | null;
+  eligibleSizes?: Array<{ id: string; width: number; height: number }>;
 }
+interface PerformanceRow { source: 'direct' | 'network'; slotId: string | null; dealId: string | null; day: string; views: number; clicks: number }
+interface SlotEarnings { slotId: string | null; pendingCents: number; clearedCents: number }
 interface Props {
-  websiteId?: string; websiteDomain?: string; initialPreference?: Preference; onClose?: () => void;
+  websiteId?: string; websiteDomain?: string; initialPreference?: AdStationDeliveryMode; onClose?: () => void;
+}
+
+interface TermsReceipt {
+  version: string;
+  acceptedAt: string | null;
+}
+
+const termsEndpoint = '/api/v1/adstation/direct-terms';
+const termsPage = '/adstation/terms';
+
+async function uploadDirectImage(body: FormData, signal: AbortSignal): Promise<PreparedImageAsset> {
+  const response = await request('/api/v1/adstation/direct-creatives/prepared', {
+    method: 'POST', body, signal,
+  });
+  return response.data;
 }
 
 async function request(path: string, init?: RequestInit) {
@@ -38,23 +64,114 @@ export function AdStationWorkspace(props: Props) {
   return <PropertyWorkspace key={props.websiteId ?? 'none'} {...props} />;
 }
 
+function AdStationPerformance({ websiteId, slots, deals }: { websiteId: string; slots: Slot[]; deals: Deal[] }) {
+  const [days, setDays] = useState(30);
+  const [dealId, setDealId] = useState('');
+  const [rows, setRows] = useState<PerformanceRow[]>();
+  const [earnings, setEarnings] = useState<SlotEarnings[]>();
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    setRows(undefined);
+    setEarnings(undefined);
+    setFailed(false);
+    const to = new Date();
+    const from = new Date(to.getTime() - days * 86400000);
+    const query = new URLSearchParams({ from: from.toISOString(), to: to.toISOString() });
+    void request('/api/v1/adstation/websites/' + websiteId + '/analytics?' + query, { signal: controller.signal })
+      .then(response => {
+        if (controller.signal.aborted) return;
+        if (Array.isArray(response.data?.rows)) setRows(response.data.rows);
+        else setFailed(true);
+        if (Array.isArray(response.data?.earnings)) setEarnings(response.data.earnings);
+      }, () => { if (!controller.signal.aborted) setFailed(true); });
+    return () => controller.abort();
+  }, [websiteId, days]);
+
+  const slotName = (id: string | null) => slots.find(slot => slot.id === id)?.name ?? 'Slot unavailable';
+  const totals = (items: PerformanceRow[]) => items.reduce((sum, row) => ({
+    views: sum.views + row.views, clicks: sum.clicks + row.clicks,
+  }), { views: 0, clicks: 0 });
+  const rate = (views: number, clicks: number) => views ? (clicks / views).toLocaleString(undefined, {
+    style: 'percent', maximumFractionDigits: 2,
+  }) : 'Unavailable';
+  const currency = (cents: number) => (cents / 100).toLocaleString(undefined, { style: 'currency', currency: 'USD' });
+  return <section className={styles.form}>
+    <div><h2>AdStation performance</h2><p>CTR divides valid clicks by viewable impressions. CPC impressions show delivery activity.</p></div>
+    <div className={styles.actions}>
+      <label>Reporting period<select value={days} onChange={event => setDays(Number(event.target.value))}>
+        <option value={7}>Last 7 days</option><option value={30}>Last 30 days</option><option value={90}>Last 90 days</option>
+      </select></label>
+      <label>Direct deal details<select value={dealId} onChange={event => setDealId(event.target.value)}>
+        <option value="">All Direct deals</option>{deals.map(deal => <option key={deal.id} value={deal.id}>{deal.campaignTitle}</option>)}
+      </select></label>
+    </div>
+    {failed ? <p role="alert">Performance data could not be loaded.</p> : !rows ? <p role="status">Loading performance…</p> :
+      <div className={styles.performanceGrid}>
+        {(['direct', 'network'] as const).map(source => {
+          const items = rows.filter(row => row.source === source && (source === 'network' || !dealId || row.dealId === dealId));
+          const grouped = new Map<string, PerformanceRow>();
+          for (const row of items) {
+            const key = row.day + '/' + row.slotId;
+            const prior = grouped.get(key);
+            grouped.set(key, prior ? { ...row, views: prior.views + row.views, clicks: prior.clicks + row.clicks } : row);
+          }
+          const sum = totals(items);
+          return <section key={source} className={styles.panel}>
+            <h3>{source === 'direct' ? 'Direct Deals · 0% CrimFig fee' : 'CrimFig Network Ads'}</h3>
+            <dl><dt>Viewable impressions</dt><dd>{sum.views.toLocaleString()}</dd><dt>Valid clicks</dt><dd>{sum.clicks.toLocaleString()}</dd><dt>CTR</dt><dd>{rate(sum.views, sum.clicks)}</dd></dl>
+            {source === 'network' && <details>
+              <summary>Pending and cleared Network earnings</summary>
+              <p>Amounts come from settlement records linked to paid events in this period, before wallet recovery offsets.</p>
+              {!earnings ? <p>Earnings unavailable.</p> : earnings.length === 0 ? <p>No settled earnings in this period.</p> :
+                <div className={styles.table}><Table>
+                  <TableHeader><TableRow><TableHead>Slot</TableHead><TableHead>Pending</TableHead><TableHead>Cleared</TableHead></TableRow></TableHeader>
+                  <TableBody>{earnings.map(row => <TableRow key={row.slotId ?? 'unassigned'}>
+                    <TableCell>{slotName(row.slotId)}</TableCell><TableCell>{currency(row.pendingCents)}</TableCell><TableCell>{currency(row.clearedCents)}</TableCell>
+                  </TableRow>)}</TableBody>
+                </Table></div>}
+            </details>}
+            {grouped.size === 0 ? <p>No activity in this period.</p> : <div className={styles.table}><Table>
+              <TableHeader><TableRow><TableHead>Day (UTC)</TableHead><TableHead>Slot</TableHead><TableHead>Viewable impressions</TableHead><TableHead>Clicks</TableHead><TableHead>CTR</TableHead></TableRow></TableHeader>
+              <TableBody>{[...grouped.values()].map(row => <TableRow key={row.day + '/' + row.slotId}>
+                <TableCell>{row.day}</TableCell><TableCell>{slotName(row.slotId)}</TableCell><TableCell>{row.views.toLocaleString()}</TableCell>
+                <TableCell>{row.clicks.toLocaleString()}</TableCell><TableCell>{rate(row.views, row.clicks)}</TableCell>
+              </TableRow>)}</TableBody>
+            </Table></div>}
+          </section>;
+        })}
+      </div>}
+  </section>;
+}
+
 function PropertyWorkspace({ websiteId, websiteDomain, initialPreference, onClose }: Props) {
   const [slots, setSlots] = useState<Slot[]>();
   const [deals, setDeals] = useState<Deal[]>();
   const [revision, setRevision] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [preference, setPreference] = useState<Preference | null>(initialPreference ?? null);
+  const [preference, setPreference] = useState<AdStationDeliveryMode>(initialPreference ?? 'low');
   const [notification, setNotification] = useState<{ error: boolean; text: string }>();
   const [pending, setPending] = useState(false);
   const lock = useRef(false);
   const alive = useRef(true);
   const [copied, setCopied] = useState<string>();
   const [showDeal, setShowDeal] = useState(false);
+  const [terms, setTerms] = useState<TermsReceipt>();
+  const [termsError, setTermsError] = useState(false);
+  const [termsAttempt, setTermsAttempt] = useState(0);
+  const [image, setImage] = useState<PreparedImageAsset>();
+  const [imageBusy, setImageBusy] = useState(false);
+  const [slotId, setSlotId] = useState('');
   const newDealButton = useRef<HTMLButtonElement>(null);
+  const dealHeading = useRef<HTMLHeadingElement>(null);
   const [clientName, setClientName] = useState('');
   const [title, setTitle] = useState('');
   const [url, setUrl] = useState('');
   const [target, setTarget] = useState('10000');
+  const [editing, setEditing] = useState<Deal>();
+  const [starts, setStarts] = useState('');
+  const [ends, setEnds] = useState('');
+  const [archiveDeal, setArchiveDeal] = useState<Deal>();
   const setupUrl = '/promoter/adstation/setup?websiteId=' + encodeURIComponent(websiteId ?? '');
 
   useEffect(() => {
@@ -76,6 +193,26 @@ function PropertyWorkspace({ websiteId, websiteDomain, initialPreference, onClos
     });
     return () => controller.abort();
   }, [websiteId, revision]);
+
+  useEffect(() => {
+    if (!showDeal) return;
+    const controller = new AbortController();
+    setTerms(undefined);
+    setTermsError(false);
+    void request(termsEndpoint, { signal: controller.signal }).then(
+      response => {
+        if (controller.signal.aborted) return;
+        if (typeof response.data?.version === 'string') setTerms(response.data);
+        else setTermsError(true);
+      },
+      () => { if (!controller.signal.aborted) setTermsError(true); },
+    );
+    return () => controller.abort();
+  }, [showDeal, termsAttempt]);
+
+  useEffect(() => {
+    if (showDeal) dealHeading.current?.focus();
+  }, [showDeal]);
 
   async function mutate(path: string, body: object | undefined, method: string, text: string, confirmed?: () => void) {
     if (!websiteId || lock.current) return;
@@ -107,18 +244,81 @@ function PropertyWorkspace({ websiteId, websiteDomain, initialPreference, onClos
 
   function createDeal(event: FormEvent) {
     event.preventDefault();
-    void mutate('/api/v1/adstation/direct-campaigns', {
+    const mediaAssetId = image?.assetId ?? editing?.mediaAssetId;
+    if (!mediaAssetId || !canUpload || imageBusy || !canTargetSlot) return;
+    if (starts && ends && starts >= ends) {
+      setNotification({ error: true, text: 'The end time must be after the start time.' });
+      return;
+    }
+    void mutate('/api/v1/adstation/direct-campaigns' + (editing ? '/' + editing.id : ''), {
       websiteId, clientName: clientName.trim(), campaignTitle: title.trim(),
       destinationUrl: url.trim(), targetImpressions: Number(target),
-    }, 'POST', 'Direct deal created.', () => {
+      slotId: slotId || undefined, mediaAssetId,
+      startsAt: starts ? starts + 'Z' : undefined, endsAt: ends ? ends + 'Z' : undefined,
+      status: editing?.status === 'paused' ? 'paused' : undefined,
+    }, editing ? 'PATCH' : 'POST', editing ? 'Direct deal saved.' : 'Direct deal created.', () => {
       setShowDeal(false); setClientName(''); setTitle(''); setUrl(''); setTarget('10000');
+      setImage(undefined); setSlotId('');
+      setEditing(undefined); setStarts(''); setEnds('');
+      newDealButton.current?.focus();
     });
   }
 
+  function editDeal(deal: Deal) {
+    setEditing(deal); setImage(undefined); setTerms(undefined);
+    setClientName(deal.clientName); setTitle(deal.campaignTitle); setUrl(deal.destinationUrl);
+    setTarget(String(deal.targetImpressions)); setSlotId(deal.slotId ?? '');
+    setStarts(deal.startsAt?.slice(0, 16) ?? ''); setEnds(deal.endsAt?.slice(0, 16) ?? '');
+    setShowDeal(true);
+  }
+
+  function setDealStatus(deal: Deal, status: 'active' | 'paused' | 'archived') {
+    const { clientName, campaignTitle, destinationUrl, slotId, startsAt, endsAt, targetImpressions, mediaAssetId } = deal;
+    void mutate('/api/v1/adstation/direct-campaigns/' + deal.id, {
+      websiteId, status, clientName, campaignTitle, destinationUrl,
+      ...(status === 'active' ? { slotId, startsAt, endsAt, targetImpressions, mediaAssetId } : {}),
+    },
+      'PATCH', 'Direct deal status saved.', () => setArchiveDeal(undefined));
+  }
+
   const direct = slots?.filter(slot => slot.slotType === 'direct') ?? [];
+  const liveSlots = direct.filter(slot => slot.adstationReadiness?.displayStatus === 'Live');
+  const canTargetSlot = liveSlots.some(slot => !slotId || slot.id === slotId);
+  const canUpload = terms?.version === directTermsVersion && Boolean(terms.acceptedAt);
+
+  function acceptTerms() {
+    if (terms?.version !== directTermsVersion || terms.acceptedAt || lock.current) return;
+    lock.current = true;
+    setPending(true);
+    setTermsError(false);
+    void request(termsEndpoint, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ version: terms.version }),
+    }).then(response => {
+      if (!alive.current) return;
+      if (response.data?.version === terms.version && response.data?.acceptedAt) setTerms(response.data);
+      else setTermsError(true);
+    }, () => {
+      if (alive.current) setTermsError(true);
+    }).finally(() => {
+      lock.current = false;
+      if (alive.current) setPending(false);
+    });
+  }
   const knownReadiness = direct.map(slot => slot.adstationReadiness).filter((item): item is NonNullable<Slot['adstationReadiness']> => Boolean(item));
   const networkActive = knownReadiness.length ? knownReadiness[0].networkActiveOnWebsite : null;
   const reviewCount = knownReadiness.filter(item => item.manualReviewApprovedOnCurrentRevision).length;
+
+  function saveSlotMode(event: FormEvent<HTMLFormElement>, slot: Slot) {
+    event.preventDefault();
+    const select = event.currentTarget.elements.namedItem('mode') as HTMLSelectElement;
+    const mode = deliveryModes.find(([value]) => value === select.value)?.[0] ?? null;
+    if (mode === (slot.slotDeliveryPreference ?? null)) return;
+    void mutate('/api/v1/publisher/slots/' + slot.id, { slotDeliveryPreference: mode }, 'PATCH',
+      'Network delivery setting saved for ' + slot.name + '.', () => {
+        setSlots(current => current?.map(item => item.id === slot.id ? { ...item, slotDeliveryPreference: mode } : item));
+      });
+  }
 
   return <div className={styles.workspace}>
     <section className={styles.panel} aria-labelledby="direct-readiness">
@@ -140,9 +340,10 @@ function PropertyWorkspace({ websiteId, websiteDomain, initialPreference, onClos
     </div>}
     <Tabs defaultValue="slots" className={styles.panel}>
       <TabsList aria-label="AdStation views" className={styles.tabs}>
-        <TabsTrigger value="slots">Ad Slots</TabsTrigger>
+        <TabsTrigger value="slots" disabled={imageBusy}>Ad Slots</TabsTrigger>
         <TabsTrigger value="deals">Direct Deals</TabsTrigger>
-        <TabsTrigger value="ratio">Delivery Ratio</TabsTrigger>
+        <TabsTrigger value="ratio" disabled={imageBusy}>Delivery Ratio</TabsTrigger>
+        <TabsTrigger value="performance" disabled={imageBusy}>Performance</TabsTrigger>
       </TabsList>
       <TabsContent value="slots">
         <div className={styles.actions}><Link className={styles.link} href={setupUrl}>Setup a Direct Ad Slot</Link><Link className={styles.link} href="/promoter/websites">Websites &amp; Ad Slots</Link></div>
@@ -156,6 +357,7 @@ function PropertyWorkspace({ websiteId, websiteDomain, initialPreference, onClos
               {slot.slotType === 'direct' && <div className={styles.details}>
                 <p>Network integration {slot.adstationReadiness ? slot.adstationReadiness.networkActiveOnWebsite ? 'active' : 'required' : 'unavailable'}</p>
                 <p>Current revision {slot.adstationReadiness ? slot.adstationReadiness.manualReviewApprovedOnCurrentRevision ? 'approved' : 'awaiting approval' : 'unavailable'}</p>
+                <p>Network mode {deliveryModes.find(([mode]) => mode === (slot.slotDeliveryPreference ?? preference))?.[1] ?? 'Unavailable'}</p>
               </div>}
             </TableCell><TableCell><div className={styles.actions}>
               <Button asChild variant="outline" size="sm"><Link href={'/promoter/websites/' + websiteId + '/slots/' + slot.id}>Manage</Link></Button>
@@ -169,36 +371,95 @@ function PropertyWorkspace({ websiteId, websiteDomain, initialPreference, onClos
           </TableRow>)}</TableBody></Table></div>}
       </TabsContent>
       <TabsContent value="deals">
-        <div className={styles.actions}><h2>Direct deals</h2><Button ref={newDealButton} disabled={!websiteId || pending} onClick={() => setShowDeal(true)}>New Direct Deal</Button></div>
+        <div className={styles.actions}><h2>Direct deals</h2><Button ref={newDealButton} disabled={!websiteId || pending} onClick={() => { if (!showDeal) { setTerms(undefined); setShowDeal(true); } else dealHeading.current?.focus(); }}>New Direct Deal</Button><Link className={styles.link} href={termsPage} target="_blank" rel="noopener">AdStation Terms of Use (opens in a new tab)</Link></div>
+        {showDeal && <section className={styles.dealEditor} aria-labelledby="direct-deal-heading">
+          <div><h2 id="direct-deal-heading" ref={dealHeading} tabIndex={-1}>{editing ? 'Edit Direct Deal' : 'New Direct Deal'}</h2><p>Sponsor campaign for {websiteDomain}.</p></div>
+          <form className={styles.form} onSubmit={createDeal}>
+            <label>Client or sponsor<Input required maxLength={255} value={clientName} onChange={event => setClientName(event.target.value)} /></label>
+            <label>Campaign title<Input required maxLength={255} value={title} onChange={event => setTitle(event.target.value)} /></label>
+            <label>Destination URL<Input required type="url" value={url} onChange={event => setUrl(event.target.value)} /></label>
+            <label>Target impressions (0 for no target)<Input required type="number" min={0} step={1} value={target} onChange={event => setTarget(event.target.value)} /></label>
+            <label>Start time (UTC)<Input type="datetime-local" value={starts} onChange={event => setStarts(event.target.value)} /></label>
+            <label>End time (UTC)<Input type="datetime-local" value={ends} onChange={event => setEnds(event.target.value)} /></label>
+            <label>Direct ad slot<select value={slotId} onChange={event => setSlotId(event.target.value)}>
+              <option value="">All compatible Direct slots</option>
+              {liveSlots.map(slot => <option key={slot.id} value={slot.id}>{slot.name} · {slot.format}</option>)}
+            </select></label>
+            {!loading && !liveSlots.length && <p>Bring a Direct slot live before creating a deal.</p>}
+            <div className={styles.creative}>
+              <h3>Ad image</h3>
+              {canUpload ? <ImagePreparation key={editing?.id ?? 'new'} uploadPrepared={uploadDirectImage} onUploaded={setImage} onBusyChange={setImageBusy} currentUrl={image?.cdnUrl ?? editing?.imageUrl ?? undefined} currentSpecs={image} /> : <>
+                {termsError && <p role="alert">We couldn’t confirm your acceptance. Check your terms status and try again.</p>}
+                {!terms && !termsError && <p role="status">Loading the AdStation Terms of Use…</p>}
+                {terms?.version === directTermsVersion && <><p>Review the AdStation Terms of Use before your first upload. They cover creative rights, destination rules, and your responsibilities to sponsors.</p>
+                  <div className={styles.actions}><Link className={styles.link} href={termsPage} target="_blank" rel="noopener">Read the terms (opens in a new tab)</Link>
+                    <Button type="button" disabled={pending} onClick={acceptTerms}>Agree to the terms</Button></div></>}
+                {terms && terms.version !== directTermsVersion && <p role="alert">The current terms are unavailable. Uploads will resume when the terms are available.</p>}
+                {termsError && <Button type="button" variant="outline" onClick={() => setTermsAttempt(value => value + 1)}>Check again</Button>}
+              </>}
+            </div>
+            <div className={styles.actions}>
+              <Button type="button" variant="outline" disabled={pending || imageBusy} onClick={() => { setShowDeal(false); newDealButton.current?.focus(); }}>Close draft</Button>
+              <Button type="submit" disabled={pending || imageBusy || !(image || editing?.mediaAssetId) || !canUpload || !canTargetSlot}>{pending ? 'Saving…' : editing ? 'Save deal' : 'Create deal'}</Button>
+            </div>
+          </form>
+        </section>}
         {loading ? <p role="status">Loading deals…</p> : !deals ? <div role="alert"><p>Direct deals could not be loaded.</p><Button onClick={() => setRevision(value => value + 1)}>Try again</Button></div> : !deals.length ? <p>Your direct client campaigns will appear here.</p> :
           <div className={styles.table}><Table><TableHeader><TableRow>
             <TableHead>Campaign</TableHead><TableHead>Client</TableHead><TableHead>Impressions</TableHead><TableHead>Clicks</TableHead><TableHead>Status</TableHead>
           </TableRow></TableHeader><TableBody>{deals.map(deal => <TableRow key={deal.id}>
-            <TableCell>{deal.campaignTitle}</TableCell><TableCell>{deal.clientName}</TableCell>
-            <TableCell>{deal.deliveredImpressions.toLocaleString()} / {deal.targetImpressions.toLocaleString()}</TableCell>
-            <TableCell>{deal.deliveredClicks.toLocaleString()}</TableCell><TableCell>{deal.status}</TableCell>
+            <TableCell>{deal.imageUrl && <img className={styles.dealThumbnail} src={deal.imageUrl} alt="" loading="lazy" />}<strong>{deal.campaignTitle}</strong>
+              <p>{deal.slotId ? direct.find(slot => slot.id === deal.slotId)?.name ?? 'Assigned slot' : 'All compatible Direct slots'}</p>
+              <details><summary>Creative and flight</summary><p>{deal.width && deal.height ? `Image · ${deal.width} × ${deal.height} px` : 'Image dimensions unavailable'}</p>
+                {deal.eligibleSizes?.length ? <p>Eligible creative sizes {deal.eligibleSizes.map(size => `${size.width} × ${size.height}`).join(', ')}</p> : null}
+                <p>{deal.destinationUrl}</p><p>{deal.startsAt?.slice(0, 16).replace('T', ' ')} – {deal.endsAt?.slice(0, 16).replace('T', ' ') || 'No end date'} (UTC)</p></details>
+            </TableCell><TableCell>{deal.clientName}</TableCell>
+            <TableCell>{deal.deliveredImpressions.toLocaleString()}{deal.targetImpressions > 0 && ' / ' + deal.targetImpressions.toLocaleString()}</TableCell>
+            <TableCell>{deal.deliveredClicks.toLocaleString()}</TableCell><TableCell>{deal.status}
+              {deal.status !== 'archived' && <div className={styles.actions}>
+                <Button size="sm" variant="outline" disabled={pending || showDeal} onClick={() => editDeal(deal)}>Edit</Button>
+                {['active', 'paused'].includes(deal.status) && <Button size="sm" variant="outline" disabled={pending} onClick={() => setDealStatus(deal, deal.status === 'active' ? 'paused' : 'active')}>{deal.status === 'active' ? 'Pause' : 'Resume'}</Button>}
+                <Button size="sm" variant="outline" disabled={pending} onClick={() => setArchiveDeal(deal)}>Archive</Button>
+              </div>}
+              {archiveDeal?.id === deal.id && <div><p>Archive {deal.campaignTitle}? Delivery stops and this deal cannot be restored.</p>
+                <Button size="sm" variant="outline" disabled={pending} onClick={() => setArchiveDeal(undefined)}>Cancel</Button>
+                <Button size="sm" disabled={pending} onClick={() => setDealStatus(deal, 'archived')}>Confirm archive</Button>
+              </div>}
+            </TableCell>
           </TableRow>)}</TableBody></Table></div>}
       </TabsContent>
+      <TabsContent value="performance">
+        {websiteId && <AdStationPerformance websiteId={websiteId} slots={slots ?? []} deals={deals ?? []} />}
+      </TabsContent>
       <TabsContent value="ratio">
-        <h2>Delivery allocation</h2><p>Choose the delivery preference for this website.</p>
-        <p>Current preference {preference ?? 'unavailable'}</p>
-        <div className={styles.actions}>{([['high', 'High Network'], ['medium', 'Balanced'], ['low', 'Direct Priority']] as const).map(([value, label]) =>
+        <h2>Network delivery settings</h2>
+        <p>Choose a website default and override it on individual Direct slots.</p>
+        <p>When a Direct deal is eligible, Off serves Direct ads only. Low, Medium, and High allocate 15%, 40%, and 75% to the Network, respectively. Full uses the Network for every request.</p>
+        <h3>Website default</h3>
+        <p>Saved mode: {deliveryModes.find(([value]) => value === preference)?.[1] ?? 'Unavailable'}</p>
+        <div className={styles.actions} role="group" aria-label="Website default Network mode">{deliveryModes.map(([value, label]) =>
           <Button key={value} aria-pressed={preference === value} variant={preference === value ? 'default' : 'outline'} disabled={!websiteId || pending}
             onClick={() => void mutate('/api/v1/adstation/websites/' + websiteId + '/delivery-preference', { preference: value }, 'PUT', 'Delivery preference saved.', () => setPreference(value))}>{label}</Button>)}</div>
+        <div className={styles.slotModes}>
+          <h3>Direct slot overrides</h3>
+          {loading && !slots ? <p role="status">Loading slots…</p> : !slots ? <p role="alert">Slot settings could not be loaded.</p> : !direct.length ? <p>Create a Direct slot to set an override.</p> : direct.map(slot => {
+            const savedMode = deliveryModes.find(([value]) => value === slot.slotDeliveryPreference);
+            const websiteMode = deliveryModes.find(([value]) => value === preference);
+            return <form key={slot.id} className={styles.slotMode} onSubmit={event => saveSlotMode(event, slot)}>
+              <div>
+                <label htmlFor={'network-mode-' + slot.id}>{slot.name}</label>
+                <p>Saved mode: {savedMode?.[1] ?? 'Inherit website default (' + (websiteMode?.[1] ?? 'Unavailable') + ')'}</p>
+              </div>
+              <select id={'network-mode-' + slot.id} name="mode" defaultValue={savedMode?.[0] ?? ''} disabled={pending || Boolean(slot.retiredAt) || slot.lifecycleStatus === 'suspended'}>
+                <option value="">Inherit website default</option>
+                {deliveryModes.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+              </select>
+              <Button type="submit" variant="outline" disabled={pending || Boolean(slot.retiredAt) || slot.lifecycleStatus === 'suspended'} aria-label={'Save mode for ' + slot.name}>Save</Button>
+            </form>;
+          })}
+        </div>
       </TabsContent>
     </Tabs>
-    <Dialog open={showDeal} onOpenChange={open => { if (!pending) setShowDeal(open); }}>
-      <DialogPortal><DialogOverlay className={styles.overlay} /><DialogPanel className={styles.dialog} onCloseAutoFocus={event => { event.preventDefault(); newDealButton.current?.focus(); }}><DialogHeader><DialogTitle>Register Direct Deal</DialogTitle><DialogDescription>Add a client campaign for {websiteDomain}.</DialogDescription></DialogHeader>
-        <form className={styles.form} onSubmit={createDeal}>
-          <label>Client or sponsor<Input required maxLength={255} value={clientName} onChange={event => setClientName(event.target.value)} /></label>
-          <label>Campaign title<Input required maxLength={255} value={title} onChange={event => setTitle(event.target.value)} /></label>
-          <label>Destination URL<Input required type="url" value={url} onChange={event => setUrl(event.target.value)} /></label>
-          <label>Target impressions<Input required type="number" min={100} step={100} value={target} onChange={event => setTarget(event.target.value)} /></label>
-          {notification?.error && <p role="alert">{notification.text}</p>}
-          <div className={styles.actions}><Button type="button" variant="outline" disabled={pending} onClick={() => setShowDeal(false)}>Cancel</Button><Button type="submit" disabled={pending}>{pending ? 'Saving…' : 'Create deal'}</Button></div>
-        </form>
-      </DialogPanel></DialogPortal>
-    </Dialog>
     {onClose && <Button variant="outline" onClick={onClose}>Close</Button>}
   </div>;
 }

@@ -340,6 +340,13 @@ export function workspaceNavigation(
         },
         {
           roles: ["super_admin", "ads_admin"],
+          id: "admin_adstation",
+          label: "AdStation Direct Deals",
+          icon: ShieldCheck,
+          href: "/admin/adstation",
+        },
+        {
+          roles: ["super_admin", "ads_admin"],
           id: "house",
           label: "House Ads",
           icon: Sparkles,
