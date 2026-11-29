@@ -2,6 +2,8 @@
 
 Follow the existing [central operational guide](../.agents/AGENTS.md), including authorization, security, test isolation and release boundaries. This file supplements that guide for frontend work. No feature implementation is approved by adding these instructions.
 
+Use the [CrimFig shadcn component skill](.agents/skills/crimfig-shadcn-components/SKILL.md) when choosing components for forms, actions, selectors, tables, or feedback.
+
 ## Mandatory frontend UI and typography rules
 
 Before designing, generating, editing or reviewing **any frontend UI**, the agent MUST:
