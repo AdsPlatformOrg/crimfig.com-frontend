@@ -59,7 +59,9 @@ export function ImagePreparation({
   currentUrl,
   currentSpecs,
   approvedSizesOnly=false,
+  uploadPrepared,
 }: {
+  uploadPrepared?: (body: FormData, signal: AbortSignal) => Promise<PreparedImageAsset>;
   approvedSizesOnly?:boolean;
   onUploaded: (asset: PreparedImageAsset) => void;
   onBusyChange?: (busy: boolean) => void;
@@ -424,7 +426,9 @@ export function ImagePreparation({
           },
         }),
       );
-      const uploaded = await adsApi().uploadPrepared(body, signal);
+      const uploaded = await (uploadPrepared
+        ? uploadPrepared(body, signal)
+        : adsApi().uploadPrepared(body, signal));
       signal.throwIfAborted();
       if (run !== generation.current) return;
       if (

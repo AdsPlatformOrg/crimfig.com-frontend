@@ -2,14 +2,14 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { AdStationWorkspace } from '../../../../components/console/adstation/AdStationWorkspace';
+import { AdStationWorkspace, type AdStationDeliveryMode } from '../../../../components/console/adstation/AdStationWorkspace';
 import { sessionFetch } from '../../../../lib/session';
 import { Button } from '../../../../components/ui/button';
 import styles from '../../../../components/console/adstation/AdStationWorkspace.module.css';
 
 interface Website {
   id: string; domain: string; verificationStatus: string;
-  deliveryPreference?: 'high' | 'medium' | 'low';
+  deliveryPreference?: AdStationDeliveryMode;
 }
 
 export default function PromoterAdStationPage() {

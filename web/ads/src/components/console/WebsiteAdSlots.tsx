@@ -14,7 +14,7 @@ import {houseSampleCatalog} from '../../lib/house-samples';
 import styles from './WebsiteAdSlots.module.css';
 
 type Slot={id:string;websiteId:string;name:string;slotTagId:string;slotType:string;lifecycleStatus:string;installationStatus:string;width?:number|null;height?:number|null;
-  allowedPresetIds:string|null;updatedAt:string;format:string;retiredAt?:string|null;allowedAdTypes?:string|null;manualReviewStatus?:string};
+  allowedPresetIds:string|null;updatedAt:string;format:string;retiredAt?:string|null;allowedAdTypes?:string|null;manualReviewStatus?:string;slotDeliveryPreference?:string|null};
 type Snapshot={websiteId:string;slotId?:string;slots:Slot[]};
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const presets=houseSampleCatalog.assets.filter(item=>item.family===houseSampleCatalog.families[0]);
@@ -230,8 +230,15 @@ function SlotForm({slot,busy,onSave}:{slot?:Slot;busy:boolean;onSave:(value:Reco
   const initial=ids(slot),[name,setName]=useState(slot?.name??''),[policy,setPolicy]=useState(initial.length===0?'dynamic':'selected'),[selected,setSelected]=useState(initial),[type,setType]=useState(slot?.slotType??'network');
     const [width,setWidth]=useState(slot?.width?.toString()??''),[height,setHeight]=useState(slot?.height?.toString()??'');
   const valid=name.trim().length>0&&name.trim().length<=150&&(policy==='dynamic'||selected.length>0);
-  return <form className={styles.form} onSubmit={event=>{event.preventDefault();if(valid)onSave({name:name.trim(),...(!slot?{slotType:type,format:'general',allowedAdTypes:['image'],responsive:true}:{}),...(slot?{width:width?Number(width):null,height:height?Number(height):null}:{}),allowedPresetIds:policy==='dynamic'?[]:selected});}}>
+  const [deliveryMode, setDeliveryMode] = useState(slot?.slotDeliveryPreference ?? '');
+  const selectedSizes = policy === 'dynamic' ? [] : selected;
+  const sizesChanged = selectedSizes.length !== initial.length || selectedSizes.some(size => !initial.includes(size));
+  return <form className={styles.form} onSubmit={event=>{event.preventDefault();if(valid)onSave({name:name.trim(),...(!slot?{slotType:type,format:'general',allowedAdTypes:['image'],responsive:true}:{}),...(slot?{width:width?Number(width):null,height:height?Number(height):null}:{}),...(!slot||sizesChanged?{allowedPresetIds:selectedSizes}:{}),...(type==='direct'&&deliveryMode!==(slot?.slotDeliveryPreference??'')?{slotDeliveryPreference:deliveryMode||null}:{})});}}>
     <label>Slot name<Input required maxLength={150} value={name} onChange={event=>setName(event.target.value)} /></label>
+    {type === 'direct' && <label>Network ad delivery<select value={deliveryMode} disabled={busy} onChange={event => setDeliveryMode(event.target.value)}>
+      <option value="">Inherit website default</option><option value="off">Off</option><option value="low">Low</option>
+      <option value="medium">Medium</option><option value="high">High</option><option value="full">Full</option>
+    </select></label>}
     {!slot&&<fieldset><legend>Inventory mode</legend><div className={styles.actions}>{[['network','CrimFig Ad Network'],['direct','AdStation Direct']].map(([value,label])=><Button key={value} type="button" variant={type===value?'default':'outline'} aria-pressed={type===value} onClick={()=>setType(value)}>{label}</Button>)}</div>{type==='direct'&&<p>Direct slots retain network-integration and manual-review requirements.</p>}</fieldset>}
     <fieldset><legend>Ad Sizes</legend><div className={styles.actions}>{[['dynamic','Dynamic Ad Slot'],['selected','Selected Sizes']].map(([value,label])=><Button key={value} type="button" variant={policy===value?'default':'outline'} aria-pressed={policy===value} onClick={()=>setPolicy(value)}>{label}</Button>)}</div><p>Dynamic accepts approved sizes that fit the available space. Selected Sizes lets you pick one or more sizes.</p></fieldset>
     {policy!=='dynamic'&&<fieldset><legend>Approved sizes</legend><div className={styles.sizes}>{presets.map(item=><label key={item.preset}><input type="checkbox" name="approved-size" checked={selected.includes(item.preset)} onChange={event=>setSelected(current=>event.target.checked?[...current,item.preset]:current.filter(id=>id!==item.preset))}/>{item.width} × {item.height}</label>)}</div></fieldset>}

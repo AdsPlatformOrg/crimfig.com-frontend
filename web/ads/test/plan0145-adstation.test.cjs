@@ -14,7 +14,7 @@ function component(file, imports) {
   vm.runInNewContext(ts.transpileModule(source, {
     compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
   }).outputText, {
-    exports, AbortController,
+    exports, AbortController, URLSearchParams,
     navigator: global.window.navigator,
     require: name => imports[name] ?? require(name),
   });
@@ -40,12 +40,20 @@ test('AdStation scopes data and feedback to the selected website and confirms sa
   const { AdStationWorkspace } = component('console/adstation/AdStationWorkspace.tsx', {
     'next/link': { __esModule: true, default: ui('a') },
     '../../../lib/session': { sessionFetch: (url, init) => new Promise(resolve => requests.push({ url, init, resolve })) },
+    '../ImagePreparation': { ImagePreparation: ({ uploadPrepared, onUploaded }) => React.createElement('button', {
+      type: 'button',
+      onClick: () => {
+        const body = new FormData();
+        body.set('manifest', '{}');
+        void uploadPrepared(body, new AbortController().signal).then(onUploaded);
+      },
+    }, 'Upload prepared image') },
+    './direct-terms': { directTermsVersion: '1.0.0' },
     '../../ui/button': { Button },
     '../../ui/input': { Input: ui('input') },
     '../../ui/badge': { Badge: ({ variant, ...props }) => React.createElement('span', props) },
     '../../ui/table': { Table: ui('table'), TableHeader: ui('thead'), TableBody: ui('tbody'), TableRow: ui('tr'), TableHead: ui('th'), TableCell: ui('td') },
     '../../ui/tabs': component('ui/tabs.tsx', { '@/lib/utils': { cn: (...values) => values.filter(Boolean).join(' ') } }),
-    '../../ui/dialog': component('ui/dialog.tsx', { '@/lib/utils': { cn: (...values) => values.filter(Boolean).join(' ') } }),
     './AdStationWorkspace.module.css': { default: new Proxy({}, { get: (_, key) => key }) },
   });
   const root = createRoot(document.getElementById('root'));
@@ -73,17 +81,58 @@ test('AdStation scopes data and feedback to the selected website and confirms sa
     assert.match(document.body.textContent, /1 of 1 approved/);
     assert.equal(Array.from(document.querySelectorAll('button')).find(item => item.textContent === 'Go Live').disabled, true);
     assert.ok(document.querySelector('a[href*="setup?websiteId=site-b"]'));
+    const button = name => Array.from(document.querySelectorAll('button')).find(item => item.textContent === name);
+    await tab('Direct Deals');
+    await React.act(async () => button('New Direct Deal').click());
+    assert.equal(requests.at(-1).url, '/api/v1/adstation/direct-terms');
+    await respond(requests.at(-1), { version: '1.0.0', acceptedAt: null });
+    assert.equal(button('Upload prepared image'), undefined);
+    assert.equal(button('Create deal').disabled, true);
+    await React.act(async () => button('Agree to the terms').click());
+    assert.equal(requests.at(-1).init.method, 'POST');
+    assert.deepEqual(JSON.parse(requests.at(-1).init.body), { version: '1.0.0' });
+    await respond(requests.at(-1), { version: '1.0.0', acceptedAt: '2026-11-29T08:00:00Z' });
+    await React.act(async () => button('Upload prepared image').click());
+    assert.equal(requests.at(-1).url, '/api/v1/adstation/direct-creatives/prepared');
+    assert.equal(requests.at(-1).init.body.get('manifest'), '{}');
+    await respond(requests.at(-1), { assetId: 'image-b', cdnUrl: 'https://cdn.example.test/creative.webp' });
+    assert.equal(button('Create deal').disabled, true, 'an uploaded image still requires a live Direct slot');
     await tab('Delivery Ratio');
-    let high = Array.from(document.querySelectorAll('button')).find(item => item.textContent === 'High Network');
+    const high = button('High');
     await React.act(async () => high.click());
     const failedSave = requests.at(-1);
     assert.equal(failedSave.init.method, 'PUT');
     await respond(failedSave, {}, false);
     assert.match(document.body.textContent, /change could not be confirmed/);
-    assert.match(document.body.textContent, /Current preference medium/);
+    assert.equal(button('Medium').getAttribute('aria-pressed'), 'true');
+    assert.ok(button('Off'));
+    assert.ok(button('Full'));
     await React.act(async () => high.click());
     await respond(requests.at(-1), { deliveryPreference: 'high' });
-    assert.match(document.body.textContent, /Current preference high/);
+    assert.equal(high.getAttribute('aria-pressed'), 'true');
+    assert.match(document.body.textContent, /Inherit website default \(High\)/);
+    const select = document.querySelector('#network-mode-slot-b');
+    select.value = 'off';
+    await React.act(async () => select.form.dispatchEvent(new dom.window.Event('submit', { bubbles: true, cancelable: true })));
+    const override = requests.at(-1);
+    assert.equal(override.url, '/api/v1/publisher/slots/slot-b');
+    assert.equal(override.init.method, 'PATCH');
+    assert.deepEqual(JSON.parse(override.init.body), { slotDeliveryPreference: 'off' });
+    await respond(override, { slotDeliveryPreference: 'off' });
+    assert.match(document.body.textContent, /Saved mode: Off/);
+    select.value = '';
+    await React.act(async () => select.form.dispatchEvent(new dom.window.Event('submit', { bubbles: true, cancelable: true })));
+    assert.deepEqual(JSON.parse(requests.at(-1).init.body), { slotDeliveryPreference: null });
+    await respond(requests.at(-1), { slotDeliveryPreference: null });
+    assert.match(document.body.textContent, /Inherit website default \(High\)/);
+    await tab('Performance');
+    assert.match(requests.at(-1).url, /site-b\/analytics\?/);
+    await respond(requests.at(-1), { rows: [
+      { source: 'direct', slotId: 'slot-b', dealId: 'deal-b', day: '2026-11-29', views: 0, clicks: 2 },
+      { source: 'network', slotId: 'slot-b', dealId: null, day: '2026-11-29', views: 10, clicks: 1 },
+    ] });
+    assert.match(document.body.textContent, /Direct Deals · 0% CrimFig fee.*Unavailable/);
+    assert.match(document.body.textContent, /CrimFig Network Ads.*10%/);
     await render('site-c');
     assert.doesNotMatch(document.body.textContent, /Delivery preference saved|Current slot/);
   } finally {
