@@ -31,7 +31,7 @@ test('website detail retries failed slots, ignores the previous website, and rep
     '@/lib/session': { sessionFetch: url => new Promise(resolve => requests.push({ url, resolve })) },
     '@/lib/api-data': {},
     '@/lib/cfig-format': { houseRewardEligibility: () => 'Unavailable' },
-    '@/components/CrimFigAdSlot': { generateCrimFigVerifyMetaTag: token => token },
+    '@/components/CrimfigAdSlot': { generateCrimfigVerifyMetaTag: token => token },
     '@/components/ui/button': { Button: element('button') },
     '@/components/ui/table': {
       Table: element('table'), TableHeader: element('thead'), TableBody: element('tbody'),

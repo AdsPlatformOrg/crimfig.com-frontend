@@ -7,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function BillingTermsPage() {
-  return <LegalDocumentPage kind="terms" appName="CrimFig Billing" />;
+  return <LegalDocumentPage kind="terms" appName="Crimfig Billing" />;
 }

@@ -7,15 +7,15 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../..
 import { Button } from '../../../../../components/ui/button';
 import { Badge } from '../../../../../components/ui/badge';
 
-export default function CrimFigAdNetworkGetStartedPage() {
+export default function CrimfigAdNetworkGetStartedPage() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
         <div>
           <h1 style={{ margin: 0, fontSize: '22px', fontWeight: 800, color: 'var(--text-primary)' }}>
-            CrimFig Ad Network — Get Started
+            Crimfig Ad Network — Get Started
           </h1>
           <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-secondary)' }}>
-            Choose how you want to monetize your audience with CrimFig Ad Network.
+            Choose how you want to monetize your audience with Crimfig Ad Network.
           </p>
         </div>
 
@@ -29,7 +29,7 @@ export default function CrimFigAdNetworkGetStartedPage() {
               </div>
               <CardTitle style={{ fontSize: '16px', marginTop: '8px' }}>Setup an Ad Slot — On Website</CardTitle>
               <CardDescription style={{ fontSize: '12px' }}>
-                Register your domain, verify ownership, wait for policy approval, and embed your CrimFig Ad Network tag.
+                Register your domain, verify ownership, wait for policy approval, and embed your Crimfig Ad Network tag.
               </CardDescription>
             </CardHeader>
             <CardContent style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>

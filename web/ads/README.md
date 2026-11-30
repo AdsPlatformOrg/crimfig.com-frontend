@@ -1,4 +1,4 @@
-# frontend/web/ads — CrimFig Ads Portal
+# frontend/web/ads — Crimfig Ads Portal
 
 **Subdomain:** `ads.crimfig.com`
 **Framework:** Next.js 15 (App Router) + TypeScript

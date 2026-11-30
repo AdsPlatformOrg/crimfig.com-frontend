@@ -1,4 +1,4 @@
-# frontend/web/auth — CrimFig Auth Web App
+# frontend/web/auth — Crimfig Auth Web App
 
 **Subdomain:** `auth.crimfig.com`
 **Framework:** Next.js 15 (App Router) + TypeScript

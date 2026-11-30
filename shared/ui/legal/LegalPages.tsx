@@ -125,7 +125,7 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
           {
             heading: '1. Acceptance of Terms',
             paragraphs: [
-              `By accessing or using ${CRIMFIG_ENTITY_NAME} (including CrimFig Auth, CrimFig Ads, CrimFig Billing & Rewards, and related websites, SDKs, or APIs), you agree to be bound by these Terms of Use.`,
+              `By accessing or using ${CRIMFIG_ENTITY_NAME} (including Crimfig Auth, Crimfig Ads, Crimfig Billing & Rewards, and related websites, SDKs, or APIs), you agree to be bound by these Terms of Use.`,
             ],
           },
           {
@@ -144,13 +144,13 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
             heading: '4. Advertiser Campaigns, Escrow & Budgets',
             paragraphs: [
               'Advertisers fund wallets via authorized payment channels (such as Paystack). Campaign budgets are reserved inside atomic USD escrow and consumed only against verified, non-fraudulent serves or clicks.',
-              'Campaign creatives, landing pages, and promotions must comply with our Ad Content & Traffic Policy. Any unused escrow released back to your CrimFig wallet is subject to our Refund & Payout Policy.',
+              'Campaign creatives, landing pages, and promotions must comply with our Ad Content & Traffic Policy. Any unused escrow released back to your Crimfig wallet is subject to our Refund & Payout Policy.',
             ],
           },
           {
             heading: '5. Promoters, Ad Embeds & Invalid Traffic',
             paragraphs: [
-              'Promoters integrating CrimFig slots on verified websites must maintain legitimate human audiences. Automated bots, self-clicking, coordinated click groups, and traffic manipulation are strictly prohibited and subject to 72-hour GIVT/SIVT clearance checks, earnings forfeiture, or suspension.',
+              'Promoters integrating Crimfig slots on verified websites must maintain legitimate human audiences. Automated bots, self-clicking, coordinated click groups, and traffic manipulation are strictly prohibited and subject to 72-hour GIVT/SIVT clearance checks, earnings forfeiture, or suspension.',
             ],
           },
           {
@@ -194,7 +194,7 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
           {
             heading: '3. Data Protection & Zero Ad-Broker Tracking',
             paragraphs: [
-              `${CRIMFIG_ENTITY_NAME} uses TLS encryption in transit, hashed credentials, role-scoped access controls, and strictly essential session cookies. We do not sell your personal information or plant third-party behavioral ad-retargeting trackers across CrimFig websites or publisher slots.`,
+              `${CRIMFIG_ENTITY_NAME} uses TLS encryption in transit, hashed credentials, role-scoped access controls, and strictly essential session cookies. We do not sell your personal information or plant third-party behavioral ad-retargeting trackers across Crimfig websites or publisher slots.`,
             ],
           },
           {
@@ -234,13 +234,13 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
           {
             heading: '3. Functional Local Storage Preferences',
             paragraphs: [
-              'CrimFig apps store your chosen color theme (light or dark) and interface language preference locally in your browser so pages load consistently.',
+              'Crimfig apps store your chosen color theme (light or dark) and interface language preference locally in your browser so pages load consistently.',
             ],
           },
           {
             heading: '4. Publisher Ad Embed Privacy',
             paragraphs: [
-              'The CrimFig website embed loader operates without planting cross-site third-party ad-targeting cookies on visitors.',
+              'The Crimfig website embed loader operates without planting cross-site third-party ad-targeting cookies on visitors.',
             ],
           },
         ],
@@ -255,7 +255,7 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
           {
             heading: '1. Prohibited Ad Content & Safety Rules',
             paragraphs: [
-              'All campaigns, creatives, and promoted destinations submitted to CrimFig Ads must remain safe for general audiences:',
+              'All campaigns, creatives, and promoted destinations submitted to Crimfig Ads must remain safe for general audiences:',
             ],
             bullets: [
               'Prohibited Category: Adult or X-Rated content is strictly prohibited across all ad creatives, House/Network slots, and destination websites.',
@@ -302,9 +302,9 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
             ],
           },
           {
-            heading: '2. Refunds Credit Your CrimFig Wallet (Immediate Withdrawal)',
+            heading: '2. Refunds Credit Your Crimfig Wallet (Immediate Withdrawal)',
             paragraphs: [
-              'Approved refunds are credited directly into your CrimFig Billing wallet balance. Once refunded to your wallet, eligible funds can be withdrawn immediately through standard CrimFig payout withdrawals (subject to existing withdrawal rules and minimums).',
+              'Approved refunds are credited directly into your Crimfig Billing wallet balance. Once refunded to your wallet, eligible funds can be withdrawn immediately through standard Crimfig payout withdrawals (subject to existing withdrawal rules and minimums).',
             ],
           },
           {
@@ -337,7 +337,7 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
           {
             heading: '2. 30-Day Deletion Fulfillment',
             paragraphs: [
-              `Upon verifying account ownership, ${CRIMFIG_ENTITY_NAME} deletes or anonymizes personal profile, credential, and contact records within 30 days and revokes active SSO tokens across all CrimFig apps.`,
+              `Upon verifying account ownership, ${CRIMFIG_ENTITY_NAME} deletes or anonymizes personal profile, credential, and contact records within 30 days and revokes active SSO tokens across all Crimfig apps.`,
             ],
           },
           {

@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
-import { CrimFigLogo } from './CrimFigLogo';
+import { CrimfigLogo } from './CrimfigLogo';
 import { DashboardSidebar, NavGroup } from './DashboardSidebar';
 import { ThemeSwitcher } from './ThemeSwitcher';
 import { Menu, X, ShieldAlert, Key, Smartphone, Users, Lock, LogOut, UserRound, ArrowLeft, HelpCircle, BookOpen } from 'lucide-react';
@@ -91,7 +91,7 @@ export function AuthConsoleShell({ children, activePath = '/dashboard', isStaff 
         <div className="cf-console-row">
           <div className="cf-console-brand">
             <Button id="auth-mobile-menu-toggle" variant="outline" size="icon" className="auth-mobile-menu-toggle" aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={mobileMenuOpen} aria-controls="auth-console-sidebar" onClick={() => setMobileMenuOpen(value => !value)}>{mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}</Button>
-            <CrimFigLogo variant="brand" app="Auth" href="/" />
+            <CrimfigLogo variant="brand" app="Auth" href="/" />
           </div>
           <div className="cf-console-actions">
             {publishedLocales.length > 1 && <LanguagePicker publishedOnly />}
@@ -172,9 +172,9 @@ export function AuthConsoleShell({ children, activePath = '/dashboard', isStaff 
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>CrimFig Central Auth</span>
+            <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>Crimfig Central Auth</span>
             <span>•</span>
-            <span>© {new Date().getFullYear()} CrimFig Technologies</span>
+            <span>© {new Date().getFullYear()} Crimfig Technologies</span>
           </div>
 
           <ThemeSwitcher showLabel labelPrefix="Theme:" />

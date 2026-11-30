@@ -4,7 +4,7 @@ import { LanguagePicker } from '../../../../../shared/ui/localization/LanguagePi
 
 import React, { useRef, useState } from 'react';
 import { ArrowRight, Menu, Wallet, X } from 'lucide-react';
-import { CrimFigLogo } from '../CrimFigLogo';
+import { CrimfigLogo } from '../CrimfigLogo';
 import { Button } from '../ui/button';
 import { useSessionSnapshot } from '../SessionGate';
 import { ecosystemOrigin } from '../../../../../shared/ui/origins';
@@ -43,7 +43,7 @@ export function LandingNavbar({ onLaunchConsole }: LandingNavbarProps) {
       }}
     >
       <div className="cf-site-header-inner">
-        <CrimFigLogo
+        <CrimfigLogo
           href="/" variant="brand"
           size={42}
           app="Billing"

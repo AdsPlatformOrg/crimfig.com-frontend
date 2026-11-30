@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { AboutNavigation, AboutFooter } from '../about/AboutNavigation';
 
 export const metadata: Metadata = {
-  title: 'CrimFig Ads documentation',
+  title: 'Crimfig Ads documentation',
   description: 'Get started with campaigns, website placements, and promoter links.',
 };
 

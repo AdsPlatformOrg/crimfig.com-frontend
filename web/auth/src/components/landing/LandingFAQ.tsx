@@ -10,23 +10,23 @@ export function LandingFAQ() {
   const faqs = [
     {
       q: 'Do I need separate logins for Ads, Billing, and Reels?',
-      a: 'No. Your CrimFig account functions as a single unified identity across all present and future CrimFig portals. Once logged in, your active session seamlessly grants you access to Ads, Billing, Reels, Stream, and Chat—without redundant credential prompts.',
+      a: 'No. Your Crimfig account functions as a single unified identity across all present and future Crimfig portals. Once logged in, your active session seamlessly grants you access to Ads, Billing, Reels, Stream, and Chat—without redundant credential prompts.',
     },
     {
-      q: 'Does CrimFig ever sell or broker my personal data or activity?',
+      q: 'Does Crimfig ever sell or broker my personal data or activity?',
       a: 'Never. In accordance with our core commitment to human dignity (LOVE.md), your data is treated as a sacred trust. We never sell your personal information, share tracking profiles with third-party ad brokers, or compromise your privacy for ad targeting.',
     },
     {
       q: 'When will Two-Step Verification (2FA) and Passkey protection be available?',
-      a: 'Self-service Two-Step Verification (MFA) and Passkey support are coming soon. Today, CrimFig accounts are protected by verified email checks, rotating HTTP-only refresh tokens, device fingerprint verification, and password reset controls.',
+      a: 'Self-service Two-Step Verification (MFA) and Passkey support are coming soon. Today, Crimfig accounts are protected by verified email checks, rotating HTTP-only refresh tokens, device fingerprint verification, and password reset controls.',
     },
     {
-      q: 'How will team workspaces work on CrimFig?',
+      q: 'How will team workspaces work on Crimfig?',
       a: 'Role-based team workspaces and member invitations are coming soon, allowing organizations to collaborate cleanly without sharing personal login credentials.',
     },
     {
       q: 'What happens if I lose my device or forget my password?',
-      a: 'You can reset your password anytime from the login screen via your verified email address, or contact CrimFig Support at support@crimfig.com if you need help recovering access to your account.',
+      a: 'You can reset your password anytime from the login screen via your verified email address, or contact Crimfig Support at support@crimfig.com if you need help recovering access to your account.',
     },
   ];
 

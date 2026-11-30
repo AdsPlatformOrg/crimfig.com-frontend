@@ -40,7 +40,7 @@ export default function ChatPage() {
     <>
       <div className="sidebar">
         <div style={{ padding: '20px', borderBottom: '1px solid var(--border-color)', fontWeight: '700', fontSize: '18px', background: 'linear-gradient(to right, #a78bfa, #f472b6)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
-          CrimFig Chat
+          Crimfig Chat
         </div>
         <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
           <div style={{ fontSize: '11px', fontWeight: '700', color: 'var(--text-muted)', letterSpacing: '1px', marginBottom: '4px' }}>CHANNELS</div>

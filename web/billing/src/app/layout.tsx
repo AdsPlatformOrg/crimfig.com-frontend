@@ -1,4 +1,4 @@
-// CrimFig officially launched on November 23, 2026.
+// Crimfig officially launched on November 23, 2026.
 import { themeBootstrap } from '../lib/theme';
 import type { Metadata } from 'next';
 import { Poppins } from 'next/font/google';
@@ -19,9 +19,9 @@ const seoLogo = '/img/logo-seo.webp';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://billing.crimfig.com'),
-  title: 'CrimFig Billing — Wallets, Subscriptions & Payouts',
-  description: 'Manage your CrimFig multi-app wallet, saved cards, recurring subscriptions, and withdrawal bank accounts.',
-  applicationName: 'CrimFig Billing',
+  title: 'Crimfig Billing — Wallets, Subscriptions & Payouts',
+  description: 'Manage your Crimfig multi-app wallet, saved cards, recurring subscriptions, and withdrawal bank accounts.',
+  applicationName: 'Crimfig Billing',
   icons: {
     icon: [
       { url: '/favicon.ico' },
@@ -33,14 +33,14 @@ export const metadata: Metadata = {
     ],
   },
   openGraph: {
-    title: 'CrimFig Billing — Wallets, Subscriptions & Payouts',
-    description: 'Manage your CrimFig multi-app wallet, saved cards, recurring subscriptions, and withdrawal bank accounts.',
+    title: 'Crimfig Billing — Wallets, Subscriptions & Payouts',
+    description: 'Manage your Crimfig multi-app wallet, saved cards, recurring subscriptions, and withdrawal bank accounts.',
     url: 'https://billing.crimfig.com',
-    siteName: 'CrimFig Ecosystem',
+    siteName: 'Crimfig Ecosystem',
     images: [
       {
         url: seoLogo,
-        alt: 'CrimFig Billing — Wallets, Subscriptions & Payouts',
+        alt: 'Crimfig Billing — Wallets, Subscriptions & Payouts',
       },
     ],
     locale: 'en_US',
@@ -48,10 +48,10 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'CrimFig Billing — Wallets, Subscriptions & Payouts',
-    description: 'Manage your CrimFig multi-app wallet, saved cards, recurring subscriptions, and withdrawal bank accounts.',
-    site: '@CrimFig',
-    creator: '@CrimFig',
+    title: 'Crimfig Billing — Wallets, Subscriptions & Payouts',
+    description: 'Manage your Crimfig multi-app wallet, saved cards, recurring subscriptions, and withdrawal bank accounts.',
+    site: '@Crimfig',
+    creator: '@Crimfig',
     images: [seoLogo],
   },
 };

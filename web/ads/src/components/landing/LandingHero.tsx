@@ -92,7 +92,7 @@ export function LandingHero({ onStartAdvertising, onBecomePromoter }: LandingHer
                 display: 'inline-block',
               }}
             >
-              Grow with CrimFig.
+              Grow with Crimfig.
             </span>
           </h1>
 

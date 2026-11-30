@@ -8,7 +8,7 @@
 @source "../components/console";
 @source "../components/ui";
 /* ─────────────────────────────────────────────────────────────────────────────
- * CrimFig Design System — globals.css (White / Light Theme by Default)
+ * Crimfig Design System — globals.css (White / Light Theme by Default)
  * Single source of truth for colors, typography, layout, shimmer & transitions
  * ────────────────────────────────────────────────────────────────────────── */
 
@@ -122,7 +122,7 @@
   --card-foreground: 222 47% 11%;
   --popover: 0 0% 100%;
   --popover-foreground: 222 47% 11%;
-  --primary: 348 83% 46%; /* #D4143A CrimFig Crimson */
+  --primary: 348 83% 46%; /* #D4143A Crimfig Crimson */
   --primary-foreground: 0 0% 100%;
   --secondary: 210 40% 96.1%;
   --secondary-foreground: 222 47% 11%;
@@ -185,7 +185,7 @@
   --card-foreground: 210 40% 98%;
   --popover: 222 47% 10%;
   --popover-foreground: 210 40% 98%;
-  --primary: 348 83% 50%; /* #E31B45 CrimFig Crimson Light */
+  --primary: 348 83% 50%; /* #E31B45 Crimfig Crimson Light */
   --primary-foreground: 0 0% 100%;
   --secondary: 217 33% 17%;
   --secondary-foreground: 210 40% 98%;

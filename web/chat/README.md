@@ -1,4 +1,4 @@
-# frontend/web/chat — CrimFig Chat Client
+# frontend/web/chat — Crimfig Chat Client
 
 **Subdomain:** `chat.crimfig.com`
 **Framework:** Next.js 15 (App Router) + TypeScript

@@ -5,9 +5,9 @@ const seoLogo = '/img/logo-seo.webp';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://tetris.crimfig.com'),
-  title: 'CrimFig Tetris — Community Arcade & Gaming',
-  description: 'Classic competitive arcade gaming and community multiplayer leaderboards on CrimFig.',
-  applicationName: 'CrimFig Tetris',
+  title: 'Crimfig Tetris — Community Arcade & Gaming',
+  description: 'Classic competitive arcade gaming and community multiplayer leaderboards on Crimfig.',
+  applicationName: 'Crimfig Tetris',
   icons: {
     icon: [
       { url: '/favicon.ico' },
@@ -19,14 +19,14 @@ export const metadata: Metadata = {
     ],
   },
   openGraph: {
-    title: 'CrimFig Tetris — Community Arcade & Gaming',
-    description: 'Classic competitive arcade gaming and community multiplayer leaderboards on CrimFig.',
+    title: 'Crimfig Tetris — Community Arcade & Gaming',
+    description: 'Classic competitive arcade gaming and community multiplayer leaderboards on Crimfig.',
     url: 'https://tetris.crimfig.com',
-    siteName: 'CrimFig Ecosystem',
+    siteName: 'Crimfig Ecosystem',
     images: [
       {
         url: seoLogo,
-        alt: 'CrimFig Tetris — Community Arcade & Gaming',
+        alt: 'Crimfig Tetris — Community Arcade & Gaming',
       },
     ],
     locale: 'en_US',
@@ -34,10 +34,10 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'CrimFig Tetris — Community Arcade & Gaming',
-    description: 'Classic competitive arcade gaming and community multiplayer leaderboards on CrimFig.',
-    site: '@CrimFig',
-    creator: '@CrimFig',
+    title: 'Crimfig Tetris — Community Arcade & Gaming',
+    description: 'Classic competitive arcade gaming and community multiplayer leaderboards on Crimfig.',
+    site: '@Crimfig',
+    creator: '@Crimfig',
     images: [seoLogo],
   },
 };

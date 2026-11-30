@@ -196,7 +196,7 @@ function SlotInstallation({slotId}: {slotId: string}) {
       </TabsContent>
       <TabsContent value="react">
         {embed.nextJsSnippet ? <>
-          <p>Use this example with your application's existing CrimFigAdSlot component. Pass your visitor's measurement consent choice before mounting.</p>
+          <p>Use this example with your application's existing CrimfigAdSlot component. Pass your visitor's measurement consent choice before mounting.</p>
           <InstallationSnippet label="React / Next.js snippet" code={embed.nextJsSnippet} />
         </> : <p>React / Next.js snippet unavailable.</p>}
       </TabsContent>
@@ -239,7 +239,7 @@ function SlotForm({slot,busy,onSave}:{slot?:Slot;busy:boolean;onSave:(value:Reco
       <option value="">Inherit website default</option><option value="off">Off</option><option value="low">Low</option>
       <option value="medium">Medium</option><option value="high">High</option><option value="full">Full</option>
     </select></label>}
-    {!slot&&<fieldset><legend>Inventory mode</legend><div className={styles.actions}>{[['network','CrimFig Ad Network'],['direct','AdStation Direct']].map(([value,label])=><Button key={value} type="button" variant={type===value?'default':'outline'} aria-pressed={type===value} onClick={()=>setType(value)}>{label}</Button>)}</div>{type==='direct'&&<p>Direct slots retain network-integration and manual-review requirements.</p>}</fieldset>}
+    {!slot&&<fieldset><legend>Inventory mode</legend><div className={styles.actions}>{[['network','Crimfig Ad Network'],['direct','AdStation Direct']].map(([value,label])=><Button key={value} type="button" variant={type===value?'default':'outline'} aria-pressed={type===value} onClick={()=>setType(value)}>{label}</Button>)}</div>{type==='direct'&&<p>Direct slots retain network-integration and manual-review requirements.</p>}</fieldset>}
     <fieldset><legend>Ad Sizes</legend><div className={styles.actions}>{[['dynamic','Dynamic Ad Slot'],['selected','Selected Sizes']].map(([value,label])=><Button key={value} type="button" variant={policy===value?'default':'outline'} aria-pressed={policy===value} onClick={()=>setPolicy(value)}>{label}</Button>)}</div><p>Dynamic accepts approved sizes that fit the available space. Selected Sizes lets you pick one or more sizes.</p></fieldset>
     {policy!=='dynamic'&&<fieldset><legend>Approved sizes</legend><div className={styles.sizes}>{presets.map(item=><label key={item.preset}><input type="checkbox" name="approved-size" checked={selected.includes(item.preset)} onChange={event=>setSelected(current=>event.target.checked?[...current,item.preset]:current.filter(id=>id!==item.preset))}/>{item.width} × {item.height}</label>)}</div></fieldset>}
     <p>Images available. Text ads and video ads are coming soon.</p>

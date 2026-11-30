@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * CrimFigAdSlot — Promoter ad placement renderer for the CrimFig Publisher Network.
+ * CrimfigAdSlot — Promoter ad placement renderer for the Crimfig Publisher Network.
  *
  * Supports both canonical persisted AdStation slot tags (`cf-slot-*`) and
  * placement format presets, using environment-safe API base URLs.
@@ -92,16 +92,16 @@ export const CRIMFIG_PLACEMENTS: Record<
   },
   reels_preroll: {
     slotId: 'cf_slot_0010',
-    label: 'CrimFig Reels — Pre-roll (9:16 Video)',
+    label: 'Crimfig Reels — Pre-roll (9:16 Video)',
     recommended:
-      'Recommended: Auto-injected by CrimFig Reels platform — no action needed.',
+      'Recommended: Auto-injected by Crimfig Reels platform — no action needed.',
   },
 };
 
-export type CrimFigPlacement = keyof typeof CRIMFIG_PLACEMENTS;
+export type CrimfigPlacement = keyof typeof CRIMFIG_PLACEMENTS;
 
-interface CrimFigAdSlotProps {
-  placement?: CrimFigPlacement;
+interface CrimfigAdSlotProps {
+  placement?: CrimfigPlacement;
   slotTagId?: string; // Canonical AdStation slot tag ID (`cf-slot-...`)
   publisherKey: string;
   apiBaseUrl?: string;
@@ -114,7 +114,7 @@ interface CrimFigAdSlotProps {
   style?: React.CSSProperties;
 }
 
-export function CrimFigAdSlot({
+export function CrimfigAdSlot({
   placement = 'banner_top',
   slotTagId,
   publisherKey,
@@ -125,7 +125,7 @@ export function CrimFigAdSlot({
   fallbackHtml,
   className,
   style,
-}: CrimFigAdSlotProps) {
+}: CrimfigAdSlotProps) {
   const uid = useId().replace(/:/g, '');
   const slotConfig = CRIMFIG_PLACEMENTS[placement];
   const resolvedApiBase = (defaultAdsApiUrl(apiBaseUrl)).replace(
@@ -184,7 +184,7 @@ export function CrimFigAdSlot({
 }
 
 // ── Verification Snippet Generators ───────────────────────────────────────
-export function generateCrimFigDnsTxtRecord(
+export function generateCrimfigDnsTxtRecord(
   verificationToken: string,
   domain: string,
 ): { host: string; recordType: string; value: string } {
@@ -195,15 +195,15 @@ export function generateCrimFigDnsTxtRecord(
   };
 }
 
-export function generateCrimFigVerifyMetaTag(
+export function generateCrimfigVerifyMetaTag(
   verificationToken: string,
 ): string {
-  return `<!-- CrimFig Site Ownership Verification — add inside <head> -->
+  return `<!-- Crimfig Site Ownership Verification — add inside <head> -->
 <meta name="crimfig-site-verification" content="${verificationToken}" />`;
 }
 
 // ── Embed Code Generator ─────────────────────────────────────────────────────
-export function generateCrimFigEmbedCode({
+export function generateCrimfigEmbedCode({
   placement,
   slotTagId,
   publisherKey,
@@ -212,7 +212,7 @@ export function generateCrimFigEmbedCode({
   mode = 'publisher_network',
   allowHomeNetworkFill = false,
 }: {
-  placement: CrimFigPlacement;
+  placement: CrimfigPlacement;
   slotTagId?: string;
   publisherKey: string;
   domain: string;
@@ -231,8 +231,8 @@ export function generateCrimFigEmbedCode({
 
   const commentTitle =
     mode === 'owned_site_direct'
-      ? 'CrimFig Ad Spaces — Owned-Site Direct Deal Slot (Free Barter Tier)'
-      : `CrimFig Publisher Network — ${slotConfig?.label || effectiveSlotId}`;
+      ? 'Crimfig Ad Spaces — Owned-Site Direct Deal Slot (Free Barter Tier)'
+      : `Crimfig Publisher Network — ${slotConfig?.label || effectiveSlotId}`;
 
   return `<!-- ${commentTitle} -->
 <!-- Place this code inside your <body> where you want the ad to appear. -->

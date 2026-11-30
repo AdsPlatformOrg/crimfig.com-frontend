@@ -19,7 +19,7 @@ import { Input } from '../ui/input';
 import { AccountMenu } from '../../../../../shared/ui/account-menu';
 import { dashboardSession } from '../../lib/session';
 import { ecosystemOrigin } from '../../../../../shared/ui/origins';
-import { CrimFigLogo } from '../CrimFigLogo';
+import { CrimfigLogo } from '../CrimfigLogo';
 import './template-layout.css';
 
 export interface HeaderNavItem {
@@ -133,8 +133,8 @@ export const ModernTemplateHeader: React.FC<HeaderProps> = ({
     <header className="cf-template-header">
       <div className="cf-template-header-container">
         <div className="cf-template-logo-area">
-          <Link href="/" aria-label="CrimFig Home" className="cf-template-brand-link">
-            <CrimFigLogo size={36} variant="brand" />
+          <Link href="/" aria-label="Crimfig Home" className="cf-template-brand-link">
+            <CrimfigLogo size={36} variant="brand" />
           </Link>
 
         </div>

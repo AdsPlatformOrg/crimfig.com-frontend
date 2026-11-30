@@ -5,9 +5,9 @@ const seoLogo = '/img/logo-seo.webp';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://chat.crimfig.com'),
-  title: 'CrimFig Chat — Realtime Messaging',
-  description: 'Fast, secure realtime messaging, group channels, and media sharing across the CrimFig ecosystem.',
-  applicationName: 'CrimFig Chat',
+  title: 'Crimfig Chat — Realtime Messaging',
+  description: 'Fast, secure realtime messaging, group channels, and media sharing across the Crimfig ecosystem.',
+  applicationName: 'Crimfig Chat',
   icons: {
     icon: [
       { url: '/favicon.ico' },
@@ -19,14 +19,14 @@ export const metadata: Metadata = {
     ],
   },
   openGraph: {
-    title: 'CrimFig Chat — Realtime Messaging',
-    description: 'Fast, secure realtime messaging, group channels, and media sharing across the CrimFig ecosystem.',
+    title: 'Crimfig Chat — Realtime Messaging',
+    description: 'Fast, secure realtime messaging, group channels, and media sharing across the Crimfig ecosystem.',
     url: 'https://chat.crimfig.com',
-    siteName: 'CrimFig Ecosystem',
+    siteName: 'Crimfig Ecosystem',
     images: [
       {
         url: seoLogo,
-        alt: 'CrimFig Chat — Realtime Messaging',
+        alt: 'Crimfig Chat — Realtime Messaging',
       },
     ],
     locale: 'en_US',
@@ -34,10 +34,10 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'CrimFig Chat — Realtime Messaging',
-    description: 'Fast, secure realtime messaging, group channels, and media sharing across the CrimFig ecosystem.',
-    site: '@CrimFig',
-    creator: '@CrimFig',
+    title: 'Crimfig Chat — Realtime Messaging',
+    description: 'Fast, secure realtime messaging, group channels, and media sharing across the Crimfig ecosystem.',
+    site: '@Crimfig',
+    creator: '@Crimfig',
     images: [seoLogo],
   },
 };

@@ -118,7 +118,7 @@ function AdStationPerformance({ websiteId, slots, deals }: { websiteId: string; 
           }
           const sum = totals(items);
           return <section key={source} className={styles.panel}>
-            <h3>{source === 'direct' ? 'Direct Deals · 0% CrimFig fee' : 'CrimFig Network Ads'}</h3>
+            <h3>{source === 'direct' ? 'Direct Deals · 0% Crimfig fee' : 'Crimfig Network Ads'}</h3>
             <dl><dt>Viewable impressions</dt><dd>{sum.views.toLocaleString()}</dd><dt>Valid clicks</dt><dd>{sum.clicks.toLocaleString()}</dd><dt>CTR</dt><dd>{rate(sum.views, sum.clicks)}</dd></dl>
             {source === 'network' && <details>
               <summary>Pending and cleared Network earnings</summary>

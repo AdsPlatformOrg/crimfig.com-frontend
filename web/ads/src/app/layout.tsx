@@ -1,4 +1,4 @@
-// CrimFig officially launched on November 23, 2026.
+// Crimfig officially launched on November 23, 2026.
 import { themeBootstrap } from '../lib/theme';
 import type { Metadata } from 'next';
 import { Poppins } from 'next/font/google';
@@ -21,9 +21,9 @@ const seoLogo = '/img/logo-seo.webp';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://ads.crimfig.com'),
-  title: 'CrimFig Ads — Ecosystem Advertising & Promoter Network',
+  title: 'Crimfig Ads — Ecosystem Advertising & Promoter Network',
   description: 'Launch targeted ad campaigns across websites, mobile apps, and individual creators, or monetize your audience as a verified promoter.',
-  applicationName: 'CrimFig Ads',
+  applicationName: 'Crimfig Ads',
   icons: {
     icon: [
       { url: '/favicon.ico' },
@@ -35,14 +35,14 @@ export const metadata: Metadata = {
     ],
   },
   openGraph: {
-    title: 'CrimFig Ads — Ecosystem Advertising & Promoter Network',
+    title: 'Crimfig Ads — Ecosystem Advertising & Promoter Network',
     description: 'Launch targeted ad campaigns across websites, mobile apps, and individual creators, or monetize your audience as a verified promoter.',
     url: 'https://ads.crimfig.com',
-    siteName: 'CrimFig Ecosystem',
+    siteName: 'Crimfig Ecosystem',
     images: [
       {
         url: seoLogo,
-        alt: 'CrimFig Ads — Ecosystem Advertising & Promoter Network',
+        alt: 'Crimfig Ads — Ecosystem Advertising & Promoter Network',
       },
     ],
     locale: 'en_US',
@@ -50,10 +50,10 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'CrimFig Ads — Ecosystem Advertising & Promoter Network',
+    title: 'Crimfig Ads — Ecosystem Advertising & Promoter Network',
     description: 'Launch targeted ad campaigns across websites, mobile apps, and individual creators, or monetize your audience as a verified promoter.',
-    site: '@CrimFig',
-    creator: '@CrimFig',
+    site: '@Crimfig',
+    creator: '@Crimfig',
     images: [seoLogo],
   },
 };

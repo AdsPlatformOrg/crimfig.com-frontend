@@ -38,7 +38,7 @@ test('Ads mobile navigation closes, releases its modal lock, and can reopen afte
     if (name === 'next/link') return React.forwardRef(({ children, ...props }, ref) => React.createElement('a', { ...props, ref }, children));
     if (name === '../ThemeSwitcher') return { ThemeSwitcher: () => null };
     if (name.endsWith('/account-menu')) return { AccountMenu: () => null };
-    if (name === '../CrimFigLogo') return { CrimFigLogo: () => null };
+    if (name === '../CrimfigLogo') return { CrimfigLogo: () => null };
     if (name === '../../lib/api-data' || name === '../../lib/session') return {};
     if (name === '@/lib/utils') return load.call(this, path.resolve(__dirname, '../src/lib/utils.ts'), parent, isMain);
     return load.call(this, name, parent, isMain);

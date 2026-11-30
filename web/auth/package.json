@@ -2,7 +2,7 @@
   "name": "@crimfig/web-auth",
   "version": "0.0.1",
   "private": true,
-  "description": "CrimFig Central Auth & SSO Web Interface (auth.crimfig.com)",
+  "description": "Crimfig Central Auth & SSO Web Interface (auth.crimfig.com)",
   "scripts": {
     "dev": "next dev -p 3000",
     "build": "next build",

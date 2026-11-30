@@ -50,7 +50,7 @@ export function LandingSecurityDemo() {
             Digital Sanctuary &amp; Sovereign Control
           </h2>
           <p style={{ fontSize: '16px', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-            Your account is your private space. Explore how CrimFig guards your sovereign credentials, honors your consent, and keeps you in full control without third-party tracking.
+            Your account is your private space. Explore how Crimfig guards your sovereign credentials, honors your consent, and keeps you in full control without third-party tracking.
           </p>
 
           {/* Tab Selector */}
@@ -96,7 +96,7 @@ export function LandingSecurityDemo() {
                       Unified Single Sign-On
                     </h4>
                     <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: 0 }}>
-                      One account unlocks every service across the CrimFig ecosystem
+                      One account unlocks every service across the Crimfig ecosystem
                     </p>
                   </div>
                 </div>

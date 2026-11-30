@@ -119,7 +119,7 @@ export function workspaceNavigation(
       ],
     },
     {
-      title: "CrimFig Ad Network",
+      title: "Crimfig Ad Network",
       items: [
         {
           id: "ad_network_dashboard",

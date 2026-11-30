@@ -2,7 +2,7 @@
   "name": "@crimfig/web-reels",
   "version": "0.0.1",
   "private": true,
-  "description": "CrimFig Reels & Creator Portal (reels.crimfig.com)",
+  "description": "Crimfig Reels & Creator Portal (reels.crimfig.com)",
   "scripts": {
     "dev": "next dev -p 3007",
     "build": "next build",

@@ -65,13 +65,13 @@ test('Advertiser Studio uses Ads Console nomenclature with Dashboard and My Ad C
   assert.equal(workspaceNavigation('promoter').flatMap((group) => group.items).some((item) => item.id === 'advertiser_rewards'), false);
 });
 
-test('Promoter Hub hierarchy contains Overview, CrimFig Ad Network, and AdStation Control Center', () => {
+test('Promoter Hub hierarchy contains Overview, Crimfig Ad Network, and AdStation Control Center', () => {
   const { workspaceNavigation, resolveWorkspaceContext } = loadWorkspaceNavigation();
   const promoterGroups = workspaceNavigation('promoter');
   const titles = promoterGroups.map((g) => g.title);
 
   assert.ok(titles.includes('Promoter Hub'));
-  assert.ok(titles.includes('CrimFig Ad Network'));
+  assert.ok(titles.includes('Crimfig Ad Network'));
   assert.ok(titles.includes('AdStation'));
 
   const promoterHub = promoterGroups.find((g) => g.title === 'Promoter Hub');
@@ -80,7 +80,7 @@ test('Promoter Hub hierarchy contains Overview, CrimFig Ad Network, and AdStatio
     ['Overview'],
   );
 
-  const adNetwork = promoterGroups.find((g) => g.title === 'CrimFig Ad Network');
+  const adNetwork = promoterGroups.find((g) => g.title === 'Crimfig Ad Network');
   assert.deepEqual(
     Array.from(adNetwork.items, (i) => i.label),
     ['Dashboard', 'Websites & Ad Slots', 'Mobile Apps', 'Affiliate Links', 'Setup Guide', 'Reports'],

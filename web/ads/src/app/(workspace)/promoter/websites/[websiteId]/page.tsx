@@ -28,8 +28,8 @@ import { sessionFetch } from '@/lib/session';
 import { apiData } from '@/lib/api-data';
 import { houseRewardEligibility } from '@/lib/cfig-format';
 import {
-  generateCrimFigVerifyMetaTag,
-} from '@/components/CrimFigAdSlot';
+  generateCrimfigVerifyMetaTag,
+} from '@/components/CrimfigAdSlot';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -471,13 +471,13 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
               }}
             >
               <code style={{ fontFamily: 'monospace', color: 'var(--text-primary)', wordBreak: 'break-all', fontSize: '11px' }}>
-                {generateCrimFigVerifyMetaTag(website.verificationToken)}
+                {generateCrimfigVerifyMetaTag(website.verificationToken)}
               </code>
               <Button
                 type="button"
                 size="sm"
                 variant="outline"
-                onClick={() => handleCopy(generateCrimFigVerifyMetaTag(website.verificationToken), 'copy-meta')}
+                onClick={() => handleCopy(generateCrimfigVerifyMetaTag(website.verificationToken), 'copy-meta')}
                 style={{ height: '30px', padding: '0 8px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
                 title="Copy HTML Meta Tag"
               >

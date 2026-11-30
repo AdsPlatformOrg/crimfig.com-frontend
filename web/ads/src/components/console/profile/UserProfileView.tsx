@@ -108,7 +108,7 @@ export function UserProfileView() {
             <div style={{ minWidth: 0 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                 <span style={{ fontSize: '17px', fontWeight: 700, color: 'var(--text-primary)' }}>
-                  {profile?.displayName || 'CrimFig Account'}
+                  {profile?.displayName || 'Crimfig Account'}
                 </span>
                 {userId && <Badge variant="outline" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                   <CheckCircle2 size={12} /> Verified Session

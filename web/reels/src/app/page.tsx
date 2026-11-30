@@ -72,7 +72,7 @@ export default function ReelsSplashScreen() {
           WebkitBackgroundClip: 'text',
           WebkitTextFillColor: 'transparent',
         }}>
-          CrimFig Reels
+          Crimfig Reels
         </h1>
 
         <p style={{

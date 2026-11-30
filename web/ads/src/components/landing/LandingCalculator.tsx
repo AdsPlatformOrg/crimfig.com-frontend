@@ -15,7 +15,7 @@ export function LandingCalculator({ onStartEarning }: LandingCalculatorProps) {
 
   // Financial baseline formulas (LOVE.md transparent 55/30/15 model):
   // 55% Promoters Pool: Shared among promoters based on verified ad slot performance
-  // 30% CrimFig Base: Core platform margin, zero commissions or deductions
+  // 30% Crimfig Base: Core platform margin, zero commissions or deductions
   // 15% Dynamic Pool: Absorbed fee buffer, Rewards Fund seed (10% default), and Marketer/Referral distribution
   const promoterShare = 0.55;
   const cpmRateUsd = channel === 'app' ? 2.5 : channel === 'creator' ? 3.0 : 1.8;

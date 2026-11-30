@@ -7,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function AdsPrivacyPage() {
-  return <LegalDocumentPage kind="privacy" appName="CrimFig Ads" />;
+  return <LegalDocumentPage kind="privacy" appName="Crimfig Ads" />;
 }

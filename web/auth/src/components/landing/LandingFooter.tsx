@@ -7,7 +7,7 @@ import { ecosystemOrigin } from '../../../../../shared/ui/origins';
 import React from 'react';
 import Link from 'next/link';
 import { ShieldCheck, ArrowUpRight } from 'lucide-react';
-import { CrimFigLogo } from '../CrimFigLogo';
+import { CrimfigLogo } from '../CrimfigLogo';
 import { ThemeSwitcher } from '../ThemeSwitcher';
 
 export function LandingFooter() {
@@ -33,7 +33,7 @@ export function LandingFooter() {
         >
           {/* Brand info */}
           <div style={{ maxWidth: '320px' }}>
-            <CrimFigLogo
+            <CrimfigLogo
               variant="brand"
               size={32}
               app="Auth"
@@ -41,7 +41,7 @@ export function LandingFooter() {
             />
             <p style={{ fontSize: '13px', lineHeight: 1.6, color: 'var(--text-muted)' }}>
               Unified single sign-on, team workspaces, and two-step verification for the entire
-              CrimFig digital ecosystem.
+              Crimfig digital ecosystem.
             </p>
           </div>
 
@@ -63,30 +63,30 @@ export function LandingFooter() {
           {/* Ecosystem Links */}
           <div>
             <h4 style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)', textTransform: 'uppercase', marginBottom: '16px', letterSpacing: '0.5px' }}>
-              CrimFig Ecosystem
+              Crimfig Ecosystem
             </h4>
             <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px' }}>
               <li>
                 <a href={ecosystemOrigin('ads', process.env.NEXT_PUBLIC_ADS_WEB_URL, process.env.NEXT_PUBLIC_AUTH_WEB_URL)} style={{ color: 'var(--text-secondary)', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                  <span>CrimFig Ads</span>
+                  <span>Crimfig Ads</span>
                   <ArrowUpRight style={{ width: 12, height: 12 }} />
                 </a>
               </li>
               <li>
                 <a href={ecosystemOrigin('billing', process.env.NEXT_PUBLIC_BILLING_WEB_URL, process.env.NEXT_PUBLIC_AUTH_WEB_URL)} style={{ color: 'var(--text-secondary)', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                  <span>CrimFig Billing & Rewards</span>
+                  <span>Crimfig Billing & Rewards</span>
                   <ArrowUpRight style={{ width: 12, height: 12 }} />
                 </a>
               </li>
               <li>
                 <a href="https://reels.crimfig.com" style={{ color: 'var(--text-secondary)', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                  <span>CrimFig Reels</span>
+                  <span>Crimfig Reels</span>
                   <ArrowUpRight style={{ width: 12, height: 12 }} />
                 </a>
               </li>
               <li>
                 <a href="https://stream.crimfig.com" style={{ color: 'var(--text-secondary)', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                  <span>CrimFig Stream</span>
+                  <span>Crimfig Stream</span>
                   <ArrowUpRight style={{ width: 12, height: 12 }} />
                 </a>
               </li>

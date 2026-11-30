@@ -53,7 +53,7 @@ import { ecosystemOrigin } from '../../../../../shared/ui/origins';
 import { ThemeSwitcher } from '../ThemeSwitcher';
 import { EmptyState } from '../EmptyState';
 import { TableSkeleton, CardSkeleton } from '../LoadingStates';
-import { CrimFigLogo } from '../CrimFigLogo';
+import { CrimfigLogo } from '../CrimfigLogo';
 import { DashboardSidebar, NavGroup } from '../DashboardSidebar';
 import { dashboardSession } from '../../lib/session';
 import { Alert, AlertDescription } from '../ui/alert';
@@ -571,7 +571,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
         <div className="cf-console-row">
           <div className="cf-console-brand">
             <Button id="billing-mobile-menu-toggle" type="button" variant="outline" size="icon" className="cf-console-mobile-menu" aria-label="Open navigation menu" aria-expanded={isMobileNavOpen} aria-controls="billing-dashboard-sidebar" onClick={()=>setIsMobileNavOpen(true)}><Menu size={20} aria-hidden="true" /></Button>
-            <CrimFigLogo variant="brand" app="Billing" href="/" />
+            <CrimfigLogo variant="brand" app="Billing" href="/" />
           </div>
           <nav className="cf-workspace-nav" aria-label="Billing workspaces">
             <a href="/dashboard" aria-current={billingWorkspace==='wallet'?'page':undefined}>Wallet</a>
@@ -918,7 +918,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
           <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
             <div>
               <h2 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--text-primary)' }}>Active Subscriptions</h2>
-              <p style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>Manage paid periods and renewal preferences across CrimFig applications.</p>
+              <p style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>Manage paid periods and renewal preferences across Crimfig applications.</p>
             </div>
 
             <SubscriptionPreferences subscriptions={subscriptions} cards={cards} />
@@ -1142,9 +1142,9 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>CrimFig Billing &amp; Escrow</span>
+              <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>Crimfig Billing &amp; Escrow</span>
               <span>•</span>
-              <span>© {new Date().getFullYear()} CrimFig Ecosystem</span>
+              <span>© {new Date().getFullYear()} Crimfig Ecosystem</span>
             </div>
 
             <ThemeSwitcher showLabel labelPrefix="Theme:" />
@@ -1156,19 +1156,19 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
       {/* MODAL: FUND WALLET */}
       {isFundOpen && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 1300, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px', backgroundColor: 'rgba(15, 23, 42, 0.6)', backdropFilter: 'blur(4px)' }}>
-          <div ref={fundDialog} role="dialog" aria-modal="true" aria-label="Deposit to CrimFig Wallet" tabIndex={-1} className="theme-card" style={{ width: '100%', maxWidth: '480px', padding: '24px', backgroundColor: 'var(--bg-page)', position: 'relative', boxSizing: 'border-box', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto' }}>
+          <div ref={fundDialog} role="dialog" aria-modal="true" aria-label="Deposit to Crimfig Wallet" tabIndex={-1} className="theme-card" style={{ width: '100%', maxWidth: '480px', padding: '24px', backgroundColor: 'var(--bg-page)', position: 'relative', boxSizing: 'border-box', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto' }}>
             <Button
               type="button"
               variant="ghost"
               size="icon"
-              aria-label="Close Deposit to CrimFig Wallet"
+              aria-label="Close Deposit to Crimfig Wallet"
               onClick={closeDeposit}
               style={{ position: 'absolute', top: '16px', right: '16px' }}
             >
               <X style={{ width: 20, height: 20 }} />
             </Button>
 
-            <h3 style={{ fontSize: '20px', fontWeight: 700, color: 'var(--text-primary)' }}>Deposit to CrimFig Wallet</h3>
+            <h3 style={{ fontSize: '20px', fontWeight: 700, color: 'var(--text-primary)' }}>Deposit to Crimfig Wallet</h3>
             <p style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '20px' }}>
               Choose an amount and continue to secure Paystack checkout. Your wallet updates after payment is verified.
             </p>

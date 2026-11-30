@@ -1,4 +1,4 @@
-// CrimFig officially launched on November 23, 2026.
+// Crimfig officially launched on November 23, 2026.
 import type { Metadata } from 'next';
 import { Poppins } from 'next/font/google';
 import './globals.css';
@@ -19,9 +19,9 @@ const seoLogo = '/img/logo-seo.webp';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://auth.crimfig.com'),
-  title: 'CrimFig — Central Identity & SSO',
-  description: 'Central Single Sign-On and account management for all CrimFig Ecosystem Applications.',
-  applicationName: 'CrimFig Auth',
+  title: 'Crimfig — Central Identity & SSO',
+  description: 'Central Single Sign-On and account management for all Crimfig Ecosystem Applications.',
+  applicationName: 'Crimfig Auth',
   icons: {
     icon: [
       { url: '/favicon.ico' },
@@ -33,14 +33,14 @@ export const metadata: Metadata = {
     ],
   },
   openGraph: {
-    title: 'CrimFig — Central Identity & SSO',
-    description: 'Central Single Sign-On and account management for all CrimFig Ecosystem Applications.',
+    title: 'Crimfig — Central Identity & SSO',
+    description: 'Central Single Sign-On and account management for all Crimfig Ecosystem Applications.',
     url: 'https://auth.crimfig.com',
-    siteName: 'CrimFig Ecosystem',
+    siteName: 'Crimfig Ecosystem',
     images: [
       {
         url: seoLogo,
-        alt: 'CrimFig Auth — Central Identity & SSO',
+        alt: 'Crimfig Auth — Central Identity & SSO',
       },
     ],
     locale: 'en_US',
@@ -48,10 +48,10 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'CrimFig — Central Identity & SSO',
-    description: 'Central Single Sign-On and account management for all CrimFig Ecosystem Applications.',
-    site: '@CrimFig',
-    creator: '@CrimFig',
+    title: 'Crimfig — Central Identity & SSO',
+    description: 'Central Single Sign-On and account management for all Crimfig Ecosystem Applications.',
+    site: '@Crimfig',
+    creator: '@Crimfig',
     images: [seoLogo],
   },
 };

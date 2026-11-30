@@ -7,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function BillingRefundPolicyPage() {
-  return <LegalDocumentPage kind="refund-policy" appName="CrimFig Billing" />;
+  return <LegalDocumentPage kind="refund-policy" appName="Crimfig Billing" />;
 }

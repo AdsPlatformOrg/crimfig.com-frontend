@@ -12,7 +12,7 @@ export default function PromoterTrafficPolicyPage() {
           <Badge variant="outline">Active Policy</Badge>
         </div>
         <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: '6px 0 0 0' }}>
-          How CrimFig distinguishes genuine audience interest from coordinated invalid click activity.
+          How Crimfig distinguishes genuine audience interest from coordinated invalid click activity.
         </p>
       </div>
 

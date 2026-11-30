@@ -1,4 +1,4 @@
-# frontend/mobile/main-app — CrimFig Super App (Mobile)
+# frontend/mobile/main-app — Crimfig Super App (Mobile)
 
 **Platform:** iOS + Android
 **Framework:** React Native + Expo

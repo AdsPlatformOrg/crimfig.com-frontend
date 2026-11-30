@@ -1,4 +1,4 @@
-# CrimFig Brand Assets (Ads Portal)
+# Crimfig Brand Assets (Ads Portal)
 
 Drop logo files, icons, and brand graphics here:
 - `logo.svg` / `logo.png` -> accessible at `/img/logo.svg` or `/img/logo.png`

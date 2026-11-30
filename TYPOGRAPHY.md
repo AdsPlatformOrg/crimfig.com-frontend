@@ -1,14 +1,14 @@
-# CrimFig Typography System
+# Crimfig Typography System
 
 > **Status:** Approved for PLAN-0078 Admin Console implementation by JED on 2026-11-02; wider frontend adoption remains proposed/scoped separately.
-> **Scope:** CrimFig web applications, especially `crimfig-frontend/web/ads` Admin Console, moderation and House Ads. Apply to additional frontend surfaces only after checking their existing design systems.
+> **Scope:** Crimfig web applications, especially `crimfig-frontend/web/ads` Admin Console, moderation and House Ads. Apply to additional frontend surfaces only after checking their existing design systems.
 > **Primary typeface:** Poppins. Preserve the existing font loading strategy and local `--font-primary` mapping. Do not add a second font package or remote font download without explicit approval.
 > **Companion documents:** [Frontend AGENTS.md](./AGENTS.md), [central AGENTS.md](../.agents/AGENTS.md), existing brand/design tokens, accessibility rules, and [PLAN-0078](../.agents/plans/PLAN-0078-admin-console-humanized-modals-and-review-dialog-polish.md).
 > **Import note (2026-11-02):** Added at JED's request as a proposed reference. Existing approved brand/accessibility rules remain mandatory; proposed numerical targets and exceptions are reconciled during plan approval. The import itself did not approve implementation; JED subsequently approved PLAN-0078 execution. Deployment remains separate.
 
 ## 1. Design intent
 
-CrimFig should feel like a modern, precise, quiet, professional advertising platform: **clear, compact, confident, and premium—not cramped, childish, oversized or visually noisy**. Typography must make complex financial, advertising and moderation information easy to scan and verify.
+Crimfig should feel like a modern, precise, quiet, professional advertising platform: **clear, compact, confident, and premium—not cramped, childish, oversized or visually noisy**. Typography must make complex financial, advertising and moderation information easy to scan and verify.
 
 A beautiful interface is not one with the smallest text or most decorative elements. Use information hierarchy, consistent proportions, restrained emphasis and generous readability where it matters.
 
@@ -98,7 +98,7 @@ Use a consistent layout rhythm. Do not use hardcoded fixed row heights that cut 
 
 ## 4. Shadcn typography and component conventions
 
-**Shadcn UI is a set of accessible, composable component patterns, not permission to paste a different theme into CrimFig.** Inspect the installed components first and reuse their existing variants. Do not overwrite shared component internals to solve one page's styling issue.
+**Shadcn UI is a set of accessible, composable component patterns, not permission to paste a different theme into Crimfig.** Inspect the installed components first and reuse their existing variants. Do not overwrite shared component internals to solve one page's styling issue.
 
 ### 4.1 Standard use
 
@@ -142,7 +142,7 @@ Use a consistent layout rhythm. Do not use hardcoded fixed row heights that cut 
 
 - Light mode should feel crisp, warm-neutral and high-contrast; do not equate premium design with pure black text, huge shadows or excessive cards.
 - Preserve dark mode compatibility and all established semantic tokens even if the initial requirement prioritizes light mode.
-- CrimFig crimson is for high-value actions, selected states and restrained brand accents, **not** every heading, border, icon and badge.
+- Crimfig crimson is for high-value actions, selected states and restrained brand accents, **not** every heading, border, icon and badge.
 - Use neutral surfaces, subtle borders and thoughtful whitespace to communicate grouping.
 - Avoid heavy gradients, saturated multi-color status badges, arbitrary glows, multiple competing shadows and dense icon decoration.
 - Money and status values must have excellent legibility; preserve precision and currency units.
@@ -174,7 +174,7 @@ Before altering frontend design:
 
 ### Anti-patterns (reject in review)
 
-- Default Shadcn demo styles pasted without adapting to CrimFig.
+- Default Shadcn demo styles pasted without adapting to Crimfig.
 - `text-[10px]` / `text-[11px]` on real metadata, badges, tables or form guidance.
 - Page headings that dwarf a compact admin table.
 - Raw JSON, unformatted arrays, or raw UUID walls as the primary interface.
@@ -209,7 +209,7 @@ The initial audit found no compiler; PLAN-0078 now pins the scoped Tailwind4.1.1
 
 ## 10. Governance
 
-- **Owner:** JED; adoption requires the same approval process as other CrimFig design standards.
+- **Owner:** JED; adoption requires the same approval process as other Crimfig design standards.
 - **Source of truth:** The repository's actual tokens and components remain authoritative until this document is approved and integrated.
 - **Change control:** Update this file and its `AGENTS.md` reference together when typography policy changes. Document exceptions in relevant plans rather than creating ad hoc styles.
 - **Scope discipline:** This document sets typography and design standards; it does **not** authorize changes to payment, moderation policy, permissions, release controls or production deployment.

@@ -27,7 +27,7 @@ export function LandingFeatures() {
       icon: <Cpu style={{ width: 22, height: 22, color: 'var(--color-crimson)' }} />,
       title: 'Unified Account Sync',
       description:
-        'Use the same CrimFig profile, avatar, and language settings across Auth, Ads, and Billing.',
+        'Use the same Crimfig profile, avatar, and language settings across Auth, Ads, and Billing.',
     },
     {
       icon: <RefreshCw style={{ width: 22, height: 22, color: 'var(--color-crimson)' }} />,
@@ -66,7 +66,7 @@ export function LandingFeatures() {
             Your account, under your control
           </h2>
           <p style={{ fontSize: '16px', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-            Manage sign-in, security and team access from your CrimFig account.
+            Manage sign-in, security and team access from your Crimfig account.
           </p>
         </div>
 

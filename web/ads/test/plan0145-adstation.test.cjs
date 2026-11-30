@@ -131,8 +131,8 @@ test('AdStation scopes data and feedback to the selected website and confirms sa
       { source: 'direct', slotId: 'slot-b', dealId: 'deal-b', day: '2026-11-29', views: 0, clicks: 2 },
       { source: 'network', slotId: 'slot-b', dealId: null, day: '2026-11-29', views: 10, clicks: 1 },
     ] });
-    assert.match(document.body.textContent, /Direct Deals · 0% CrimFig fee.*Unavailable/);
-    assert.match(document.body.textContent, /CrimFig Network Ads.*10%/);
+    assert.match(document.body.textContent, /Direct Deals · 0% Crimfig fee.*Unavailable/);
+    assert.match(document.body.textContent, /Crimfig Network Ads.*10%/);
     await render('site-c');
     assert.doesNotMatch(document.body.textContent, /Delivery preference saved|Current slot/);
   } finally {

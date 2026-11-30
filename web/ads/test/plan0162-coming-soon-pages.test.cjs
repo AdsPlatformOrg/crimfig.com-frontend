@@ -114,13 +114,13 @@ test('Auth pages and footer do not call active OAuth, MFA verify, or Org accept-
 
 test('Launch date marker exists in internal code comments and <!-- Tag --> without public UI exposure', () => {
   const readme = fs.readFileSync(path.join(frontendRoot, 'shared/ui/README.md'), 'utf8');
-  assert.match(readme, /<!--\s*CrimFig officially launched on November 23, 2026\s*-->/);
+  assert.match(readme, /<!--\s*Crimfig officially launched on November 23, 2026\s*-->/);
   for (const rel of [
     'web/auth/src/app/layout.tsx',
     'web/ads/src/app/layout.tsx',
     'web/billing/src/app/layout.tsx',
   ]) {
     const src = fs.readFileSync(path.join(frontendRoot, rel), 'utf8');
-    assert.match(src, /\/\/\s*CrimFig officially launched on November 23, 2026\./);
+    assert.match(src, /\/\/\s*Crimfig officially launched on November 23, 2026\./);
   }
 });

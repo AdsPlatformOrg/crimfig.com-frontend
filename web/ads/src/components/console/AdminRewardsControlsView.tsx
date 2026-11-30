@@ -337,7 +337,7 @@ export function AdminRewardsControlsView() {
       <div>
         <h1 style={{ fontSize: '1.5rem', margin: 0 }}>Program Switches &amp; Reserves</h1>
         <p style={{ color: 'var(--text-secondary)', marginTop: 4, fontSize: '0.875rem' }}>
-          Manage rewards program switches, inspect Promotional Ad Reserve alongside other CrimFig reserves, move funds cleanly across reserves, and review silent safety notices.
+          Manage rewards program switches, inspect Promotional Ad Reserve alongside other Crimfig reserves, move funds cleanly across reserves, and review silent safety notices.
         </p>
       </div>
 

@@ -105,7 +105,7 @@ export default function AuthProfilePage() {
           </span>
           <h1 style={{ fontSize: '28px', fontWeight: 800, color: 'var(--text-primary)', margin: '4px 0 8px' }}>Profile &amp; Avatar</h1>
           <p style={{ fontSize: '14px', color: 'var(--text-secondary)', margin: 0 }}>
-            Choose how you appear in CrimFig Auth, Ads, and Billing.
+            Choose how you appear in Crimfig Auth, Ads, and Billing.
           </p>
         </div>
 
@@ -261,7 +261,7 @@ export default function AuthProfilePage() {
               <dt style={{ fontWeight: 700, color: 'var(--text-secondary)' }}>{copy.modifications}</dt><dd style={{ margin: 0 }}>{catalog.attribution.modifications}</dd>
             </dl>
             <p style={{ margin: '0 0 16px', fontSize: '12px', color: 'var(--text-muted)', lineHeight: 1.6 }}>
-              CC0 does not imply endorsement by the artist. CrimFig does not include franchise characters, logos, or other third-party marks in this collection.
+              CC0 does not imply endorsement by the artist. Crimfig does not include franchise characters, logos, or other third-party marks in this collection.
             </p>
             <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
               <a href={catalog.attribution.sourceUrl} target="_blank" rel="noopener noreferrer" style={{ fontSize: '13px', fontWeight: 700, color: 'var(--color-crimson)' }}>OpenGameArt source</a>

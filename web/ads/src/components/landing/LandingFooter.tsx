@@ -8,7 +8,7 @@ import React from 'react';
 import Link from 'next/link';
 import { ThemeSwitcher } from '../ThemeSwitcher';
 import { ExternalLink, Heart } from 'lucide-react';
-import { CrimFigLogo } from '../CrimFigLogo';
+import { CrimfigLogo } from '../CrimfigLogo';
 import { Button } from '../ui/button';
 import { useLanguage } from '../../../../../shared/ui/localization/LocalizationProvider';
 import { adsPreviewHref, usePreviewCopy } from './usePreviewCopy';
@@ -39,7 +39,7 @@ export function LandingFooter({ onLaunchConsole }: LandingFooterProps) {
         >
           {/* Brand Col */}
           <div>
-            <CrimFigLogo
+            <CrimfigLogo
               variant="brand"
               size={32}
               app="Ads"
@@ -145,31 +145,31 @@ export function LandingFooter({ onLaunchConsole }: LandingFooterProps) {
           {/* Ecosystem Col */}
           <div>
             <h4 style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)', textTransform: 'uppercase', letterSpacing: '0.6px', margin: '0 0 16px' }}>
-              {copy("CrimFig Ecosystem")}
+              {copy("Crimfig Ecosystem")}
             </h4>
             <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px' }}>
-              <li><Link href={adsPreviewHref('/about', locale)} style={{ color: 'var(--text-secondary)' }}>{copy("About CrimFig")}</Link></li>
+              <li><Link href={adsPreviewHref('/about', locale)} style={{ color: 'var(--text-secondary)' }}>{copy("About Crimfig")}</Link></li>
               <li><Link href={adsPreviewHref('/how-to-use', locale)} style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>How to Use</Link></li>
               <li><Link href="/support" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Help &amp; Support</Link></li>
               <li><a href="mailto:support@crimfig.com" style={{ color: 'var(--color-crimson)', textDecoration: 'none', fontWeight: 600 }}>support@crimfig.com</a></li>
               <li>
                 <a href="https://crimfig.com" target="_blank" rel="noreferrer" style={{ color: 'var(--text-secondary)', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  CrimFig Hub <ExternalLink style={{ width: 12, height: 12 }} />
+                  Crimfig Hub <ExternalLink style={{ width: 12, height: 12 }} />
                 </a>
               </li>
               <li>
                 <a href="https://shop.crimfig.com" target="_blank" rel="noreferrer" style={{ color: 'var(--text-secondary)', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  CrimFig Store <ExternalLink style={{ width: 12, height: 12 }} />
+                  Crimfig Store <ExternalLink style={{ width: 12, height: 12 }} />
                 </a>
               </li>
               <li>
                 <a href="https://reels.crimfig.com" target="_blank" rel="noreferrer" style={{ color: 'var(--text-secondary)', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  CrimFig Reels <ExternalLink style={{ width: 12, height: 12 }} />
+                  Crimfig Reels <ExternalLink style={{ width: 12, height: 12 }} />
                 </a>
               </li>
               <li>
                 <a href={ecosystemOrigin('auth', process.env.NEXT_PUBLIC_AUTH_WEB_URL, process.env.NEXT_PUBLIC_AUTH_WEB_URL)} target="_blank" rel="noreferrer" style={{ color: 'var(--text-secondary)', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  {copy("CrimFig Single Sign-On")} <ExternalLink style={{ width: 12, height: 12 }} />
+                  {copy("Crimfig Single Sign-On")} <ExternalLink style={{ width: 12, height: 12 }} />
                 </a>
               </li>
             </ul>

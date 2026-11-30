@@ -178,7 +178,7 @@ export function AdminGuard({ children }: { children: ReactNode }) {
               margin: 0,
             }}
           >
-            This section is restricted strictly to verified CrimFig compliance, review, and system administration personnel. Your authenticated account does not currently hold an assigned staff grant.
+            This section is restricted strictly to verified Crimfig compliance, review, and system administration personnel. Your authenticated account does not currently hold an assigned staff grant.
           </p>
         </div>
 

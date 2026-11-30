@@ -7,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function AuthRefundPolicyPage() {
-  return <LegalDocumentPage kind="refund-policy" appName="CrimFig Auth" />;
+  return <LegalDocumentPage kind="refund-policy" appName="Crimfig Auth" />;
 }

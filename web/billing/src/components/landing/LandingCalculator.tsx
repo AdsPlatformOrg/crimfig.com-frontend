@@ -193,7 +193,7 @@ export function LandingCalculator({ onCalculate }: LandingCalculatorProps) {
             </h3>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              {/* CrimFig Row */}
+              {/* Crimfig Row */}
               <div
                 style={{
                   padding: '16px 20px',
@@ -211,7 +211,7 @@ export function LandingCalculator({ onCalculate }: LandingCalculatorProps) {
                     <span>Zero-Fee Example</span>
                   </div>
                   <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
-                    Hypothetical model, not CrimFig pricing
+                    Hypothetical model, not Crimfig pricing
                   </div>
                 </div>
                 <div style={{ textAlign: 'right' }}>

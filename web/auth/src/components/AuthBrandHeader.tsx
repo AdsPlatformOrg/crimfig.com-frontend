@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { CrimFigLogo } from './CrimFigLogo';
+import { CrimfigLogo } from './CrimfigLogo';
 
 interface AuthBrandHeaderProps {
   title: string;
@@ -29,7 +29,7 @@ export function AuthBrandHeader({
         ...style,
       }}
     >
-      <CrimFigLogo
+      <CrimfigLogo
         variant={appearance ? "full" : "icon"}
         appearance={appearance ? "light" : "auto"}
         size={appearance ? 36 : logoSize}

@@ -8,7 +8,7 @@ import React from 'react';
 import Link from 'next/link';
 import { Button } from '../ui/button';
 import { Wallet, ShieldCheck, ArrowRight, ExternalLink } from 'lucide-react';
-import { CrimFigLogo } from '../CrimFigLogo';
+import { CrimfigLogo } from '../CrimfigLogo';
 import { ThemeSwitcher } from '../ThemeSwitcher';
 
 interface LandingFooterProps {
@@ -37,14 +37,14 @@ export function LandingFooter({ onLaunchConsole }: LandingFooterProps) {
         >
           {/* Brand Info */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-            <CrimFigLogo
+            <CrimfigLogo
               variant="brand"
               size={38}
               app="Billing"
             />
 
             <p style={{ margin: 0, lineHeight: 1.6, color: 'var(--text-secondary)' }}>
-              Wallet funding, campaign escrow and transaction visibility for the CrimFig ecosystem. Additional payment and rewards features are in development.
+              Wallet funding, campaign escrow and transaction visibility for the Crimfig ecosystem. Additional payment and rewards features are in development.
             </p>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--color-success)', fontSize: '12px', fontWeight: 600 }}>
