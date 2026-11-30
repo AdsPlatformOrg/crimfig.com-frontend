@@ -1,4 +1,4 @@
-# CrimFig Hybrid Styling Architecture
+# Crimfig Hybrid Styling Architecture
 
 Updated 2026-11-02 at JED's request. JED subsequently approved PLAN-0078 implementation on2026-11-02. The current implementation uses the shared entry and scoped Ads pipeline below; wider app rollout remains separately scoped.
 
@@ -63,7 +63,7 @@ Audit existing names/variants before adding any of these candidate classes:
 | cf-muted | Secondary text with adequate contrast; not a universal tiny-font rule |
 | cf-empty-state | Shared empty/unavailable treatment with distinct truthful copy |
 
-All new CrimFig reusable names use cf-. Do not rename Tailwind utilities or third-party classes to force that prefix. Existing Button/Badge/etc variants remain the first choice. General CSS must not silently override a destructive variant, disabled state, focus ring, aria state or data-state behavior. Modal CSS styles presentation only: no pointer-lock, focus-trap, portal, inert or business-state manipulation.
+All new Crimfig reusable names use cf-. Do not rename Tailwind utilities or third-party classes to force that prefix. Existing Button/Badge/etc variants remain the first choice. General CSS must not silently override a destructive variant, disabled state, focus ring, aria state or data-state behavior. Modal CSS styles presentation only: no pointer-lock, focus-trap, portal, inert or business-state manipulation.
 
 ## Tokens and typography
 

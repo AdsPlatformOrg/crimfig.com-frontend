@@ -9,7 +9,7 @@ import { Button } from '../../../../components/ui/button';
 import { Badge } from '../../../../components/ui/badge';
 import type { PromoterSummaryData } from '../../../../components/console/promoter/PromoterDashboard';
 
-export default function CrimFigAdNetworkDashboardPage() {
+export default function CrimfigAdNetworkDashboardPage() {
   const [summary, setSummary] = useState<PromoterSummaryData | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -40,7 +40,7 @@ export default function CrimFigAdNetworkDashboardPage() {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px' }}>
           <div>
             <h1 style={{ margin: 0, fontSize: '22px', fontWeight: 800, color: 'var(--text-primary)' }}>
-              CrimFig Ad Network — Dashboard
+              Crimfig Ad Network — Dashboard
             </h1>
             <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-secondary)' }}>
               Manage registered websites, mobile apps, network ad slots, readiness status, and attributable network performance.
@@ -66,7 +66,7 @@ export default function CrimFigAdNetworkDashboardPage() {
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '13px' }}>
                 <AlertTriangle size={18} style={{ color: 'var(--color-warning)', flexShrink: 0 }} />
                 <span>
-                  Complete domain verification, policy approval, and at least one verified active CrimFig Ad Network slot to start receiving network traffic (and unlock AdStation Direct Ad Slots on that website).
+                  Complete domain verification, policy approval, and at least one verified active Crimfig Ad Network slot to start receiving network traffic (and unlock AdStation Direct Ad Slots on that website).
                 </span>
               </div>
               <Button asChild size="sm" variant="outline">

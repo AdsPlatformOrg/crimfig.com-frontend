@@ -196,7 +196,7 @@ export default function AdminAuctionLogsPage() {
             </h1>
           </div>
           <p style={{ margin: '4px 0 0 0', fontSize: '13px', color: 'var(--text-muted)' }}>
-            Tamper-evident audit trail of ad request auctions, candidate drop-offs, and House Ad fallback gates across the CrimFig ecosystem.
+            Tamper-evident audit trail of ad request auctions, candidate drop-offs, and House Ad fallback gates across the Crimfig ecosystem.
           </p>
         </div>
 

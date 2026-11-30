@@ -5,9 +5,9 @@ const seoLogo = '/img/logo-seo.webp';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://stream.crimfig.com'),
-  title: 'CrimFig Stream — Live Broadcasting & Media Network',
-  description: 'Ultra-low latency live broadcasting, interactive web streams, and creator broadcasts on CrimFig.',
-  applicationName: 'CrimFig Stream',
+  title: 'Crimfig Stream — Live Broadcasting & Media Network',
+  description: 'Ultra-low latency live broadcasting, interactive web streams, and creator broadcasts on Crimfig.',
+  applicationName: 'Crimfig Stream',
   icons: {
     icon: [
       { url: '/favicon.ico' },
@@ -19,14 +19,14 @@ export const metadata: Metadata = {
     ],
   },
   openGraph: {
-    title: 'CrimFig Stream — Live Broadcasting & Media Network',
-    description: 'Ultra-low latency live broadcasting, interactive web streams, and creator broadcasts on CrimFig.',
+    title: 'Crimfig Stream — Live Broadcasting & Media Network',
+    description: 'Ultra-low latency live broadcasting, interactive web streams, and creator broadcasts on Crimfig.',
     url: 'https://stream.crimfig.com',
-    siteName: 'CrimFig Ecosystem',
+    siteName: 'Crimfig Ecosystem',
     images: [
       {
         url: seoLogo,
-        alt: 'CrimFig Stream — Live Broadcasting & Media Network',
+        alt: 'Crimfig Stream — Live Broadcasting & Media Network',
       },
     ],
     locale: 'en_US',
@@ -34,10 +34,10 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'CrimFig Stream — Live Broadcasting & Media Network',
-    description: 'Ultra-low latency live broadcasting, interactive web streams, and creator broadcasts on CrimFig.',
-    site: '@CrimFig',
-    creator: '@CrimFig',
+    title: 'Crimfig Stream — Live Broadcasting & Media Network',
+    description: 'Ultra-low latency live broadcasting, interactive web streams, and creator broadcasts on Crimfig.',
+    site: '@Crimfig',
+    creator: '@Crimfig',
     images: [seoLogo],
   },
 };

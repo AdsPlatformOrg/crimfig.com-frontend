@@ -104,7 +104,7 @@ test('slot installation shows and copies only the current format and isolates em
     assert.match(requests[4].url, new RegExp(`${ids[1]}/embed$`));
     const sdk = '<script defer src="/embed.js"></script>';
     const markup = '<ins data-ad-slot="tag-1">\n</ins>';
-    const jsx = '<CrimFigAdSlot\n  slotTagId="tag-1"\n/>\n';
+    const jsx = '<CrimfigAdSlot\n  slotTagId="tag-1"\n/>\n';
     await reply(4, { sdkSnippet: sdk, slotSnippet: markup, htmlSnippet: markup + sdk, nextJsSnippet: jsx });
     const tabList = document.querySelector('[role="tablist"]');
     assert.ok(tabList.className.includes('cf-tabs-list'));

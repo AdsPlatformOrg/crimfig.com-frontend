@@ -2,13 +2,13 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'Billing FAQ — CrimFig Billing',
-  description: 'Frequently asked questions about wallet funding, campaign budgets, promoter earnings, and withdrawals on CrimFig Billing.',
+  title: 'Billing FAQ — Crimfig Billing',
+  description: 'Frequently asked questions about wallet funding, campaign budgets, promoter earnings, and withdrawals on Crimfig Billing.',
 };
 
 const BILLING_FAQ_ITEMS = [
   {
-    q: 'How do I add funds to my CrimFig wallet?',
+    q: 'How do I add funds to my Crimfig wallet?',
     a: 'Open your Billing dashboard and click Add Funds. Payments are entered in USD and converted for checkout using Paystack.',
   },
   {
@@ -21,7 +21,7 @@ const BILLING_FAQ_ITEMS = [
   },
   {
     q: 'How do refunds or payment questions work?',
-    a: 'Approved refunds are credited back to your CrimFig wallet and can be requested or tracked via Help & Support or support@crimfig.com.',
+    a: 'Approved refunds are credited back to your Crimfig wallet and can be requested or tracked via Help & Support or support@crimfig.com.',
   },
 ] as const;
 
@@ -38,7 +38,7 @@ export default function BillingFaqPage() {
       <div style={{ maxWidth: '820px', margin: '0 auto', display: 'grid', gap: '24px' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
           <Link href="/" style={{ fontSize: '14px', fontWeight: 600, color: 'var(--color-crimson)', textDecoration: 'none' }}>
-            &larr; Back to CrimFig Billing
+            &larr; Back to Crimfig Billing
           </Link>
           <Link href="/support" style={{ fontSize: '14px', fontWeight: 600, color: 'var(--text-secondary)', textDecoration: 'none' }}>
             Help &amp; Support
@@ -47,7 +47,7 @@ export default function BillingFaqPage() {
 
         <header>
           <h1 style={{ fontSize: 'clamp(1.75rem, 4vw, 2.35rem)', margin: '0 0 8px', lineHeight: 1.2 }}>
-            CrimFig Billing FAQ
+            Crimfig Billing FAQ
           </h1>
           <p style={{ margin: 0, fontSize: '15px', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
             Clear answers on wallet deposits, promoter payouts, clearance times, and support.

@@ -12,8 +12,8 @@ export function LandingHero() {
     <section className="cf-marketing-section">
       <div className="cf-marketing-frame">
         <div className="cf-marketing-copy">
-          <h1>Your CrimFig account.</h1>
-          <p>One account for CrimFig services.</p>
+          <h1>Your Crimfig account.</h1>
+          <p>One account for Crimfig services.</p>
           <div className="cf-marketing-actions">
             {actions.map(({ href, label, primary }) => (
               <Button key={href} asChild size="lg" variant={primary ? 'default' : 'outline'}>

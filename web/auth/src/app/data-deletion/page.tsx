@@ -7,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function AuthDataDeletionPage() {
-  return <LegalDocumentPage kind="data-deletion" appName="CrimFig Auth" />;
+  return <LegalDocumentPage kind="data-deletion" appName="Crimfig Auth" />;
 }

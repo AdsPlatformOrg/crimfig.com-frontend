@@ -45,7 +45,7 @@ export const ADVERTISER_GUIDE_STEPS: readonly GuideStep[] = [
     screenshotSrc: '/guides/advertiser/01-wallet-funding.png',
     clipSrc: '/guides/advertiser/01-wallet-funding.webp',
     imageAlt:
-      'CrimFig Ads Billing & Wallet screen showing Available Wallet Balance, Fund Wallet button, and Billing Transaction History',
+      'Crimfig Ads Billing & Wallet screen showing Available Wallet Balance, Fund Wallet button, and Billing Transaction History',
     caption: 'Step 1 — Click Fund Wallet in Billing & Wallet.',
     actionLabel: 'Open Billing & Wallet',
     actionHref: '/billing',
@@ -63,7 +63,7 @@ export const ADVERTISER_GUIDE_STEPS: readonly GuideStep[] = [
     screenshotSrc: '/guides/advertiser/02-create-campaign.png',
     clipSrc: '/guides/advertiser/02-create-campaign.webp',
     imageAlt:
-      'CrimFig Ads 5-step Create campaign wizard showing Details, Ad stacks, Targeting, Budget, and Review steps with CPM and CPC cards',
+      'Crimfig Ads 5-step Create campaign wizard showing Details, Ad stacks, Targeting, Budget, and Review steps with CPM and CPC cards',
     caption: 'Step 2 — Configure campaign Details, Ad stacks, and Budget.',
     actionLabel: 'Create Campaign',
     actionHref: '/campaigns/new',
@@ -81,7 +81,7 @@ export const ADVERTISER_GUIDE_STEPS: readonly GuideStep[] = [
     screenshotSrc: '/guides/advertiser/03-creatives-preview.png',
     clipSrc: '/guides/advertiser/03-creatives-preview.webp',
     imageAlt:
-      'CrimFig Ads Add an Advert screen showing Image Ads Available, uploaded creative preview, Ad size policy, and Submit new Advert for review button',
+      'Crimfig Ads Add an Advert screen showing Image Ads Available, uploaded creative preview, Ad size policy, and Submit new Advert for review button',
     caption: 'Step 3 — Upload creative and Submit new Advert for review.',
     actionLabel: 'View Campaigns',
     actionHref: '/campaigns',
@@ -99,7 +99,7 @@ export const ADVERTISER_GUIDE_STEPS: readonly GuideStep[] = [
     screenshotSrc: '/guides/advertiser/04-performance-ratings.png',
     clipSrc: '/guides/advertiser/04-performance-ratings.webp',
     imageAlt:
-      'CrimFig Advertising report dashboard displaying Event spend, Billable impressions, Billed clicks, and Audience Feedback Ratings',
+      'Crimfig Advertising report dashboard displaying Event spend, Billable impressions, Billed clicks, and Audience Feedback Ratings',
     caption: 'Step 4 — Track Advertising report metrics and ratings.',
     actionLabel: 'View Reports',
     actionHref: '/reports',
@@ -120,7 +120,7 @@ export const PROMOTER_GUIDE_STEPS: readonly GuideStep[] = [
     screenshotSrc: '/guides/promoter/01-add-verify-site.png',
     clipSrc: '/guides/promoter/01-add-verify-site.webp',
     imageAlt:
-      'CrimFig Promoter Hub Registered Websites & Ad Slots table showing + Add Website button, Verified Domain, APPROVED policy, and HTML/DNS TXT checks',
+      'Crimfig Promoter Hub Registered Websites & Ad Slots table showing + Add Website button, Verified Domain, APPROVED policy, and HTML/DNS TXT checks',
     caption: 'Step 1 — + Add Website and verify ownership.',
     actionLabel: 'Open Websites',
     actionHref: '/promoter/websites',
@@ -138,7 +138,7 @@ export const PROMOTER_GUIDE_STEPS: readonly GuideStep[] = [
     screenshotSrc: '/guides/promoter/02-create-ad-slot.png',
     clipSrc: '/guides/promoter/02-create-ad-slot.webp',
     imageAlt:
-      'CrimFig Promoter Create ad slot form displaying Slot name, Inventory mode, Dynamic Ad Slot option, and Create ad slot button',
+      'Crimfig Promoter Create ad slot form displaying Slot name, Inventory mode, Dynamic Ad Slot option, and Create ad slot button',
     caption: 'Step 2 — Choose Dynamic Ad Slot and Create ad slot.',
     actionLabel: 'Manage Ad Slots',
     actionHref: '/promoter/websites',
@@ -156,7 +156,7 @@ export const PROMOTER_GUIDE_STEPS: readonly GuideStep[] = [
     screenshotSrc: '/guides/promoter/03-install-embed.png',
     clipSrc: '/guides/promoter/03-install-embed.webp',
     imageAlt:
-      'CrimFig Promoter Installation instructions showing HTML and React / Next.js tabs, Page SDK and Slot markup Copy buttons, and Installation verified badge',
+      'Crimfig Promoter Installation instructions showing HTML and React / Next.js tabs, Page SDK and Slot markup Copy buttons, and Installation verified badge',
     caption: 'Step 3 — Copy snippet and verify installation.',
     actionLabel: 'Open Setup Guide',
     actionHref: '/promoter/ad-network/get-started',
@@ -174,7 +174,7 @@ export const PROMOTER_GUIDE_STEPS: readonly GuideStep[] = [
     screenshotSrc: '/guides/promoter/04-earnings-payouts.png',
     clipSrc: '/guides/promoter/04-earnings-payouts.webp',
     imageAlt:
-      'CrimFig Promoter Earnings report and Withdraw to Bank Account form showing Confirmed earnings, Payout quote breakdown, and Review fees and net payout button',
+      'Crimfig Promoter Earnings report and Withdraw to Bank Account form showing Confirmed earnings, Payout quote breakdown, and Review fees and net payout button',
     caption: 'Step 4 — Review Earnings report and withdraw.',
     actionLabel: 'View Earnings',
     actionHref: '/reports?workspace=promoter',
@@ -413,17 +413,17 @@ export function HowToUseGuide() {
         <div className="cf-marketing-copy" style={{ textAlign: 'left', maxWidth: 'none' }}>
           <Badge variant="default">Visual Walkthrough</Badge>
           <h1 style={{ fontSize: 'clamp(1.75rem, 4vw, 2.5rem)', lineHeight: 1.2, marginTop: '0.75rem' }}>
-            How to Use CrimFig Ads
+            How to Use Crimfig Ads
           </h1>
           <p style={{ marginInline: 0, maxWidth: '48rem' }}>
-            Use CrimFig Ads as an <strong>Advertiser</strong> to upload and run paid adverts, or as a{' '}
+            Use Crimfig Ads as an <strong>Advertiser</strong> to upload and run paid adverts, or as a{' '}
             <strong>Promoter</strong> to place ad slots on your website or app so approved adverts can appear there.{' '}
             <strong>Advertisers pay; Promoters earn.</strong>
           </p>
         </div>
 
         <section
-          aria-label="How CrimFig Ads works for Advertisers and Promoters"
+          aria-label="How Crimfig Ads works for Advertisers and Promoters"
           style={{
             marginTop: '1.25rem',
             display: 'grid',
@@ -443,7 +443,7 @@ export function HowToUseGuide() {
               Advertisers pay
             </div>
             <p style={{ margin: 0, fontSize: '0.875rem', lineHeight: 1.55, color: 'var(--text-secondary)' }}>
-              Fund your wallet and upload paid adverts to promote your business across verified CrimFig spaces.
+              Fund your wallet and upload paid adverts to promote your business across verified Crimfig spaces.
             </p>
           </div>
           <div

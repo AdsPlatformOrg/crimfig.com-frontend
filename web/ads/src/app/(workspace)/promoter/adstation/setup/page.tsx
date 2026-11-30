@@ -107,7 +107,7 @@ export default function AdStationSetupDirectSlotPage() {
           </div>
           A Direct Ad Slot may be drafted or published anytime, but it can only transition to <strong>Live</strong> when:
           <ol style={{ margin: '6px 0 0', paddingLeft: '18px' }}>
-            <li>An active, verified, and operational <strong>CrimFig Ad Network</strong> integration exists on that <strong>same website</strong>, AND</li>
+            <li>An active, verified, and operational <strong>Crimfig Ad Network</strong> integration exists on that <strong>same website</strong>, AND</li>
             <li><strong>Manual review approval</strong> has been granted on the slot&apos;s <strong>current material revision</strong>.</li>
           </ol>
         </CardContent>

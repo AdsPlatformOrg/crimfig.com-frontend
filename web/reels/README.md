@@ -1,4 +1,4 @@
-# frontend/web/reels — CrimFig Reels
+# frontend/web/reels — Crimfig Reels
 
 **Subdomain:** `reels.crimfig.com`
 **Framework:** Next.js 15 (App Router) + TypeScript

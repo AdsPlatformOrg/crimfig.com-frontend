@@ -52,6 +52,6 @@ export function AuthEntryForm({mode}:{mode:'login'|'signup'}){
     {signup&&<p id="signup-password-help" className="auth-entry-help">{copy.passwordGuidance}</p>}
    </div><Button type="submit" loading={loading} disabled={loading}>{loading?(signup?copy.creatingAccountButton:copy.signingInButton):(signup?copy.createAccountButton:copy.signInButton)}</Button>
   </form>}
-  <p className="auth-entry-footer">{signup?copy.alreadyHaveAccount:copy.newToCrimFig} <Link href={authEntryLink(signup?'/login':'/signup',search)}>{signup?copy.signInButton:copy.createAccountButton}</Link></p>
+  <p className="auth-entry-footer">{signup?copy.alreadyHaveAccount:copy.newToCrimfig} <Link href={authEntryLink(signup?'/login':'/signup',search)}>{signup?copy.signInButton:copy.createAccountButton}</Link></p>
  </Card></main>;
 }

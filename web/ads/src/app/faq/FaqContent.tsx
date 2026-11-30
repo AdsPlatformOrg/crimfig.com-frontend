@@ -8,12 +8,12 @@ export interface AdsFaqItem {
 
 export const ADS_FAQ_ITEMS: readonly AdsFaqItem[] = [
   {
-    question: '1. What is CrimFig Ads?',
+    question: '1. What is Crimfig Ads?',
     answer:
-      'CrimFig Ads is an advertising platform that helps businesses promote their products and services while allowing website owners and promoters to earn from eligible advertising activity.',
+      'Crimfig Ads is an advertising platform that helps businesses promote their products and services while allowing website owners and promoters to earn from eligible advertising activity.',
   },
   {
-    question: '2. How can I advertise on CrimFig?',
+    question: '2. How can I advertise on Crimfig?',
     answer:
       'Create an account at crimfig.com, access the Ads Console, create your advertising campaign, upload your advert, set your budget and submit it for review.',
   },
@@ -22,14 +22,14 @@ export const ADS_FAQ_ITEMS: readonly AdsFaqItem[] = [
     answer: 'The minimum campaign budget is $5 USD or its supported currency equivalent.',
   },
   {
-    question: '4. How does CrimFig charge advertisers?',
+    question: '4. How does Crimfig charge advertisers?',
     answer:
-      'CrimFig supports Cost Per Mille (CPM), based on valid viewable impressions, and Cost Per Click (CPC), based on eligible clicks. Advertisers pay according to their selected pricing model and campaign budget.',
+      'Crimfig supports Cost Per Mille (CPM), based on valid viewable impressions, and Cost Per Click (CPC), based on eligible clicks. Advertisers pay according to their selected pricing model and campaign budget.',
   },
   {
-    question: '5. How can website owners earn money with CrimFig Ads?',
+    question: '5. How can website owners earn money with Crimfig Ads?',
     answer:
-      "Website owners can register their websites, complete verification, create ad slots and integrate CrimFig's advertising code. They earn when qualifying paid advertisements generate valid billable activity.",
+      "Website owners can register their websites, complete verification, create ad slots and integrate Crimfig's advertising code. They earn when qualifying paid advertisements generate valid billable activity.",
   },
   {
     question: '6. How much do promoters and website owners earn?',
@@ -42,14 +42,14 @@ export const ADS_FAQ_ITEMS: readonly AdsFaqItem[] = [
       'Eligible earnings generally become available after a 72-hour clearance period, subject to traffic-quality checks and withdrawal requirements.',
   },
   {
-    question: '8. What is CrimFig AdStation?',
+    question: '8. What is Crimfig AdStation?',
     answer:
-      "AdStation allows eligible website owners to manage direct advertising opportunities and sponsorship placements on their websites, separately from CrimFig's automated Ad Network.",
+      "AdStation allows eligible website owners to manage direct advertising opportunities and sponsorship placements on their websites, separately from Crimfig's automated Ad Network.",
   },
   {
-    question: '9. How does CrimFig prevent invalid clicks and impressions?',
+    question: '9. How does Crimfig prevent invalid clicks and impressions?',
     answer:
-      'CrimFig uses advertising-event validation, duplicate detection, traffic-quality monitoring and ongoing reviews to identify invalid activity and protect advertisers and promoters.',
+      'Crimfig uses advertising-event validation, duplicate detection, traffic-quality monitoring and ongoing reviews to identify invalid activity and protect advertisers and promoters.',
   },
 ];
 
@@ -59,10 +59,10 @@ export function FaqContent() {
       <div className="cf-marketing-frame" style={{ maxWidth: '52rem' }}>
         <div className="cf-marketing-copy" style={{ textAlign: 'left', maxWidth: 'none' }}>
           <h1 style={{ fontSize: 'clamp(1.75rem, 4vw, 2.5rem)', lineHeight: 1.2 }}>
-            CrimFig Ads — Frequently Asked Questions (FAQ)
+            Crimfig Ads — Frequently Asked Questions (FAQ)
           </h1>
           <p style={{ marginInline: 0, maxWidth: '42rem' }}>
-            Answers about running ad campaigns, pricing, promoter earnings, AdStation, and traffic quality on CrimFig Ads.
+            Answers about running ad campaigns, pricing, promoter earnings, AdStation, and traffic quality on Crimfig Ads.
           </p>
         </div>
 

@@ -1,4 +1,4 @@
-# CrimFig Chibi Ninja Avatars
+# Crimfig Chibi Ninja Avatars
 
 Twelve square, transparent 512 × 512 WebP avatars derived from the CC0 asset pack
 [“2D Chibi Ninja - 8 Actions”](https://opengameart.org/content/2d-chibi-ninja-8-actions)
@@ -6,7 +6,7 @@ by [ashuuya](https://opengameart.org/users/ashuuya).
 
 - **License:** [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/)
 - **Commercial use:** allowed under CC0.
-- **Attribution:** not required by the license; displayed voluntarily in the CrimFig profile
+- **Attribution:** not required by the license; displayed voluntarily in the Crimfig profile
   attribution panel because the product requests it.
 - **Modifications:** heads/shoulders cropped from idle/walk frames, centered on transparent
   square canvases, nearest-neighbor upscaled, and the blue cloth recolored per avatar.

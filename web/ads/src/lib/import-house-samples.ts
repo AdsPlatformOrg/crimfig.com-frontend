@@ -5,7 +5,7 @@ type Request=(url:string,init?:RequestInit)=>Promise<Response>;
 /** Call only from the authenticated House Ads administration surface. Never activates creatives. */
 export async function importHouseSamples(request:Request,origin:string,journal:HouseSampleJournal,save:(journal:HouseSampleJournal)=>void,onProgress:(count:number)=>void){
   const destination=new URL(origin);
-  if(!['https://ads.crimfig.com','https://staging-ads.crimfig.com'].includes(destination.origin))throw new Error('House import requires a recognized CrimFig Ads environment.');
+  if(!['https://ads.crimfig.com','https://staging-ads.crimfig.com'].includes(destination.origin))throw new Error('House import requires a recognized Crimfig Ads environment.');
   const existing:any[]=[];
   for(let page=1;page<=100;page++){
     const response=await request(`/api/v1/admin/ads/house-creatives?page=${page}&limit=100`);

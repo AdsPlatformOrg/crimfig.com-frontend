@@ -1,4 +1,4 @@
-# frontend/mobile/chat-app — CrimFig Chat Mobile
+# frontend/mobile/chat-app — Crimfig Chat Mobile
 
 **Platform:** iOS + Android
 **Framework:** React Native + Expo

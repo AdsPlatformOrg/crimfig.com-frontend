@@ -72,7 +72,7 @@ export default function TetrisSplashScreen() {
           WebkitBackgroundClip: 'text',
           WebkitTextFillColor: 'transparent',
         }}>
-          CrimFig Tetris
+          Crimfig Tetris
         </h1>
 
         <p style={{

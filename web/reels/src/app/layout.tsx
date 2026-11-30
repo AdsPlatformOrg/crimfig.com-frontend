@@ -5,9 +5,9 @@ const seoLogo = '/img/logo-seo.webp';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://reels.crimfig.com'),
-  title: 'CrimFig Reels — Short-form Video & Creator Platform',
-  description: 'Next-generation short-form video streaming, reels discovery and creator monetization on CrimFig.',
-  applicationName: 'CrimFig Reels',
+  title: 'Crimfig Reels — Short-form Video & Creator Platform',
+  description: 'Next-generation short-form video streaming, reels discovery and creator monetization on Crimfig.',
+  applicationName: 'Crimfig Reels',
   icons: {
     icon: [
       { url: '/favicon.ico' },
@@ -19,14 +19,14 @@ export const metadata: Metadata = {
     ],
   },
   openGraph: {
-    title: 'CrimFig Reels — Short-form Video & Creator Platform',
-    description: 'Next-generation short-form video streaming, reels discovery and creator monetization on CrimFig.',
+    title: 'Crimfig Reels — Short-form Video & Creator Platform',
+    description: 'Next-generation short-form video streaming, reels discovery and creator monetization on Crimfig.',
     url: 'https://reels.crimfig.com',
-    siteName: 'CrimFig Ecosystem',
+    siteName: 'Crimfig Ecosystem',
     images: [
       {
         url: seoLogo,
-        alt: 'CrimFig Reels — Short-form Video & Creator Platform',
+        alt: 'Crimfig Reels — Short-form Video & Creator Platform',
       },
     ],
     locale: 'en_US',
@@ -34,10 +34,10 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'CrimFig Reels — Short-form Video & Creator Platform',
-    description: 'Next-generation short-form video streaming, reels discovery and creator monetization on CrimFig.',
-    site: '@CrimFig',
-    creator: '@CrimFig',
+    title: 'Crimfig Reels — Short-form Video & Creator Platform',
+    description: 'Next-generation short-form video streaming, reels discovery and creator monetization on Crimfig.',
+    site: '@Crimfig',
+    creator: '@Crimfig',
     images: [seoLogo],
   },
 };

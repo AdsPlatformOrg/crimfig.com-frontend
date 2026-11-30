@@ -179,10 +179,10 @@ export default function PromoterSlotsPage() {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>
         <div>
           <h1 style={{ fontSize: '24px', fontWeight: 700, color: 'var(--text-primary)', margin: 0, fontFamily: 'Poppins, sans-serif' }}>
-            CrimFig Ads Slots
+            Crimfig Ads Slots
           </h1>
           <p style={{ fontSize: '14px', color: 'var(--text-secondary)', margin: '4px 0 0 0' }}>
-            Create and install CrimFig slots. Ownership verification and suitability approval are separate; TESTING earns zero $cfig.
+            Create and install Crimfig slots. Ownership verification and suitability approval are separate; TESTING earns zero $cfig.
           </p>
         </div>
 
@@ -199,7 +199,7 @@ export default function PromoterSlotsPage() {
             }}
           >
             <Plus style={{ width: 16, height: 16 }} />
-            Create CrimFig Ad Slot
+            Create Crimfig Ad Slot
           </Button>
         )}
       </div>
@@ -251,9 +251,9 @@ export default function PromoterSlotsPage() {
       ) : slots.length === 0 ? (
         <EmptyState
           title="No Ad Slots Created Yet"
-          description="Create your first canonical CrimFig ad slot for this domain to generate an embed code snippet and start testing ad delivery."
+          description="Create your first canonical Crimfig ad slot for this domain to generate an embed code snippet and start testing ad delivery."
           icon={Layers}
-          actionLabel="Create CrimFig Ad Slot"
+          actionLabel="Create Crimfig Ad Slot"
           onAction={() => selectedWebsite && router.push('/promoter/websites/'+selectedWebsite.id+'/slots/new')}
         />
       ) : (

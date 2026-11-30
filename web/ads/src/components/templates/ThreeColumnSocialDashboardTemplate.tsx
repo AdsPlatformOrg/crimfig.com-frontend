@@ -245,9 +245,9 @@ export const ThreeColumnSocialDashboardTemplate: React.FC<ThreeColumnSocialDashb
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>CrimFig Platform</span>
+            <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>Crimfig Platform</span>
             <span>•</span>
-            <span>© {new Date().getFullYear()} CrimFig Ecosystem</span>
+            <span>© {new Date().getFullYear()} Crimfig Ecosystem</span>
           </div>
 
           <ThemeSwitcher showLabel labelPrefix="Theme:" />

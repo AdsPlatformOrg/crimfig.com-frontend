@@ -72,7 +72,7 @@ export default function StreamSplashScreen() {
           WebkitBackgroundClip: 'text',
           WebkitTextFillColor: 'transparent',
         }}>
-          CrimFig Stream
+          Crimfig Stream
         </h1>
 
         <p style={{

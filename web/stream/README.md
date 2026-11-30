@@ -1,4 +1,4 @@
-# frontend/web/stream — CrimFig Stream
+# frontend/web/stream — Crimfig Stream
 
 **Subdomain:** `stream.crimfig.com`
 **Framework:** Next.js 15 (App Router) + TypeScript

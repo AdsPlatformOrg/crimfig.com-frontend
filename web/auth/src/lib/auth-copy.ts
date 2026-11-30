@@ -15,7 +15,7 @@ export type AuthEntryCopy = {
   createAccountButton: string;
   creatingAccountButton: string;
   alreadyHaveAccount: string;
-  newToCrimFig: string;
+  newToCrimfig: string;
   accountCreated: string;
   backToSignIn: string;
   missingCredentials: string;
@@ -26,8 +26,8 @@ export type AuthEntryCopy = {
 const EN: AuthEntryCopy = {
   signInTitle: 'Sign in',
   signUpTitle: 'Create account',
-  signInSubtitle: 'Welcome back to CrimFig.',
-  signUpSubtitle: 'One account for the CrimFig ecosystem.',
+  signInSubtitle: 'Welcome back to Crimfig.',
+  signUpSubtitle: 'One account for the Crimfig ecosystem.',
   emailLabel: 'Email address',
   phoneLabel: 'Phone number',
   optionalTag: '(optional)',
@@ -38,7 +38,7 @@ const EN: AuthEntryCopy = {
   createAccountButton: 'Create account',
   creatingAccountButton: 'Creating account…',
   alreadyHaveAccount: 'Already have an account?',
-  newToCrimFig: 'New to CrimFig?',
+  newToCrimfig: 'New to Crimfig?',
   accountCreated: 'Account created. Check your email to verify your address before signing in.',
   backToSignIn: 'Back to sign in',
   missingCredentials: 'Enter your email address and password.',
@@ -49,8 +49,8 @@ const EN: AuthEntryCopy = {
 const FR: AuthEntryCopy = {
   signInTitle: 'Se connecter',
   signUpTitle: 'Créer un compte',
-  signInSubtitle: 'Bon retour sur CrimFig.',
-  signUpSubtitle: 'Un seul compte pour l’écosystème CrimFig.',
+  signInSubtitle: 'Bon retour sur Crimfig.',
+  signUpSubtitle: 'Un seul compte pour l’écosystème Crimfig.',
   emailLabel: 'Adresse e-mail',
   phoneLabel: 'Numéro de téléphone',
   optionalTag: '(facultatif)',
@@ -61,7 +61,7 @@ const FR: AuthEntryCopy = {
   createAccountButton: 'Créer un compte',
   creatingAccountButton: 'Création du compte…',
   alreadyHaveAccount: 'Vous avez déjà un compte ?',
-  newToCrimFig: 'Nouveau sur CrimFig ?',
+  newToCrimfig: 'Nouveau sur Crimfig ?',
   accountCreated: 'Compte créé. Vérifiez votre e-mail pour confirmer votre adresse avant de vous connecter.',
   backToSignIn: 'Retour à la connexion',
   missingCredentials: 'Saisissez votre adresse e-mail et votre mot de passe.',
@@ -72,8 +72,8 @@ const FR: AuthEntryCopy = {
 const ES: AuthEntryCopy = {
   signInTitle: 'Iniciar sesión',
   signUpTitle: 'Crear cuenta',
-  signInSubtitle: 'Bienvenido de nuevo a CrimFig.',
-  signUpSubtitle: 'Una sola cuenta para el ecosistema CrimFig.',
+  signInSubtitle: 'Bienvenido de nuevo a Crimfig.',
+  signUpSubtitle: 'Una sola cuenta para el ecosistema Crimfig.',
   emailLabel: 'Correo electrónico',
   phoneLabel: 'Número de teléfono',
   optionalTag: '(opcional)',
@@ -84,7 +84,7 @@ const ES: AuthEntryCopy = {
   createAccountButton: 'Crear cuenta',
   creatingAccountButton: 'Creando cuenta…',
   alreadyHaveAccount: '¿Ya tienes una cuenta?',
-  newToCrimFig: '¿Nuevo en CrimFig?',
+  newToCrimfig: '¿Nuevo en Crimfig?',
   accountCreated: 'Cuenta creada. Revisa tu correo para verificar tu dirección antes de iniciar sesión.',
   backToSignIn: 'Volver a iniciar sesión',
   missingCredentials: 'Ingresa tu correo electrónico y contraseña.',
@@ -200,7 +200,7 @@ export type ResetPasswordCopy = {
 const RESET_PASSWORD_COPY: Partial<Record<Locale, ResetPasswordCopy>> = {
   en: {
     title: 'Create New Password',
-    subtitle: 'Set a secure password for your CrimFig account',
+    subtitle: 'Set a secure password for your Crimfig account',
     mismatchError: 'Passwords do not match',
     missingTokenError: 'Missing or invalid reset token. Please request a new link.',
     failedError: 'Password reset failed',
@@ -210,7 +210,7 @@ const RESET_PASSWORD_COPY: Partial<Record<Locale, ResetPasswordCopy>> = {
   },
   fr: {
     title: 'Créer un nouveau mot de passe',
-    subtitle: 'Définissez un mot de passe sécurisé pour votre compte CrimFig',
+    subtitle: 'Définissez un mot de passe sécurisé pour votre compte Crimfig',
     mismatchError: 'Les mots de passe ne correspondent pas',
     missingTokenError: 'Jeton de réinitialisation manquant ou invalide. Veuillez demander un nouveau lien.',
     failedError: 'Échec de la réinitialisation du mot de passe',
@@ -220,7 +220,7 @@ const RESET_PASSWORD_COPY: Partial<Record<Locale, ResetPasswordCopy>> = {
   },
   es: {
     title: 'Crear nueva contraseña',
-    subtitle: 'Establece una contraseña segura para tu cuenta de CrimFig',
+    subtitle: 'Establece una contraseña segura para tu cuenta de Crimfig',
     mismatchError: 'Las contraseñas no coinciden',
     missingTokenError: 'Token de restablecimiento faltante o no válido. Solicita un nuevo enlace.',
     failedError: 'Error al restablecer la contraseña',
@@ -311,7 +311,7 @@ const AUTH_DASHBOARD_COPY: Partial<Record<Locale, AuthDashboardCopy>> = {
   en: {
     eyebrow: 'Account Management & Security',
     title: 'Security Dashboard',
-    subtitle: 'Manage your single sign-on identity, active sessions, password controls, and connected CrimFig portals.',
+    subtitle: 'Manage your single sign-on identity, active sessions, password controls, and connected Crimfig portals.',
     ssoTitle: 'Zero-Trust SSO',
     ssoBadge: 'Active & Guarded',
     ssoDesc: 'Your session is verified with high-entropy cryptographic token rotation and client fingerprint checks.',
@@ -327,7 +327,7 @@ const AUTH_DASHBOARD_COPY: Partial<Record<Locale, AuthDashboardCopy>> = {
   fr: {
     eyebrow: 'Gestion du compte et sécurité',
     title: 'Tableau de bord de sécurité',
-    subtitle: 'Gérez votre identité SSO, vos sessions actives, votre mot de passe et vos portails CrimFig connectés.',
+    subtitle: 'Gérez votre identité SSO, vos sessions actives, votre mot de passe et vos portails Crimfig connectés.',
     ssoTitle: 'SSO Zero-Trust',
     ssoBadge: 'Actif et protégé',
     ssoDesc: 'Votre session est vérifiée par rotation cryptographique de jetons et contrôle d’empreinte client.',
@@ -343,7 +343,7 @@ const AUTH_DASHBOARD_COPY: Partial<Record<Locale, AuthDashboardCopy>> = {
   es: {
     eyebrow: 'Gestión de cuenta y seguridad',
     title: 'Panel de seguridad',
-    subtitle: 'Administra tu identidad de inicio de sesión único, sesiones activas, contraseña y portales CrimFig conectados.',
+    subtitle: 'Administra tu identidad de inicio de sesión único, sesiones activas, contraseña y portales Crimfig conectados.',
     ssoTitle: 'SSO Zero-Trust',
     ssoBadge: 'Activo y protegido',
     ssoDesc: 'Tu sesión se verifica con rotación criptográfica de tokens y comprobaciones de huella del cliente.',
@@ -379,9 +379,9 @@ const CONNECTED_APPS_COPY: Partial<Record<Locale, ConnectedAppsCopy>> = {
   en: {
     eyebrow: 'Single Sign-On Integrations',
     title: 'Connected Portals & Authorized Apps',
-    subtitle: 'Manage OAuth2 clients, API keys, and first-party CrimFig ecosystem portals linked to your identity.',
+    subtitle: 'Manage OAuth2 clients, API keys, and first-party Crimfig ecosystem portals linked to your identity.',
     connectedBadge: 'Connected',
-    adsTitle: 'CrimFig Ads & Publishing',
+    adsTitle: 'Crimfig Ads & Publishing',
     adsDesc: 'Full access to advertiser campaigns, creative assets, and promoter ad spaces.',
     adsLaunch: 'Launch Ads Portal',
     billingTitle: 'Billing & Escrow',
@@ -391,9 +391,9 @@ const CONNECTED_APPS_COPY: Partial<Record<Locale, ConnectedAppsCopy>> = {
   fr: {
     eyebrow: 'Intégrations SSO',
     title: 'Portails connectés et applications autorisées',
-    subtitle: 'Gérez les clients OAuth2, clés API et portails CrimFig liés à votre identité.',
+    subtitle: 'Gérez les clients OAuth2, clés API et portails Crimfig liés à votre identité.',
     connectedBadge: 'Connecté',
-    adsTitle: 'CrimFig Ads & Publishing',
+    adsTitle: 'Crimfig Ads & Publishing',
     adsDesc: 'Accès complet aux campagnes publicitaires, créations et espaces promoteurs.',
     adsLaunch: 'Ouvrir le portail Ads',
     billingTitle: 'Facturation et séquestre',
@@ -403,9 +403,9 @@ const CONNECTED_APPS_COPY: Partial<Record<Locale, ConnectedAppsCopy>> = {
   es: {
     eyebrow: 'Integraciones SSO',
     title: 'Portales conectados y aplicaciones autorizadas',
-    subtitle: 'Administra clientes OAuth2, claves API y portales de CrimFig vinculados a tu identidad.',
+    subtitle: 'Administra clientes OAuth2, claves API y portales de Crimfig vinculados a tu identidad.',
     connectedBadge: 'Conectado',
-    adsTitle: 'CrimFig Ads & Publishing',
+    adsTitle: 'Crimfig Ads & Publishing',
     adsDesc: 'Acceso completo a campañas de anunciantes, creatividades y espacios de promotores.',
     adsLaunch: 'Abrir portal de Ads',
     billingTitle: 'Facturación y depósito',
@@ -436,7 +436,7 @@ const SESSIONS_COPY: Partial<Record<Locale, SessionsCopy>> = {
   en: {
     eyebrow: 'Device Security',
     title: 'Active Session Security',
-    subtitle: 'Review the active browser protection currently securing your CrimFig account.',
+    subtitle: 'Review the active browser protection currently securing your Crimfig account.',
     currentBrowser: 'Current Web Browser',
     thisDevice: 'This Device',
     activeNow: 'Authenticated • Active Now',
@@ -449,7 +449,7 @@ const SESSIONS_COPY: Partial<Record<Locale, SessionsCopy>> = {
   fr: {
     eyebrow: 'Sécurité des appareils',
     title: 'Sécurité de session active',
-    subtitle: 'Consultez la protection navigateur qui sécurise actuellement votre compte CrimFig.',
+    subtitle: 'Consultez la protection navigateur qui sécurise actuellement votre compte Crimfig.',
     currentBrowser: 'Navigateur web actuel',
     thisDevice: 'Cet appareil',
     activeNow: 'Authentifié • Actif maintenant',
@@ -462,7 +462,7 @@ const SESSIONS_COPY: Partial<Record<Locale, SessionsCopy>> = {
   es: {
     eyebrow: 'Seguridad del dispositivo',
     title: 'Seguridad de sesión activa',
-    subtitle: 'Revisa la protección de navegador que resguarda actualmente tu cuenta de CrimFig.',
+    subtitle: 'Revisa la protección de navegador que resguarda actualmente tu cuenta de Crimfig.',
     currentBrowser: 'Navegador web actual',
     thisDevice: 'Este dispositivo',
     activeNow: 'Autenticado • Activo ahora',
@@ -494,7 +494,7 @@ const ORGANIZATION_COPY: Partial<Record<Locale, OrganizationCopy>> = {
   en: {
     eyebrow: 'Team & Governance',
     title: 'Organization & Team Members',
-    subtitle: 'Shared team workspaces and member invitations for CrimFig accounts.',
+    subtitle: 'Shared team workspaces and member invitations for Crimfig accounts.',
     workspaceTitle: 'Personal Workspace',
     activeSeat: 'Team invitations coming soon',
     inviteTeammate: 'Invite Teammate — Coming soon',
@@ -505,7 +505,7 @@ const ORGANIZATION_COPY: Partial<Record<Locale, OrganizationCopy>> = {
   fr: {
     eyebrow: 'Équipe et gouvernance',
     title: 'Organisation et membres de l’équipe',
-    subtitle: 'Espaces d’équipe partagés et invitations pour vos comptes CrimFig.',
+    subtitle: 'Espaces d’équipe partagés et invitations pour vos comptes Crimfig.',
     workspaceTitle: 'Espace personnel',
     activeSeat: 'Invitations d’équipe bientôt disponibles',
     inviteTeammate: 'Inviter un membre — Bientôt disponible',
@@ -516,7 +516,7 @@ const ORGANIZATION_COPY: Partial<Record<Locale, OrganizationCopy>> = {
   es: {
     eyebrow: 'Equipo y gobernanza',
     title: 'Organización y miembros del equipo',
-    subtitle: 'Espacios compartidos e invitaciones de equipo para tus cuentas de CrimFig.',
+    subtitle: 'Espacios compartidos e invitaciones de equipo para tus cuentas de Crimfig.',
     workspaceTitle: 'Espacio personal',
     activeSeat: 'Invitaciones de equipo próximamente',
     inviteTeammate: 'Invitar compañero — Próximamente',
@@ -548,7 +548,7 @@ const SECURITY_SETTINGS_COPY: Partial<Record<Locale, SecuritySettingsCopy>> = {
   en: {
     eyebrow: 'Credentials & Access Controls',
     title: 'Security & Two-Factor Authentication',
-    subtitle: 'Manage your CrimFig password policy and upcoming two-factor authentication controls.',
+    subtitle: 'Manage your Crimfig password policy and upcoming two-factor authentication controls.',
     passwordTitle: 'Account Password',
     passwordDesc: 'Choose a strong, unique password with at least 8 characters, numbers, and symbols.',
     changePassword: 'Change Password',
@@ -561,7 +561,7 @@ const SECURITY_SETTINGS_COPY: Partial<Record<Locale, SecuritySettingsCopy>> = {
   fr: {
     eyebrow: 'Identifiants et contrôles d’accès',
     title: 'Sécurité et authentification à deux facteurs',
-    subtitle: 'Gérez votre mot de passe CrimFig et les prochains contrôles d’authentification à deux facteurs.',
+    subtitle: 'Gérez votre mot de passe Crimfig et les prochains contrôles d’authentification à deux facteurs.',
     passwordTitle: 'Mot de passe du compte',
     passwordDesc: 'Choisissez un mot de passe fort et unique d’au moins 8 caractères, avec chiffres et symboles.',
     changePassword: 'Changer le mot de passe',
@@ -574,7 +574,7 @@ const SECURITY_SETTINGS_COPY: Partial<Record<Locale, SecuritySettingsCopy>> = {
   es: {
     eyebrow: 'Credenciales y controles de acceso',
     title: 'Seguridad y autenticación en dos pasos',
-    subtitle: 'Administra tu contraseña de CrimFig y los próximos controles de autenticación en dos pasos.',
+    subtitle: 'Administra tu contraseña de Crimfig y los próximos controles de autenticación en dos pasos.',
     passwordTitle: 'Contraseña de la cuenta',
     passwordDesc: 'Elige una contraseña segura y única con al menos 8 caracteres, números y símbolos.',
     changePassword: 'Cambiar contraseña',

@@ -1,11 +1,11 @@
 /**
- * CrimFig Auth Web — Client Configuration & API URL Helper
+ * Crimfig Auth Web — Client Configuration & API URL Helper
  */
 
 export const clientConfig = {
   apiUrl: process.env.NEXT_PUBLIC_AUTH_API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? '',
   authWebUrl: process.env.NEXT_PUBLIC_AUTH_WEB_URL ?? 'http://localhost:3000',
-  appName: process.env.NEXT_PUBLIC_APP_NAME ?? 'CrimFig Identity',
+  appName: process.env.NEXT_PUBLIC_APP_NAME ?? 'Crimfig Identity',
 
   apps: {
     ads: process.env.NEXT_PUBLIC_ADS_URL ?? 'http://localhost:3001',

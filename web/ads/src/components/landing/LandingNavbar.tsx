@@ -4,7 +4,7 @@ import React, { useRef, useState } from 'react';
 import { ArrowRight, Menu, X } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { CrimFigLogo } from '../CrimFigLogo';
+import { CrimfigLogo } from '../CrimfigLogo';
 import { Button } from '../ui/button';
 import { LanguagePicker } from '../../../../../shared/ui/localization/LanguagePicker';
 import { useLanguage } from '../../../../../shared/ui/localization/LocalizationProvider';
@@ -42,7 +42,7 @@ export function LandingNavbar({ onLaunchConsole }: LandingNavbarProps) {
       }}
     >
       <div className="cf-site-header-inner">
-        <CrimFigLogo
+        <CrimfigLogo
           href={adsPreviewHref('/', locale)} variant="brand"
           size={42}
           app="Ads"

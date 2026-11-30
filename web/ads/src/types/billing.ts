@@ -1,6 +1,6 @@
 /**
  * Billing & Escrow Settlement Types
- * Adheres strictly to the CrimFig financial architecture and design system.
+ * Adheres strictly to the Crimfig financial architecture and design system.
  */
 
 export interface WalletBalance {

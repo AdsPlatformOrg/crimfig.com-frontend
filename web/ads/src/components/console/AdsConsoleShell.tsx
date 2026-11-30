@@ -8,7 +8,7 @@ import { AccountMenu } from '../../../../../shared/ui/account-menu';
 import { LanguagePicker } from '../../../../../shared/ui/localization/LanguagePicker';
 import { publishedLocales } from '../../../../../shared/ui/localization/locale';
 import { ecosystemOrigin } from '../../../../../shared/ui/origins';
-import { CrimFigLogo } from '../CrimFigLogo';
+import { CrimfigLogo } from '../CrimfigLogo';
 import { DashboardSidebar } from '../DashboardSidebar';
 import { apiData } from '../../lib/api-data';
 import { dashboardSession, sessionFetch } from '../../lib/session';
@@ -117,7 +117,7 @@ export function AdsConsoleShell({ children, role, activeNavId, pendingSession = 
                   <Menu size={20} aria-hidden="true" />
                 </Button>
               </DialogTrigger>
-              <CrimFigLogo variant="brand" app="Ads" href="/" />
+              <CrimfigLogo variant="brand" app="Ads" href="/" />
             </div>
             <nav className="cf-workspace-nav" aria-label="Ads workspaces">
               <Link href="/dashboard" aria-current={role === 'advertiser' ? 'page' : undefined}>Advertiser Studio</Link>
@@ -197,9 +197,9 @@ export function AdsConsoleShell({ children, role, activeNavId, pendingSession = 
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>CrimFig Ads</span>
+                  <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>Crimfig Ads</span>
                   <span>•</span>
-                  <span>© {new Date().getFullYear()} CrimFig Ecosystem</span>
+                  <span>© {new Date().getFullYear()} Crimfig Ecosystem</span>
                 </div>
 
                 <ThemeSwitcher showLabel labelPrefix="Theme:" />

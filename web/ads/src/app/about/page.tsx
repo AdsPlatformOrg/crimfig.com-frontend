@@ -4,16 +4,16 @@ import { AboutFooter, AboutNavigation } from './AboutNavigation';
 
 const aboutMetadata = {
   en: {
-    title: 'About CrimFig',
-    description: 'Who we are, what we do, and how CrimFig Ads serves advertisers and promoters.',
+    title: 'About Crimfig',
+    description: 'Who we are, what we do, and how Crimfig Ads serves advertisers and promoters.',
   },
   fr: {
-    title: 'À propos de CrimFig',
-    description: 'Découvrez notre équipe, notre activité et les outils que CrimFig Ads propose aux annonceurs et aux promoteurs.',
+    title: 'À propos de Crimfig',
+    description: 'Découvrez notre équipe, notre activité et les outils que Crimfig Ads propose aux annonceurs et aux promoteurs.',
   },
   es: {
-    title: 'Acerca de CrimFig',
-    description: 'Conoce quiénes somos, qué hacemos y cómo CrimFig Ads ayuda a anunciantes y promotores.',
+    title: 'Acerca de Crimfig',
+    description: 'Conoce quiénes somos, qué hacemos y cómo Crimfig Ads ayuda a anunciantes y promotores.',
   },
 };
 

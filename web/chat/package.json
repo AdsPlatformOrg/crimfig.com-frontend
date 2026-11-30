@@ -2,7 +2,7 @@
   "name": "@crimfig/web-chat",
   "version": "0.0.1",
   "private": true,
-  "description": "CrimFig Realtime Chat Web Application (chat.crimfig.com)",
+  "description": "Crimfig Realtime Chat Web Application (chat.crimfig.com)",
   "scripts": {
     "dev": "next dev -p 3001",
     "build": "next build",

@@ -66,7 +66,7 @@ export function SessionGate({ children }: { children: ReactNode }) {
     {!authorized && status !== 'idle' && status !== 'loading' && !signOut && <main style={{ minHeight: '100dvh', display: 'grid', placeItems: 'center', padding: 24, background: 'var(--bg-page)', color: 'var(--text-primary)' }}>
       <section style={{ maxWidth: 460, width: '100%' }} aria-live="polite">
         <h1>{status === 'temporary-error' ? 'Connection interrupted' : 'Sign in to continue'}</h1>
-        <p>{status === 'temporary-error' ? 'Connection temporarily unavailable. Your open form stays in this tab while we reconnect.' : 'Sign in with your CrimFig account to continue to this page.'}</p>
+        <p>{status === 'temporary-error' ? 'Connection temporarily unavailable. Your open form stays in this tab while we reconnect.' : 'Sign in with your Crimfig account to continue to this page.'}</p>
         {status === 'temporary-error' && <Button type="button" onClick={retry}>Retry connection</Button>}
         <p><a href={loginUrl()}>Sign in to continue</a></p>
       </section>

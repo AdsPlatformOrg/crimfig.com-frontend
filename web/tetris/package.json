@@ -2,7 +2,7 @@
   "name": "@crimfig/web-tetris",
   "version": "0.0.1",
   "private": true,
-  "description": "CrimFig Tetris & Community Arcade (tetris.crimfig.com)",
+  "description": "Crimfig Tetris & Community Arcade (tetris.crimfig.com)",
   "scripts": {
     "dev": "next dev -p 3009",
     "build": "next build",

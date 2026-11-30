@@ -19,7 +19,7 @@ const sections: Array<{
     subtitle: 'We build tools that connect advertisers, promoters, and creators.',
     image: 'about-team.webp',
     alt: 'Colleagues discussing a project around a table',
-    detail: 'CrimFig builds tools for advertisers, website publishers, and creators. We bring campaign management and promotion together so businesses can reach people through the websites and creators they follow.',
+    detail: 'Crimfig builds tools for advertisers, website publishers, and creators. We bring campaign management and promotion together so businesses can reach people through the websites and creators they follow.',
   },
   {
     id: 'what-we-do',
@@ -27,12 +27,12 @@ const sections: Array<{
     subtitle: 'We connect campaigns with places to run them.',
     image: 'about-marketing.webp',
     alt: 'A woman working on social media on a laptop',
-    detail: 'Advertisers create campaigns with their own creative, targeting, and budget. Promoters can set up ad placements on verified websites or share tracked links with their audiences. CrimFig Ads brings delivery and performance reporting into the same workspace.',
+    detail: 'Advertisers create campaigns with their own creative, targeting, and budget. Promoters can set up ad placements on verified websites or share tracked links with their audiences. Crimfig Ads brings delivery and performance reporting into the same workspace.',
   },
   {
     id: 'better-connections',
     heading: 'Better connections.',
-    subtitle: 'CrimFig Ads gives businesses a place to build campaigns and publishers a place to manage placements. CrimFig Billing brings funding, escrow, and transaction history together.',
+    subtitle: 'Crimfig Ads gives businesses a place to build campaigns and publishers a place to manage placements. Crimfig Billing brings funding, escrow, and transaction history together.',
     image: 'about-connections.webp',
     alt: 'Two colleagues collaborating at a laptop',
   },
@@ -42,7 +42,7 @@ const sections: Array<{
     subtitle: 'Control your budget and see how your campaign performs.',
     image: 'about-advertisers.webp',
     alt: 'A woman reviewing data on a laptop and taking notes',
-    detail: 'Use Advertiser Studio to build campaigns, set targeting and budgets, and submit creative for review. Once a campaign is running, you can follow delivery and spend. CrimFig Billing brings wallet funding, campaign escrow, and transaction history together.',
+    detail: 'Use Advertiser Studio to build campaigns, set targeting and budgets, and submit creative for review. Once a campaign is running, you can follow delivery and spend. Crimfig Billing brings wallet funding, campaign escrow, and transaction history together.',
   },
   {
     id: 'promoters',

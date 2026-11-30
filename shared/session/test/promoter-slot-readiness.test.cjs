@@ -63,7 +63,7 @@ function mount(reply,clipboard=async()=>{},readiness,instructions={},createSlot)
  const sessionFetch=async (url,options)=>{
   if(url.endsWith('/publisher/slots') && options?.method==='POST')return createSlot(JSON.parse(options.body));
   if(url.endsWith('/check-installation'))return reply;
-  if(url.endsWith('/embed'))return{ok:true,json:async()=>({data:{...instructions,deliveryReadiness:readiness,htmlSnippet:'<ins>canonical HTML</ins>',nextJsSnippet:'<CrimFigAdSlot slotTagId="cf-slot-test" publisherKey="site" />'}})};
+  if(url.endsWith('/embed'))return{ok:true,json:async()=>({data:{...instructions,deliveryReadiness:readiness,htmlSnippet:'<ins>canonical HTML</ins>',nextJsSnippet:'<CrimfigAdSlot slotTagId="cf-slot-test" publisherKey="site" />'}})};
   return{ok:true,json:async()=>({data:url.endsWith('/promoters/websites')?[{id:'site',domain:'example.com',verificationStatus:'verified'}]:[{id:'slot',websiteId:'site',slotTagId:'cf-slot-test',name:'Pilot',format:'banner',lifecycleStatus:'testing'}]})};
  };
  const source=fs.readFileSync(path.resolve(__dirname,'../../../web/ads/src/app/(workspace)/promoter/slots/page.tsx'),'utf8');
@@ -72,7 +72,7 @@ function mount(reply,clipboard=async()=>{},readiness,instructions={},createSlot)
  api.render();return api;
 }
 async function loaded(reply,clipboard,readiness,instructions){const m=mount(reply,clipboard,readiness,instructions);for(let i=0;i<4;i++)await m.settle();return m;}
-test('legacy slot creation opens the canonical website-scoped form without posting a stale payload',async()=>{const m=await loaded({});m.button('Create CrimFig Ad Slot').props.onClick();assert.deepEqual(m.history,['/promoter/websites/site/slots/new']);});
+test('legacy slot creation opens the canonical website-scoped form without posting a stale payload',async()=>{const m=await loaded({});m.button('Create Crimfig Ad Slot').props.onClick();assert.deepEqual(m.history,['/promoter/websites/site/slots/new']);});
 
 test('failed installation check shows its error without a verified badge',async()=>{
  const m=await loaded({ok:false,json:async()=>({message:'Evidence temporarily unavailable'})});
