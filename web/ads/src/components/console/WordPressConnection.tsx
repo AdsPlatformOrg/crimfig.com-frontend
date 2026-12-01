@@ -108,7 +108,7 @@ export function WordPressConnection({ websiteId }: { websiteId: string }) {
   const mode = connected ? 'Connected' : waiting ? 'Awaiting pairing' : connection ? 'Not connected' : 'Status unknown';
 
   return (
-    <details className={styles.panel} onToggle={(event) => {
+    <details id="wordpress-setup" className={styles.panel} onToggle={(event) => {
       if (event.currentTarget.open) void run('status');
     }}>
       <summary className={styles.summary} ref={disclosure}>
