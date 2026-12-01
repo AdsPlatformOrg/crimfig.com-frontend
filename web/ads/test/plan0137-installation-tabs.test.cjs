@@ -55,7 +55,7 @@ test('slot installation shows and copies only the current format and isolates em
     '../ui/input': { Input: props => React.createElement('input', props) },
     '../ui/table': {},
     '../ui/tabs': loadComponent('ui/tabs.tsx', { '@/lib/utils': { cn: (...values) => values.filter(Boolean).join(' ') } }),
-    './HouseSizeSamples': { HouseSizeSamples: () => null },
+    './HouseSizeSamples': { HouseSizeSamples: () => React.createElement('p', { 'data-size-explorer': true }, 'Explore ad sizes with samples') },
     './ConsequentialConfirmDialog': { ConsequentialConfirmDialog: ({title,description,onOpenChange}) => React.createElement('div',{role:'dialog'},title,description,React.createElement('button',{onClick:()=>onOpenChange(false)},'Cancel')) },
     '../../lib/house-samples': { houseSampleCatalog: require('../src/data/house-samples.json') },
     './WebsiteAdSlots.module.css': {},
@@ -106,6 +106,9 @@ test('slot installation shows and copies only the current format and isolates em
     const markup = '<ins data-ad-slot="tag-1">\n</ins>';
     const jsx = '<CrimFigAdSlot\n  slotTagId="tag-1"\n/>\n';
     await reply(4, { sdkSnippet: sdk, slotSnippet: markup, htmlSnippet: markup + sdk, nextJsSnippet: jsx });
+    const sampleExplorers = document.querySelectorAll('[data-size-explorer]');
+    assert.equal(sampleExplorers.length, 1);
+    assert.ok(sampleExplorers[0].closest('form'));
     const tabList = document.querySelector('[role="tablist"]');
     assert.ok(tabList.className.includes('cf-tabs-list'));
     assert.ok(tab('HTML').className.includes('cf-tabs-trigger'));
