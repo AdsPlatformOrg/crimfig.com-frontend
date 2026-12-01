@@ -107,7 +107,7 @@ export function WebsiteAdSlots({websiteId,slotId,mode='list'}:{websiteId:string;
         <div id={installationId} hidden={!installationOpen} className={installationOpen ? styles.installationPanel : undefined}>
           {installationOpen&&<>
             <h2 tabIndex={-1} ref={installationHeading}>Installation instructions</h2>
-            <SlotInstallation key={slot.id} slotId={slot.id} />
+            <SlotInstallation key={slot.id} slotId={slot.id} slotTagId={slot.slotTagId} websiteId={websiteId} />
           </>}
         </div>
         <SlotForm key={slot.id+':'+slot.updatedAt} slot={slot} busy={busy} onSave={values=>void mutate('update',values)} />
@@ -141,7 +141,7 @@ type SlotEmbed = {
   consentInstructions?: string;
 };
 
-function SlotInstallation({slotId}: {slotId: string}) {
+function SlotInstallation({slotId, slotTagId, websiteId}: {slotId: string; slotTagId: string; websiteId: string}) {
   const [embed, setEmbed] = useState<SlotEmbed | null>(null);
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
@@ -184,7 +184,7 @@ function SlotInstallation({slotId}: {slotId: string}) {
       <TabsList aria-label="Installation format" className={styles.installationTabs}>
         <TabsTrigger value="html">HTML</TabsTrigger>
         <TabsTrigger value="react">React / Next.js</TabsTrigger>
-        <TabsTrigger value="wordpress" disabled>WordPress (Coming soon)</TabsTrigger>
+        <TabsTrigger value="wordpress">WordPress</TabsTrigger>
       </TabsList>
       <TabsContent value="html">
         <p>Load the SDK once per page. Place the slot markup where you want the ad to appear.</p>
@@ -199,6 +199,13 @@ function SlotInstallation({slotId}: {slotId: string}) {
           <p>Use this example with your application's existing CrimFigAdSlot component. Pass your visitor's measurement consent choice before mounting.</p>
           <InstallationSnippet label="React / Next.js snippet" code={embed.nextJsSnippet} />
         </> : <p>React / Next.js snippet unavailable.</p>}
+      </TabsContent>
+      <TabsContent value="wordpress">
+        <p>Connect the Crimfig Ads plugin in <Link href={`/promoter/websites/${encodeURIComponent(websiteId)}#wordpress-setup`}>WordPress setup for this website</Link>.</p>
+        <p>In WordPress, refresh slots under <strong>Settings → Crimfig Ads</strong>. Select this slot in the <strong>Crimfig Ad Slot</strong> block or paste the shortcode into a Shortcode block.</p>
+        {/^cf-slot-[a-z0-9-]{1,56}$/.test(slotTagId)
+          ? <InstallationSnippet label="WordPress shortcode" code={`[crimfig_ad slot="${slotTagId}"]`} />
+          : <p>A WordPress shortcode is unavailable for this slot.</p>}
       </TabsContent>
     </Tabs>}
   </section>;
