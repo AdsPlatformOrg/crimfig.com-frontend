@@ -16,8 +16,14 @@ import {houseSampleCatalog} from '../../lib/house-samples';
 import styles from './WebsiteAdSlots.module.css';
 
 type Slot={id:string;websiteId:string;name:string;slotTagId:string;slotType:string;lifecycleStatus:string;installationStatus:string;width?:number|null;height?:number|null;
-  allowedPresetIds:string|null;updatedAt:string;format:string;retiredAt?:string|null;allowedAdTypes?:string|null;manualReviewStatus?:string;slotDeliveryPreference?:string|null};
-type Snapshot={websiteId:string;slotId?:string;slots:Slot[]};
+  allowedPresetIds:string|null;updatedAt:string;format:string;retiredAt?:string|null;allowedAdTypes?:string|null;manualReviewStatus?:string;reviewReason?:string|null;adstationReadiness?:{manualReviewApprovedOnCurrentRevision:boolean;networkActiveOnWebsite:boolean};slotDeliveryPreference?:string|null};
+type WebsiteStatus = {
+  policyStatus: string;
+  verificationStatus: string;
+  verificationExpiresAt?: string | null;
+  isSuspended?: boolean;
+};
+type Snapshot={websiteId:string;slotId?:string;slots:Slot[];websiteStatus?:WebsiteStatus};
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const presets=houseSampleCatalog.assets.filter(item=>item.family===houseSampleCatalog.families[0]);
 const statusTabs = [
@@ -33,29 +39,64 @@ function statusLabel(value: string) {
   return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
+function websiteNextStep(website?: WebsiteStatus) {
+  if (!website) return;
+  if (website.isSuspended || website.policyStatus === 'suspended') return 'Website suspended';
+  if (website.verificationStatus !== 'verified' ||
+      (website.verificationExpiresAt && Date.parse(website.verificationExpiresAt) <= Date.now())) return 'Verify website ownership';
+  if (website.policyStatus === 'pending_approval') return 'Waiting for admin website review';
+  if (website.policyStatus === 'rejected') return 'Website approval declined';
+  if (website.policyStatus !== 'approved') return 'Website approval needed for paid ads';
+}
+
+function directReviewLabel(slot: Slot) {
+  switch (slot.manualReviewStatus) {
+    case 'pending_review': return 'Waiting for admin review';
+    case 'approved': return slot.adstationReadiness?.manualReviewApprovedOnCurrentRevision === false ? 'Ready to resubmit' : 'Approved';
+    case 'rejected': return 'Needs changes';
+    default: return 'Ready to submit';
+  }
+}
+
+function installationLabel(slot: Slot) {
+  if (slot.installationStatus === 'verified') return 'Installation verified';
+  if (slot.installationStatus === 'missing') return 'Ad display not detected';
+  return 'Installation check needed';
+}
+
+function slotNextStep(slot: Slot, website?: WebsiteStatus) {
+  if (slot.retiredAt || ['paused', 'suspended', 'disabled'].includes(slot.lifecycleStatus)) return installationLabel(slot);
+  if (slot.slotType === 'direct' && directReviewLabel(slot) !== 'Approved') return directReviewLabel(slot);
+  if (slot.installationStatus !== 'verified') return installationLabel(slot);
+  return websiteNextStep(website) ?? (slot.adstationReadiness?.networkActiveOnWebsite === false ? 'Network setup needed' : installationLabel(slot));
+}
+
 function ids(slot?:Slot):string[]{try{const value=JSON.parse(slot?.allowedPresetIds??'[]');return Array.isArray(value)?value:[];}catch{return [];}}
 export function WebsiteAdSlots({websiteId,slotId,mode='list'}:{websiteId:string;slotId?:string;mode?:'list'|'new'|'detail'}){
   const router=useRouter(),base=`/promoter/websites/${websiteId}/slots`;
   const [snapshot,setSnapshot]=useState<Snapshot|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[query,setQuery]=useState(''),[status,setStatus]=useState('all'),[sort,setSort]=useState<'name'|'updatedAt'>('updatedAt');
   const [notice,setNotice]=useState(''),[busy,setBusy]=useState(false), [decision,setDecision]=useState<"pause"|"resume"|"duplicate"|"retire"|null>(null);
   const [installationOpen,setInstallationOpen]=useState(false);
+  const [installationResult,setInstallationResult]=useState<{text:string;failed:boolean}>();
   const installationId=useId();
   const installationHeading=useRef<HTMLHeadingElement>(null);
   const actionTrigger=useRef<HTMLButtonElement|null>(null);
   const [recovery,setRecovery]=useState<{body:Record<string,unknown>;target?:string}|null>(null);
   const sequence=useRef(0),lock=useRef(false),mutation=useRef<{key:string;requestId:string}|null>(null);
   const slots=snapshot?.websiteId===websiteId&&snapshot.slotId===slotId?snapshot.slots:[],slot=slots.find(item=>item.id===slotId);
+  const websiteStatus = snapshot?.websiteId === websiteId ? snapshot.websiteStatus : undefined;
+  const websiteStep = websiteNextStep(websiteStatus);
   const load=useCallback(async()=>{
     const current=++sequence.current;setLoading(true);setError('');
     if(!uuid.test(websiteId)){setError('Invalid website reference.');setLoading(false);return;}
     try{
       const response=await sessionFetch(`/api/v1/publisher/websites/${websiteId}/slots`,{cache:'no-store'}),json=await response.json();
       if(!response.ok||!Array.isArray(json.data))throw new Error(json.message||'Ad slots could not be loaded.');
-      if(current===sequence.current)setSnapshot({websiteId,slotId,slots:json.data});
+      if(current===sequence.current)setSnapshot({websiteId,slotId,slots:json.data,websiteStatus:json.websiteStatus});
     }catch(error){if(current===sequence.current)setError(error instanceof Error?error.message:'Ad slots unavailable.');}
     finally{if(current===sequence.current)setLoading(false);}
   },[websiteId,slotId]);
-  useEffect(()=>{setNotice('');setDecision(null);setInstallationOpen(false);void load();return()=>{sequence.current++;};},[load]);
+  useEffect(()=>{setNotice('');setDecision(null);setInstallationOpen(false);setInstallationResult(undefined);void load();return()=>{sequence.current++;};},[load]);
   const filtered=slots.filter(item=>(status==='all'?!item.retiredAt:status==='retired'?!!item.retiredAt:item.lifecycleStatus===status&&!item.retiredAt)&&`${item.name} ${item.slotTagId}`.toLowerCase().includes(query.toLowerCase()))
     .sort((a,b)=>sort==='name'?a.name.localeCompare(b.name):Date.parse(b.updatedAt)-Date.parse(a.updatedAt));
   async function mutate(action:string,body:Record<string,unknown>,target=slotId){
@@ -79,6 +120,32 @@ export function WebsiteAdSlots({websiteId,slotId,mode='list'}:{websiteId:string;
       if(action==='create')router.push(`${base}/${json.data.id}`);else await load();
     }catch(error){setDecision(null);setError(error instanceof Error?error.message:'The change could not be confirmed.');}
     finally{lock.current=false;setBusy(false);}
+  }
+  async function checkInstallation() {
+    if (!slot || lock.current) return;
+    lock.current = true;
+    setBusy(true);
+    setInstallationResult(undefined);
+    const current = sequence.current;
+    try {
+      const response = await sessionFetch(`/api/v1/publisher/slots/${slot.id}/check-installation`, {method:'POST'});
+      const json = await response.json();
+      if (!response.ok || typeof json.data?.isInstalled !== 'boolean') {
+        throw new Error(json.message || 'Installation could not be checked. Try again.');
+      }
+      if (sequence.current !== current) return;
+      setInstallationResult({failed:false,text:json.data.isInstalled
+        ? 'Installation verified. We detected an ad displaying on your website.'
+        : json.data.serveCount > 0
+          ? 'We detected an ad request but haven’t detected an ad displaying yet. Load the page with the ad, then check again.'
+          : 'We haven’t detected an ad request yet. Install the ad tag and load the page with the ad, then check again.'});
+      await load();
+    } catch (reason) {
+      if (sequence.current === current) setInstallationResult({failed:true,text:reason instanceof Error ? reason.message : 'Installation could not be checked.'});
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
   }
   useEffect(()=>{
     if(installationOpen) installationHeading.current?.focus();
@@ -122,7 +189,7 @@ export function WebsiteAdSlots({websiteId,slotId,mode='list'}:{websiteId:string;
         {statusTabs.map(([value])=><TabsContent key={value} value={value} className={styles.statusPanel}>
           {status===value&&<>
             {!loading&&!error&&!filtered.length&&<p>No matching ad slots. Add a slot or change the filters.</p>}
-            {!!filtered.length&&<div className={styles.table}><Table><TableHeader><TableRow><TableHead><button type="button" onClick={()=>setSort('name')}>Slot name</button></TableHead><TableHead>Mode / Ad Sizes</TableHead><TableHead>Lifecycle / installation</TableHead><TableHead><button type="button" onClick={()=>setSort('updatedAt')}>Updated</button></TableHead><TableHead>Action</TableHead></TableRow></TableHeader><TableBody>{filtered.map(item=><TableRow key={item.id}><TableCell><Link href={`${base}/${item.id}`}>{item.name}</Link></TableCell><TableCell>{item.slotType}<br/>{ids(item).length===0?'Dynamic Ad Slot':ids(item).length===1?'1 selected size':`${ids(item).length} selected sizes`}</TableCell><TableCell>{item.retiredAt?'Retired':item.lifecycleStatus}<br/>{item.installationStatus}</TableCell><TableCell>{new Date(item.updatedAt).toLocaleString()}</TableCell><TableCell><Link href={`${base}/${item.id}`}>Open</Link></TableCell></TableRow>)}</TableBody></Table></div>}
+            {!!filtered.length&&<div className={styles.table}><Table><TableHeader><TableRow><TableHead><button type="button" onClick={()=>setSort('name')}>Slot name</button></TableHead><TableHead>Mode / Ad Sizes</TableHead><TableHead>Lifecycle / next step</TableHead><TableHead><button type="button" onClick={()=>setSort('updatedAt')}>Updated</button></TableHead><TableHead>Action</TableHead></TableRow></TableHeader><TableBody>{filtered.map(item=><TableRow key={item.id}><TableCell><Link href={`${base}/${item.id}`}>{item.name}</Link></TableCell><TableCell>{item.slotType}<br/>{ids(item).length===0?'Dynamic Ad Slot':ids(item).length===1?'1 selected size':`${ids(item).length} selected sizes`}</TableCell><TableCell>{statusLabel(item.retiredAt?'retired':item.lifecycleStatus)}<br/>{slotNextStep(item,websiteStatus)}</TableCell><TableCell>{new Date(item.updatedAt).toLocaleString()}</TableCell><TableCell><Link href={`${base}/${item.id}`}>Open</Link></TableCell></TableRow>)}</TableBody></Table></div>}
           </>}
         </TabsContent>)}
       </Tabs>
@@ -134,17 +201,29 @@ export function WebsiteAdSlots({websiteId,slotId,mode='list'}:{websiteId:string;
         <CardContent className={styles.overviewContent}>
           <h2>Slot overview</h2>
           <dl className={styles.statusSummary}>
-            <div><dt>Delivery</dt><dd><Badge variant="secondary">{statusLabel(slot.retiredAt?'retired':slot.lifecycleStatus)}</Badge></dd></div>
-            <div><dt>Installation</dt><dd><Badge variant="secondary">{statusLabel(slot.installationStatus)}</Badge></dd></div>
-            <div><dt>Review</dt><dd><Badge variant="secondary">{statusLabel(slot.manualReviewStatus??'not submitted')}</Badge></dd></div>
+            <div><dt>Slot status</dt><dd><Badge variant="secondary">{statusLabel(slot.retiredAt?'retired':slot.lifecycleStatus)}</Badge></dd></div>
+            <div><dt>Installation</dt><dd><Badge variant="secondary">{installationLabel(slot)}</Badge></dd></div>
+            {slot.slotType==='direct'&&<div><dt>Direct slot review</dt><dd><Badge variant="secondary">{directReviewLabel(slot)}</Badge></dd></div>}
           </dl>
+          {!slot.retiredAt&&websiteStep&&<p><strong>{websiteStep}.</strong> <Link href={`/promoter/websites/${websiteId}`}>View website status</Link></p>}
+          {!slot.retiredAt&&slot.slotType==='direct'&&['Ready to submit','Ready to resubmit','Needs changes'].includes(directReviewLabel(slot))&&
+            <p>{slot.manualReviewStatus==='rejected'&&slot.reviewReason&&<>{slot.reviewReason} </>}<Link href={`/promoter/adstation?websiteId=${websiteId}`}>Manage Direct slot review</Link></p>}
+          {!slot.retiredAt&&!websiteStep&&slot.adstationReadiness?.networkActiveOnWebsite===false&&
+            <p>Direct ads require an active, verified Network slot on this website. <Link href={base}>View website slots</Link></p>}
+          {!slot.retiredAt&&!installationResult&&slot.installationStatus!=='verified'&&
+            <p>{slot.installationStatus==='missing'?'We haven’t detected an ad displaying yet. Load the page with the ad, then check again.':'Install the ad tag and load the page with the ad, then check installation.'}</p>}
+          {installationResult&&<p role={installationResult.failed?'alert':'status'}>{installationResult.text}</p>}
           <div className={styles.installationSummary}>
             <dl>
               <dt>Slot tag ID</dt>
               <dd><code className={styles.identifier}>{slot.slotTagId}</code></dd>
             </dl>
-            {!slot.retiredAt&&<Button type="button" variant="outline" className={styles.installationTrigger} aria-expanded={installationOpen} aria-controls={installationId}
-              onClick={()=>setInstallationOpen(open=>!open)}><Code size={16} aria-hidden="true"/>Installation instructions</Button>}
+            {!slot.retiredAt&&<div className={styles.actions}><Button type="button" variant="outline" className={styles.installationTrigger} aria-expanded={installationOpen} aria-controls={installationId}
+              onClick={()=>setInstallationOpen(open=>!open)}><Code size={16} aria-hidden="true"/>Installation instructions</Button>
+              {slot.installationStatus!=='verified'&&<Button type="button" variant="outline" aria-disabled={locked} onClick={()=>{if(!locked)void checkInstallation();}}>
+                {busy?'Checking…':'Check installation'}
+              </Button>}
+            </div>}
           </div>
           {!slot.retiredAt&&<p>Replace an installed tag only if you intend to switch that placement to this slot.</p>}
         </CardContent>

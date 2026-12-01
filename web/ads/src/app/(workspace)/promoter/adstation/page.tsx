@@ -26,7 +26,8 @@ export default function PromoterAdStationPage() {
       if (!Array.isArray(body.data)) throw new Error('Websites unavailable');
       if (controller.signal.aborted) return;
       setWebsites(body.data);
-      setSelectedId(current => body.data.some((site: Website) => site.id === current) ? current : body.data[0]?.id ?? '');
+      const requestedId = new URLSearchParams(window.location.search).get('websiteId');
+      setSelectedId(current => [current, requestedId].find(id => body.data.some((site: Website) => site.id === id)) ?? body.data[0]?.id ?? '');
       setStatus('ready');
     }).catch(() => { if (!controller.signal.aborted) setStatus('failed'); });
     return () => controller.abort();

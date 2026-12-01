@@ -71,8 +71,8 @@ test('slot installation shows and copies only the current format and isolates em
     updatedAt: '2026-11-21T00:00:00.000Z', ...(index === 4 && { retiredAt: '2026-11-21T00:00:00.000Z' }),
   })).slice(0, 5);
   const render = slotId => React.act(async () => root.render(React.createElement(WebsiteAdSlots, { websiteId: site, mode: 'detail', slotId })));
-  const reply = (index, data, ok = true) => React.act(async () => requests[index].resolve({
-    ok, json: async () => ({ data, message: ok ? undefined : 'Embed denied' }),
+  const reply = (index, data, ok = true, websiteStatus) => React.act(async () => requests[index].resolve({
+    ok, json: async () => ({ data, websiteStatus, message: ok ? undefined : 'Embed denied' }),
   }));
   const tab = name => [...document.querySelectorAll('[role="tab"]')].find(element => element.textContent === name);
   const select = element => React.act(async () => element.dispatchEvent(new dom.window.MouseEvent('mousedown', { bubbles: true, button: 0 })));
@@ -160,6 +160,41 @@ test('slot installation shows and copies only the current format and isolates em
     await reply(10, slots);
     assert.equal(document.querySelector('[role="tablist"]'), null);
     assert.equal(requests.length, 11);
+
+    const website = { verificationStatus: 'verified', policyStatus: 'pending_approval' };
+    const network = slots[0];
+    await render(network.id);
+    await reply(11, [network], true, website);
+    assert.match(document.body.textContent, /Installation check needed/);
+    assert.match(document.body.textContent, /Waiting for admin website review/);
+    assert.doesNotMatch(document.body.textContent, /Direct slot review|Not submitted/);
+    await React.act(async () => action('Check installation').click());
+    assert.equal(requests[12].url, '/api/v1/publisher/slots/' + network.id + '/check-installation');
+    assert.equal(requests[12].init.method, 'POST');
+    await reply(12, { isInstalled: false, serveCount: 1 });
+    await reply(13, [{ ...network, installationStatus: 'missing' }], true, website);
+    assert.match(document.body.textContent, /detected an ad request/);
+    await React.act(async () => action('Check installation').click());
+    await reply(14, { isInstalled: true, serveCount: 2 });
+    await reply(15, [{ ...network, installationStatus: 'verified' }], true, website);
+    assert.match(document.body.textContent, /Installation verified/);
+    assert.match(document.body.textContent, /Waiting for admin website review/);
+
+    const direct = { ...slots[1], slotType: 'direct', installationStatus: 'verified' };
+    const approvedSite = { ...website, policyStatus: 'approved' };
+    for (const [index, [manualReviewStatus, label, canAct]] of [
+      ['not_submitted', 'Ready to submit', true],
+      ['pending_review', 'Waiting for admin review', false],
+      ['rejected', 'Needs changes', true],
+      ['approved', 'Approved', false],
+    ].entries()) {
+      await render(ids[5]);
+      await reply(16 + index * 2, []);
+      await render(direct.id);
+      await reply(17 + index * 2, [{ ...direct, manualReviewStatus }], true, approvedSite);
+      assert.match(document.body.textContent, new RegExp(label));
+      assert.equal(!!document.querySelector('a[href="/promoter/adstation?websiteId=' + site + '"]'), canAct);
+    }
   } finally {
     await React.act(async () => root.unmount());
     dom.window.close();
