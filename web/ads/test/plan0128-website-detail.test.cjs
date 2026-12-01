@@ -38,6 +38,7 @@ test('website detail retries failed slots, ignores the previous website, and rep
       TableRow: element('tr'), TableHead: element('th'), TableCell: element('td'),
     },
     '@/components/ui/badge': { Badge: element('span') },
+    '@/components/console/WordPressConnection': { WordPressConnection: () => null },
   };
   const file = path.resolve(__dirname, '../src/app/(workspace)/promoter/websites/[websiteId]/page.tsx');
   const { outputText } = ts.transpileModule(fs.readFileSync(file, 'utf8'), {
