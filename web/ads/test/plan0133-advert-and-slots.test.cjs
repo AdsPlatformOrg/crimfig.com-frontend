@@ -202,7 +202,7 @@ test('Negative-first & Valid: Add an Advert page enforces readiness, disables Co
   }
 });
 
-test('Negative-first & Valid: WebsiteAdSlots removes max width/height on new-slot creation but preserves them on detail edit', async () => {
+test('WebsiteAdSlots hides placement limits and omits dimensions when creating or editing slots', async () => {
   const dom = new JSDOM('<div id="root"></div>', { url: 'https://ads.example.test' });
   const prior = {
     window: global.window,
@@ -296,7 +296,7 @@ test('Negative-first & Valid: WebsiteAdSlots removes max width/height on new-slo
     assert.equal(postBody.name, 'Responsive Sidebar');
     await reply(1, 200, { id: slotId });
 
-    // Existing slot edit still preserves Placement space limits with saved dimensions
+    // Editing a legacy slot must leave its saved dimensions intact.
     await React.act(async () =>
       root.render(React.createElement(Component, { websiteId: siteId, slotId, mode: 'detail' }))
     );
@@ -316,8 +316,17 @@ test('Negative-first & Valid: WebsiteAdSlots removes max width/height on new-slo
         format: 'general',
       },
     ]);
-    assert.match(document.body.textContent, /Placement space limits/);
-    assert.equal(document.querySelectorAll('input[type="number"]').length, 2);
+    assert.doesNotMatch(document.body.textContent, /Placement space limits|Placement sizing/);
+    assert.equal(document.querySelectorAll('input[type="number"]').length, 0);
+    await React.act(async () => nameInputOnChange({ target: { value: 'Renamed Legacy Box' } }));
+    await React.act(async () =>
+      document.querySelector('form').dispatchEvent(new dom.window.Event('submit', { bubbles: true, cancelable: true }))
+    );
+    assert.equal(requests[3].init.method, 'PATCH');
+    const patchBody = JSON.parse(requests[3].init.body);
+    assert.equal(patchBody.name, 'Renamed Legacy Box');
+    assert.equal('width' in patchBody, false);
+    assert.equal('height' in patchBody, false);
   } finally {
     await React.act(async () => root.unmount());
     dom.window.close();
