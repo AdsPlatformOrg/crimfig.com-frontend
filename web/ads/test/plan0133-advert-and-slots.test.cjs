@@ -247,6 +247,8 @@ test('Negative-first & Valid: WebsiteAdSlots removes max width/height on new-slo
     },
     '../ui/table': table,
     '../ui/tabs': {},
+    '../ui/badge': { Badge: 'span' },
+    '../ui/card': { Card: 'div', CardContent: 'div' },
     './HouseSizeSamples': { HouseSizeSamples: () => null },
     './ConsequentialConfirmDialog': { ConsequentialConfirmDialog: ({title,description,onOpenChange}) => React.createElement('div',{role:'dialog'},title,description,React.createElement('button',{onClick:()=>onOpenChange(false)},'Cancel')) },
     '../../lib/house-samples': { houseSampleCatalog: require('../src/data/house-samples.json') },

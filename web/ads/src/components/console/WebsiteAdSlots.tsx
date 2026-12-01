@@ -6,6 +6,8 @@ import Link from 'next/link';
 import {useRouter} from 'next/navigation';
 import {sessionFetch,dashboardSession} from '../../lib/session';
 import {Button} from '../ui/button';
+import {Badge} from '../ui/badge';
+import {Card,CardContent} from '../ui/card';
 import {Input} from '../ui/input';
 import {Tabs, TabsContent, TabsList, TabsTrigger} from '../ui/tabs';
 import {Table,TableBody,TableCell,TableHead,TableHeader,TableRow} from '../ui/table';
@@ -18,6 +20,19 @@ type Slot={id:string;websiteId:string;name:string;slotTagId:string;slotType:stri
 type Snapshot={websiteId:string;slotId?:string;slots:Slot[]};
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const presets=houseSampleCatalog.assets.filter(item=>item.family===houseSampleCatalog.families[0]);
+const statusTabs = [
+  ['all', 'Current slots'],
+  ['active', 'Active'],
+  ['testing', 'Testing'],
+  ['paused', 'Paused'],
+  ['retired', 'Retired'],
+];
+
+function statusLabel(value: string) {
+  const label = value.replace(/[_-]+/g, ' ');
+  return label.charAt(0).toUpperCase() + label.slice(1);
+}
+
 function ids(slot?:Slot):string[]{try{const value=JSON.parse(slot?.allowedPresetIds??'[]');return Array.isArray(value)?value:[];}catch{return [];}}
 export function WebsiteAdSlots({websiteId,slotId,mode='list'}:{websiteId:string;slotId?:string;mode?:'list'|'new'|'detail'}){
   const router=useRouter(),base=`/promoter/websites/${websiteId}/slots`;
@@ -81,36 +96,70 @@ export function WebsiteAdSlots({websiteId,slotId,mode='list'}:{websiteId:string;
   }
   return <section className={styles.page}>
     <nav aria-label="Breadcrumb"><Link href={`/promoter/websites/${websiteId}`}>Website</Link> / <Link href={base}>Ad Slots</Link></nav>
-    <header className={styles.header}><div><h1>{mode==='new'?'Create ad slot':mode==='detail'?slot?.name??'Ad slot':'Ad Slots'}</h1><p>Reusable placements for this website. Existing embed code stays unchanged.</p><p>Creating a saved slot produces a new tag. Replace an existing installation only when you intend to.</p></div>{mode==='list'&&<Button asChild><Link href={`${base}/new`}>Add ad slot</Link></Button>}</header>
+    <header className={styles.header}>
+      <div>
+        <h1>{mode==='new'?'Create ad slot':mode==='detail'?slot?.name??'Ad slot':'Ad Slots'}</h1>
+        {mode==='list'&&<p>Reusable placements for this website.</p>}
+        {mode==='new'&&<p>Creating a slot generates a new tag for this website.</p>}
+      </div>
+      {mode==='list'&&<Button asChild><Link href={`${base}/new`}>Add New Ad Slot</Link></Button>}
+      {mode==='detail'&&slot&&!slot.retiredAt&&<Button type="button" variant="outline" disabled={locked} onClick={event=>{actionTrigger.current=event.currentTarget;setDecision(paused?'resume':'pause');}}>
+          {paused?<Play size={16} aria-hidden="true"/>:<Pause size={16} aria-hidden="true"/>}{paused?'Resume':'Pause'}
+        </Button>}
+    </header>
     {error&&<div role="alert"><p>{error}</p><Button type="button" variant="outline" onClick={()=>void load()}>Reload slots</Button></div>}
     {notice&&<p role="status">{notice}</p>}
     {recovery&&<section><p>Unconfirmed creation: {String(recovery.body.name??'Ad slot')}</p><Button type="button" variant="outline" disabled={busy} onClick={()=>void mutate('create',recovery.body,recovery.target)}>Reconcile pending creation</Button></section>}
     {loading&&<p role="status">Loading ad slots…</p>}
     {mode==='list'&&<>
-      <div className={styles.filters}><label>Search slots<Input value={query} onChange={event=>setQuery(event.target.value)} /></label><fieldset><legend>Show</legend><div className={styles.actions}>{['all','active','testing','paused','retired'].map(value=><Button key={value} type="button" variant={status===value?'default':'outline'} aria-pressed={status===value} onClick={()=>setStatus(value)}>{value==='all'?'Current slots':value}</Button>)}</div></fieldset></div>
-      {!loading&&!error&&!filtered.length&&<p>No matching ad slots. Add a slot or change the filters.</p>}
-      {!!filtered.length&&<div className={styles.table}><Table><TableHeader><TableRow><TableHead><button type="button" onClick={()=>setSort('name')}>Slot name</button></TableHead><TableHead>Mode / Ad Sizes</TableHead><TableHead>Lifecycle / installation</TableHead><TableHead><button type="button" onClick={()=>setSort('updatedAt')}>Updated</button></TableHead><TableHead>Action</TableHead></TableRow></TableHeader><TableBody>{filtered.map(item=><TableRow key={item.id}><TableCell><Link href={`${base}/${item.id}`}>{item.name}</Link></TableCell><TableCell>{item.slotType}<br/>{ids(item).length===0?'Dynamic Ad Slot':ids(item).length===1?'1 selected size':`${ids(item).length} selected sizes`}</TableCell><TableCell>{item.retiredAt?'Retired':item.lifecycleStatus}<br/>{item.installationStatus}</TableCell><TableCell>{new Date(item.updatedAt).toLocaleString()}</TableCell><TableCell><Link href={`${base}/${item.id}`}>Open</Link></TableCell></TableRow>)}</TableBody></Table></div>}
+      <div className={styles.filters}>
+        <label>Search slots<Input value={query} onChange={event=>setQuery(event.target.value)} /></label>
+      </div>
+      <Tabs value={status} onValueChange={setStatus} className={styles.statusTabs}>
+        <TabsList aria-label="Filter by slot status" className={styles.statusTabList}>
+          {statusTabs.map(([value,label])=><TabsTrigger key={value} value={value}>{label}</TabsTrigger>)}
+        </TabsList>
+        {statusTabs.map(([value])=><TabsContent key={value} value={value} className={styles.statusPanel}>
+          {status===value&&<>
+            {!loading&&!error&&!filtered.length&&<p>No matching ad slots. Add a slot or change the filters.</p>}
+            {!!filtered.length&&<div className={styles.table}><Table><TableHeader><TableRow><TableHead><button type="button" onClick={()=>setSort('name')}>Slot name</button></TableHead><TableHead>Mode / Ad Sizes</TableHead><TableHead>Lifecycle / installation</TableHead><TableHead><button type="button" onClick={()=>setSort('updatedAt')}>Updated</button></TableHead><TableHead>Action</TableHead></TableRow></TableHeader><TableBody>{filtered.map(item=><TableRow key={item.id}><TableCell><Link href={`${base}/${item.id}`}>{item.name}</Link></TableCell><TableCell>{item.slotType}<br/>{ids(item).length===0?'Dynamic Ad Slot':ids(item).length===1?'1 selected size':`${ids(item).length} selected sizes`}</TableCell><TableCell>{item.retiredAt?'Retired':item.lifecycleStatus}<br/>{item.installationStatus}</TableCell><TableCell>{new Date(item.updatedAt).toLocaleString()}</TableCell><TableCell><Link href={`${base}/${item.id}`}>Open</Link></TableCell></TableRow>)}</TableBody></Table></div>}
+          </>}
+        </TabsContent>)}
+      </Tabs>
     </>}
     {mode==='new'&&!loading&&!error&&<SlotForm key={websiteId} busy={busy} onSave={values=>void mutate('create',{...values,websiteId})} />}
     {mode==='detail'&&!loading&&!error&&!slot&&<p>This ad slot is unavailable for this website.</p>}
     {mode==='detail'&&slot&&<>
-      <div className={styles.actions}>
-        <p>{slot.retiredAt?'Retired':slot.lifecycleStatus} · Installation: {slot.installationStatus} · Review: {slot.manualReviewStatus??'not submitted'}</p>
-        {!slot.retiredAt&&<Button type="button" variant="outline" disabled={locked} onClick={event=>{actionTrigger.current=event.currentTarget;setDecision(paused?'resume':'pause');}}>
-          {paused?<Play size={16} aria-hidden="true"/>:<Pause size={16} aria-hidden="true"/>}{paused?'Resume':'Pause'}
-        </Button>}
-      </div>
-      <p className={styles.identifier}>{slot.slotTagId}</p>
+      <Card variant="outline" className={styles.overview}>
+        <CardContent className={styles.overviewContent}>
+          <h2>Slot overview</h2>
+          <dl className={styles.statusSummary}>
+            <div><dt>Delivery</dt><dd><Badge variant="secondary">{statusLabel(slot.retiredAt?'retired':slot.lifecycleStatus)}</Badge></dd></div>
+            <div><dt>Installation</dt><dd><Badge variant="secondary">{statusLabel(slot.installationStatus)}</Badge></dd></div>
+            <div><dt>Review</dt><dd><Badge variant="secondary">{statusLabel(slot.manualReviewStatus??'not submitted')}</Badge></dd></div>
+          </dl>
+          <div className={styles.installationSummary}>
+            <dl>
+              <dt>Slot tag ID</dt>
+              <dd><code className={styles.identifier}>{slot.slotTagId}</code></dd>
+            </dl>
+            {!slot.retiredAt&&<Button type="button" variant="outline" className={styles.installationTrigger} aria-expanded={installationOpen} aria-controls={installationId}
+              onClick={()=>setInstallationOpen(open=>!open)}><Code size={16} aria-hidden="true"/>Installation instructions</Button>}
+          </div>
+          {!slot.retiredAt&&<p>Replace an installed tag only if you intend to switch that placement to this slot.</p>}
+        </CardContent>
+      </Card>
       {!slot.retiredAt&&<>
-        <Button type="button" variant="outline" className={styles.installationTrigger} aria-expanded={installationOpen} aria-controls={installationId}
-          onClick={()=>setInstallationOpen(open=>!open)}><Code size={16} aria-hidden="true"/>Installation instructions</Button>
         <div id={installationId} hidden={!installationOpen} className={installationOpen ? styles.installationPanel : undefined}>
           {installationOpen&&<>
             <h2 tabIndex={-1} ref={installationHeading}>Installation instructions</h2>
             <SlotInstallation key={slot.id} slotId={slot.id} />
           </>}
         </div>
-        <SlotForm key={slot.id+':'+slot.updatedAt} slot={slot} busy={busy} onSave={values=>void mutate('update',values)} />
+        <section className={styles.settings} aria-labelledby={installationId+'-settings'}>
+          <h2 id={installationId+'-settings'}>Slot settings</h2>
+          <SlotForm key={slot.id+':'+slot.updatedAt} slot={slot} busy={busy} onSave={values=>void mutate('update',values)} />
+        </section>
         <section className={styles.confirm} aria-label="Manage slot">
           <h2>Manage slot</h2>
           <div className={styles.actions}>
@@ -235,7 +284,7 @@ function SlotForm({slot,busy,onSave}:{slot?:Slot;busy:boolean;onSave:(value:Reco
   const sizesChanged = selectedSizes.length !== initial.length || selectedSizes.some(size => !initial.includes(size));
   return <form className={styles.form} onSubmit={event=>{event.preventDefault();if(valid)onSave({name:name.trim(),...(!slot?{slotType:type,format:'general',allowedAdTypes:['image'],responsive:true}:{}),...(slot?{width:width?Number(width):null,height:height?Number(height):null}:{}),...(!slot||sizesChanged?{allowedPresetIds:selectedSizes}:{}),...(type==='direct'&&deliveryMode!==(slot?.slotDeliveryPreference??'')?{slotDeliveryPreference:deliveryMode||null}:{})});}}>
     <label>Slot name<Input required maxLength={150} value={name} onChange={event=>setName(event.target.value)} /></label>
-    {type === 'direct' && <label>Network ad delivery<select value={deliveryMode} disabled={busy} onChange={event => setDeliveryMode(event.target.value)}>
+    {type === 'direct' && <label>Network ad delivery<select className={`cf-input ${styles.deliverySelect}`} value={deliveryMode} disabled={busy} onChange={event => setDeliveryMode(event.target.value)}>
       <option value="">Inherit website default</option><option value="off">Off</option><option value="low">Low</option>
       <option value="medium">Medium</option><option value="high">High</option><option value="full">Full</option>
     </select></label>}

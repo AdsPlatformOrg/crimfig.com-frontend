@@ -1,14 +1,17 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),ts=require('typescript');
 const React=require('react'),{JSDOM}=require('jsdom'),{createRoot}=require('react-dom/client');
 test('slot pages isolate website data, show failures honestly and create Dynamic slots by default',async()=>{
-  const dom=new JSDOM('<div id="root"></div>',{url:'https://ads.example.test'});
-  const prior={window:global.window,document:global.document,IS_REACT_ACT_ENVIRONMENT:global.IS_REACT_ACT_ENVIRONMENT};
-  Object.assign(global,{window:dom.window,document:dom.window.document,IS_REACT_ACT_ENVIRONMENT:true});
+  const dom=new JSDOM('<div id="root"></div>',{url:'https://ads.example.test',pretendToBeVisual:true});
+  const prior={window:global.window,document:global.document,getComputedStyle:global.getComputedStyle,requestAnimationFrame:global.requestAnimationFrame,cancelAnimationFrame:global.cancelAnimationFrame,IS_REACT_ACT_ENVIRONMENT:global.IS_REACT_ACT_ENVIRONMENT};
+  Object.assign(global,{window:dom.window,document:dom.window.document,getComputedStyle:dom.window.getComputedStyle.bind(dom.window),requestAnimationFrame:dom.window.requestAnimationFrame.bind(dom.window),cancelAnimationFrame:dom.window.cancelAnimationFrame.bind(dom.window),IS_REACT_ACT_ENVIRONMENT:true});
   const requests=[],pushes=[],input={};
   const native=tag=>({children,asChild,variant,...props})=>asChild?children:React.createElement(tag,props,children);
   const table={};for(const [name,tag] of Object.entries({Table:'table',TableBody:'tbody',TableCell:'td',TableHead:'th',TableHeader:'thead',TableRow:'tr'}))table[name]=native(tag);
   const imports={'next/link':{__esModule:true,default:native('a')},'next/navigation':{useRouter:()=>({push:path=>pushes.push(path)})},'../../lib/session':{dashboardSession:()=>({getProfile:async()=>({userId:'fixture-owner'})}),sessionFetch:(url,init)=>new Promise(resolve=>requests.push({url,init,resolve}))},'../ui/button':{Button:native('button')},'../ui/input':{Input:props=>{if(props.type!=='number')input.current=props;return React.createElement('input',props);}},'../ui/table':table,'./HouseSizeSamples':{HouseSizeSamples:()=>null},'../../lib/house-samples':{houseSampleCatalog:require('../src/data/house-samples.json')},'./WebsiteAdSlots.module.css':{default:{}}};
-  imports['../ui/tabs'] = {};
+  const tabs = require('@radix-ui/react-tabs');
+  imports['../ui/tabs'] = {Tabs:tabs.Root,TabsList:tabs.List,TabsTrigger:tabs.Trigger,TabsContent:tabs.Content};
+  imports['../ui/badge'] = {Badge:native('span')};
+  imports['../ui/card'] = {Card:native('div'),CardContent:native('div')};
   imports['./ConsequentialConfirmDialog'] = {};
   const exports={};vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(__dirname,'../src/components/console/WebsiteAdSlots.tsx'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true}}).outputText,{exports,localStorage:dom.window.localStorage,crypto:global.crypto,require:name=>imports[name]??require(name)});
   const root=createRoot(document.getElementById('root')),Component=exports.WebsiteAdSlots;
@@ -18,6 +21,19 @@ test('slot pages isolate website data, show failures honestly and create Dynamic
   try{
     await render({websiteId:first});await reply(0,200,[{id:first,websiteId:first,name:'Private first site slot',slotTagId:'tag-one',slotType:'network',allowedPresetIds:null,lifecycleStatus:'testing',installationStatus:'unchecked',updatedAt:'2026-11-21T00:00:00.000Z'}]);
     assert.match(document.body.textContent,/Private first site slot/);
+    assert.equal(document.querySelector('a[href$="/slots/new"]').textContent,'Add New Ad Slot');
+    assert.equal(document.querySelector('[role="tab"][aria-selected="true"]').textContent,'Current slots');
+    await React.act(async()=>input.current.onChange({target:{value:'tag-one'}}));
+    const activateTab = async label => {
+      const tab=Array.from(document.querySelectorAll('[role="tab"]')).find(item=>item.textContent===label);
+      await React.act(async()=>tab.dispatchEvent(new dom.window.MouseEvent('mousedown',{bubbles:true,button:0})));
+      assert.equal(tab.getAttribute('aria-selected'),'true');
+    };
+    await activateTab('Active');
+    assert.doesNotMatch(document.body.textContent,/Private first site slot/);
+    await activateTab('Testing');
+    assert.match(document.body.textContent,/Private first site slot/);
+    assert.equal(input.current.value,'tag-one');
     await render({websiteId:second});assert.doesNotMatch(document.body.textContent,/Private first site slot/);
     await reply(1,403,null);assert.match(document.querySelector('[role="alert"]').textContent,/Access denied/);
     assert.doesNotMatch(document.body.textContent,/No matching/);
