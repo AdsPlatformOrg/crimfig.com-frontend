@@ -128,7 +128,6 @@ export function WebsiteAdSlots({websiteId,slotId,mode='list'}:{websiteId:string;
           confirmLabel={decision==='duplicate'?'Create slot copy':decision==='retire'?'Confirm retirement':decision==='resume'?'Resume delivery':'Pause delivery'}
           confirmVariant={decision==='retire'?'destructive':'default'} isPending={busy} onConfirm={confirmAction} />}
       </>}
-      <HouseSizeSamples context="publisher" allowedPresets={ids(slot)} maxWidth={slot.width} maxHeight={slot.height} />
     </>}
   </section>;
 }
