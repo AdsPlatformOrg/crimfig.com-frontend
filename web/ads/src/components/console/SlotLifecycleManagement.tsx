@@ -78,14 +78,11 @@ export function SlotLifecycleManagement({
             <CardTitle className="tw:text-base tw:font-semibold tw:flex tw:items-center tw:gap-2">
               <span>Slot Lifecycle Management</span>
               <Badge
-                variant="outline"
+                variant={currentLifecycle === 'active' ? 'success' : 'outline'}
                 style={{
                   textTransform: 'uppercase',
                   fontWeight: 700,
                   fontSize: '11px',
-                  backgroundColor: currentLifecycle === 'active' ? 'rgba(16, 185, 129, 0.1)' : 'rgba(245, 158, 11, 0.1)',
-                  color: currentLifecycle === 'active' ? '#10B981' : '#F59E0B',
-                  borderColor: currentLifecycle === 'active' ? 'rgba(16, 185, 129, 0.3)' : 'rgba(245, 158, 11, 0.3)',
                 }}
               >
                 {currentLifecycle}
@@ -98,9 +95,9 @@ export function SlotLifecycleManagement({
         </div>
       </CardHeader>
 
-      <CardContent style={{ padding: "1rem" }} className="tw:space-y-4">
+      <CardContent style={{ padding: "1rem" }} className="tw:grid tw:gap-[1rem]">
         {/* Prerequisite status checklist */}
-        <div className="tw:p-3 tw:bg-[var(--bg-surface)] tw:border tw:border-[var(--border-subtle)] tw:rounded-lg tw:text-xs tw:space-y-2">
+        <div className="tw:grid tw:gap-[0.625rem] tw:p-[0.875rem] tw:bg-[var(--bg-surface)] tw:border tw:border-[var(--border-subtle)] tw:rounded-lg tw:text-xs">
           <div className="tw:font-semibold tw:text-[var(--text-primary)]">Activation Prerequisites Check:</div>
           <div className="tw:grid tw:grid-cols-1 tw:sm:grid-cols-2 tw:gap-2">
             <div className="tw:flex tw:items-center tw:gap-2">

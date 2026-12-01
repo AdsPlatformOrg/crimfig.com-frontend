@@ -231,7 +231,7 @@ export function SlotAuctionEvidence({ slotTagId }: { slotTagId: string }) {
   }, [state, slotTagId]);
   const paid = snapshot?.filter(row => row.inventoryClass === 'paid').length ?? 0;
   const noFill = snapshot?.filter(row => row.inventoryClass === 'no_fill').length ?? 0;
-  return <section className="cf-section cf-surface tw:p-4" aria-label="Slot auction evidence">
+  return <section className="cf-section cf-surface tw:p-[1rem]" aria-label="Slot auction evidence">
     <h2 className="cf-section-title">Recent slot decisions</h2>
     <p className="cf-muted">Sample of up to 10 latest recorded decisions for this slot. Use a request ID to investigate with Ads Operations.</p>
     <Button variant="outline" className="tw:self-start" disabled={state === 'loading'} onClick={() => { setSnapshot(undefined); setState('loading'); }}>
@@ -250,7 +250,7 @@ export function SlotAuctionEvidence({ slotTagId }: { slotTagId: string }) {
           const isPaid = row.inventoryClass === 'paid';
 
           return (
-            <li key={row.requestId} className="tw:p-3 tw:border tw:border-[var(--border-subtle)] tw:rounded-lg tw:text-xs tw:bg-[var(--bg-elevated)]">
+            <li key={row.requestId} className="tw:p-[0.75rem] tw:border tw:border-[var(--border-subtle)] tw:rounded-lg tw:text-xs tw:bg-[var(--bg-elevated)]">
               <div className="tw:flex tw:items-center tw:justify-between tw:flex-wrap tw:gap-2">
                 <div className="tw:flex tw:items-center tw:gap-2">
                   <span className={`tw:px-2 tw:py-0.5 tw:rounded tw:text-xs tw:font-bold tw:uppercase ${

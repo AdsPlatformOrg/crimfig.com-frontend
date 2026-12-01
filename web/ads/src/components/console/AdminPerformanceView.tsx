@@ -212,7 +212,7 @@ export function AdminPerformanceView({
     Boolean(data?.items.some(row => row.websiteId || row.promoterId));
 
   return (
-    <section className="cf-report-root tw:min-w-0 tw:space-y-5" aria-label="Performance report">
+    <section className="cf-report-root tw:grid tw:min-w-0 tw:gap-[1.25rem]" aria-label="Performance report">
       {/* Header & Breadcrumb Context */}
       <div className="tw:flex tw:flex-col tw:sm:flex-row tw:sm:items-center tw:sm:justify-between tw:gap-4 tw:pb-2 tw:border-b tw:border-[var(--border-subtle)]">
         <div>
@@ -253,7 +253,7 @@ export function AdminPerformanceView({
         </div>
       </div>
 
-      <nav aria-label="Performance report navigation" className="tw:flex tw:w-fit tw:max-w-full tw:flex-wrap tw:gap-1 tw:rounded-lg tw:border tw:border-[var(--border-subtle)] tw:bg-[var(--bg-elevated)] tw:p-1">
+      <nav aria-label="Performance report navigation" className="tw:flex tw:w-fit tw:max-w-full tw:flex-wrap tw:gap-[0.375rem] tw:rounded-lg tw:border tw:border-[var(--border-subtle)] tw:bg-[var(--bg-elevated)] tw:p-[0.375rem]">
         {[
           { label: "House Ads", path: "/admin/house-ads", active: kind === "creative" },
           { label: "Performance", path: "/admin/house-ads/performance", active: kind === "house" },
@@ -264,7 +264,7 @@ export function AdminPerformanceView({
             key={path}
             href={link(path)}
             aria-current={active ? "location" : undefined}
-            className={`tw:inline-flex tw:min-h-11 tw:items-center tw:rounded-md tw:px-3 tw:text-sm tw:font-medium tw:no-underline ${
+            className={`tw:inline-flex tw:min-h-11 tw:items-center tw:rounded-md tw:px-[0.875rem] tw:text-sm tw:font-medium tw:no-underline ${
               active ? "tw:bg-[var(--color-crimson)] tw:text-white" : "tw:text-[var(--text-primary)] tw:hover:bg-[var(--bg-surface)]"
             }`}
           >
@@ -278,11 +278,11 @@ export function AdminPerformanceView({
         <CardContent style={{ padding: "1rem" }}>
           <div className="tw:grid tw:grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] tw:gap-3 tw:items-end">
             <div>
-              <label htmlFor="performance-range" className="tw:block tw:text-xs tw:font-medium tw:text-[var(--text-secondary)] tw:mb-1">
+              <label htmlFor="performance-range" className="tw:block tw:text-xs tw:font-medium tw:text-[var(--text-secondary)] tw:mb-[0.375rem]">
                 Time range
               </label>
               <select id="performance-range"
-                className="tw:w-full tw:min-w-0 tw:min-h-11 tw:rounded-md tw:border tw:border-[var(--border-subtle)] tw:bg-[var(--bg-surface)] tw:px-3 tw:py-1 tw:text-sm tw:text-[var(--text-primary)] tw:focus:outline-none tw:focus:ring-1 tw:focus:ring-[var(--color-crimson)]"
+                className="tw:w-full tw:min-w-0 tw:min-h-11 tw:rounded-md tw:border tw:border-[var(--border-subtle)] tw:bg-[var(--bg-surface)] tw:px-[0.75rem] tw:py-[0.375rem] tw:text-sm tw:text-[var(--text-primary)] tw:focus:outline-none tw:focus:ring-1 tw:focus:ring-[var(--color-crimson)]"
                 value={qs.get("range") || "7d"}
                 onChange={(e) => {
                   const next = new URLSearchParams(query);
@@ -302,11 +302,11 @@ export function AdminPerformanceView({
 
             {kind !== "house" && kind !== "creative" && (
               <div>
-                <label htmlFor="performance-inventory" className="tw:block tw:text-xs tw:font-medium tw:text-[var(--text-secondary)] tw:mb-1">
+                <label htmlFor="performance-inventory" className="tw:block tw:text-xs tw:font-medium tw:text-[var(--text-secondary)] tw:mb-[0.375rem]">
                   Inventory
                 </label>
                 <select id="performance-inventory"
-                  className="tw:w-full tw:min-w-0 tw:min-h-11 tw:rounded-md tw:border tw:border-[var(--border-subtle)] tw:bg-[var(--bg-surface)] tw:px-3 tw:py-1 tw:text-sm tw:text-[var(--text-primary)] tw:focus:outline-none tw:focus:ring-1 tw:focus:ring-[var(--color-crimson)]"
+                  className="tw:w-full tw:min-w-0 tw:min-h-11 tw:rounded-md tw:border tw:border-[var(--border-subtle)] tw:bg-[var(--bg-surface)] tw:px-[0.75rem] tw:py-[0.375rem] tw:text-sm tw:text-[var(--text-primary)] tw:focus:outline-none tw:focus:ring-1 tw:focus:ring-[var(--color-crimson)]"
                   value={qs.get("inventory") || ""}
                   onChange={(e) => filter("inventory", e.target.value)}
                 >
@@ -321,11 +321,11 @@ export function AdminPerformanceView({
             )}
 
             <div>
-              <label htmlFor="performance-format" className="tw:block tw:text-xs tw:font-medium tw:text-[var(--text-secondary)] tw:mb-1">
+              <label htmlFor="performance-format" className="tw:block tw:text-xs tw:font-medium tw:text-[var(--text-secondary)] tw:mb-[0.375rem]">
                 Slot format
               </label>
               <select id="performance-format"
-                className="tw:w-full tw:min-w-0 tw:min-h-11 tw:rounded-md tw:border tw:border-[var(--border-subtle)] tw:bg-[var(--bg-surface)] tw:px-3 tw:py-1 tw:text-sm tw:text-[var(--text-primary)] tw:focus:outline-none tw:focus:ring-1 tw:focus:ring-[var(--color-crimson)]"
+                className="tw:w-full tw:min-w-0 tw:min-h-11 tw:rounded-md tw:border tw:border-[var(--border-subtle)] tw:bg-[var(--bg-surface)] tw:px-[0.75rem] tw:py-[0.375rem] tw:text-sm tw:text-[var(--text-primary)] tw:focus:outline-none tw:focus:ring-1 tw:focus:ring-[var(--color-crimson)]"
                 value={qs.get("format") || ""}
                 onChange={(e) => filter("format", e.target.value)}
               >
@@ -348,12 +348,12 @@ export function AdminPerformanceView({
             </div>
 
             <div>
-              <label htmlFor="performance-from" className="tw:block tw:text-xs tw:font-medium tw:text-[var(--text-secondary)] tw:mb-1">
+              <label htmlFor="performance-from" className="tw:block tw:text-xs tw:font-medium tw:text-[var(--text-secondary)] tw:mb-[0.375rem]">
                 From (UTC)
               </label>
               <input id="performance-from"
                 type="datetime-local"
-                className="tw:w-full tw:min-w-0 tw:min-h-11 tw:rounded-md tw:border tw:border-[var(--border-subtle)] tw:bg-[var(--bg-surface)] tw:px-3 tw:py-1 tw:text-xs tw:text-[var(--text-primary)] tw:focus:outline-none tw:focus:ring-1 tw:focus:ring-[var(--color-crimson)]"
+                className="tw:w-full tw:min-w-0 tw:min-h-11 tw:rounded-md tw:border tw:border-[var(--border-subtle)] tw:bg-[var(--bg-surface)] tw:px-[0.75rem] tw:py-[0.375rem] tw:text-xs tw:text-[var(--text-primary)] tw:focus:outline-none tw:focus:ring-1 tw:focus:ring-[var(--color-crimson)]"
                 value={qs.get("from")?.slice(0, 16) || ""}
                 onChange={(e) =>
                   filter(
@@ -365,12 +365,12 @@ export function AdminPerformanceView({
             </div>
 
             <div>
-              <label htmlFor="performance-to" className="tw:block tw:text-xs tw:font-medium tw:text-[var(--text-secondary)] tw:mb-1">
+              <label htmlFor="performance-to" className="tw:block tw:text-xs tw:font-medium tw:text-[var(--text-secondary)] tw:mb-[0.375rem]">
                 To (UTC)
               </label>
               <input id="performance-to"
                 type="datetime-local"
-                className="tw:w-full tw:min-w-0 tw:min-h-11 tw:rounded-md tw:border tw:border-[var(--border-subtle)] tw:bg-[var(--bg-surface)] tw:px-3 tw:py-1 tw:text-xs tw:text-[var(--text-primary)] tw:focus:outline-none tw:focus:ring-1 tw:focus:ring-[var(--color-crimson)]"
+                className="tw:w-full tw:min-w-0 tw:min-h-11 tw:rounded-md tw:border tw:border-[var(--border-subtle)] tw:bg-[var(--bg-surface)] tw:px-[0.75rem] tw:py-[0.375rem] tw:text-xs tw:text-[var(--text-primary)] tw:focus:outline-none tw:focus:ring-1 tw:focus:ring-[var(--color-crimson)]"
                 value={qs.get("to")?.slice(0, 16) || ""}
                 onChange={(e) =>
                   filter(
@@ -382,7 +382,7 @@ export function AdminPerformanceView({
             </div>
           </div>
 
-          <div className="tw:flex tw:justify-end tw:gap-2 tw:mt-3 tw:pt-3 tw:border-t tw:border-[var(--border-subtle)]">
+          <div className="tw:flex tw:justify-end tw:gap-2 tw:mt-[1rem] tw:pt-[0.875rem] tw:border-t tw:border-[var(--border-subtle)]">
             <Button
               variant="outline"
               size="sm"
@@ -419,7 +419,7 @@ export function AdminPerformanceView({
         <>
           {/* Reporting Context / Subject Chips */}
           {data.subject && Object.keys(data.subject).length > 0 && (
-            <div className="tw:flex tw:flex-wrap tw:items-center tw:gap-2 tw:p-3 tw:bg-[var(--bg-elevated)] tw:border tw:border-[var(--border-subtle)] tw:rounded-lg tw:text-xs">
+            <div className="tw:flex tw:flex-wrap tw:items-center tw:gap-[0.5rem] tw:p-[0.875rem] tw:bg-[var(--bg-elevated)] tw:border tw:border-[var(--border-subtle)] tw:rounded-lg tw:text-xs">
               <span className="tw:font-semibold tw:text-[var(--text-primary)] tw:flex tw:items-center tw:gap-1">
                 <Filter size={13} /> Active Scope:
               </span>
@@ -461,13 +461,13 @@ export function AdminPerformanceView({
                   Inspects actual server-recorded telemetry (ad serves and render beacons) to certify slot embed on publisher site.
                 </CardDescription>
               </CardHeader>
-              <CardContent style={{ padding: "1rem" }} className="tw:space-y-3">
+              <CardContent style={{ padding: "1rem" }} className="tw:grid tw:gap-[0.75rem]">
                 <div className="tw:flex tw:flex-wrap tw:items-center tw:gap-2 tw:text-xs">
                   <span className="tw:text-[var(--text-secondary)]">Installation status:</span>
                   <Badge
                     variant={
                       data.subject?.slotId?.installationStatus === "verified"
-                        ? "default"
+                        ? "success"
                         : "outline"
                     }
                     className="tw:font-medium tw:uppercase tw:tracking-wider"
@@ -483,13 +483,13 @@ export function AdminPerformanceView({
 
                 {installResult && (
                   <div
-                    className={`tw:p-3 tw:rounded-md tw:text-xs tw:border ${
-                      installResult.status === "tw:verified" || installResult.serveCount
+                    className={`tw:p-[0.75rem] tw:rounded-md tw:text-xs tw:border ${
+                      installResult.status === "verified"
                         ? "tw:bg-emerald-50/50 tw:border-emerald-200 tw:text-emerald-900 tw:[[data-theme=dark]_&]:bg-emerald-950/20 tw:[[data-theme=dark]_&]:border-emerald-800 tw:[[data-theme=dark]_&]:text-emerald-300"
                         : "tw:bg-amber-50/50 tw:border-amber-200 tw:text-amber-900 tw:[[data-theme=dark]_&]:bg-amber-950/20 tw:[[data-theme=dark]_&]:border-amber-800 tw:[[data-theme=dark]_&]:text-amber-300"
                     }`}
                   >
-                    <div className="tw:flex tw:items-center tw:gap-1.5 tw:font-semibold tw:mb-1">
+                    <div className="tw:flex tw:items-center tw:gap-1.5 tw:font-semibold tw:mb-[0.375rem]">
                       {installResult.status === "verified" ? (
                         <CheckCheck size={14} />
                       ) : (
@@ -506,7 +506,7 @@ export function AdminPerformanceView({
                 )}
 
                 {installError && (
-                  <div className="tw:p-3 tw:bg-red-50/50 tw:border tw:border-red-200 tw:text-red-800 tw:[[data-theme=dark]_&]:bg-red-950/20 tw:[[data-theme=dark]_&]:border-red-800 tw:[[data-theme=dark]_&]:text-red-300 tw:rounded-md tw:text-xs">
+                  <div className="tw:p-[0.75rem] tw:bg-red-50/50 tw:border tw:border-red-200 tw:text-red-800 tw:[[data-theme=dark]_&]:bg-red-950/20 tw:[[data-theme=dark]_&]:border-red-800 tw:[[data-theme=dark]_&]:text-red-300 tw:rounded-md tw:text-xs">
                     <p className="tw:font-semibold">Check Failed</p>
                     <p className="tw:mt-0.5">{installError}</p>
                   </div>
@@ -546,7 +546,7 @@ export function AdminPerformanceView({
                   <p className="tw:text-xs tw:font-medium tw:text-[var(--text-secondary)]">
                     {kpi.label}
                   </p>
-                  <p className="tw:text-lg tw:sm:text-xl tw:font-semibold tw:tabular-nums tw:text-[var(--text-primary)] tw:mt-1">
+                  <p className="tw:text-lg tw:sm:text-xl tw:font-semibold tw:tabular-nums tw:text-[var(--text-primary)] tw:mt-[0.25rem]">
                     {kpi.value}
                   </p>
                 </CardContent>
@@ -555,7 +555,7 @@ export function AdminPerformanceView({
           </div>
 
           {/* Telemetry Metrics & Definitions Banner */}
-          <div className="tw:p-3 tw:bg-[var(--bg-elevated)] tw:border tw:border-[var(--border-subtle)] tw:rounded-lg tw:text-xs tw:space-y-1 tw:text-[var(--text-secondary)]">
+          <div className="tw:grid tw:gap-[0.375rem] tw:p-[0.875rem] tw:bg-[var(--bg-elevated)] tw:border tw:border-[var(--border-subtle)] tw:rounded-lg tw:text-xs tw:text-[var(--text-secondary)]">
             <div className="tw:flex tw:flex-wrap tw:items-center tw:gap-2">
               <span className="tw:font-semibold tw:text-[var(--text-primary)]">
                 Render rate:{" "}
