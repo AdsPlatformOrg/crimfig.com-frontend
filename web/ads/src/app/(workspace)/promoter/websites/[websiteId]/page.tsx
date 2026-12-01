@@ -32,6 +32,7 @@ import {
 } from '@/components/CrimFigAdSlot';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { WordPressConnection } from '@/components/console/WordPressConnection';
 import {
   Table,
   TableHeader,
@@ -587,6 +588,8 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
             <Code2 aria-hidden="true" size={16} /> Get Embed Code
           </Button>
         </div>
+        <WordPressConnection key={websiteId} websiteId={websiteId} />
+
         {!isOwnershipVerified && (
           <p id="embed-ownership-required" style={{ margin: '8px 0 0', color: 'var(--text-secondary)', fontSize: '13px' }}>
             Verify ownership with either method to unlock the embed code.
