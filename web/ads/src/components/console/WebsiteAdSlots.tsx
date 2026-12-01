@@ -277,12 +277,11 @@ function InstallationSnippet({label, code}: {label: string; code: string}) {
 
 function SlotForm({slot,busy,onSave}:{slot?:Slot;busy:boolean;onSave:(value:Record<string,unknown>)=>void}){
   const initial=ids(slot),[name,setName]=useState(slot?.name??''),[policy,setPolicy]=useState(initial.length===0?'dynamic':'selected'),[selected,setSelected]=useState(initial),[type,setType]=useState(slot?.slotType??'network');
-    const [width,setWidth]=useState(slot?.width?.toString()??''),[height,setHeight]=useState(slot?.height?.toString()??'');
   const valid=name.trim().length>0&&name.trim().length<=150&&(policy==='dynamic'||selected.length>0);
   const [deliveryMode, setDeliveryMode] = useState(slot?.slotDeliveryPreference ?? '');
   const selectedSizes = policy === 'dynamic' ? [] : selected;
   const sizesChanged = selectedSizes.length !== initial.length || selectedSizes.some(size => !initial.includes(size));
-  return <form className={styles.form} onSubmit={event=>{event.preventDefault();if(valid)onSave({name:name.trim(),...(!slot?{slotType:type,format:'general',allowedAdTypes:['image'],responsive:true}:{}),...(slot?{width:width?Number(width):null,height:height?Number(height):null}:{}),...(!slot||sizesChanged?{allowedPresetIds:selectedSizes}:{}),...(type==='direct'&&deliveryMode!==(slot?.slotDeliveryPreference??'')?{slotDeliveryPreference:deliveryMode||null}:{})});}}>
+  return <form className={styles.form} onSubmit={event=>{event.preventDefault();if(valid)onSave({name:name.trim(),...(!slot?{slotType:type,format:'general',allowedAdTypes:['image'],responsive:true}:{}),...(!slot||sizesChanged?{allowedPresetIds:selectedSizes}:{}),...(type==='direct'&&deliveryMode!==(slot?.slotDeliveryPreference??'')?{slotDeliveryPreference:deliveryMode||null}:{})});}}>
     <label>Slot name<Input required maxLength={150} value={name} onChange={event=>setName(event.target.value)} /></label>
     {type === 'direct' && <label>Network ad delivery<select className={`cf-input ${styles.deliverySelect}`} value={deliveryMode} disabled={busy} onChange={event => setDeliveryMode(event.target.value)}>
       <option value="">Inherit website default</option><option value="off">Off</option><option value="low">Low</option>
@@ -292,8 +291,7 @@ function SlotForm({slot,busy,onSave}:{slot?:Slot;busy:boolean;onSave:(value:Reco
     <fieldset><legend>Ad Sizes</legend><div className={styles.actions}>{[['dynamic','Dynamic Ad Slot'],['selected','Selected Sizes']].map(([value,label])=><Button key={value} type="button" variant={policy===value?'default':'outline'} aria-pressed={policy===value} onClick={()=>setPolicy(value)}>{label}</Button>)}</div><p>Dynamic accepts approved sizes that fit the available space. Selected Sizes lets you pick one or more sizes.</p></fieldset>
     {policy!=='dynamic'&&<fieldset><legend>Approved sizes</legend><div className={styles.sizes}>{presets.map(item=><label key={item.preset}><input type="checkbox" name="approved-size" checked={selected.includes(item.preset)} onChange={event=>setSelected(current=>event.target.checked?[...current,item.preset]:current.filter(id=>id!==item.preset))}/>{item.width} × {item.height}</label>)}</div></fieldset>}
     <p>Images available. Text ads and video ads are coming soon.</p>
-    {slot&&<details><summary>Placement space limits</summary><p>Sizes are matched to saved placement limits. Without limits, ads may scale down to fit the page. Live selection from each visitor’s container dimensions is unavailable with the current embed.</p><div className={styles.sizes}><label>Maximum width (px, optional)<Input type="number" min={50} max={3840} value={width} onChange={event=>setWidth(event.target.value)}/></label><label>Maximum height (px, optional)<Input type="number" min={50} max={2160} value={height} onChange={event=>setHeight(event.target.value)}/></label></div></details>}
-    <HouseSizeSamples context="publisher" allowedPresets={policy==='dynamic'?[]:selected} maxWidth={width?Number(width):null} maxHeight={height?Number(height):null} />
+    <HouseSizeSamples context="publisher" allowedPresets={policy==='dynamic'?[]:selected} maxWidth={slot?.width} maxHeight={slot?.height} />
     <Button type="submit" disabled={busy||!valid}>{busy?'Saving…':slot?'Save settings':'Create ad slot'}</Button>
   </form>;
 }
