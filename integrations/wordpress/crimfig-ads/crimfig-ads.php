@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Crimfig Ads
  * Description: Connect a publisher website and place Crimfig ad slots.
- * Version: 0.1.1
+ * Version: 0.1.2
  * Requires at least: 6.3
  * Requires PHP: 8.1
  * License: GPL-2.0-or-later
@@ -12,7 +12,7 @@ defined('ABSPATH') || exit;
 
 const CRIMFIG_ADS_OPTION = 'crimfig_ads_installation';
 if (!defined('CRIMFIG_ADS_API_ORIGIN')) {
-    define('CRIMFIG_ADS_API_ORIGIN', 'https://api.ads.crimfig.com');
+    define('CRIMFIG_ADS_API_ORIGIN', 'https://api-ads.crimfig.com');
 }
 
 function crimfig_ads_installation(): array {
@@ -275,7 +275,7 @@ function crimfig_ads_render_slot(string $tag): string {
 
 add_action('init', static function (): void {
     wp_register_script('crimfig-ads-sdk', CRIMFIG_ADS_API_ORIGIN . '/api/v1/delivery/embed.js', [], null, ['in_footer' => true, 'strategy' => 'async']);
-    wp_register_script('crimfig-ads-block', plugins_url('block.js', __FILE__), ['wp-blocks', 'wp-components', 'wp-element', 'wp-block-editor'], '0.1.1', true);
+    wp_register_script('crimfig-ads-block', plugins_url('block.js', __FILE__), ['wp-blocks', 'wp-components', 'wp-element', 'wp-block-editor'], '0.1.2', true);
     register_block_type(__DIR__, [
         'render_callback' => static function (array $attributes): string {
             return empty($attributes['paused']) ? crimfig_ads_render_slot($attributes['slot'] ?? '') : '';

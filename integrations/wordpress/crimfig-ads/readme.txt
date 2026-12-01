@@ -1,7 +1,7 @@
 === Crimfig Ads ===
 Requires at least: 6.3
 Requires PHP: 8.1
-Stable tag: 0.1.1
+Stable tag: 0.1.2
 License: GPL-2.0-or-later
 
 == Installation ==
@@ -17,7 +17,7 @@ Disconnect from Settings → Crimfig Ads before uninstalling, or revoke the conn
 
 == External service ==
 
-Pairing sends a pairing code and your site's public URL to the Crimfig Ads API at https://api.ads.crimfig.com. After pairing, the plugin sends an installation credential to refresh slot and verification status or request a disconnect. Public placement markup includes the public site-verification token and slot identifiers. The Crimfig SDK requests and measures ads on pages with published placements, sending slot and page information to Crimfig. This version uses the SDK's restricted measurement setting for unknown consent.
+Pairing sends a pairing code and your site's public URL to the Crimfig Ads API at https://api-ads.crimfig.com. After pairing, the plugin sends an installation credential to refresh slot and verification status or request a disconnect. Public placement markup includes the public site-verification token and slot identifiers. The Crimfig SDK requests and measures ads on pages with published placements, sending slot and page information to Crimfig. This version uses the SDK's restricted measurement setting for unknown consent.
 
 Crimfig Privacy Policy: https://ads.crimfig.com/privacy
 

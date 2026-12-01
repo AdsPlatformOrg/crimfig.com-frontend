@@ -41,6 +41,7 @@ expect_result(crimfig_ads_render_slot($slot) === '' && !$enqueued, 'previews emi
 $preview = false;
 $markup = crimfig_ads_render_slot($slot);
 expect_result(str_contains($markup, 'data-ad-slot="' . $slot . '"')
+    && str_contains($markup, 'data-cf-api-base="https://api-ads.crimfig.com"')
     && str_contains($markup, 'data-cf-consent="unknown"')
     && str_contains($markup, 'data-cf-height="0"')
     && !str_contains($markup, 'private-sample-token')
