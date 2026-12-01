@@ -1,0 +1,136 @@
+.panel {
+  margin-block: 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: var(--bg-card, var(--bg-surface));
+  color: var(--text-primary);
+  font-size: 14px;
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 12px 16px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.summary::-webkit-details-marker {
+  display: none;
+}
+
+.summary:focus-visible,
+.download:focus-visible,
+.code:focus-visible {
+  outline: 2px solid var(--color-crimson);
+  outline-offset: 3px;
+}
+
+.chevron {
+  margin-inline-start: auto;
+}
+
+.panel[open] .chevron {
+  transform: rotate(180deg);
+}
+
+.body,
+.codeBox {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.body p,
+.dialog p {
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.body .feedback {
+  color: var(--text-primary);
+}
+
+.download {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  min-height: 36px;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.codeBox {
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: var(--bg-surface);
+}
+
+.codeLabel {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.code {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  background: var(--bg-card, var(--bg-surface));
+  color: var(--text-primary);
+  font: 400 14px ui-monospace, monospace;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.actions button {
+  min-height: 44px;
+  white-space: normal;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgb(0 0 0 / 45%);
+}
+
+.dialog {
+  position: fixed;
+  inset: 50% auto auto 50%;
+  z-index: 1001;
+  display: grid;
+  gap: 12px;
+  width: min(440px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  overflow: auto;
+  transform: translate(-50%, -50%);
+  padding: 20px;
+  border-radius: 12px;
+  background: var(--bg-card, var(--bg-surface));
+  color: var(--text-primary);
+  font-size: 14px;
+}
+
+.dialog h2 {
+  margin: 0;
+  font-size: 18px;
+}
