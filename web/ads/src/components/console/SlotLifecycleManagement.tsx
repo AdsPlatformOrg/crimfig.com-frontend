@@ -71,11 +71,11 @@ export function SlotLifecycleManagement({
   }
 
   return (
-    <Card className="border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-      <CardHeader className="p-4 pb-2 border-b border-[var(--border-subtle)]">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+    <Card className="tw:border-[var(--border-subtle)] tw:bg-[var(--bg-surface)]">
+      <CardHeader className="tw:p-4 tw:pb-2 tw:border-b tw:border-[var(--border-subtle)]">
+        <div className="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2">
           <div>
-            <CardTitle className="text-base font-semibold flex items-center gap-2">
+            <CardTitle className="tw:text-base tw:font-semibold tw:flex tw:items-center tw:gap-2">
               <span>Slot Lifecycle Management</span>
               <Badge
                 variant="outline"
@@ -91,31 +91,31 @@ export function SlotLifecycleManagement({
                 {currentLifecycle}
               </Badge>
             </CardTitle>
-            <CardDescription className="text-xs text-[var(--color-text-muted)] mt-1">
+            <CardDescription className="tw:text-xs tw:text-[var(--text-muted)] tw:mt-1">
               Authorized staff transitions. Slot activation unlocks paid campaign delivery and logs an immutable audit event.
             </CardDescription>
           </div>
         </div>
       </CardHeader>
 
-      <CardContent className="p-4 space-y-4">
+      <CardContent style={{ padding: "1rem" }} className="tw:space-y-4">
         {/* Prerequisite status checklist */}
-        <div className="p-3 bg-[var(--bg-subtle,rgba(0,0,0,0.02))] border border-[var(--border-subtle)] rounded-lg text-xs space-y-2">
-          <div className="font-semibold text-[var(--text-primary)]">Activation Prerequisites Check:</div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <div className="flex items-center gap-2">
+        <div className="tw:p-3 tw:bg-[var(--bg-surface)] tw:border tw:border-[var(--border-subtle)] tw:rounded-lg tw:text-xs tw:space-y-2">
+          <div className="tw:font-semibold tw:text-[var(--text-primary)]">Activation Prerequisites Check:</div>
+          <div className="tw:grid tw:grid-cols-1 tw:sm:grid-cols-2 tw:gap-2">
+            <div className="tw:flex tw:items-center tw:gap-2">
               {isPolicyApproved ? (
-                <CheckCircle2 size={14} className="text-emerald-500" />
+                <CheckCircle2 size={14} className="tw:text-emerald-500" />
               ) : (
-                <AlertTriangle size={14} className="text-amber-500" />
+                <AlertTriangle size={14} className="tw:text-amber-500" />
               )}
               <span>Website Policy: <strong>{websitePolicy.toUpperCase()}</strong> ({isPolicyApproved ? 'Approved' : 'Pending Approval'})</span>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="tw:flex tw:items-center tw:gap-2">
               {isInstalled ? (
-                <CheckCircle2 size={14} className="text-emerald-500" />
+                <CheckCircle2 size={14} className="tw:text-emerald-500" />
               ) : (
-                <AlertTriangle size={14} className="text-amber-500" />
+                <AlertTriangle size={14} className="tw:text-amber-500" />
               )}
               <span>Installation: <strong>{installationStatus.toUpperCase()}</strong> ({isInstalled ? 'Verified Embed' : 'Missing Telemetry'})</span>
             </div>
@@ -123,13 +123,13 @@ export function SlotLifecycleManagement({
         </div>
 
         {/* Action Controls */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="tw:flex tw:flex-wrap tw:items-center tw:gap-2">
           {currentLifecycle !== 'active' ? (
             <Button
               size="sm"
               disabled={!canActivate || submitting}
               onClick={() => { setTarget('active'); setReason('Verified slot installation and suitability policy on ' + websiteDomain); }}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1.5"
+              className="tw:bg-emerald-600 tw:hover:bg-emerald-700 tw:text-white tw:flex tw:items-center tw:gap-1.5"
             >
               <PlayCircle size={14} />
               <span>Activate Slot</span>
@@ -140,7 +140,7 @@ export function SlotLifecycleManagement({
               variant="outline"
               disabled={submitting}
               onClick={() => { setTarget('testing'); setReason('Moved back to testing mode for diagnostics'); }}
-              className="flex items-center gap-1.5 text-amber-600 border-amber-300 hover:bg-amber-50"
+              className="tw:flex tw:items-center tw:gap-1.5 tw:text-amber-600 tw:border-amber-300 tw:hover:bg-amber-50"
             >
               <PauseCircle size={14} />
               <span>Put in Testing Mode</span>
@@ -164,7 +164,7 @@ export function SlotLifecycleManagement({
               variant="outline"
               disabled={submitting}
               onClick={() => { setTarget('suspended'); setReason('Policy or traffic violation suspension'); }}
-              className="text-red-600 border-red-200 hover:bg-red-50"
+              className="tw:text-red-600 tw:border-red-200 tw:hover:bg-red-50"
             >
               <ShieldAlert size={14} />
               <span>Suspend Slot</span>
@@ -173,19 +173,19 @@ export function SlotLifecycleManagement({
         </div>
 
         {!canActivate && currentLifecycle !== 'active' && (
-          <p className="text-xs text-amber-600 dark:text-amber-400">
+          <p className="tw:text-xs tw:text-amber-600 tw:[[data-theme=dark]_&]:text-amber-400">
             * To activate this slot for paid delivery, verified installation telemetry (serves and render beacons) and website policy approval are required.
           </p>
         )}
 
         {/* Confirmation Form Sheet */}
         {target && (
-          <div className="mt-3 p-3 border border-emerald-300 dark:border-emerald-800 bg-emerald-50/40 dark:bg-emerald-950/20 rounded-md space-y-3">
-            <div className="text-xs font-semibold text-emerald-900 dark:text-emerald-200">
-              Confirm Transition to: <span className="uppercase">{target}</span>
+          <div className="tw:mt-3 tw:p-3 tw:border tw:border-emerald-300 tw:[[data-theme=dark]_&]:border-emerald-800 tw:bg-emerald-50/40 tw:[[data-theme=dark]_&]:bg-emerald-950/20 tw:rounded-md tw:space-y-3">
+            <div className="tw:text-xs tw:font-semibold tw:text-emerald-900 tw:[[data-theme=dark]_&]:text-emerald-200">
+              Confirm Transition to: <span className="tw:uppercase">{target}</span>
             </div>
             <div>
-              <label htmlFor="slot-transition-reason" className="block text-xs font-medium text-[var(--text-secondary)] mb-1">
+              <label htmlFor="slot-transition-reason" className="tw:block tw:text-xs tw:font-medium tw:text-[var(--text-secondary)] tw:mb-1">
                 Audit Reason (required, logged to ads_supply_state_history):
               </label>
               <input
@@ -194,15 +194,15 @@ export function SlotLifecycleManagement({
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 placeholder="Enter authorized justification..."
-                className="w-full text-xs p-2 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)]"
+                className="tw:w-full tw:text-xs tw:p-2 tw:rounded tw:border tw:border-[var(--border-subtle)] tw:bg-[var(--bg-surface)] tw:text-[var(--text-primary)]"
               />
             </div>
-            <div className="flex items-center gap-2">
+            <div className="tw:flex tw:items-center tw:gap-2">
               <Button
                 size="sm"
                 disabled={submitting || reason.trim().length < 5}
                 onClick={() => handleTransition(target)}
-                className="bg-emerald-600 hover:bg-emerald-700 text-white"
+                className="tw:bg-emerald-600 tw:hover:bg-emerald-700 tw:text-white"
               >
                 {submitting ? 'Executing Transition...' : `Confirm & Transition to ${target.toUpperCase()}`}
               </Button>
@@ -219,13 +219,13 @@ export function SlotLifecycleManagement({
         )}
 
         {successMessage && (
-          <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-md text-xs">
+          <div className="tw:p-3 tw:bg-emerald-50 tw:border tw:border-emerald-200 tw:text-emerald-800 tw:rounded-md tw:text-xs">
             {successMessage}
           </div>
         )}
 
         {error && (
-          <div className="p-3 bg-red-50 border border-red-200 text-red-800 rounded-md text-xs">
+          <div className="tw:p-3 tw:bg-red-50 tw:border tw:border-red-200 tw:text-red-800 tw:rounded-md tw:text-xs">
             {error}
           </div>
         )}

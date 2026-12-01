@@ -208,13 +208,16 @@ export function AdminPerformanceView({
     return q ? `${path}?${q}` : path;
   }
 
+  const showRowActions = kind === "house" || kind === "websites" ||
+    Boolean(data?.items.some(row => row.websiteId || row.promoterId));
+
   return (
-    <section className="cf-report-root space-y-6" aria-label="Performance report">
+    <section className="cf-report-root tw:min-w-0 tw:space-y-5" aria-label="Performance report">
       {/* Header & Breadcrumb Context */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-[var(--border-subtle)]">
+      <div className="tw:flex tw:flex-col tw:sm:flex-row tw:sm:items-center tw:sm:justify-between tw:gap-4 tw:pb-2 tw:border-b tw:border-[var(--border-subtle)]">
         <div>
-          <div className="flex items-center gap-2 text-xs text-[var(--color-text-muted)] mb-1">
-            <Link href="/admin/house-ads" className="hover:text-[var(--color-crimson)] transition-colors">
+          <div className="tw:flex tw:flex-wrap tw:items-center tw:gap-2 tw:text-xs tw:text-[var(--text-secondary)] tw:mb-2">
+            <Link href="/admin/house-ads" className="tw:text-[var(--color-crimson)] tw:underline tw:underline-offset-2">
               House Ads
             </Link>
             <ChevronRight size={12} />
@@ -222,74 +225,64 @@ export function AdminPerformanceView({
             {kind !== "house" && (
               <>
                 <ChevronRight size={12} />
-                <span className="font-semibold text-[var(--color-text-primary)]">{titles[kind]}</span>
+                <span className="tw:font-semibold tw:text-[var(--text-primary)]">{titles[kind]}</span>
               </>
             )}
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-[var(--color-text-primary)]">
+          <h1 className="cf-page-title">
             {titles[kind]}
           </h1>
-          <p className="text-sm text-[var(--color-text-muted)] mt-1">
+          <p className="tw:text-sm tw:text-[var(--text-secondary)] tw:mt-1">
             Standard delivery telemetry, viewability beacons, and placement attribution
           </p>
-          <a href="/admin/click-audit">Click Audit</a>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="tw:flex tw:flex-wrap tw:items-center tw:gap-2">
+          <Button asChild variant="outline" size="sm">
+            <Link href="/admin/click-audit">Click Audit</Link>
+          </Button>
           <Button
             variant="outline"
             size="sm"
             onClick={() => setRefresh((v) => v + 1)}
             disabled={loading}
-            className="flex items-center gap-1.5"
+            className="tw:flex tw:items-center tw:gap-1.5"
           >
-            <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
+            <RefreshCw size={14} className={loading ? "tw:animate-spin" : ""} />
             <span>{loading ? "Refreshing..." : "Refresh"}</span>
           </Button>
         </div>
       </div>
 
-      {/* Navigation Sub-Tabs */}
-      <div className="flex items-center gap-1 p-1 bg-[var(--bg-elevated)] border border-[var(--border-subtle)] rounded-lg text-sm w-fit overflow-x-auto">
-        <Link
-          href={link("/admin/house-ads")}
-          className={`px-3 py-1.5 rounded-md font-medium transition-colors ${
-            kind === "house" ? "bg-[var(--color-crimson)] text-white" : "text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]"
-          }`}
-        >
-          House Ads
-        </Link>
-        <Link
-          href={link("/admin/house-ads/performance")}
-          className={`px-3 py-1.5 rounded-md font-medium transition-colors ${
-            kind === "house" ? "bg-[var(--color-crimson)] text-white" : "text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]"
-          }`}
-        >
-          Performance
-        </Link>
-        <Link
-          href={link("/admin/websites")}
-          className="px-3 py-1.5 rounded-md font-medium text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] transition-colors"
-        >
-          Websites
-        </Link>
-        <Link
-          href={link("/admin/ad-slots")}
-          className="px-3 py-1.5 rounded-md font-medium text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] transition-colors"
-        >
-          Ad Slots
-        </Link>
-      </div>
+      <nav aria-label="Performance report navigation" className="tw:flex tw:w-fit tw:max-w-full tw:flex-wrap tw:gap-1 tw:rounded-lg tw:border tw:border-[var(--border-subtle)] tw:bg-[var(--bg-elevated)] tw:p-1">
+        {[
+          { label: "House Ads", path: "/admin/house-ads", active: kind === "creative" },
+          { label: "Performance", path: "/admin/house-ads/performance", active: kind === "house" },
+          { label: "Websites", path: "/admin/websites", active: kind === "websites" || kind === "website" || kind === "promoter" },
+          { label: "Ad Slots", path: "/admin/ad-slots", active: kind === "slots" || kind === "slot" },
+        ].map(({ label, path, active }) => (
+          <Link
+            key={path}
+            href={link(path)}
+            aria-current={active ? "location" : undefined}
+            className={`tw:inline-flex tw:min-h-11 tw:items-center tw:rounded-md tw:px-3 tw:text-sm tw:font-medium tw:no-underline ${
+              active ? "tw:bg-[var(--color-crimson)] tw:text-white" : "tw:text-[var(--text-primary)] tw:hover:bg-[var(--bg-surface)]"
+            }`}
+          >
+            {label}
+          </Link>
+        ))}
+      </nav>
 
       {/* Filter Toolbar */}
-      <Card className="border-[var(--border-subtle)]">
-        <CardContent className="p-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3 items-end">
+      <Card className="tw:border-[var(--border-subtle)]">
+        <CardContent style={{ padding: "1rem" }}>
+          <div className="tw:grid tw:grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] tw:gap-3 tw:items-end">
             <div>
-              <label className="block text-xs font-medium text-[var(--color-text-muted)] mb-1">
+              <label htmlFor="performance-range" className="tw:block tw:text-xs tw:font-medium tw:text-[var(--text-secondary)] tw:mb-1">
                 Time range
               </label>
-              <select
-                className="w-full h-9 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 text-sm text-[var(--color-text-primary)] focus:outline-none focus:ring-1 focus:ring-[var(--color-crimson)]"
+              <select id="performance-range"
+                className="tw:w-full tw:min-w-0 tw:min-h-11 tw:rounded-md tw:border tw:border-[var(--border-subtle)] tw:bg-[var(--bg-surface)] tw:px-3 tw:py-1 tw:text-sm tw:text-[var(--text-primary)] tw:focus:outline-none tw:focus:ring-1 tw:focus:ring-[var(--color-crimson)]"
                 value={qs.get("range") || "7d"}
                 onChange={(e) => {
                   const next = new URLSearchParams(query);
@@ -309,11 +302,11 @@ export function AdminPerformanceView({
 
             {kind !== "house" && kind !== "creative" && (
               <div>
-                <label className="block text-xs font-medium text-[var(--color-text-muted)] mb-1">
+                <label htmlFor="performance-inventory" className="tw:block tw:text-xs tw:font-medium tw:text-[var(--text-secondary)] tw:mb-1">
                   Inventory
                 </label>
-                <select
-                  className="w-full h-9 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 text-sm text-[var(--color-text-primary)] focus:outline-none focus:ring-1 focus:ring-[var(--color-crimson)]"
+                <select id="performance-inventory"
+                  className="tw:w-full tw:min-w-0 tw:min-h-11 tw:rounded-md tw:border tw:border-[var(--border-subtle)] tw:bg-[var(--bg-surface)] tw:px-3 tw:py-1 tw:text-sm tw:text-[var(--text-primary)] tw:focus:outline-none tw:focus:ring-1 tw:focus:ring-[var(--color-crimson)]"
                   value={qs.get("inventory") || ""}
                   onChange={(e) => filter("inventory", e.target.value)}
                 >
@@ -328,11 +321,11 @@ export function AdminPerformanceView({
             )}
 
             <div>
-              <label className="block text-xs font-medium text-[var(--color-text-muted)] mb-1">
+              <label htmlFor="performance-format" className="tw:block tw:text-xs tw:font-medium tw:text-[var(--text-secondary)] tw:mb-1">
                 Slot format
               </label>
-              <select
-                className="w-full h-9 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 text-sm text-[var(--color-text-primary)] focus:outline-none focus:ring-1 focus:ring-[var(--color-crimson)]"
+              <select id="performance-format"
+                className="tw:w-full tw:min-w-0 tw:min-h-11 tw:rounded-md tw:border tw:border-[var(--border-subtle)] tw:bg-[var(--bg-surface)] tw:px-3 tw:py-1 tw:text-sm tw:text-[var(--text-primary)] tw:focus:outline-none tw:focus:ring-1 tw:focus:ring-[var(--color-crimson)]"
                 value={qs.get("format") || ""}
                 onChange={(e) => filter("format", e.target.value)}
               >
@@ -355,12 +348,12 @@ export function AdminPerformanceView({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[var(--color-text-muted)] mb-1">
+              <label htmlFor="performance-from" className="tw:block tw:text-xs tw:font-medium tw:text-[var(--text-secondary)] tw:mb-1">
                 From (UTC)
               </label>
-              <input
+              <input id="performance-from"
                 type="datetime-local"
-                className="w-full h-9 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 text-xs text-[var(--color-text-primary)] focus:outline-none focus:ring-1 focus:ring-[var(--color-crimson)]"
+                className="tw:w-full tw:min-w-0 tw:min-h-11 tw:rounded-md tw:border tw:border-[var(--border-subtle)] tw:bg-[var(--bg-surface)] tw:px-3 tw:py-1 tw:text-xs tw:text-[var(--text-primary)] tw:focus:outline-none tw:focus:ring-1 tw:focus:ring-[var(--color-crimson)]"
                 value={qs.get("from")?.slice(0, 16) || ""}
                 onChange={(e) =>
                   filter(
@@ -372,12 +365,12 @@ export function AdminPerformanceView({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[var(--color-text-muted)] mb-1">
+              <label htmlFor="performance-to" className="tw:block tw:text-xs tw:font-medium tw:text-[var(--text-secondary)] tw:mb-1">
                 To (UTC)
               </label>
-              <input
+              <input id="performance-to"
                 type="datetime-local"
-                className="w-full h-9 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 text-xs text-[var(--color-text-primary)] focus:outline-none focus:ring-1 focus:ring-[var(--color-crimson)]"
+                className="tw:w-full tw:min-w-0 tw:min-h-11 tw:rounded-md tw:border tw:border-[var(--border-subtle)] tw:bg-[var(--bg-surface)] tw:px-3 tw:py-1 tw:text-xs tw:text-[var(--text-primary)] tw:focus:outline-none tw:focus:ring-1 tw:focus:ring-[var(--color-crimson)]"
                 value={qs.get("to")?.slice(0, 16) || ""}
                 onChange={(e) =>
                   filter(
@@ -389,7 +382,7 @@ export function AdminPerformanceView({
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 mt-3 pt-3 border-t border-[var(--border-subtle)]">
+          <div className="tw:flex tw:justify-end tw:gap-2 tw:mt-3 tw:pt-3 tw:border-t tw:border-[var(--border-subtle)]">
             <Button
               variant="outline"
               size="sm"
@@ -406,7 +399,7 @@ export function AdminPerformanceView({
 
       {/* Error state */}
       {error && (
-        <div role="alert" className="p-4 rounded-lg bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900 text-sm text-red-800 dark:text-red-300 flex items-center justify-between">
+        <div role="alert" className="tw:p-4 tw:rounded-lg tw:bg-red-50 tw:[[data-theme=dark]_&]:bg-red-950/30 tw:border tw:border-red-200 tw:[[data-theme=dark]_&]:border-red-900 tw:text-sm tw:text-red-800 tw:[[data-theme=dark]_&]:text-red-300 tw:flex tw:items-center tw:justify-between">
           <span>{error} {data && "· Previously loaded figures may be stale."}</span>
           <Button variant="outline" size="sm" onClick={() => setRefresh((v) => v + 1)}>
             Retry
@@ -416,8 +409,8 @@ export function AdminPerformanceView({
 
       {/* Loading state skeleton */}
       {loading && !data && (
-        <div className="py-8 text-center text-sm text-[var(--color-text-muted)]">
-          <RefreshCw size={24} className="animate-spin mx-auto mb-2 text-[var(--color-crimson)]" />
+        <div className="tw:py-8 tw:text-center tw:text-sm tw:text-[var(--text-secondary)]">
+          <RefreshCw size={24} className="tw:animate-spin tw:mx-auto tw:mb-2 tw:text-[var(--color-crimson)]" />
           Loading performance telemetry...
         </div>
       )}
@@ -426,12 +419,12 @@ export function AdminPerformanceView({
         <>
           {/* Reporting Context / Subject Chips */}
           {data.subject && Object.keys(data.subject).length > 0 && (
-            <div className="flex flex-wrap items-center gap-2 p-3 bg-[var(--bg-elevated)] border border-[var(--border-subtle)] rounded-lg text-xs">
-              <span className="font-semibold text-[var(--color-text-primary)] flex items-center gap-1">
+            <div className="tw:flex tw:flex-wrap tw:items-center tw:gap-2 tw:p-3 tw:bg-[var(--bg-elevated)] tw:border tw:border-[var(--border-subtle)] tw:rounded-lg tw:text-xs">
+              <span className="tw:font-semibold tw:text-[var(--text-primary)] tw:flex tw:items-center tw:gap-1">
                 <Filter size={13} /> Active Scope:
               </span>
               {Object.entries(data.subject).map(([key, value]) => (
-                <Badge key={key} variant="outline" className="font-normal text-[var(--color-text-secondary)]">
+                <Badge key={key} variant="outline" className="tw:font-normal tw:text-[var(--text-secondary)]">
                   {String(value.label || value.id)}
                   {value.policyStatus || value.lifecycleStatus || value.verificationStatus
                     ? ` · ${String(value.policyStatus || value.lifecycleStatus || value.verificationStatus)}`
@@ -449,40 +442,40 @@ export function AdminPerformanceView({
           {data.readiness && !loading && !error && <DeliveryReadinessPanel report={data.readiness} />}
 
           {kind === "slot" && id && (
-            <Card className="border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-              <CardHeader className="p-4 pb-2 border-b border-[var(--border-subtle)]">
-                <CardTitle className="text-base font-semibold flex items-center justify-between">
+            <Card className="tw:border-[var(--border-subtle)] tw:bg-[var(--bg-surface)]">
+              <CardHeader className="tw:p-4 tw:pb-2 tw:border-b tw:border-[var(--border-subtle)]">
+                <CardTitle className="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2">
                   <span>Slot Installation & Delivery Status</span>
                   <Button
                     size="sm"
                     variant="outline"
                     disabled={checkingInstall}
                     onClick={() => handleStaffCheckInstallation(id)}
-                    className="flex items-center gap-1.5"
+                    className="tw:flex tw:items-center tw:gap-1.5"
                   >
-                    <RefreshCw size={14} className={checkingInstall ? "animate-spin" : ""} />
+                    <RefreshCw size={14} className={checkingInstall ? "tw:animate-spin" : ""} />
                     <span>{checkingInstall ? "Verifying..." : "Check Installation Evidence"}</span>
                   </Button>
                 </CardTitle>
-                <CardDescription className="text-xs text-[var(--color-text-muted)]">
+                <CardDescription className="tw:text-xs tw:text-[var(--text-secondary)]">
                   Inspects actual server-recorded telemetry (ad serves and render beacons) to certify slot embed on publisher site.
                 </CardDescription>
               </CardHeader>
-              <CardContent className="p-4 space-y-3">
-                <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <span className="text-[var(--color-text-muted)]">Installation status:</span>
+              <CardContent style={{ padding: "1rem" }} className="tw:space-y-3">
+                <div className="tw:flex tw:flex-wrap tw:items-center tw:gap-2 tw:text-xs">
+                  <span className="tw:text-[var(--text-secondary)]">Installation status:</span>
                   <Badge
                     variant={
                       data.subject?.slotId?.installationStatus === "verified"
                         ? "default"
                         : "outline"
                     }
-                    className="font-medium uppercase tracking-wider"
+                    className="tw:font-medium tw:uppercase tw:tracking-wider"
                   >
                     {String(data.subject?.slotId?.installationStatus || "UNCHECKED")}
                   </Badge>
                   {Boolean(data.subject?.slotId?.installationCheckedAt) && (
-                    <span className="text-[var(--color-text-muted)]">
+                    <span className="tw:text-[var(--text-secondary)]">
                       · Last evaluated {new Date(String(data.subject?.slotId?.installationCheckedAt)).toLocaleString()}
                     </span>
                   )}
@@ -490,13 +483,13 @@ export function AdminPerformanceView({
 
                 {installResult && (
                   <div
-                    className={`p-3 rounded-md text-xs border ${
-                      installResult.status === "verified" || installResult.serveCount
-                        ? "bg-emerald-50/50 border-emerald-200 text-emerald-900 dark:bg-emerald-950/20 dark:border-emerald-800 dark:text-emerald-300"
-                        : "bg-amber-50/50 border-amber-200 text-amber-900 dark:bg-amber-950/20 dark:border-amber-800 dark:text-amber-300"
+                    className={`tw:p-3 tw:rounded-md tw:text-xs tw:border ${
+                      installResult.status === "tw:verified" || installResult.serveCount
+                        ? "tw:bg-emerald-50/50 tw:border-emerald-200 tw:text-emerald-900 tw:[[data-theme=dark]_&]:bg-emerald-950/20 tw:[[data-theme=dark]_&]:border-emerald-800 tw:[[data-theme=dark]_&]:text-emerald-300"
+                        : "tw:bg-amber-50/50 tw:border-amber-200 tw:text-amber-900 tw:[[data-theme=dark]_&]:bg-amber-950/20 tw:[[data-theme=dark]_&]:border-amber-800 tw:[[data-theme=dark]_&]:text-amber-300"
                     }`}
                   >
-                    <div className="flex items-center gap-1.5 font-semibold mb-1">
+                    <div className="tw:flex tw:items-center tw:gap-1.5 tw:font-semibold tw:mb-1">
                       {installResult.status === "verified" ? (
                         <CheckCheck size={14} />
                       ) : (
@@ -504,8 +497,8 @@ export function AdminPerformanceView({
                       )}
                       <span>Result: {installResult.status.toUpperCase()}</span>
                     </div>
-                    <p className="mt-0.5">{installResult.diagnostic}</p>
-                    <div className="mt-2 text-[11px] opacity-80">
+                    <p className="tw:mt-0.5">{installResult.diagnostic}</p>
+                    <div className="tw:mt-2 tw:text-xs tw:opacity-80">
                       Serves (24h): {installResult.serveCount ?? 0} · Render/Impression beacons (24h):{" "}
                       {installResult.renderBeaconCount ?? 0}
                     </div>
@@ -513,9 +506,9 @@ export function AdminPerformanceView({
                 )}
 
                 {installError && (
-                  <div className="p-3 bg-red-50/50 border border-red-200 text-red-800 dark:bg-red-950/20 dark:border-red-800 dark:text-red-300 rounded-md text-xs">
-                    <p className="font-semibold">Check Failed</p>
-                    <p className="mt-0.5">{installError}</p>
+                  <div className="tw:p-3 tw:bg-red-50/50 tw:border tw:border-red-200 tw:text-red-800 tw:[[data-theme=dark]_&]:bg-red-950/20 tw:[[data-theme=dark]_&]:border-red-800 tw:[[data-theme=dark]_&]:text-red-300 tw:rounded-md tw:text-xs">
+                    <p className="tw:font-semibold">Check Failed</p>
+                    <p className="tw:mt-0.5">{installError}</p>
                   </div>
                 )}
               </CardContent>
@@ -534,11 +527,8 @@ export function AdminPerformanceView({
             />
           )}
 
-          {kind === "slot" && typeof data.subject?.slotId?.slotTagId === "string" &&
-            <SlotAuctionEvidence key={data.subject.slotId.slotTagId} slotTagId={data.subject.slotId.slotTagId} />}
-
           {/* KPI Summary Cards */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <div className="tw:grid tw:grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] tw:gap-3">
             {[
               { key: "serves", label: "Serves", value: data.summary.serves.toLocaleString() },
               { key: "renders", label: "Renders", value: data.summary.renders.toLocaleString() },
@@ -551,12 +541,12 @@ export function AdminPerformanceView({
                 value: data.summary.ctr === null ? "Not measurable" : `${data.summary.ctr.toFixed(2)}%`,
               },
             ].map((kpi) => (
-              <Card key={kpi.key} className="border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-                <CardContent className="p-4">
-                  <p className="text-xs font-medium text-[var(--color-text-muted)] uppercase tracking-wider">
+              <Card key={kpi.key} className="tw:border-[var(--border-subtle)] tw:bg-[var(--bg-surface)]">
+                <CardContent style={{ padding: "1rem" }}>
+                  <p className="tw:text-xs tw:font-medium tw:text-[var(--text-secondary)]">
                     {kpi.label}
                   </p>
-                  <p className="text-xl sm:text-2xl font-bold text-[var(--color-text-primary)] mt-1">
+                  <p className="tw:text-lg tw:sm:text-xl tw:font-semibold tw:tabular-nums tw:text-[var(--text-primary)] tw:mt-1">
                     {kpi.value}
                   </p>
                 </CardContent>
@@ -565,27 +555,28 @@ export function AdminPerformanceView({
           </div>
 
           {/* Telemetry Metrics & Definitions Banner */}
-          <div className="p-3 bg-[var(--bg-elevated)] border border-[var(--border-subtle)] rounded-lg text-xs space-y-1 text-[var(--color-text-secondary)]">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="font-semibold text-[var(--color-text-primary)]">
+          <div className="tw:p-3 tw:bg-[var(--bg-elevated)] tw:border tw:border-[var(--border-subtle)] tw:rounded-lg tw:text-xs tw:space-y-1 tw:text-[var(--text-secondary)]">
+            <div className="tw:flex tw:flex-wrap tw:items-center tw:gap-2">
+              <span className="tw:font-semibold tw:text-[var(--text-primary)]">
                 Render rate:{" "}
                 {data.summary.renderRate == null ? "Not measurable" : `${data.summary.renderRate.toFixed(2)}%`}
               </span>
-              <span>·</span>
               <span>Issued serves awaiting render confirmation: {data.summary.renderPending ?? "Unknown"}</span>
-              <span>·</span>
-              <span className="text-[var(--color-text-muted)]">
+              <span className="tw:text-[var(--text-secondary)]">
                 Updated {new Date(data.asOf).toLocaleString()} (UTC window)
               </span>
             </div>
-            <p className="text-[var(--color-text-muted)]">{data.definitions.basis}</p>
-            <p className="text-[var(--color-text-muted)]">{data.definitions.coverage}</p>
+            <p className="tw:text-[var(--text-secondary)]">{data.definitions.basis}</p>
+            <p className="tw:text-[var(--text-secondary)]">{data.definitions.coverage}</p>
           </div>
 
+          {kind === "slot" && typeof data.subject?.slotId?.slotTagId === "string" &&
+            <SlotAuctionEvidence key={data.subject.slotId.slotTagId} slotTagId={data.subject.slotId.slotTagId} />}
+
           {/* Main Breakdown Table */}
-          <Card className="border-[var(--border-subtle)] overflow-hidden">
-            <CardHeader className="p-4 pb-2 border-b border-[var(--border-subtle)]">
-              <CardTitle className="text-base font-semibold">
+          <Card className="tw:border-[var(--border-subtle)] tw:overflow-hidden">
+            <CardHeader className="tw:p-4 tw:pb-2 tw:border-b tw:border-[var(--border-subtle)]">
+              <CardTitle className="tw:text-base tw:font-semibold">
                 {kind === "house"
                   ? "House Creatives Breakdown"
                   : kind === "website" || kind === "slots"
@@ -595,102 +586,100 @@ export function AdminPerformanceView({
                   : "Performance Breakdown"}
               </CardTitle>
             </CardHeader>
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Target</TableHead>
-                    <TableHead className="text-right">Serves</TableHead>
-                    <TableHead className="text-right">Renders</TableHead>
-                    <TableHead className="text-right">Render %</TableHead>
-                    <TableHead className="text-right">Impressions</TableHead>
-                    <TableHead className="text-right">Viewable</TableHead>
-                    <TableHead className="text-right">Clicks</TableHead>
-                    <TableHead className="text-right">CTR</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
+            <Table scrollLabel="Performance breakdown" style={{ minWidth: "46rem" }}>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Target</TableHead>
+                  <TableHead className="tw:text-right">Serves</TableHead>
+                  <TableHead className="tw:text-right">Renders</TableHead>
+                  <TableHead className="tw:text-right tw:whitespace-nowrap">Render %</TableHead>
+                  <TableHead className="tw:text-right">Impressions</TableHead>
+                  <TableHead className="tw:text-right">Viewable</TableHead>
+                  <TableHead className="tw:text-right">Clicks</TableHead>
+                  <TableHead className="tw:text-right">CTR</TableHead>
+                  {showRowActions && <TableHead className="tw:text-right">Actions</TableHead>}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {data.items.map((row) => (
+                  <TableRow key={row.id || row.label}>
+                    <TableCell className="tw:font-medium tw:wrap-anywhere">
+                      <div>
+                        <span>{row.label || row.id}</span>
+                        {row.lastRenderAt && (
+                          <p className="tw:text-xs tw:text-[var(--text-secondary)]">
+                            Last render: {new Date(row.lastRenderAt).toLocaleString()}
+                          </p>
+                        )}
+                      </div>
+                    </TableCell>
+                    <TableCell className="tw:text-right">{row.serves.toLocaleString()}</TableCell>
+                    <TableCell className="tw:text-right">{row.renders.toLocaleString()}</TableCell>
+                    <TableCell className="tw:text-right">
+                      {row.renderRate == null ? "—" : `${row.renderRate.toFixed(1)}%`}
+                    </TableCell>
+                    <TableCell className="tw:text-right">{row.impressions.toLocaleString()}</TableCell>
+                    <TableCell className="tw:text-right">{row.viewable.toLocaleString()}</TableCell>
+                    <TableCell className="tw:text-right">{row.clicks.toLocaleString()}</TableCell>
+                    <TableCell className="tw:text-right tw:font-semibold">
+                      {row.ctr === null ? "—" : `${row.ctr.toFixed(2)}%`}
+                    </TableCell>
+                    {showRowActions && <TableCell className="tw:text-right tw:space-x-1">
+                      {kind === "house" && row.id && (
+                        <Link
+                          href={link(`/admin/house-ads/${row.id}/performance`)}
+                          className="tw:text-xs tw:text-[var(--color-crimson)] tw:hover:underline tw:inline-flex tw:items-center tw:gap-0.5"
+                        >
+                          <span>Drilldown</span>
+                          <ExternalLink size={11} />
+                        </Link>
+                      )}
+                      {kind === "websites" && row.id && (
+                        <Link
+                          href={link(`/admin/websites/${row.id}/performance`)}
+                          className="tw:text-xs tw:text-[var(--color-crimson)] tw:hover:underline tw:inline-flex tw:items-center tw:gap-0.5"
+                        >
+                          <span>Slots</span>
+                          <ExternalLink size={11} />
+                        </Link>
+                      )}
+                      {row.promoterId && (
+                        <Link
+                          href={link(`/admin/promoters/${row.promoterId}/performance`)}
+                          className="tw:text-xs tw:text-[var(--text-secondary)] tw:hover:underline"
+                        >
+                          Promoter
+                        </Link>
+                      )}
+                      {row.websiteId && (
+                        <>
+                          {row.promoterId && <span aria-hidden="true">·</span>}
+                          <Link
+                            href={link(`/admin/websites/${row.websiteId}/performance`)}
+                            className="tw:text-xs tw:text-[var(--text-secondary)] tw:hover:underline"
+                          >
+                            Website
+                          </Link>
+                        </>
+                      )}
+                    </TableCell>}
                   </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {data.items.map((row) => (
-                    <TableRow key={row.id || row.label}>
-                      <TableCell className="font-medium">
-                        <div>
-                          <span>{row.label || row.id}</span>
-                          {row.lastRenderAt && (
-                            <p className="text-[11px] text-[var(--color-text-muted)]">
-                              Last render: {new Date(row.lastRenderAt).toLocaleString()}
-                            </p>
-                          )}
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-right">{row.serves.toLocaleString()}</TableCell>
-                      <TableCell className="text-right">{row.renders.toLocaleString()}</TableCell>
-                      <TableCell className="text-right">
-                        {row.renderRate == null ? "—" : `${row.renderRate.toFixed(1)}%`}
-                      </TableCell>
-                      <TableCell className="text-right">{row.impressions.toLocaleString()}</TableCell>
-                      <TableCell className="text-right">{row.viewable.toLocaleString()}</TableCell>
-                      <TableCell className="text-right">{row.clicks.toLocaleString()}</TableCell>
-                      <TableCell className="text-right font-semibold">
-                        {row.ctr === null ? "—" : `${row.ctr.toFixed(2)}%`}
-                      </TableCell>
-                      <TableCell className="text-right space-x-1">
-                        {kind === "house" && row.id && (
-                          <Link
-                            href={link(`/admin/house-ads/${row.id}/performance`)}
-                            className="text-xs text-[var(--color-crimson)] hover:underline inline-flex items-center gap-0.5"
-                          >
-                            <span>Drilldown</span>
-                            <ExternalLink size={11} />
-                          </Link>
-                        )}
-                        {kind === "websites" && row.id && (
-                          <Link
-                            href={link(`/admin/websites/${row.id}/performance`)}
-                            className="text-xs text-[var(--color-crimson)] hover:underline inline-flex items-center gap-0.5"
-                          >
-                            <span>Slots</span>
-                            <ExternalLink size={11} />
-                          </Link>
-                        )}
-                        {row.promoterId && (
-                          <Link
-                            href={link(`/admin/promoters/${row.promoterId}/performance`)}
-                            className="text-xs text-[var(--color-text-muted)] hover:underline"
-                          >
-                            Promoter
-                          </Link>
-                        )}
-                        {row.websiteId && (
-                          <>
-                            <span className="text-[var(--color-text-muted)]">·</span>
-                            <Link
-                              href={link(`/admin/websites/${row.websiteId}/performance`)}
-                              className="text-xs text-[var(--color-text-muted)] hover:underline"
-                            >
-                              Website
-                            </Link>
-                          </>
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                  {data.items.length === 0 && (
-                    <TableRow>
-                      <TableCell colSpan={9} className="text-center py-6 text-sm text-[var(--color-text-muted)]">
-                        No registered inventory matches this scope and time filter.
-                      </TableCell>
-                    </TableRow>
-                  )}
-                </TableBody>
-              </Table>
-            </div>
+                ))}
+                {data.items.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={showRowActions ? 9 : 8} className="tw:text-center tw:py-6 tw:text-sm tw:text-[var(--text-secondary)]">
+                      No registered inventory matches this scope and time filter.
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
             {/* Pagination */}
-            <div className="flex items-center justify-between p-3 border-t border-[var(--border-subtle)] text-xs text-[var(--color-text-muted)]">
+            <div className="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2 tw:p-3 tw:border-t tw:border-[var(--border-subtle)] tw:text-xs tw:text-[var(--text-secondary)]">
               <span>
                 Page {data.page} · {data.total} records total
               </span>
-              <div className="flex items-center gap-2">
+              <div className="tw:flex tw:items-center tw:gap-2">
                 <Button
                   variant="outline"
                   size="sm"
@@ -712,60 +701,58 @@ export function AdminPerformanceView({
           </Card>
 
           {/* Daily Trend Table */}
-          <Card className="border-[var(--border-subtle)]">
-            <CardHeader className="p-4 pb-2 border-b border-[var(--border-subtle)]">
-              <CardTitle className="text-sm font-semibold flex items-center gap-1.5">
+          <Card className="tw:border-[var(--border-subtle)]">
+            <CardHeader className="tw:p-4 tw:pb-2 tw:border-b tw:border-[var(--border-subtle)]">
+              <CardTitle className="tw:text-sm tw:font-semibold tw:flex tw:items-center tw:gap-1.5">
                 <TrendingUp size={15} />
                 Daily Delivery Trend (UTC)
               </CardTitle>
             </CardHeader>
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Day</TableHead>
-                    <TableHead className="text-right">Serves</TableHead>
-                    <TableHead className="text-right">Renders</TableHead>
-                    <TableHead className="text-right">Clicks</TableHead>
+            <Table scrollLabel="Daily delivery trend" style={{ minWidth: "22rem" }}>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Day</TableHead>
+                  <TableHead className="tw:text-right">Serves</TableHead>
+                  <TableHead className="tw:text-right">Renders</TableHead>
+                  <TableHead className="tw:text-right">Clicks</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {data.series.map((row) => (
+                  <TableRow key={row.day}>
+                    <TableCell className="tw:font-mono tw:text-xs">{row.day?.slice(0, 10)}</TableCell>
+                    <TableCell className="tw:text-right">{row.serves.toLocaleString()}</TableCell>
+                    <TableCell className="tw:text-right">{row.renders.toLocaleString()}</TableCell>
+                    <TableCell className="tw:text-right">{row.clicks.toLocaleString()}</TableCell>
                   </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {data.series.map((row) => (
-                    <TableRow key={row.day}>
-                      <TableCell className="font-mono text-xs">{row.day?.slice(0, 10)}</TableCell>
-                      <TableCell className="text-right">{row.serves.toLocaleString()}</TableCell>
-                      <TableCell className="text-right">{row.renders.toLocaleString()}</TableCell>
-                      <TableCell className="text-right">{row.clicks.toLocaleString()}</TableCell>
-                    </TableRow>
-                  ))}
-                  {data.series.length === 0 && (
-                    <TableRow>
-                      <TableCell colSpan={4} className="text-center py-4 text-xs text-[var(--color-text-muted)]">
-                        No delivery activity in this period.
-                      </TableCell>
-                    </TableRow>
-                  )}
-                </TableBody>
-              </Table>
-            </div>
+                ))}
+                {data.series.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={4} className="tw:text-center tw:py-4 tw:text-xs tw:text-[var(--text-secondary)]">
+                      No delivery activity in this period.
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
           </Card>
 
           {/* Inventory Breakdown */}
           {data.inventory && data.inventory.length > 0 && (
-            <Card className="border-[var(--border-subtle)]">
-              <CardHeader className="p-4 pb-2 border-b border-[var(--border-subtle)]">
-                <CardTitle className="text-sm font-semibold flex items-center gap-1.5">
+            <Card className="tw:border-[var(--border-subtle)]">
+              <CardHeader className="tw:p-4 tw:pb-2 tw:border-b tw:border-[var(--border-subtle)]">
+                <CardTitle className="tw:text-sm tw:font-semibold tw:flex tw:items-center tw:gap-1.5">
                   <Layers size={15} />
                   Inventory Breakdown
                 </CardTitle>
               </CardHeader>
-              <CardContent className="p-4 pt-3 space-y-2">
+              <CardContent className="tw:p-4 tw:pt-3 tw:space-y-2">
                 {data.inventory.map((row) => (
-                  <div key={row.inventoryClass} className="flex items-center justify-between text-xs py-1 border-b border-[var(--border-subtle)] last:border-0">
-                    <span className="font-medium text-[var(--color-text-primary)] capitalize">
+                  <div key={row.inventoryClass} className="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2 tw:text-sm tw:py-2 tw:border-b tw:border-[var(--border-subtle)] tw:last:border-0">
+                    <span className="tw:font-medium tw:text-[var(--text-primary)] tw:capitalize">
                       {row.inventoryClass}
                     </span>
-                    <span className="text-[var(--color-text-muted)]">
+                    <span className="tw:text-[var(--text-secondary)]">
                       {row.serves.toLocaleString()} serves · {row.renders.toLocaleString()} renders · {row.clicks.toLocaleString()} clicks
                     </span>
                   </div>

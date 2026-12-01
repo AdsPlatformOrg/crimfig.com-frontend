@@ -3,9 +3,12 @@ import { cn } from '@/lib/utils';
 
 const Table = React.forwardRef<
   HTMLTableElement,
-  React.HTMLAttributes<HTMLTableElement> & { density?: 'compact' }
->(({ className, style, density, ...props }, ref) => (
+  React.HTMLAttributes<HTMLTableElement> & { density?: 'compact'; scrollLabel?: string }
+>(({ className, style, density, scrollLabel, ...props }, ref) => (
   <div
+    role={scrollLabel ? 'region' : undefined}
+    aria-label={scrollLabel}
+    tabIndex={scrollLabel ? 0 : undefined}
     style={{
       width: '100%',
       overflowX: 'auto',
