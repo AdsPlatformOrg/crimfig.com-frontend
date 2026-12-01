@@ -231,17 +231,17 @@ export function SlotAuctionEvidence({ slotTagId }: { slotTagId: string }) {
   }, [state, slotTagId]);
   const paid = snapshot?.filter(row => row.inventoryClass === 'paid').length ?? 0;
   const noFill = snapshot?.filter(row => row.inventoryClass === 'no_fill').length ?? 0;
-  return <section className="cf-section" aria-label="Slot auction evidence">
+  return <section className="cf-section cf-surface tw:p-4" aria-label="Slot auction evidence">
     <h2 className="cf-section-title">Recent slot decisions</h2>
     <p className="cf-muted">Sample of up to 10 latest recorded decisions for this slot. Use a request ID to investigate with Ads Operations.</p>
-    <Button variant="outline" disabled={state === 'loading'} onClick={() => { setSnapshot(undefined); setState('loading'); }}>
+    <Button variant="outline" className="tw:self-start" disabled={state === 'loading'} onClick={() => { setSnapshot(undefined); setState('loading'); }}>
       {state === 'loading' ? 'Loading decisions…' : 'Load latest decisions'}
     </Button>
-    {state === 'failed' && <p role="alert" className="text-sm text-red-600 mt-2">Auction evidence is unavailable ({errorDetail}). Try loading it again.</p>}
-    {snapshot?.length === 0 && <p className="text-sm text-[var(--color-text-muted)] mt-2">No decision records found in this sample.</p>}
+    {state === 'failed' && <p role="alert" className="tw:text-sm tw:text-red-600 tw:mt-2">Auction evidence is unavailable ({errorDetail}). Try loading it again.</p>}
+    {snapshot?.length === 0 && <p className="tw:text-sm tw:text-[var(--text-muted)] tw:mt-2">No decision records found in this sample.</p>}
     {!!snapshot?.length && <>
-      <p className="mt-2 text-sm font-medium">{snapshot.length} decisions sampled · {paid} paid · {noFill} no fill</p>
-      <ul className="space-y-2 mt-2">
+      <p className="tw:mt-2 tw:text-sm tw:font-medium">{snapshot.length} decisions sampled · {paid} paid · {noFill} no fill</p>
+      <ul className="tw:space-y-2 tw:mt-2">
         {snapshot.map(row => {
           const exclusions = Array.isArray(row.excludedCandidates) ? row.excludedCandidates : [];
           const primaryReason = exclusions[0]?.reasonCode || (row.inventoryClass === 'house' ? 'HOUSE_FALLBACK' : 'NONE');
@@ -250,31 +250,31 @@ export function SlotAuctionEvidence({ slotTagId }: { slotTagId: string }) {
           const isPaid = row.inventoryClass === 'paid';
 
           return (
-            <li key={row.requestId} className="p-3 border border-[var(--border-subtle)] rounded-lg text-xs bg-[var(--bg-card)]">
-              <div className="flex items-center justify-between flex-wrap gap-2">
-                <div className="flex items-center gap-2">
-                  <span className={`px-2 py-0.5 rounded text-[11px] font-bold uppercase ${
-                    isPaid ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' :
-                    isHouse ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300' :
-                    'bg-slate-100 text-slate-800'
+            <li key={row.requestId} className="tw:p-3 tw:border tw:border-[var(--border-subtle)] tw:rounded-lg tw:text-xs tw:bg-[var(--bg-elevated)]">
+              <div className="tw:flex tw:items-center tw:justify-between tw:flex-wrap tw:gap-2">
+                <div className="tw:flex tw:items-center tw:gap-2">
+                  <span className={`tw:px-2 tw:py-0.5 tw:rounded tw:text-xs tw:font-bold tw:uppercase ${
+                    isPaid ? 'tw:bg-emerald-100 tw:text-emerald-800 tw:dark:bg-emerald-950 tw:dark:text-emerald-300' :
+                    isHouse ? 'tw:bg-amber-100 tw:text-amber-800 tw:dark:bg-amber-950 tw:dark:text-amber-300' :
+                    'tw:bg-slate-100 tw:text-slate-800'
                   }`}>
                     ● {row.inventoryClass.replaceAll('_', ' ')}
                   </span>
-                  <span className="font-semibold text-[var(--text-primary)]">
+                  <span className="tw:font-semibold tw:text-[var(--text-primary)]">
                     Gate: {stage.replaceAll('_', ' ').toUpperCase()}
                   </span>
                 </div>
-                <span className="text-[var(--text-muted)]">{new Date(row.createdAt).toLocaleString()}</span>
+                <span className="tw:text-[var(--text-muted)]">{new Date(row.createdAt).toLocaleString()}</span>
               </div>
 
-              <div className="mt-2 text-xs">
-                <span className="text-[var(--text-muted)]">Primary Fallback Code: </span>
-                <span className="font-mono font-semibold text-[var(--color-crimson)]">{primaryReason}</span>
+              <div className="tw:mt-2 tw:text-xs">
+                <span className="tw:text-[var(--text-muted)]">Primary Fallback Code: </span>
+                <span className="tw:font-mono tw:font-semibold tw:text-[var(--color-crimson)]">{primaryReason}</span>
               </div>
 
-              <p className="cf-muted font-mono mt-1 text-[11px]">Request ID: {row.requestId}</p>
+              <p className="cf-muted tw:font-mono tw:mt-1 tw:text-xs">Request ID: {row.requestId}</p>
 
-              <div className="mt-2 pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between text-[11px] text-[var(--text-muted)]">
+              <div className="tw:mt-2 tw:pt-2 tw:border-t tw:border-[var(--border-subtle)] tw:flex tw:items-center tw:justify-between tw:text-xs tw:text-[var(--text-muted)]">
                 <span>Evaluated Candidates: <strong>{row.candidateCount}</strong></span>
                 <span>Policy Version: <code>{(row as any).policyVersion || 'v1'}</code></span>
               </div>
