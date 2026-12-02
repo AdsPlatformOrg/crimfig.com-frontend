@@ -297,8 +297,7 @@ export function PromoterWebsitesView() {
           </TableHeader>
           <TableBody>
             {filteredWebsites.map((site) => {
-              const ownershipCurrent = site.isVerified && (!site.verificationExpiresAt ||
-                new Date(site.verificationExpiresAt).getTime() > Date.now());
+              const ownershipCurrent = site.isVerified;
               const policyStatusUpper = (site.policyStatus || (site.isVerified ? 'testing' : 'unverified')).toUpperCase();
 
               return (

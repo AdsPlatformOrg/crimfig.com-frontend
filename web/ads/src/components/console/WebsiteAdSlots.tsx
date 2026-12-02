@@ -43,8 +43,7 @@ function statusLabel(value: string) {
 function websiteNextStep(website?: WebsiteStatus) {
   if (!website) return;
   if (website.isSuspended || website.policyStatus === 'suspended') return 'Website suspended';
-  if (website.verificationStatus !== 'verified' ||
-      (website.verificationExpiresAt && Date.parse(website.verificationExpiresAt) <= Date.now())) return 'Verify website ownership';
+  if (website.verificationStatus !== 'verified') return 'Verify website ownership';
   if (website.policyStatus === 'pending_approval') return 'Waiting for admin website review';
   if (website.policyStatus === 'rejected') return 'Website approval declined';
   if (website.policyStatus !== 'approved') return 'Website approval needed for paid ads';

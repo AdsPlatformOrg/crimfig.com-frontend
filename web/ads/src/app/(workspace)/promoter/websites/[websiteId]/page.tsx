@@ -261,8 +261,8 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
     );
   }
 
-  const isExpired = website.verificationExpiresAt ? new Date(website.verificationExpiresAt).getTime() <= Date.now() : false;
-  const isOwnershipVerified = website.isVerified && !isExpired;
+  const renewalDue = Boolean(website.verificationExpiresAt && Date.parse(website.verificationExpiresAt) <= Date.now());
+  const isOwnershipVerified = website.isVerified;
   const htmlStatus=(website.ownershipChecks?.html_meta?.status??(isOwnershipVerified&&website.verificationMethod==='html_file_and_meta_tag'?'verified':'not_verified'));
   const dnsStatus=(website.ownershipChecks?.dns_txt?.status??(isOwnershipVerified&&website.verificationMethod==='dns_txt'?'verified':'not_verified'));
 
@@ -337,7 +337,7 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
       {isOwnershipVerified && website.verificationErrorMessage && (
         <ActionFeedback variant="warning" title="The last ownership check could not be confirmed"
           action={<a href="#ownership-verification">Review verification methods</a>}>
-          {website.verificationErrorMessage} Your current verification lasts until the date shown below.
+          {website.verificationErrorMessage} Your previous verification is still in effect.
         </ActionFeedback>
       )}
 
@@ -355,15 +355,15 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
                 padding: '3px 10px',
                 borderRadius: '9999px',
                 backgroundColor: isOwnershipVerified ? 'var(--color-success-bg, #ECFDF5)' : 'var(--color-warning-bg, #FFFBEB)',
-                color: isOwnershipVerified ? 'var(--color-success)' : !isExpired && website.verificationStatus === 'failed' ? 'var(--color-error)' : 'var(--color-warning)',
+                color: isOwnershipVerified ? 'var(--color-success)' : website.verificationStatus === 'failed' ? 'var(--color-error)' : 'var(--color-warning)',
               }}
             >
-              {isOwnershipVerified ? 'Verified Domain' : isExpired ? 'Verification Expired' : website.verificationStatus === 'failed' ? 'Verification Failed' : 'Verification Required'}
+              {isOwnershipVerified ? 'Verified Domain' : 'Verification Required'}
             </span>
           </div>
           <p style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '8px', margin: 0 }}>
             {isOwnershipVerified
-              ? website.verificationExpiresAt ? 'Verified until ' + new Date(website.verificationExpiresAt).toLocaleString() : 'Website ownership confirmed.'
+              ? renewalDue ? 'Ownership confirmed. An automatic recheck is due.' : website.verificationExpiresAt ? 'Recheck by ' + new Date(website.verificationExpiresAt).toLocaleDateString() : 'Website ownership confirmed.'
               : 'Verify that you own this website.'}
           </p>
         </div>
@@ -398,8 +398,8 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
               {houseRewardEligibility(website)}
             </p>
           </div>
-          {isExpired || !isOwnershipVerified
-            ? <a href="#ownership-verification">{isExpired ? 'Verify ownership again' : 'Verify ownership'}</a>
+          {!isOwnershipVerified
+            ? <a href="#ownership-verification">Verify ownership</a>
             : website.policyStatus === 'testing' && !website.isSuspended && website.isActive !== false
               ? <a href="#paid-ad-approval">Request paid ad approval</a>
               : <a href="/promoter/rewards">View rewards</a>}

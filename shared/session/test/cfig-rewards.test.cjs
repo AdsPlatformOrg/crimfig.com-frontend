@@ -243,7 +243,7 @@ test("empty policy list is honest and business rates are not prefilled", async (
   assert.ok(inputs.every((n) => n.props.value === ""));
 });
 
-test("ownership verification and suitability approval remain distinct; TESTING/expired cannot earn", () => {
+test("ownership verification and suitability approval remain distinct; testing cannot earn and overdue verified proof stands", () => {
   const at = Date.parse("2026-11-01T00:00Z"),
     site = {
       verificationStatus: "verified",
@@ -264,7 +264,7 @@ test("ownership verification and suitability approval remain distinct; TESTING/e
       },
       at,
     ),
-    /Website ownership expired/,
+    /eligible promo ad views and clicks can earn/,
   );
   assert.match(
     format.houseRewardEligibility(

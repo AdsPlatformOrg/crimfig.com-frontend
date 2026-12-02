@@ -18,7 +18,7 @@ export function houseRewardEligibility(
     isSuspended?: boolean;
     isActive?: boolean;
   },
-  now = Date.now(),
+  _now = Date.now(),
 ): string {
   if (
     site.isSuspended ||
@@ -31,12 +31,9 @@ export function houseRewardEligibility(
   const expiry = Date.parse(site.verificationExpiresAt ?? "");
   if (
     site.verificationStatus !== "verified" ||
-    !Number.isFinite(expiry) ||
-    expiry <= now
+    !Number.isFinite(expiry)
   )
-    return Number.isFinite(expiry) && expiry <= now
-      ? "Website ownership expired. Verify again to restore eligibility for ads and promo rewards."
-      : "Verify website ownership to qualify for promo ad rewards.";
+    return "Verify website ownership to qualify for promo ad rewards.";
   if (site.policyStatus === "approved")
     return "Website approved. When the rewards program is on, eligible promo ad views and clicks can earn $cfig after we check them.";
   if (site.policyStatus === "testing")
