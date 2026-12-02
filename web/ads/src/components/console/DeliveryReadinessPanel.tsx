@@ -75,7 +75,15 @@ function ReadinessCheck({ gate, canAct, onReload }: {
   onReload?: () => void;
 }) {
   const name = gate.gateCode.toLowerCase().replaceAll('_', ' ');
-  const label = name.charAt(0).toUpperCase() + name.slice(1);
+  const advertiserLabels: Record<string, string> = {
+    ADVERTISER_ACCOUNT: 'Active advertiser account',
+    ADVERTISER_EMAIL: 'Verified email address',
+    CAMPAIGN_APPROVAL: 'Campaign approval',
+    CAMPAIGN_ACTIVE: 'Campaign turned on',
+    CAMPAIGN_WINDOW: 'Campaign schedule',
+    CAMPAIGN_ESCROW: 'Campaign funding',
+  };
+  const label = canAct ? advertiserLabels[gate.gateCode] ?? 'Campaign check' : name.charAt(0).toUpperCase() + name.slice(1);
   const passed = gate.status === 'eligible';
 
   return (
@@ -86,7 +94,7 @@ function ReadinessCheck({ gate, canAct, onReload }: {
         {!passed && <span>{statuses[gate.status] ?? 'Unknown'}</span>}
       </div>
       <p>{gate.explanation}</p>
-      {(!passed || canAct === false) && <p className={styles.metadata}>
+      {!canAct && <p className={styles.metadata}>
         {gate.owner} · {gate.source}
         {gate.observedAt && <> · Observed {new Date(gate.observedAt).toLocaleString()}</>}
       </p>}
@@ -121,7 +129,7 @@ export function DeliveryReadinessPanel({ report, error, refreshing = false, onRe
         <div className={styles.identity}>
           <span className={styles.statusIcon}><StatusIcon size={20} aria-hidden="true" /></span>
           <div>
-            <h2 className="cf-section-title">Paid delivery readiness</h2>
+            <h2 className="cf-section-title">{canAct ? 'Checks before your campaign can run' : 'Paid delivery readiness'}</h2>
             <p role={error ? 'alert' : 'status'}>{error ?? (loading ? 'Checking delivery readiness…' : outcome)}</p>
           </div>
         </div>
@@ -130,7 +138,7 @@ export function DeliveryReadinessPanel({ report, error, refreshing = false, onRe
           {onReload && <Button type="button" variant="outline" size="sm" disabled={loading || refreshing}
             onClick={onReload}>
             <RefreshCw size={15} aria-hidden="true" />
-            {loading || refreshing ? 'Refreshing…' : 'Refresh readiness'}
+            {loading || refreshing ? 'Refreshing…' : canAct ? 'Check again' : 'Refresh readiness'}
           </Button>}
         </div>}
       </div>

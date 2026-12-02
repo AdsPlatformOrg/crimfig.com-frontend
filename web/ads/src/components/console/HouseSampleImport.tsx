@@ -1,4 +1,5 @@
 'use client';
+import { ActionFeedback } from '@/components/ui/action-feedback';
 import {useRef,useState} from 'react';
 import {Button} from '../ui/button';
 import {dashboardSession,sessionFetch} from '../../lib/session';
@@ -23,7 +24,7 @@ export function HouseSampleImport({onImported}:{onImported:()=>void}){
   return <details className="cf-report-panel"><summary>Import the 27 prepared House samples</summary>
     <p>Creates inactive House Ads from three designs in nine sizes. Existing creatives stay unchanged. Activation is a separate action.</p>
     <Button type="button" variant="outline" disabled={busy} onClick={()=>void run()}>{busy?`Importing ${count}/27…`:'Import inactive samples'}</Button>
-    {done&&<p role="status">27 samples registered. Newly imported creatives are inactive.</p>}
-    {error&&<p role="alert">{error}</p>}
+    {done&&<ActionFeedback variant="success" title="27 samples imported">The samples are inactive.</ActionFeedback>}
+    {error&&<ActionFeedback variant="destructive" title="Samples could not be imported">{error}</ActionFeedback>}
   </details>;
 }

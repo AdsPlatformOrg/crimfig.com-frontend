@@ -73,10 +73,10 @@ export function EscrowBreakdownDrawer({
             </div>
             <div>
               <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: 'var(--text-primary)' }}>
-                Ads Campaign Escrows
+                Reserved campaign funds
               </h3>
               <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-secondary)' }}>
-                Locked advertiser budgets reserved for batch settlements
+                Money set aside to pay for your campaigns
               </p>
             </div>
           </div>
@@ -146,7 +146,7 @@ export function EscrowBreakdownDrawer({
             }}
           >
             <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-secondary)' }}>
-              No active campaign escrows reserved at this time.
+              No funds are currently reserved for campaigns.
             </p>
           </div>
         ) : (

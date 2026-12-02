@@ -22,7 +22,7 @@ const EN: AdsDashboardCopy = {
   clicks: 'Clicks',
   additionalDetails: 'Additional Details',
   remainingBudget: 'Remaining Campaign Budget',
-  billedCtr: 'Billed CTR',
+  billedCtr: 'Billed click rate (CTR)',
   unavailable: 'Unavailable',
   billedClicks: 'billed clicks',
   engagementTimeseries: 'Engagement Timeseries',

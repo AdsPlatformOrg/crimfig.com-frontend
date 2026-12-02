@@ -43,7 +43,7 @@ export default function CrimFigAdNetworkDashboardPage() {
               CrimFig Ad Network — Dashboard
             </h1>
             <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-secondary)' }}>
-              Manage registered websites, mobile apps, network ad slots, readiness status, and attributable network performance.
+              Manage your websites, apps and ad slots. See how ads perform on them.
             </p>
           </div>
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>

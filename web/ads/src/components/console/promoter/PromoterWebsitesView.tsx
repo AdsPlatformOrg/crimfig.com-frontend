@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
+import { ActionFeedback } from '@/components/ui/action-feedback';
 import Link from 'next/link';
 import {useRouter} from 'next/navigation';
 import {
@@ -119,7 +120,7 @@ export function PromoterWebsitesView() {
     setReviewMessage('');
     try {
       await apiData('/api/v1/promoters/websites/' + id + '/submit-review', { method: 'POST' });
-      setReviewMessage('Website submitted for suitability review. Ownership verification is not policy approval.');
+      setReviewMessage('Website sent for review.');
       await fetchWebsites();
     } catch (e) {
       setActionError(e instanceof Error ? e.message : 'Review submission unavailable');
@@ -150,37 +151,8 @@ export function PromoterWebsitesView() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-      {reviewMessage && (
-        <div
-          role="status"
-          style={{
-            padding: '12px 16px',
-            borderRadius: '8px',
-            backgroundColor: 'var(--color-success-bg, #ECFDF5)',
-            color: 'var(--color-success, #059669)',
-            fontSize: '13px',
-            border: '1px solid rgba(16, 185, 129, 0.25)',
-          }}
-        >
-          {reviewMessage}
-        </div>
-      )}
-
-      {actionError && (
-        <div
-          role="alert"
-          style={{
-            padding: '12px 16px',
-            borderRadius: '8px',
-            backgroundColor: 'var(--color-error-bg)',
-            color: 'var(--color-error)',
-            fontSize: '13px',
-            border: '1px solid rgba(220, 38, 38, 0.25)',
-          }}
-        >
-          {actionError}
-        </div>
-      )}
+      {reviewMessage && <ActionFeedback variant="success" title={reviewMessage} />}
+      {actionError && <ActionFeedback variant="destructive" title={actionError} />}
 
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
@@ -189,7 +161,7 @@ export function PromoterWebsitesView() {
             Registered Websites &amp; Ad Slots
           </h3>
           <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: '4px 0 0' }}>
-            DNS verifies ownership automatically. Suitability approval is a separate existing staff review; TESTING websites earn zero $cfig.
+            Verify that you own your website, then request approval for paid ads. Websites in testing earn no $cfig.
           </p>
         </div>
         <Button

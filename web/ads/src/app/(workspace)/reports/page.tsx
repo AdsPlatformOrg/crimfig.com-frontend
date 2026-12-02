@@ -1,5 +1,6 @@
 'use client';
 
+import { ActionFeedback } from '@/components/ui/action-feedback';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -92,8 +93,9 @@ function ReportWorkspace({ role, params }: { role: ReportRole; params: string })
           return <Link href={'/reports?' + next.toString()} key={id} aria-current={view === id ? 'page' : undefined}>{label}</Link>;
         })}
       </nav>
-      {state.error && <div role="alert" className={styles.surface}><p>{state.error}</p><Button variant="outline" onClick={() => { setState({}); setRetry(value => value + 1); }}>Retry</Button></div>}
+      {state.error && <ActionFeedback variant="destructive" title="Report could not be loaded" action={<Button variant="outline" onClick={() => { setState({}); setRetry(value => value + 1); }}>Try again</Button>}>{state.error}</ActionFeedback>}
       {!state.error && !report && <p role="status">Loading report…</p>}
+      {retry > 0 && report && <ActionFeedback variant="success" title="Report updated" />}
       {report && <>
         <p className={styles.secondary}>{report.from} to {report.to} · {report.timezone} · Updated {new Intl.DateTimeFormat('en-GB', {
           dateStyle: 'medium', timeStyle: 'short', timeZone: report.timezone,

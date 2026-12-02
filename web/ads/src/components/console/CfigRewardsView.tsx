@@ -1,4 +1,5 @@
 "use client";
+import { ActionFeedback } from '@/components/ui/action-feedback';
 import { PromoterRewards } from "./PromoterRewards";
 import { CfigFundedControls } from "./CfigFundedControls";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -260,19 +261,11 @@ function CfigOperations({ mode }: { mode: Mode }) {
           </p>
         </CardContent>
       </Card>
-      {error && (
-        <div
-          role="alert"
-          className="rounded-lg border border-red-400 p-3 text-sm"
-        >
-          {error}
-        </div>
-      )}
-      {message && (
-        <p role="status" aria-atomic="true" className="text-sm">
-          {message}
-        </p>
-      )}
+      {error && <ActionFeedback variant={message ? "warning" : "destructive"}
+        title={message ? "Action recorded. Some information could not be refreshed." : error}>
+        {message ? error : null}
+      </ActionFeedback>}
+      {message && !error && <ActionFeedback variant="success" title={message} />}
       {loading && <p role="status">Loading rewards…</p>}
       {data && !loading && (
         <>

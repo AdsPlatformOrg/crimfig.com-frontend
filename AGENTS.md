@@ -21,6 +21,14 @@ Before designing, generating, editing or reviewing **any frontend UI**, the agen
 
 Read [STYLING.md](./STYLING.md) alongside TYPOGRAPHY.md before UI styling work. Use shared semantic `cf-` CSS for repeated patterns, Tailwind for local responsive/layout adjustments and existing Shadcn-compatible variants for accessible components. Check existing classes/variants first. Keep globals.css to framework imports/tokens/foundations and page-specific rules scoped; shared entry is shared/ui/styles/general.css. Preserve Poppins, brand/theme tokens and interaction states. No broad component overrides, duplicate resets/rules, unnecessary !important or hardcoded pattern colors. Audit actual Tailwind compiler/version/imports/layers: initial audit found no compiler; approved PLAN-0078 now supplies Ads-only Tailwind4.1.18/PostCSS with tw: prefix and no Preflight. Do not assume utility CSS is generated. Runtime extraction/package setup remains within approved plan scope; use the canonical unit→non-visual integration workflow and report browser/deployment limits honestly.
 
+## Ads console action feedback
+
+For user-triggered saves, submissions, decisions, verification, retries and refreshes in Advertiser Studio, Promoter Hub and Admin Console, show a visible pending state when work takes time and a visible result for every outcome. Use the existing Ads `Alert` variants as the shared inline pattern. Choose success for a confirmed result, destructive for a failure, warning for a partial or unconfirmed result, and info for neutral progress. Pair semantic colors with a clear outcome label and use existing theme tokens. Bare paragraphs, a color change alone, or a disappearing toast cannot serve as the only feedback for these outcomes.
+
+Put the message near the initiating control. If the action closes a dialog or navigates away, put the result at the destination. Keep actionable failures and unconfirmed results visible with their recovery action. Announce results once using the shared accessible status or alert behavior. Keep routine background polling quiet. Inline field errors stay beside the field and are associated with the input.
+
+In review, exercise pending, success and failure, plus partial or unconfirmed outcomes where applicable. Check explicit refresh with unchanged results and with stale data retained after failure. Verify light and dark themes, keyboard access and live announcements. Preserve existing authorization, request identity and retry semantics.
+
 ## Public marketing pages
 
 CrimFig marketing pages use plain headlines, concise copy, and imagery for hierarchy. Do not use decorative badges, pills, sparkle labels, or uppercase eyebrow text above headings. Reserve badges for factual status that helps users make a decision. See [project design memory](../.agents/MEMORY.md).

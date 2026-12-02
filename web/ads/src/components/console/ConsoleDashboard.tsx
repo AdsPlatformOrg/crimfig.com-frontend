@@ -158,7 +158,7 @@ export function ConsoleDashboard({
             {copy.title}
           </h2>
           <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: 0 }}>
-            Recorded account activity, including events pending verification. Use Billing for settled charges.
+            Recorded account activity, including events pending verification. Use Billing for confirmed charges.
           </p>
         </div>
 
@@ -409,7 +409,7 @@ export function ConsoleDashboard({
                     {copy.engagementTimeseries}
                   </CardTitle>
                   <CardDescription style={{ fontSize: '12px', margin: 0 }}>
-                    Daily recorded impression volume and interaction pacing ({period.toUpperCase()})
+                    Recorded ad impressions and interactions by day ({period.toUpperCase()})
                   </CardDescription>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '16px', fontSize: '12px', fontWeight: 600 }}>

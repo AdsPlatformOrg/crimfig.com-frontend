@@ -20,10 +20,10 @@ export function PromoterQualityCard({ apiBase }: QualityCardProps) {
     setIsLoading(true); setError(null);
     try {
       const res = await sessionFetch(`${apiBase}/api/v1/promoters/quality`);
-      if (!res.ok) throw new Error('Quality telemetry could not be loaded.');
+      if (!res.ok) throw new Error('Traffic quality could not be loaded.');
       const json = await res.json();
       setData(parsePromoterQuality(json.data));
-    } catch (err) { setData(null); setError(err instanceof Error ? err.message : 'Quality telemetry unavailable.'); }
+    } catch (err) { setData(null); setError(err instanceof Error ? err.message : 'Traffic quality unavailable.'); }
     finally { setIsLoading(false); }
   }, [apiBase]);
   useEffect(() => { void fetchQuality(); }, [fetchQuality]);
@@ -32,12 +32,12 @@ export function PromoterQualityCard({ apiBase }: QualityCardProps) {
     return (
       <div className="theme-card" style={{ padding: '24px', display: 'flex', alignItems: 'center', gap: '12px' }}>
         <RefreshCw style={{ width: 16, height: 16, animation: 'spin 1s linear infinite', color: 'var(--color-crimson)' }} />
-        <span style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>Loading quality &amp; trust telemetry...</span>
+        <span style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>Loading traffic quality...</span>
       </div>
     );
   }
 
-  if (!data) return <div role="alert" className="theme-card" style={{ padding: 24 }}><p>{error || 'Quality telemetry unavailable.'}</p><Button type="button" onClick={fetchQuality} variant="outline" size="sm">Retry</Button></div>;
+  if (!data) return <div role="alert" className="theme-card" style={{ padding: 24 }}><p>{error || 'Traffic quality unavailable.'}</p><Button type="button" onClick={fetchQuality} variant="outline" size="sm">Retry</Button></div>;
 
   const scoreColor = data.isSuspended
     ? 'var(--color-danger, #D4143A)'
@@ -128,7 +128,7 @@ export function PromoterQualityCard({ apiBase }: QualityCardProps) {
             </span>
           </div>
           <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: 0 }}>
-            Eligible for promoter earnings settlement after traffic-quality verification.
+            Earnings can be confirmed after we check traffic quality.
           </p>
         </div>
 

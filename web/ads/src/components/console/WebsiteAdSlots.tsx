@@ -1,4 +1,5 @@
 'use client';
+import { ActionFeedback } from '@/components/ui/action-feedback';
 import {Archive,Code,Copy,Pause,Play} from "lucide-react";
 import {ConsequentialConfirmDialog} from "./ConsequentialConfirmDialog";
 import {useId,useCallback,useEffect,useRef,useState} from 'react';
@@ -108,7 +109,7 @@ export function WebsiteAdSlots({websiteId,slotId,mode='list'}:{websiteId:string;
       if(action==='create'){
         const profile=await dashboardSession().getProfile();receiptKey=`crimfig:slot-create:v1:${profile.userId}:${websiteId}`;
         const saved=localStorage.getItem(receiptKey);
-        if(saved){const pending=JSON.parse(saved);if(pending.key!==key){setRecovery({body:pending.body,target:pending.target});throw new Error('An earlier slot creation is unconfirmed. Reconcile it before creating another slot.');}mutation.current={key,requestId:pending.requestId};}
+        if(saved){const pending=JSON.parse(saved);if(pending.key!==key){setRecovery({body:pending.body,target:pending.target});throw new Error('An earlier slot creation is unconfirmed. Finish saving it before creating another slot.');}mutation.current={key,requestId:pending.requestId};}
         else localStorage.setItem(receiptKey,JSON.stringify({...mutation.current,body,target}));
       }
       const url=action==='create'?'/api/v1/publisher/slots/managed':`/api/v1/publisher/slots/${target}/managed`;
@@ -116,7 +117,7 @@ export function WebsiteAdSlots({websiteId,slotId,mode='list'}:{websiteId:string;
         body:JSON.stringify({...body,requestId:mutation.current!.requestId,...(action!=='create'?{expectedUpdatedAt:slot?.updatedAt}:{})})});
       const json=await response.json();if(!response.ok||!json.data?.id){if(receiptKey&&response.status>=400&&response.status<500)localStorage.removeItem(receiptKey);throw new Error(json.message||'The change could not be confirmed.');}
       if(receiptKey)localStorage.removeItem(receiptKey);setRecovery(null);
-      mutation.current=null;setDecision(null);setNotice(action==='retire'?'Slot retired. Historical activity is retained.':'Saved.');
+      mutation.current=null;setDecision(null);setNotice(action==='retire'?'Ad slot retired. Historical activity is retained.' : action === 'pause' ? 'Ad slot paused.' : action === 'resume' ? 'Ad slot resumed.' : 'Ad slot saved.');
       if(action==='create')router.push(`${base}/${json.data.id}`);else await load();
     }catch(error){setDecision(null);setError(error instanceof Error?error.message:'The change could not be confirmed.');}
     finally{lock.current=false;setBusy(false);}
@@ -174,9 +175,13 @@ export function WebsiteAdSlots({websiteId,slotId,mode='list'}:{websiteId:string;
           {paused?<Play size={16} aria-hidden="true"/>:<Pause size={16} aria-hidden="true"/>}{paused?'Resume':'Pause'}
         </Button>}
     </header>
-    {error&&<div role="alert"><p>{error}</p><Button type="button" variant="outline" onClick={()=>void load()}>Reload slots</Button></div>}
-    {notice&&<p role="status">{notice}</p>}
-    {recovery&&<section><p>Unconfirmed creation: {String(recovery.body.name??'Ad slot')}</p><Button type="button" variant="outline" disabled={busy} onClick={()=>void mutate('create',recovery.body,recovery.target)}>Reconcile pending creation</Button></section>}
+    {error && <ActionFeedback variant={notice || recovery ? 'warning' : 'destructive'}
+      title={notice ? 'Ad slot saved. The list could not be refreshed.' : recovery ? 'Ad slot creation could not be confirmed' : error}
+      action={<Button type="button" variant="outline" onClick={()=>void load()}>Reload slots</Button>}>
+      {(notice || recovery) && error}
+    </ActionFeedback>}
+    {notice && !error && !loading && <ActionFeedback variant="success" title={notice} />}
+    {recovery&&<section><p>Unconfirmed creation: {String(recovery.body.name??'Ad slot')}</p><Button type="button" variant="outline" disabled={busy} onClick={()=>void mutate('create',recovery.body,recovery.target)}>Finish saving this ad slot</Button></section>}
     {loading&&<p role="status">Loading ad slots…</p>}
     {mode==='list'&&<>
       <div className={styles.filters}>
@@ -372,7 +377,9 @@ function SlotForm({slot,busy,onSave}:{slot?:Slot;busy:boolean;onSave:(value:Reco
       <option value="">Inherit website default</option><option value="off">Off</option><option value="low">Low</option>
       <option value="medium">Medium</option><option value="high">High</option><option value="full">Full</option>
     </select></label>}
-    {!slot&&<fieldset><legend>Inventory mode</legend><div className={styles.actions}>{[['network','CrimFig Ad Network'],['direct','AdStation Direct']].map(([value,label])=><Button key={value} type="button" variant={type===value?'default':'outline'} aria-pressed={type===value} onClick={()=>setType(value)}>{label}</Button>)}</div>{type==='direct'&&<p>Direct slots retain network-integration and manual-review requirements.</p>}</fieldset>}
+    {!slot&&<fieldset><legend>How will you sell ads in this slot?</legend><div className={styles.actions}>{[['network','Crimfig Ad Network'],['direct','AdStation Direct']].map(([value,label])=><Button key={value} type="button" variant={type===value?'default':'outline'} aria-pressed={type===value} onClick={()=>setType(value)}>{label}</Button>)}</div>
+      <p>{type === 'direct' ? 'Sell ads to your own clients. Install the slot and submit it to Crimfig for approval.' : 'Crimfig finds advertisers for this slot.'}</p>
+    </fieldset>}
     <fieldset><legend>Ad Sizes</legend><div className={styles.actions}>{[['dynamic','Dynamic Ad Slot'],['selected','Selected Sizes']].map(([value,label])=><Button key={value} type="button" variant={policy===value?'default':'outline'} aria-pressed={policy===value} onClick={()=>setPolicy(value)}>{label}</Button>)}</div><p>Dynamic accepts approved sizes that fit the available space. Selected Sizes lets you pick one or more sizes.</p></fieldset>
     {policy!=='dynamic'&&<fieldset><legend>Approved sizes</legend><div className={styles.sizes}>{presets.map(item=><label key={item.preset}><input type="checkbox" name="approved-size" checked={selected.includes(item.preset)} onChange={event=>setSelected(current=>event.target.checked?[...current,item.preset]:current.filter(id=>id!==item.preset))}/>{item.width} × {item.height}</label>)}</div></fieldset>}
     <p>Images available. Text ads and video ads are coming soon.</p>

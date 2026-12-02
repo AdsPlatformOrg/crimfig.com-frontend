@@ -1,4 +1,5 @@
 "use client";
+import { ActionFeedback } from '@/components/ui/action-feedback';
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -45,19 +46,33 @@ async function request<T>(path: string, envelope = true): Promise<T> {
   const response = await sessionFetch(path);
   if (!response.ok) throw new Error("Rewards unavailable");
   const body = await response.json();
-  return envelope ? body.data : body;
+  const result = envelope ? body?.data : body;
+  if (result == null) throw new Error("Rewards unavailable");
+  return result;
 }
 
 const promoPath = "/api/v1/promoter/rewards/cfig";
 const value = <T,>(result: PromiseSettledResult<T>) => result.status === "fulfilled" ? result.value : null;
 const pointText = (count: number | undefined) => Number.isSafeInteger(count) ? count!.toLocaleString() : "Unavailable";
 const dateText = (date: string) => new Date(date).toLocaleDateString();
+const promoActivityLabels: Record<string, string> = {
+  accrue: 'Reward pending',
+  clear: 'Reward available',
+  invalidate: 'Reward reversed',
+  reject: 'Activity did not qualify',
+};
+const pointsStateLabels: Record<string, string> = {
+  available: 'Available',
+  pending: 'Pending',
+  invalidated: 'Reversed',
+};
 
 export function PromoterRewards() {
   const [revision, setRevision] = useState(0);
   const [data, setData] = useState<Data | null>(null);
   const [loading, setLoading] = useState(true);
   const [announcement, setAnnouncement] = useState("");
+  const [refreshResult, setRefreshResult] = useState<'success' | 'warning' | 'destructive'>();
   const seenAwards = useRef(new Map<string, Set<string>>());
   const billing = ecosystemOrigin("billing", process.env.NEXT_PUBLIC_BILLING_WEB_URL);
 
@@ -78,6 +93,10 @@ export function PromoterRewards() {
       request<PromoLedger>(promoPath + "/transactions?page=1"),
     ]).then(([websites, promo, points, badges, ledger]) => {
       if (!current) return;
+      if (revision > 0) {
+        const failures = [websites, promo, points, badges, ledger].filter(result => result.status === 'rejected').length;
+        setRefreshResult(failures === 0 ? 'success' : failures === 5 ? 'destructive' : 'warning');
+      }
       const next = { websites: value(websites), promo: value(promo), points: value(points), badges: value(badges), ledger: value(ledger) };
       const newPointsBadge = record("points-badge", next.points?.badges?.map(item => item.id));
       const newPromoBadge = record("promo-badge", next.badges?.achievements?.map(item => item.badge_key));
@@ -103,13 +122,14 @@ export function PromoterRewards() {
 
   const sites = data?.websites;
   const eligible = sites?.filter(site => site.isActive !== false && !site.isSuspended && site.policyStatus !== "suspended") ?? [];
-  const verified = eligible.filter(site => site.isVerified);
+  const verified = eligible.filter(site => site.isVerified && Boolean(site.verificationExpiresAt) &&
+    Date.parse(site.verificationExpiresAt!) > Date.now());
   const approved = verified.some(site => site.policyStatus === "approved");
   const awaiting = verified.some(site => site.policyStatus === "pending_approval");
   const pendingStatus = loading ? "Checking…" : "Unavailable";
-  const promoStatus = data?.promo?.earningEnabled === true ? "Program enabled" : data?.promo?.earningEnabled === false ? "Earning paused" : pendingStatus;
+  const promoStatus = data?.promo?.earningEnabled === true ? "Earning is on" : data?.promo?.earningEnabled === false ? "Earning paused" : pendingStatus;
   const pointsStatus = data?.points?.isSuspended ? "Account suspended" : data?.points?.paidEarningEnabled === true
-    ? "Program enabled" : data?.points?.paidEarningEnabled === false ? "Earning paused" : pendingStatus;
+    ? "Earning is on" : data?.points?.paidEarningEnabled === false ? "Earning paused" : pendingStatus;
   const policy = data?.promo?.housePolicy;
 
   return (
@@ -121,11 +141,15 @@ export function PromoterRewards() {
         </div>
         <Button variant="outline" disabled={loading} onClick={() => {
           setAnnouncement("");
+          setRefreshResult(undefined);
           setLoading(true);
           setRevision(value => value + 1);
         }}>{loading ? "Refreshing…" : "Refresh"}</Button>
       </header>
-      <div role="status" aria-atomic="true">{announcement && <p className={styles.celebration}>✦ {announcement}</p>}</div>
+      {refreshResult && <ActionFeedback variant={refreshResult} title={
+        refreshResult === 'success' ? 'Rewards updated'
+          : refreshResult === 'warning' ? 'Some rewards could not be refreshed' : 'Rewards could not be refreshed'
+      }>{announcement}</ActionFeedback>}
       <div className={styles.grid} aria-busy={loading}>
         <Card><CardHeader><CardTitle><Coins size={17} aria-hidden="true" /> Redeemable Points</CardTitle></CardHeader>
           <CardContent>
@@ -148,11 +172,11 @@ export function PromoterRewards() {
           <ul className={styles.checklist}>
             <li><span>Add a website</span><strong>{sites ? sites.length ? "Complete" : "Action needed" : pendingStatus}</strong>{sites && !sites.length && <Link href="/promoter/websites?action=new">Add website</Link>}</li>
             <li><span>Verify website ownership</span><strong>{sites ? verified.length ? "Complete" : "Action needed" : pendingStatus}</strong>{sites && !verified.length && <Link href="/promoter/websites">Manage websites</Link>}</li>
-            <li><span>Get suitability approval</span><strong>{sites ? approved ? "Complete" : awaiting ? "Awaiting review" : "Action needed" : pendingStatus}</strong>{sites && !approved && <Link href="/promoter/websites">Check website status</Link>}</li>
+            <li><span>Get your website approved for paid ads</span><strong>{sites ? approved ? "Complete" : awaiting ? "Awaiting review" : "Action needed" : pendingStatus}</strong>{sites && !approved && <Link href="/promoter/websites">Check website status</Link>}</li>
           </ul>
           <p>Promo ad activity is checked automatically. Eligibility depends on website approval and current ownership when the ad was served.</p>
           <h3>Paid activity for Redeemable Points</h3>
-          <p>Eligible paid ad views and clicks are checked automatically. Points become available after the activity clears.</p>
+          <p>Points become available after we check the eligible paid ad views and clicks.</p>
         </CardContent>
       </Card>
       <div className={styles.grid}>
@@ -172,10 +196,10 @@ export function PromoterRewards() {
       <Card><CardHeader><CardTitle>Recent activity</CardTitle></CardHeader>
         <CardContent className={styles.grid}>
           <section><h3>Redeemable Points</h3>
-            {data?.points?.recentLedger ? data.points.recentLedger.length ? <ul>{data.points.recentLedger.slice(0, 5).map(item => <li key={item.id}>{dateText(item.createdAt)} · {item.deltaPoints.toLocaleString()} points · {item.state}</li>)}</ul> : <p>No points activity yet.</p> : <p>{pendingStatus}</p>}
+            {data?.points?.recentLedger ? data.points.recentLedger.length ? <ul>{data.points.recentLedger.slice(0, 5).map(item => <li key={item.id}>{dateText(item.createdAt)} · {item.deltaPoints.toLocaleString()} points · {pointsStateLabels[item.state] ?? 'Status unavailable'}</li>)}</ul> : <p>No points activity yet.</p> : <p>{pendingStatus}</p>}
           </section>
           <section><h3>Virtual $cfig</h3>
-            {data?.ledger?.items ? data.ledger.items.length ? <ul>{data.ledger.items.slice(0, 5).map(item => <li key={item.id}>{dateText(item.created_at)} · {item.kind.replaceAll("_", " ")}{typeof item.available_delta === "string" && /^-?\d+$/.test(item.available_delta) && BigInt(item.available_delta) !== 0n ? " · " + (item.available_delta.startsWith("-") ? "−" : "+") + formatCfig(item.available_delta.replace(/^-/, "")) : ""}</li>)}</ul> : <p>No $cfig activity yet.</p> : <p>{pendingStatus}</p>}
+            {data?.ledger?.items ? data.ledger.items.length ? <ul>{data.ledger.items.slice(0, 5).map(item => <li key={item.id}>{dateText(item.created_at)} · {promoActivityLabels[item.kind] ?? 'Reward activity'}{typeof item.available_delta === "string" && /^-?\d+$/.test(item.available_delta) && BigInt(item.available_delta) !== 0n ? " · " + (item.available_delta.startsWith("-") ? "−" : "+") + formatCfig(item.available_delta.replace(/^-/, "")) : ""}</li>)}</ul> : <p>No $cfig activity yet.</p> : <p>{pendingStatus}</p>}
           </section>
         </CardContent>
       </Card>

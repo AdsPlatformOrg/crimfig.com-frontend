@@ -5,6 +5,7 @@ import { ChevronDown, Download, Plug } from 'lucide-react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { apiData } from '@/lib/api-data';
 import { Alert } from '@/components/ui/alert';
+import { ActionFeedback } from '@/components/ui/action-feedback';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import styles from './WordPressConnection.module.css';
@@ -27,7 +28,7 @@ export function WordPressConnection({ websiteId }: { websiteId: string }) {
   const [expired, setExpired] = useState(false);
   const [pending, setPending] = useState<Action>();
   const actionInFlight = useRef(false);
-  const [notice, setNotice] = useState('');
+  const [notice, setNotice] = useState<{ variant: 'success' | 'info'; title: string }>();
   const [error, setError] = useState('');
   const [confirmDisconnect, setConfirmDisconnect] = useState(false);
   const codeField = useRef<HTMLInputElement>(null);
@@ -43,7 +44,7 @@ export function WordPressConnection({ websiteId }: { websiteId: string }) {
     if (actionInFlight.current) return;
     actionInFlight.current = true;
     setPending(action);
-    setNotice('');
+    setNotice(undefined);
     setError('');
     try {
       if (action === 'status') {
@@ -54,11 +55,11 @@ export function WordPressConnection({ websiteId }: { websiteId: string }) {
         setConnection(current);
         if (current.connectedAt) {
           setPairing(undefined);
-          setNotice('WordPress is connected. You can verify ownership in Settings → Crimfig Ads in WordPress.');
+          setNotice({ variant: 'success', title: 'WordPress is connected. You can verify ownership in Settings → Crimfig Ads in WordPress.' });
         } else {
-          setNotice(pairing && !expired
+          setNotice({ variant: 'info', title: pairing && !expired
             ? 'Still waiting for WordPress. Enter the pairing code in the plugin, then check again.'
-            : 'This site has no active WordPress connection.');
+            : 'This site has no active WordPress connection.' });
         }
       } else if (action === 'generate') {
         const code = await apiData<PairingCode>(path + '/pairing-code', { method: 'POST' });
@@ -67,14 +68,14 @@ export function WordPressConnection({ websiteId }: { websiteId: string }) {
         }
         setExpired(false);
         setPairing(code);
-        setNotice('Pairing code ready. Paste it into the WordPress plugin.');
+        setNotice({ variant: 'success', title: 'Pairing code ready. Paste it into the WordPress plugin.' });
       } else {
         await apiData<null>(path, { method: 'DELETE' });
         setConnection({ connectedAt: null });
         setPairing(undefined);
         setConfirmDisconnect(false);
         disclosure.current?.focus();
-        setNotice('WordPress access revoked. Purge cached pages if they still show plugin placements.');
+        setNotice({ variant: 'success', title: 'WordPress access revoked. Purge cached pages if they still show plugin placements.' });
       }
     } catch (cause) {
       if (action === 'status') setConnection(undefined);
@@ -91,11 +92,11 @@ export function WordPressConnection({ websiteId }: { websiteId: string }) {
       setExpired(true);
       return;
     }
-    setNotice('');
+    setNotice(undefined);
     setError('');
     try {
       await navigator.clipboard.writeText(pairing.code);
-      setNotice('Pairing code copied.');
+      setNotice({ variant: 'success', title: 'Pairing code copied.' });
     } catch {
       codeField.current?.focus();
       codeField.current?.select();
@@ -122,7 +123,7 @@ export function WordPressConnection({ websiteId }: { websiteId: string }) {
       <div className={styles.body}>
         {pending === 'status' && !connection && <p role="status">Checking WordPress connection…</p>}
         {error && !confirmDisconnect && <Alert variant="destructive">{error}</Alert>}
-        {notice && <p className={styles.feedback} role="status">{notice}</p>}
+        {notice && <ActionFeedback {...notice} />}
 
         {!connection && !waiting && !pending && error && (
           <Button type="button" size="sm" variant="outline" onClick={() => void run('status')}>Retry connection check</Button>

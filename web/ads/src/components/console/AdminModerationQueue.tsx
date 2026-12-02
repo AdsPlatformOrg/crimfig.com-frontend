@@ -1,4 +1,5 @@
 'use client';
+import { ActionFeedback } from '../ui/action-feedback';
 import { CampaignReadiness } from './DeliveryReadinessPanel';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -183,11 +184,11 @@ export function AdminModerationQueue(_props:{apiBase:string}) {
   return <section className="cf-moderation cf-admin-ui" aria-label="Moderation queue">
     <header className="cf-mod-toolbar"><div><p className="cf-mod-eyebrow">Compliance & moderation</p><h1 className="cf-page-title">Moderation</h1><p>Inspect submitted content, then record the permitted review.</p></div><Button data-moderation-refresh variant="outline" disabled={loading||revalidating||writing} onClick={()=>void refreshWorkspace()}><RefreshCw size={16}/> Refresh</Button></header>
     <div className="cf-mod-toolbar" aria-label="Review stage">{(['reviewer','manager'] as const).map((value,i)=><Button key={value} variant={stage===value?'default':'outline'} aria-pressed={stage===value} disabled={writing||!!uncertain} onClick={()=>{setStage(value);setPage(1);setReviewing(false);}}>Review {i+1} ({i===0?'Primary':'Manager Approval'})</Button>)}</div>
-    {notice&&<p role="status">{notice}</p>}
-    {uncertain&&<aside role="alert"><p>Decision outcome unconfirmed. Request: {uncertain.id}. Do not create another decision.</p><Button disabled={writing} onClick={()=>void reconcile()}>Check outcome</Button> <Button variant="outline" disabled={writing} onClick={()=>void reconcile(true)}>Retry same decision</Button></aside>}
+    {notice && !uncertain && <ActionFeedback variant="success" title={notice} />}
+    {uncertain && <ActionFeedback variant="warning" title="Decision could not be confirmed" action={<><Button disabled={writing} onClick={()=>void reconcile()}>Check outcome</Button> <Button variant="outline" disabled={writing} onClick={()=>void reconcile(true)}>Retry same decision</Button></>}>{notice || "Check the original decision before submitting another one."}</ActionFeedback>}
     {authority==='loading'&&<p role="status">Checking Ads staff permissions…</p>}
     {authority==='denied'&&<p role="alert">Ads staff access denied. No review actions are authorized.</p>}
-    {error&&<p role="alert">{error}</p>}
+    {error && <ActionFeedback variant="destructive" title={error} />}
     {authority==='ready'&&<>
       <aside className="cf-mod-summary" aria-label="Moderation backlog summary">
         <p className="cf-mod-meta">{labels[kind]} · All pending pages · Counts are moderation work items</p>
