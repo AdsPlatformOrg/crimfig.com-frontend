@@ -66,17 +66,19 @@ test('AdStation scopes data and feedback to the selected website and confirms sa
   });
   try {
     await render('site-a');
-    assert.equal(requests.length, 2);
+    assert.equal(requests.length, 3);
     await render('site-b');
-    assert.equal(requests.length, 4);
-    await respond(requests[0], [{ id: 'old', name: 'Old site slot', slotType: 'direct' }]);
-    await respond(requests[1], [{ id: 'old-deal', campaignTitle: 'Old site deal' }]);
+    assert.equal(requests.length, 6);
+    await respond(requests[0], { rows: [{ source: 'direct', views: 999, clicks: 999 }] });
+    assert.doesNotMatch(document.body.textContent, /999/);
+    await respond(requests[1], [{ id: 'old', name: 'Old site slot', slotType: 'direct' }]);
+    await respond(requests[2], [{ id: 'old-deal', campaignTitle: 'Old site deal' }]);
     assert.doesNotMatch(document.body.textContent, /Old site/);
-    await respond(requests[2], [{
+    await respond(requests[4], [{
       id: 'slot-b', name: 'Current slot', slotType: 'direct', format: 'general', slotTagId: 'tag-b',
       adstationReadiness: { networkActiveOnWebsite: false, manualReviewApprovedOnCurrentRevision: true, liveEligible: false, displayStatus: 'Approved — Network Not Active', blockerReasons: [] },
     }]);
-    await respond(requests[3], []);
+    await respond(requests[5], []);
     assert.match(document.body.textContent, /Current slot/);
     assert.match(document.body.textContent, /1 of 1 approved/);
     assert.equal(Array.from(document.querySelectorAll('button')).find(item => item.textContent === 'Go Live').disabled, true);
@@ -125,12 +127,16 @@ test('AdStation scopes data and feedback to the selected website and confirms sa
     assert.deepEqual(JSON.parse(requests.at(-1).init.body), { slotDeliveryPreference: null });
     await respond(requests.at(-1), { slotDeliveryPreference: null });
     assert.match(document.body.textContent, /Inherit website default \(High\)/);
-    await tab('Performance');
-    assert.match(requests.at(-1).url, /site-b\/analytics\?/);
-    await respond(requests.at(-1), { rows: [
+    assert.match(requests[3].url, /site-b\/analytics\?/);
+    await respond(requests[3], { rows: [
       { source: 'direct', slotId: 'slot-b', dealId: 'deal-b', day: '2026-11-29', views: 0, clicks: 2 },
       { source: 'network', slotId: 'slot-b', dealId: null, day: '2026-11-29', views: 10, clicks: 1 },
     ] });
+    const summary = document.querySelector('[aria-labelledby="direct-performance"]');
+    assert.deepEqual(Array.from(summary.querySelectorAll('dd'), value => value.textContent), ['Not tracked', '0', '2']);
+    const requestCount = requests.length;
+    await tab('Performance');
+    assert.equal(requests.length, requestCount);
     assert.match(document.body.textContent, /Direct Deals · 0% CrimFig fee.*Unavailable/);
     assert.match(document.body.textContent, /CrimFig Network Ads.*10%/);
     await render('site-c');

@@ -64,13 +64,14 @@ export function AdStationWorkspace(props: Props) {
   return <PropertyWorkspace key={props.websiteId ?? 'none'} {...props} />;
 }
 
-function AdStationPerformance({ websiteId, slots, deals }: { websiteId: string; slots: Slot[]; deals: Deal[] }) {
+function useAdStationPerformance(websiteId?: string) {
   const [days, setDays] = useState(30);
-  const [dealId, setDealId] = useState('');
+  const [attempt, setAttempt] = useState(0);
   const [rows, setRows] = useState<PerformanceRow[]>();
   const [earnings, setEarnings] = useState<SlotEarnings[]>();
   const [failed, setFailed] = useState(false);
   useEffect(() => {
+    if (!websiteId) return;
     const controller = new AbortController();
     setRows(undefined);
     setEarnings(undefined);
@@ -86,22 +87,37 @@ function AdStationPerformance({ websiteId, slots, deals }: { websiteId: string; 
         if (Array.isArray(response.data?.earnings)) setEarnings(response.data.earnings);
       }, () => { if (!controller.signal.aborted) setFailed(true); });
     return () => controller.abort();
-  }, [websiteId, days]);
+  }, [websiteId, days, attempt]);
+  function changePeriod(nextDays: number) {
+    if (nextDays === days) return;
+    setRows(undefined);
+    setEarnings(undefined);
+    setFailed(false);
+    setDays(nextDays);
+  }
 
-  const slotName = (id: string | null) => slots.find(slot => slot.id === id)?.name ?? 'Slot unavailable';
-  const totals = (items: PerformanceRow[]) => items.reduce((sum, row) => ({
+  return { days, changePeriod, rows, earnings, failed, retry: () => setAttempt(value => value + 1) };
+}
+
+function totals(items: PerformanceRow[]) {
+  return items.reduce((sum, row) => ({
     views: sum.views + row.views, clicks: sum.clicks + row.clicks,
   }), { views: 0, clicks: 0 });
+}
+
+function AdStationPerformance({ report, slots, deals }: {
+  report: ReturnType<typeof useAdStationPerformance>; slots: Slot[]; deals: Deal[];
+}) {
+  const [dealId, setDealId] = useState('');
+  const { rows, earnings, failed } = report;
+  const slotName = (id: string | null) => slots.find(slot => slot.id === id)?.name ?? 'Slot unavailable';
   const rate = (views: number, clicks: number) => views ? (clicks / views).toLocaleString(undefined, {
     style: 'percent', maximumFractionDigits: 2,
   }) : 'Unavailable';
   const currency = (cents: number) => (cents / 100).toLocaleString(undefined, { style: 'currency', currency: 'USD' });
   return <section className={styles.form}>
-    <div><h2>AdStation performance</h2><p>CTR divides valid clicks by viewable impressions. CPC impressions show delivery activity.</p></div>
+    <div><h2>AdStation performance</h2><p>Click rate (CTR) is valid clicks divided by viewable impressions. For ads billed per click, impressions show how often ads were displayed.</p></div>
     <div className={styles.actions}>
-      <label>Reporting period<select value={days} onChange={event => setDays(Number(event.target.value))}>
-        <option value={7}>Last 7 days</option><option value={30}>Last 30 days</option><option value={90}>Last 90 days</option>
-      </select></label>
       <label>Direct deal details<select value={dealId} onChange={event => setDealId(event.target.value)}>
         <option value="">All Direct deals</option>{deals.map(deal => <option key={deal.id} value={deal.id}>{deal.campaignTitle}</option>)}
       </select></label>
@@ -122,7 +138,7 @@ function AdStationPerformance({ websiteId, slots, deals }: { websiteId: string; 
             <dl><dt>Viewable impressions</dt><dd>{sum.views.toLocaleString()}</dd><dt>Valid clicks</dt><dd>{sum.clicks.toLocaleString()}</dd><dt>CTR</dt><dd>{rate(sum.views, sum.clicks)}</dd></dl>
             {source === 'network' && <details>
               <summary>Pending and cleared Network earnings</summary>
-              <p>Amounts come from settlement records linked to paid events in this period, before wallet recovery offsets.</p>
+              <p>Confirmed earnings from paid ad activity in this period, before any wallet recovery deductions.</p>
               {!earnings ? <p>Earnings unavailable.</p> : earnings.length === 0 ? <p>No settled earnings in this period.</p> :
                 <div className={styles.table}><Table>
                   <TableHeader><TableRow><TableHead>Slot</TableHead><TableHead>Pending</TableHead><TableHead>Cleared</TableHead></TableRow></TableHeader>
@@ -145,6 +161,8 @@ function AdStationPerformance({ websiteId, slots, deals }: { websiteId: string; 
 }
 
 function PropertyWorkspace({ websiteId, websiteDomain, initialPreference, onClose }: Props) {
+  const report = useAdStationPerformance(websiteId);
+  const directTotals = report.rows && totals(report.rows.filter(row => row.source === 'direct'));
   const [slots, setSlots] = useState<Slot[]>();
   const [deals, setDeals] = useState<Deal[]>();
   const [revision, setRevision] = useState(0);
@@ -321,6 +339,22 @@ function PropertyWorkspace({ websiteId, websiteDomain, initialPreference, onClos
   }
 
   return <div className={styles.workspace}>
+    {websiteId && <section className={styles.panel} aria-labelledby="direct-performance">
+      <h2 id="direct-performance">Direct ad performance</h2>
+      <div className={styles.actions}>
+        <label>Reporting period<select value={report.days} onChange={event => report.changePeriod(Number(event.target.value))}>
+          <option value={7}>Last 7 days</option><option value={30}>Last 30 days</option><option value={90}>Last 90 days</option>
+        </select></label>
+      </div>
+      {report.failed ? <div role="alert" className={styles.notice}><span>Performance data could not be loaded.</span>
+        <Button variant="outline" size="sm" onClick={report.retry}>Try again</Button></div>
+        : !directTotals && <p role="status">Loading performance…</p>}
+      <dl className={styles.summaryMetrics}>
+        <div><dt>Direct earnings</dt><dd>Not tracked</dd><p>Payments are collected directly from sponsors.</p></div>
+        <div><dt>Viewable impressions</dt><dd>{directTotals?.views.toLocaleString() ?? '—'}</dd></div>
+        <div><dt>Clicks</dt><dd>{directTotals?.clicks.toLocaleString() ?? '—'}</dd></div>
+      </dl>
+    </section>}
     <section className={styles.panel} aria-labelledby="direct-readiness">
       <h2 id="direct-readiness">Direct delivery readiness</h2>
       <p>{websiteDomain}</p>
@@ -429,7 +463,7 @@ function PropertyWorkspace({ websiteId, websiteDomain, initialPreference, onClos
           </TableRow>)}</TableBody></Table></div>}
       </TabsContent>
       <TabsContent value="performance">
-        {websiteId && <AdStationPerformance websiteId={websiteId} slots={slots ?? []} deals={deals ?? []} />}
+        {websiteId && <AdStationPerformance report={report} slots={slots ?? []} deals={deals ?? []} />}
       </TabsContent>
       <TabsContent value="ratio">
         <h2>Network delivery settings</h2>

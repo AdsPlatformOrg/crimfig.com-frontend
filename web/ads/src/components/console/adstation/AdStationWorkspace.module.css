@@ -26,6 +26,12 @@
 .creative h3, .creative p { margin: 0; }
 .dealThumbnail { display: block; width: 96px; height: 60px; object-fit: contain; margin-block-end: 8px; }
 .performanceGrid { display: grid; gap: 16px; }
+.summaryMetrics { display: grid; gap: 12px; margin: 16px 0 0; }
+.summaryMetrics > div { padding: 16px; border: 1px solid var(--border-subtle); border-radius: 8px; }
+.summaryMetrics dd { margin: 4px 0 0; font-size: 1.25rem; font-weight: 600; }
+@media (min-width: 760px) {
+  .summaryMetrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 .performanceGrid dl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; }
 .performanceGrid dd { margin: 0; font-weight: 600; }
 @media (min-width: 960px) {
