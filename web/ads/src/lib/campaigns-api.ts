@@ -100,12 +100,12 @@ export function websiteView(site: any) {
     typeof site.verificationToken !== "string"
   )
     throw new Error("Invalid website response.");
-  const expired=site.verificationStatus==='verified'&&(!site.verificationExpiresAt||Date.parse(site.verificationExpiresAt)<=Date.now());
+  const hasOwnershipProof = Number.isFinite(Date.parse(site.verificationExpiresAt ?? ''));
   return {
     ...site,
-    isVerified: site.verificationStatus === "verified"&&!expired,
-    verificationStatus: expired?'failed':site.verificationStatus ?? (site.isVerified ? "verified" : "pending"),
-    verificationErrorMessage: expired?'Website ownership verification has expired. Verify your website again to resume delivery.':site.verificationErrorMessage ?? null,
+    isVerified: site.verificationStatus === "verified" && hasOwnershipProof,
+    verificationStatus: site.verificationStatus ?? (site.isVerified ? "verified" : "pending"),
+    verificationErrorMessage: site.verificationErrorMessage ?? null,
     policyStatus: site.policyStatus ?? (site.verificationStatus === "verified" ? "testing" : "unverified"),
     lastPingAt: site.lastPingAt ?? "No delivery evidence loaded",
     activePlacementCount: site.activePlacementCount ?? 0,

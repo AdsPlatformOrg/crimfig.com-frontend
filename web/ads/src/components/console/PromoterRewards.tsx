@@ -122,8 +122,7 @@ export function PromoterRewards() {
 
   const sites = data?.websites;
   const eligible = sites?.filter(site => site.isActive !== false && !site.isSuspended && site.policyStatus !== "suspended") ?? [];
-  const verified = eligible.filter(site => site.isVerified && Boolean(site.verificationExpiresAt) &&
-    Date.parse(site.verificationExpiresAt!) > Date.now());
+  const verified = eligible.filter(site => site.isVerified);
   const approved = verified.some(site => site.policyStatus === "approved");
   const awaiting = verified.some(site => site.policyStatus === "pending_approval");
   const pendingStatus = loading ? "Checking…" : "Unavailable";

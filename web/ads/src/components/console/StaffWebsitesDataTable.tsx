@@ -141,7 +141,6 @@ export function StaffWebsitesDataTable() {
       header: 'Domain Ownership',
       cell: row => {
         const isVerified = row.verificationStatus === 'verified';
-        const isExpired = row.verificationExpiresAt ? new Date(row.verificationExpiresAt).getTime() <= Date.now() : false;
         return (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
             <Badge
@@ -150,12 +149,12 @@ export function StaffWebsitesDataTable() {
                 width: 'fit-content',
                 fontSize: '11px',
                 fontWeight: 600,
-                backgroundColor: isVerified && !isExpired ? 'rgba(16, 185, 129, 0.1)' : 'rgba(239, 68, 68, 0.1)',
-                color: isVerified && !isExpired ? 'var(--color-success, #10B981)' : 'var(--color-error, #EF4444)',
-                border: isVerified && !isExpired ? '1px solid rgba(16, 185, 129, 0.3)' : '1px solid rgba(239, 68, 68, 0.3)',
+                backgroundColor: isVerified ? 'rgba(16, 185, 129, 0.1)' : 'rgba(239, 68, 68, 0.1)',
+                color: isVerified ? 'var(--color-success, #10B981)' : 'var(--color-error, #EF4444)',
+                border: isVerified ? '1px solid rgba(16, 185, 129, 0.3)' : '1px solid rgba(239, 68, 68, 0.3)',
               }}
             >
-              {isExpired ? 'EXPIRED' : row.verificationStatus.toUpperCase()}
+              {row.verificationStatus.toUpperCase()}
             </Badge>
             <span style={{ fontSize: '11px', color: 'var(--text-muted, #64748B)' }}>
               Method: {row.verificationMethod === 'dns_txt' ? 'DNS TXT' : 'HTML / Meta'}
