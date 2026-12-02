@@ -1,6 +1,6 @@
 'use client';
 
-import { ActionFeedback } from '@/components/ui/action-feedback';
+import { ActionFeedback } from '../ui/action-feedback';
 import styles from './CampaignPage.module.css';
 import { legacySchedule, scheduleText } from '../../lib/daily-schedule';
 import React, { useEffect, useState } from 'react';

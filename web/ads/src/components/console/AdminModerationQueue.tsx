@@ -1,5 +1,5 @@
 'use client';
-import { ActionFeedback } from '@/components/ui/action-feedback';
+import { ActionFeedback } from '../ui/action-feedback';
 import { CampaignReadiness } from './DeliveryReadinessPanel';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
