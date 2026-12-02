@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { ActionFeedback } from '@/components/ui/action-feedback';
 import { Button } from '../../../../components/ui/button';
 import { Input } from '../../../../components/ui/input';
 import { sessionFetch } from '../../../../lib/session';
@@ -19,7 +20,7 @@ export default function AdminAdStationPage() {
   const [selected, setSelected] = useState<Entry>();
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState<{ variant: 'success' | 'warning' | 'destructive'; title: string }>();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -29,14 +30,16 @@ export default function AdminAdStationPage() {
         if (!response.ok) throw new Error();
         const body = await response.json();
         if (!controller.signal.aborted) setEntries(body.data);
-      }).catch(() => { if (!controller.signal.aborted) setMessage('Direct deals could not be loaded.'); });
+      }).catch(() => {
+        if (!controller.signal.aborted) setMessage({ variant: 'destructive', title: 'Direct deals could not be loaded.' });
+      });
     return () => controller.abort();
   }, [filter]);
 
   async function remove() {
     if (!selected || busy) return;
     setBusy(true);
-    setMessage('');
+    setMessage(undefined);
     try {
       const response = await sessionFetch(endpoint + '/' + selected.deal.id + '/remove', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reason: reason.trim() }),
@@ -45,19 +48,19 @@ export default function AdminAdStationPage() {
       setEntries(current => current?.map(entry => entry.deal.id === selected.deal.id ?
         { ...entry, deal: { ...entry.deal, status: 'archived' } } : entry));
       setSelected(undefined);
-      setMessage('Direct deal removed from delivery.');
+      setMessage({ variant: 'success', title: 'Direct deal removed from delivery.' });
     } catch {
-      setMessage('Removal could not be confirmed.');
+      setMessage({ variant: 'warning', title: 'Removal could not be confirmed. Check the deal status before trying again.' });
     } finally { setBusy(false); }
   }
 
   return <section className={styles.workspace}>
     <h1>AdStation Direct Deals</h1>
-    <form className={styles.actions} onSubmit={event => { event.preventDefault(); setMessage(''); setFilter(search.trim()); }}>
+    <form className={styles.actions} onSubmit={event => { event.preventDefault(); if (filter !== search.trim()) setMessage(undefined); setFilter(search.trim()); }}>
       <label>Campaign title<Input value={search} maxLength={150} onChange={event => setSearch(event.target.value)} /></label>
       <Button type="submit">Search</Button>
     </form>
-    {message && <p role="status">{message}</p>}
+    {message && <ActionFeedback {...message} />}
     {!entries ? !message && <p role="status">Loading Direct deals…</p> : entries.length === 0 ? <p>No Direct deals found.</p> :
       entries.map(entry => <article key={entry.deal.id} className={styles.panel}>
         <h2>{entry.deal.campaignTitle}</h2>

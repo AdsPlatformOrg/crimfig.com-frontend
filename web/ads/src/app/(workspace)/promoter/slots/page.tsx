@@ -182,7 +182,7 @@ export default function PromoterSlotsPage() {
             CrimFig Ads Slots
           </h1>
           <p style={{ fontSize: '14px', color: 'var(--text-secondary)', margin: '4px 0 0 0' }}>
-            Create and install CrimFig slots. Ownership verification and suitability approval are separate; TESTING earns zero $cfig.
+            Create and install ad slots. Verify that you own your website, then request approval for paid ads. Websites in testing earn no $cfig.
           </p>
         </div>
 
@@ -265,7 +265,7 @@ export default function PromoterSlotsPage() {
                   <TableHead style={{ padding: '12px 16px' }}>Slot Name</TableHead>
                   <TableHead style={{ padding: '12px 16px' }}>Format</TableHead>
                   <TableHead style={{ padding: '12px 16px' }}>Lifecycle Status</TableHead>
-                  <TableHead style={{ padding: '12px 16px' }}>Installation Telemetry</TableHead>
+                  <TableHead style={{ padding: '12px 16px' }}>Installation status</TableHead>
                   <TableHead style={{ width: '140px', padding: '12px 16px', textAlign: 'right' }}>Actions</TableHead>
                 </TableRow>
               </TableHeader>

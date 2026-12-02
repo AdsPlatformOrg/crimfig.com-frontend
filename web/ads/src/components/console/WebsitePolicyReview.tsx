@@ -1,6 +1,7 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
 import { Button, Textarea } from "../ui";
+import { ActionFeedback } from '../ui/action-feedback';
 import { sessionFetch } from "@/lib/session";
 
 export function WebsitePolicyReview({ websiteId, currentPolicy, policyRevision, onSaved }: {
@@ -59,7 +60,8 @@ export function WebsitePolicyReview({ websiteId, currentPolicy, policyRevision, 
         <label className="cf-form-label"><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} required /> I have reviewed this website’s suitability and confirm this decision.</label>
         <Button type="submit" style={{ alignSelf: "flex-start" }} disabled={pending || !valid}>{pending ? "Saving review…" : "Save suitability review"}</Button>
       </fieldset>
-      {error && <p role="alert">{error}</p>}{message && <p role="status">{message}</p>}
+      {error && <ActionFeedback variant="destructive" title={error} />}
+      {message && <ActionFeedback variant="success" title="Website review saved">{message}</ActionFeedback>}
     </form>
   </section>;
 }

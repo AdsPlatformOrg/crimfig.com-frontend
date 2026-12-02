@@ -47,7 +47,7 @@ test('website detail retries failed slots, ignores the previous website, and rep
   const exports = {};
   vm.runInNewContext(outputText, {
     exports, navigator: { clipboard }, setTimeout, clearTimeout,
-    require: name => dependencies[name] ?? require(name),
+    require: name => name === '@/components/ui/action-feedback' ? require('./fixtures/action-feedback.cjs') : dependencies[name] ?? require(name),
   });
   const container = document.getElementById('root');
   const root = createRoot(container);

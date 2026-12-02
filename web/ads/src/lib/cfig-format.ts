@@ -25,21 +25,25 @@ export function houseRewardEligibility(
     site.isActive === false ||
     site.policyStatus === "suspended"
   )
-    return "Suspended or inactive: no promo ad rewards.";
+    return site.isSuspended || site.policyStatus === "suspended"
+      ? "This website is suspended and currently earns no $cfig."
+      : "This website is inactive and currently earns no $cfig.";
   const expiry = Date.parse(site.verificationExpiresAt ?? "");
   if (
     site.verificationStatus !== "verified" ||
     !Number.isFinite(expiry) ||
     expiry <= now
   )
-    return "Current ownership verification required; DNS ownership is separate from suitability approval.";
+    return Number.isFinite(expiry) && expiry <= now
+      ? "Website ownership expired. Verify again to restore eligibility for ads and promo rewards."
+      : "Verify website ownership to qualify for promo ad rewards.";
   if (site.policyStatus === "approved")
-    return "Approved supply: may qualify for promo ad rewards after program activation, evidence validation and finalization.";
+    return "Website approved. When the rewards program is on, eligible promo ad views and clicks can earn $cfig after we check them.";
   if (site.policyStatus === "testing")
-    return "TESTING: integration and analytics only; earns zero $cfig. Submit for suitability review.";
+    return "This website is in testing and earns no $cfig.";
   if (site.policyStatus === "pending_approval")
-    return "Suitability review pending: earns zero $cfig until approved.";
-  return "Website policy approval required; earns zero $cfig.";
+    return "Your website is waiting for review. It earns no $cfig while you wait.";
+  return "Your website needs approval before it can earn $cfig.";
 }
 
 /** Decimal promotional units to exact micro-cfig; never round user input. */

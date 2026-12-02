@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertCircle, Check, CheckCircle2, Clock, Copy, Loader2, MinusCircle } from 'lucide-react';
 import { sessionFetch } from '../../lib/session';
 import { Button } from '../ui/button';
+import { ActionFeedback } from '../ui/action-feedback';
 import { Input } from '../ui/input';
 
 type EvidenceStatus = 'pending' | 'confirmed' | 'stale' | 'unavailable';
@@ -31,7 +32,7 @@ const STEP_LABELS: Array<[keyof SetupCheckStatus['states'], string]> = [
 ];
 
 const STATUS_TEXT: Record<EvidenceStatus, string> = {
-  pending: 'Waiting for evidence',
+  pending: 'Waiting to detect the ad slot',
   confirmed: 'Confirmed',
   stale: 'Not observed before the check expired',
   unavailable: 'Not checked',
@@ -294,12 +295,12 @@ export function SetupGuide({ website, slots }: { website: { id: string; domain: 
               </p>
             </>
           ) : (
-            <p style={{ fontSize: 12, color: 'var(--text-muted)', margin: '4px 0 0' }}>Evidence appears here after you start a check.</p>
+            <p style={{ fontSize: 12, color: 'var(--text-muted)', margin: '4px 0 0' }}>Start a check to see whether we can detect the ad slot.</p>
           )}
         </li>
       </ol>
-      {message ? <p role="alert" style={{ margin: 0, fontSize: 12, color: 'var(--color-warning, #d97706)' }}>{message}</p> : null}
-      {copyError ? <p role="alert" style={{ margin: 0, fontSize: 12, color: 'var(--color-warning, #d97706)' }}>{copyError}</p> : null}
+      {message && <ActionFeedback variant="destructive" title={message} />}
+      {copyError && <ActionFeedback variant="destructive" title={copyError} />}
     </section>
   );
 }

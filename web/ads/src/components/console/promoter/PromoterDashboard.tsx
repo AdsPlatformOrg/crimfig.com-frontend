@@ -182,7 +182,7 @@ export function PromoterDashboard() {
               {(summary?.performance.impressions ?? 0).toLocaleString()}
             </div>
             <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
-              Valid attributable impressions
+              Valid ad impressions from your placements
             </div>
           </CardContent>
         </Card>
@@ -200,7 +200,7 @@ export function PromoterDashboard() {
               {(summary?.performance.clicks ?? 0).toLocaleString()}
             </div>
             <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
-              Valid attributable clicks · CTR: {(summary?.performance.ctr ?? 0).toFixed(2)}%
+              Valid clicks from your placements · CTR: {(summary?.performance.ctr ?? 0).toFixed(2)}%
             </div>
           </CardContent>
         </Card>
@@ -221,8 +221,8 @@ export function PromoterDashboard() {
             </div>
             <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
               {summary?.performance.acquisitionsSupported
-                ? 'Verified attributed conversions'
-                : 'Conversion attribution not active for this account'}
+                ? 'Verified conversions from your placements'
+                : 'Conversion tracking is off for this account'}
             </div>
           </CardContent>
         </Card>

@@ -29,6 +29,7 @@ test('WordPress setup exposes actions for the current state and reports failures
     '@/lib/api-data': { apiData },
     '@/components/ui/button': { Button },
     '@/components/ui/alert': { Alert: ({ children }) => React.createElement('div', { role: 'alert' }, children) },
+    '@/components/ui/action-feedback': require('./fixtures/action-feedback.cjs'),
     '@/components/ui/badge': { Badge: ({ children }) => React.createElement('span', null, children) },
     './WordPressConnection.module.css': { default: {} },
   };

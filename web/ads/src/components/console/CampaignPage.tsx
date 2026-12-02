@@ -1,5 +1,6 @@
 'use client';
 
+import { ActionFeedback } from '@/components/ui/action-feedback';
 import styles from './CampaignPage.module.css';
 import { legacySchedule, scheduleText } from '../../lib/daily-schedule';
 import React, { useEffect, useState } from 'react';
@@ -54,6 +55,7 @@ export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean 
   const [stackReview, setStackReview] = useState('all');
   const [campaign, setCampaign] = useState<CampaignDetails | null>(null);
   const [error, setError] = useState('');
+  const [settingsSaved, setSettingsSaved] = useState(false);
   const [busy, setBusy] = useState(false);
   const [newStackName,setNewStackName] = useState('');
   const [confirmEdit, setConfirmEdit] = useState(false);
@@ -287,7 +289,7 @@ export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean 
                     setCampaign(detail);
                     const requestId = typeof detail.submissionRequestId === 'string' ? detail.submissionRequestId : undefined;
                     if (requestId) setReconcile({ requestId, expectedRevision: detail.contentRevision! });
-                    else setError('The request identity is unavailable. Ask support to reconcile this submission.');
+                    else setError('We couldn’t confirm this submission. Contact support before submitting again.');
                   } catch (e) {
                     setError(e instanceof Error ? e.message : 'Status is unavailable.');
                   }
@@ -295,7 +297,7 @@ export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean 
               >
                 Check submission
               </Button>
-              {reconcile && <Button disabled={busy} onClick={() => void resumeSubmission()}>Reconcile this submission</Button>}
+              {reconcile && <Button disabled={busy} onClick={() => void resumeSubmission()}>Finish submitting</Button>}
             </div>
           </div>
         )}
@@ -368,7 +370,7 @@ export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean 
           </div>
 
           <div>
-            <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: 600 }}>Delivery Limits & Pacing</span>
+            <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: 600 }}>How your campaign spends its budget</span>
             <div style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'var(--text-primary)', marginTop: '4px' }}>
               {campaign.frequencyCapPerDay ? `${campaign.frequencyCapPerDay} views / user / day` : 'No Frequency Cap'}
             </div>
@@ -384,7 +386,14 @@ export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean 
       </Card>
 
       {campaign.moderationStatus === 'approved' && ['active','paused'].includes(campaign.status) &&
-        <Card style={{padding:16}}><CampaignLiveSettings key={campaign.updatedAt} campaign={campaign} onSaved={load} /></Card>}
+        <Card style={{padding:16}}>
+          <CampaignLiveSettings key={campaign.updatedAt} campaign={campaign} onSaving={() => setSettingsSaved(false)} onSaved={async () => {
+            await load();
+            setSettingsSaved(true);
+          }} />
+          {settingsSaved && <ActionFeedback variant={error ? "warning" : "success"}
+            title={error ? "Campaign settings saved. Details could not be refreshed." : "Campaign settings saved"} />}
+        </Card>}
       {campaign.moderationStatus === 'approved' && ['active','paused'].includes(campaign.status) &&
         <form style={{display:'flex',flexWrap:'wrap',gap:8,alignItems:'end'}} onSubmit={async event=>{
           event.preventDefault();if(busy)return;setBusy(true);

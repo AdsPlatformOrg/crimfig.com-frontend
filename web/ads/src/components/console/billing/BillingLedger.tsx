@@ -134,7 +134,7 @@ export function BillingLedger() {
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
             <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-secondary)' }}>
-              Locked Campaign Escrow
+              Money reserved for campaigns
             </span>
             <div
               style={{
@@ -155,7 +155,7 @@ export function BillingLedger() {
             ${lockedEscrowUsd.toFixed(2)}
           </div>
           <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-secondary)' }}>
-            {escrows.length} Active Campaign Escrows
+            {escrows.length} campaigns with reserved funds
           </div>
         </div>
 
@@ -289,7 +289,7 @@ export function BillingLedger() {
             }}
           >
             <Lock style={{ width: 15, height: 15 }} />
-            <span>Ads Campaign Escrows ({escrows.length})</span>
+            <span>Reserved campaign funds ({escrows.length})</span>
           </Button>
 
         </div>

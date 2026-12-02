@@ -11,6 +11,7 @@ import { campaignsReturnHref, withCampaignReturnTo } from '@/lib/campaign-naviga
 import { MediaPreview } from '@/components/MediaPreview';
 import { ConsequentialConfirmDialog } from '@/components/console/ConsequentialConfirmDialog';
 import { StackLiveSettings } from '@/components/console/StackLiveSettings';
+import { ActionFeedback } from '@/components/ui/action-feedback';
 import { ReplaceCreativeModal } from '@/components/console/ReplaceCreativeModal';
 import {
   Card,
@@ -47,6 +48,7 @@ export default function AdStackDetailPage() {
   const [reviewFilter, setReviewFilter] = useState('all');
   const [archiveTarget,setArchiveTarget] = useState<string|null>(null);
   const [actionPending,setActionPending] = useState(false);
+  const [settingsResult, setSettingsResult] = useState<'success' | 'warning'>();
   async function changeCreative(creativeId:string,status:'active'|'paused'|'archived',targetStack?:string) {
     if(!campaign || actionPending)return;
     setActionPending(true);
@@ -64,21 +66,24 @@ export default function AdStackDetailPage() {
   // Creative replacement modal
   const [replacementCreative, setReplacementCreative] = useState<React.ComponentProps<typeof ReplaceCreativeModal>['creative']>(null);
 
-  const loadData = async () => {
-    if (!id) return;
+  const loadData = async (background = false) => {
+    if (!id) return false;
     try {
-      setIsLoading(true);
+      if (!background) setIsLoading(true);
       const data = await adsApi().details(id);
       setCampaign(data);
       setError(null);
+      return true;
     } catch (err: any) {
-      setError(err?.message || 'Failed to load stack details.');
+      if (!background) setError(err?.message || 'Failed to load stack details.');
+      return false;
     } finally {
-      setIsLoading(false);
+      if (!background) setIsLoading(false);
     }
   };
 
   useEffect(() => {
+    setSettingsResult(undefined);
     loadData();
   }, [id, stackId]);
 
@@ -94,7 +99,7 @@ export default function AdStackDetailPage() {
     return (
       <div style={{ padding: '24px 0' }}>
         <div style={{ color: 'var(--color-error)', marginBottom: '16px' }}>{error || 'Campaign not found'}</div>
-        <Button onClick={loadData} variant="outline" size="sm">Retry</Button>
+        <Button onClick={() => void loadData()} variant="outline" size="sm">Retry</Button>
       </div>
     );
   }
@@ -125,7 +130,13 @@ export default function AdStackDetailPage() {
         ]}
       />
 
-      {live && stack && <Card style={{padding:16}}><StackLiveSettings key={campaign.updatedAt} campaign={campaign} stackId={stackId} onSaved={loadData} /></Card>}
+      {live && stack && <Card style={{padding:16}}>
+        <StackLiveSettings key={campaign.updatedAt} campaign={campaign} stackId={stackId}
+          onSaving={() => setSettingsResult(undefined)}
+          onSaved={async () => setSettingsResult(await loadData(true) ? 'success' : 'warning')} />
+        {settingsResult && <ActionFeedback variant={settingsResult} title={settingsResult === 'success'
+          ? 'Stack settings saved' : 'Stack settings saved. Details could not be refreshed.'} />}
+      </Card>}
       {/* Header Overview Card */}
       <Card style={{ padding: '20px', borderRadius: '12px' }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>

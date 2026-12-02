@@ -135,8 +135,8 @@ export function PromoterMarketplaceView() {
                     }}
                   >
                     <div>
-                      <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block' }}>Settlement Window</span>
-                      <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)' }}>72h Clearance Hold</span>
+                      <span style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block' }}>Earnings hold</span>
+                      <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)' }}>72 hours</span>
                     </div>
 
                     <Button

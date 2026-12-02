@@ -174,7 +174,7 @@ export function DisputesTab({
 
         <div style={{ padding: '20px', borderRadius: '12px', background: 'var(--card-bg, #FFFFFF)', border: '1px solid var(--border-color)', boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
           <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-            {role === 'advertiser' ? 'Escrow Rebates Granted' : 'Restored Settlements'}
+            {role === 'advertiser' ? 'Refunds to campaign funds' : 'Earnings restored'}
           </span>
           <div style={{ fontSize: '28px', fontWeight: 800, color: '#10B981', marginTop: '6px' }}>
             ${totalAdjusted.toFixed(2)}
@@ -478,7 +478,7 @@ export function DisputesTab({
                       <option value="Suspicious CTR spike (>20%) from single IP cluster">Suspicious CTR spike (&gt;20%) from single IP cluster</option>
                       <option value="High click count with 0s landing page duration">High click count with 0s landing page duration</option>
                       <option value="Unusual geographic mismatch vs campaign targeting">Unusual geographic mismatch vs campaign targeting</option>
-                      <option value="Attributed conversions not found in internal billing">Attributed conversions not found in internal billing</option>
+                      <option value="Attributed conversions not found in internal billing">Conversions missing from my billing records</option>
                       <option value="Other invalid interaction activity">Other invalid interaction activity</option>
                     </>
                   ) : (

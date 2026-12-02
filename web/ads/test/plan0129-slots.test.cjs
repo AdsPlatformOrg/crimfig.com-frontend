@@ -13,7 +13,7 @@ test('slot pages isolate website data, show failures honestly and create Dynamic
   imports['../ui/badge'] = {Badge:native('span')};
   imports['../ui/card'] = {Card:native('div'),CardContent:native('div')};
   imports['./ConsequentialConfirmDialog'] = {};
-  const exports={};vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(__dirname,'../src/components/console/WebsiteAdSlots.tsx'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true}}).outputText,{exports,localStorage:dom.window.localStorage,crypto:global.crypto,require:name=>imports[name]??require(name)});
+  const exports={};vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(__dirname,'../src/components/console/WebsiteAdSlots.tsx'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true}}).outputText,{exports,localStorage:dom.window.localStorage,crypto:global.crypto,require: name => name === '@/components/ui/action-feedback' ? require('./fixtures/action-feedback.cjs') : imports[name]??require(name)});
   const root=createRoot(document.getElementById('root')),Component=exports.WebsiteAdSlots;
   const first='00000000-0000-4000-8000-000000000001',second='00000000-0000-4000-8000-000000000002';
   const render=props=>React.act(async()=>root.render(React.createElement(Component,props)));
@@ -53,7 +53,7 @@ test('slot pages isolate website data, show failures honestly and create Dynamic
     await React.act(async()=>input.current.onChange({target:{value:'Different slot'}}));
     await React.act(async()=>document.querySelector('form').dispatchEvent(new dom.window.Event('submit',{bubbles:true,cancelable:true})));
     assert.equal(requests.length,6);assert.match(document.body.textContent,/earlier slot creation is unconfirmed/);
-    await React.act(async()=>Array.from(document.querySelectorAll('button')).find(button=>button.textContent==='Reconcile pending creation').click());
+    await React.act(async()=>Array.from(document.querySelectorAll('button')).find(button=>button.textContent==='Finish saving this ad slot').click());
     assert.equal(JSON.parse(requests[6].init.body).requestId,uncertain.requestId);
     assert.equal(JSON.parse(requests[6].init.body).name,'Unconfirmed slot');
     await reply(6,200,{id:second});assert.equal(dom.window.localStorage.length,0);

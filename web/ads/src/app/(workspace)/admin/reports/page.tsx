@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useSessionSnapshot } from '@/components/SessionGate';
 import { sessionFetch } from '@/lib/session';
 import { Button } from '@/components/ui/button';
+import { ActionFeedback } from '@/components/ui/action-feedback';
 import { Input } from '@/components/ui/input';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
 import { reportPreset } from '@/lib/daily-reports';
@@ -54,7 +55,8 @@ function ReportContent({ query }: { query: string }) {
   const [revealing, setRevealing] = useState(false);
   const revealLock = useRef(false);
   const alive = useRef(true);
-  const [integrity, setIntegrity] = useState<string>();
+  const [integrity, setIntegrity] = useState<{ variant: 'success' | 'warning' | 'destructive'; title: string }>();
+  const [checkingIntegrity, setCheckingIntegrity] = useState(false);
   const allowed = (required: readonly string[]) => roles?.some(role => required.includes(role)) ?? false;
   const current = views.find(([id]) => id === view)!;
   const page = Number(params.get('page') ?? '1');
@@ -136,7 +138,23 @@ function ReportContent({ query }: { query: string }) {
         </TableCell>)}</TableRow>)}</TableBody></Table></div>
       </>}
       {view === 'access' && <>
-        <div className={styles.filters}><Button variant="outline" onClick={async () => { setIntegrity(undefined); try { const result = await request('/api/v1/admin/reports/access/integrity'); if (alive.current) setIntegrity(result.invalid_entries === '0' ? 'Audit hash chain verified across ' + result.entries + ' entries.' : 'Audit integrity needs investigation.'); } catch { if (alive.current) setError('Audit integrity could not be checked.'); } }}>Verify audit integrity</Button>{integrity && <p role="status">{integrity}</p>}</div>
+        <div className={styles.filters}>
+          <Button variant="outline" disabled={checkingIntegrity} onClick={async () => {
+            setIntegrity(undefined);
+            setCheckingIntegrity(true);
+            try {
+              const result = await request('/api/v1/admin/reports/access/integrity');
+              if (alive.current) setIntegrity(result.invalid_entries === '0'
+                ? { variant: 'success', title: 'Audit integrity verified across ' + result.entries + ' entries.' }
+                : { variant: 'warning', title: 'Audit integrity needs investigation.' });
+            } catch {
+              if (alive.current) setIntegrity({ variant: 'destructive', title: 'Audit integrity could not be checked.' });
+            } finally {
+              if (alive.current) setCheckingIntegrity(false);
+            }
+          }}>{checkingIntegrity ? 'Checking audit integrity…' : 'Verify audit integrity'}</Button>
+          {integrity && <ActionFeedback {...integrity} />}
+        </div>
         <div className={styles.table}><Table><TableHeader><TableRow><TableHead>UTC time</TableHead><TableHead>Actor</TableHead><TableHead>Action</TableHead><TableHead>Outcome</TableHead><TableHead>Correlation</TableHead></TableRow></TableHeader><TableBody>{(data as Audit[]).map(entry => <TableRow key={entry.position}><TableCell>{new Date(entry.created_at).toISOString()}</TableCell><TableCell>{entry.actor_id ?? 'Anonymous'}<p>{entry.actor_roles.join(', ')}</p></TableCell><TableCell>{entry.action}<p>{entry.reason_code}</p></TableCell><TableCell>{entry.outcome}</TableCell><TableCell>{entry.correlation_id}</TableCell></TableRow>)}</TableBody></Table></div>
       </>}
       {(view === 'contacts' || view === 'access') && <div className={styles.filters}><Button variant="outline" disabled={!Number.isSafeInteger(page) || page <= 1} onClick={() => pageLink(page - 1)}>Previous</Button><span>Page {page}</span><Button variant="outline" disabled={!Array.isArray(data) || data.length < 25} onClick={() => pageLink(page + 1)}>Next</Button></div>}
