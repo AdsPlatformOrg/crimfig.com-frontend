@@ -131,3 +131,9 @@
     justify-content: center;
   }
 }
+
+@media (max-width: 960px) {
+  .drawer .navigation { padding: 8px 12px 12px; gap: 10px; }
+  .drawer .item { padding: 4px 8px; line-height: 1.35; }
+  .drawer .close { margin-top: 4px; }
+}

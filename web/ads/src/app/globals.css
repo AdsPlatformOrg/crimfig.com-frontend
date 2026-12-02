@@ -644,7 +644,16 @@ body {
     display: inline-flex;
   }
 }
+@media (960px < width <= 1100px) {
+  .cf-ads-console-row .cf-workspace-nav { display: flex; }
+}
 @media (max-width: 960px) {
+  .cf-console-row.cf-ads-console-row { min-height: 56px; padding: 6px 10px; gap: 8px; }
+  .cf-ads-console-row .cf-console-brand,
+  .cf-ads-console-row .cf-console-actions { gap: 6px; }
+  .cf-ads-console-row .cf-brand img { height: 28px; max-width: 104px; }
+  .cf-ads-console-row .cf-account-trigger img { width: 30px; height: 30px; }
+  .cf-ads-console-row .cf-console-context-action { display: none; }
   .cf-console-mobile-menu {
     display: inline-flex;
     width: 44px;

@@ -2,14 +2,14 @@ import { workspaceNavigation } from '../../lib/workspace-navigation';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Menu, Plus } from 'lucide-react';
+import { BriefcaseBusiness, Megaphone, Menu, Plus, Shield } from 'lucide-react';
 import { ThemeSwitcher } from '../ThemeSwitcher';
 import { AccountMenu } from '../../../../../shared/ui/account-menu';
 import { LanguagePicker } from '../../../../../shared/ui/localization/LanguagePicker';
 import { publishedLocales } from '../../../../../shared/ui/localization/locale';
 import { ecosystemOrigin } from '../../../../../shared/ui/origins';
 import { CrimFigLogo } from '../CrimFigLogo';
-import { DashboardSidebar } from '../DashboardSidebar';
+import { DashboardSidebar, type NavGroup } from '../DashboardSidebar';
 import { apiData } from '../../lib/api-data';
 import { dashboardSession, sessionFetch } from '../../lib/session';
 import { Button } from '../ui';
@@ -106,23 +106,36 @@ export function AdsConsoleShell({ children, role, activeNavId, pendingSession = 
     }))
     : groups;
 
+  const workspaces: NavGroup = {
+    title: 'Switch workspace',
+    items: [
+      { id: 'workspace-advertiser', label: 'Advertiser Studio', href: '/dashboard', icon: Megaphone, active: role === 'advertiser' },
+      { id: 'workspace-promoter', label: 'Promoter Hub', href: '/promoter', icon: BriefcaseBusiness, active: role === 'promoter' },
+      ...((isStaffUser || role === 'admin') ? [
+        { id: 'workspace-admin', label: 'Admin Console', href: '/admin/overview', icon: Shield, active: role === 'admin' },
+      ] : []),
+    ],
+  };
+
   return (
     <Dialog open={isMobileNavOpen} onOpenChange={setIsMobileNavOpen}>
       <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: 'var(--bg-page)' }}>
         <header style={{ borderBottom: '1px solid var(--border-subtle)', background: 'var(--bg-page)', position: 'sticky', top: 0, zIndex: 40 }}>
-          <div className="cf-console-row">
+          <div className="cf-console-row cf-ads-console-row">
             <div className="cf-console-brand">
               <DialogTrigger asChild>
                 <Button type="button" variant="outline" size="icon" className="cf-console-mobile-menu" aria-label="Open navigation menu">
-                  <Menu size={20} aria-hidden="true" />
+                  <Menu size={16} aria-hidden="true" />
                 </Button>
               </DialogTrigger>
               <CrimFigLogo variant="brand" app="Ads" href="/" />
             </div>
             <nav className="cf-workspace-nav" aria-label="Ads workspaces">
-              <Link href="/dashboard" aria-current={role === 'advertiser' ? 'page' : undefined}>Advertiser Studio</Link>
-              <Link href="/promoter" aria-current={role === 'promoter' ? 'page' : undefined}>Promoter Hub</Link>
-              {(isStaffUser || role === 'admin') && <Link href="/admin/overview" aria-current={role === 'admin' ? 'page' : undefined}>Admin Console</Link>}
+              {workspaces.items.map(workspace => (
+                <Link key={workspace.id} href={workspace.href!} aria-current={workspace.active ? 'page' : undefined}>
+                  {workspace.label}
+                </Link>
+              ))}
             </nav>
             <div className="cf-console-actions">
               {role === 'advertiser' && pathname !== '/campaigns/new' && <Button asChild size="sm" className="cf-console-context-action"><Link href="/campaigns/new"><Plus size={16} aria-hidden="true" />New Campaign</Link></Button>}
@@ -148,7 +161,7 @@ export function AdsConsoleShell({ children, role, activeNavId, pendingSession = 
             <DialogPanel className={sidebar.drawer} aria-describedby={undefined}>
               <DialogTitle className={sidebar.srOnly}>Ads navigation</DialogTitle>
               <DashboardSidebar
-                groups={currentNavGroups}
+                groups={[workspaces, ...currentNavGroups]}
                 activeId={activeNavId}
                 onNavigate={() => setIsMobileNavOpen(false)}
                 mobile
