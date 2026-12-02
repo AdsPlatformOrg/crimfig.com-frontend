@@ -7,6 +7,7 @@ import {locales,localeDirection,publishedLocales} from './locale';
 /** Shares the existing AccountMenu keyboard/outside-dismiss interaction contract. */
 export function LanguagePicker({desktopOnly=false,publishedOnly=false}:{desktopOnly?:boolean;publishedOnly?:boolean}={}){
   const {locale,availableLocales,setLanguage,pending,error}=useLanguage(),messages=commonMessages(locale);
+  const languageName = locales.find(([tag]) => tag === locale)?.[1] ?? locale;
   const choicesForSurface=publishedOnly?availableLocales.filter(tag=>publishedLocales.includes(tag)):availableLocales;
   const [open,setOpen]=useState(false),id=useId(),root=useRef<HTMLDivElement>(null),trigger=useRef<HTMLButtonElement>(null);
   const menu=useRef<HTMLDivElement>(null);
@@ -21,10 +22,10 @@ export function LanguagePicker({desktopOnly=false,publishedOnly=false}:{desktopO
   if (choicesForSurface.length < 2) return null;
   return <div ref={root} className={desktopOnly?'cf-language cf-language-desktop':'cf-language'} onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node|null))setOpen(false);}}>
     <button ref={trigger} type="button" className="cf-language-trigger" disabled={pending} aria-haspopup="menu"
-      aria-expanded={open} aria-controls={id} aria-label={`${messages.language}: ${locales.find(([tag])=>tag===locale)?.[1]}`}
+      aria-expanded={open} aria-controls={id} aria-label={`${messages.language}: ${languageName}`}
       onClick={()=>setOpen(value=>!value)} onKeyDown={event=>{if(['ArrowDown','ArrowUp'].includes(event.key)){event.preventDefault();setOpen(true);}}}>
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18Z"/></svg>
-      <span>{locales.find(([tag])=>tag===locale)?.[1]}</span>
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18Z"/></svg>
+      <span>{locale.toUpperCase()}</span>
     </button>
     <div ref={menu} id={id} hidden={!open} role="menu" aria-label={messages.language} className="cf-language-menu"
       onKeyDown={event=>{

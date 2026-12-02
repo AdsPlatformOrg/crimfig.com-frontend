@@ -84,6 +84,8 @@ test('picker keyboard navigation and locale changes preserve drafts and payment 
   const root=createRoot(document.getElementById('root'));
   try{
     await React.act(async()=>root.render(React.createElement(LocalizationProvider,{initialLocale:'en'},React.createElement('input',{defaultValue:'840.00','aria-label':'Draft budget'}),React.createElement(LanguagePicker))));
+    assert.equal(document.querySelector('.cf-language-trigger').textContent, 'EN');
+    assert.match(document.querySelector('[lang="es"][role="menuitemradio"]').textContent, /Español/);
     const draft=document.querySelector('input'),trigger=document.querySelector('[aria-haspopup="menu"]');
     await React.act(async()=>trigger.click());assert.equal(document.querySelectorAll('[role="menuitemradio"]').length,21);
     const menu=document.querySelector('[role="menu"]');
@@ -111,7 +113,7 @@ test('failed account preference save retains the current language and anonymous 
     await React.act(async()=>root.render(React.createElement(LocalizationProvider,{initialLocale:'en',savePreference:()=>new Promise((_resolve,no)=>{reject=no;})},React.createElement(LanguagePicker))));
     const trigger=document.querySelector('[aria-haspopup="menu"]');await React.act(async()=>trigger.click());
     await React.act(async()=>document.querySelector('[role="menuitemradio"][lang="fr"]').click());
-    assert.equal(trigger.disabled,true);assert.match(trigger.textContent,/English/);
+    assert.equal(trigger.disabled,true);assert.equal(trigger.textContent,'EN');
     await React.act(async()=>reject(new Error('unavailable')));
     assert.equal(trigger.disabled,false);assert.match(document.querySelector('[role="alert"]').textContent,/Could not save/);
     assert.equal(new URL(location.href).searchParams.get('lang'),'en');assert.match(document.cookie,/cf_anonymous_locale=yo/);

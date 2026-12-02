@@ -42,7 +42,7 @@ export function DashboardSidebar({
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
   function renderItem(item: NavItem) {
-    const active = activeId === item.id;
+    const active = activeId === item.id || item.active === true;
     const content = (
       <>
         <item.icon className={styles.icon} aria-hidden="true" />
@@ -71,7 +71,7 @@ export function DashboardSidebar({
       {mobile && (
         <DialogClose asChild>
           <Button type="button" size="icon" variant="ghost" className={styles.close} aria-label="Close navigation menu">
-            <X size={20} aria-hidden="true" />
+            <X size={16} aria-hidden="true" />
           </Button>
         </DialogClose>
       )}

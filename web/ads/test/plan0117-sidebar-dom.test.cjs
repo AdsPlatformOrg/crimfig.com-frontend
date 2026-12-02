@@ -29,6 +29,7 @@ test('Ads mobile navigation closes, releases its modal lock, and can reopen afte
   require.extensions['.ts'] = require.extensions['.tsx'] = compile;
 
   let pathname = '/dashboard';
+  let isStaff = false;
   const viewport = new window.EventTarget();
   viewport.matches = true;
   window.matchMedia = () => viewport;
@@ -37,9 +38,11 @@ test('Ads mobile navigation closes, releases its modal lock, and can reopen afte
     if (name === 'next/navigation') return { usePathname: () => pathname };
     if (name === 'next/link') return React.forwardRef(({ children, ...props }, ref) => React.createElement('a', { ...props, ref }, children));
     if (name === '../ThemeSwitcher') return { ThemeSwitcher: () => null };
+    if (name.endsWith('/LanguagePicker')) return { LanguagePicker: () => null };
     if (name.endsWith('/account-menu')) return { AccountMenu: () => null };
     if (name === '../CrimFigLogo') return { CrimFigLogo: () => null };
-    if (name === '../../lib/api-data' || name === '../../lib/session') return {};
+    if (name === '../../lib/api-data') return { apiData: async () => ({ isStaff, roles: isStaff ? ['platform_admin'] : [] }) };
+    if (name === '../../lib/session') return { dashboardSession: () => ({}) };
     if (name === '@/lib/utils') return load.call(this, path.resolve(__dirname, '../src/lib/utils.ts'), parent, isMain);
     return load.call(this, name, parent, isMain);
   };
@@ -54,14 +57,17 @@ test('Ads mobile navigation closes, releases its modal lock, and can reopen afte
 
   try {
     const { AdsConsoleShell } = require('../src/components/console/AdsConsoleShell.tsx');
-    const render = () => React.act(async () => root.render(React.createElement(AdsConsoleShell, {
-      role: 'advertiser', activeNavId: 'dashboard', pendingSession: true,
+    const render = (pendingSession = true) => React.act(async () => root.render(React.createElement(AdsConsoleShell, {
+      role: 'advertiser', activeNavId: 'dashboard', pendingSession,
     })));
     await render();
     const trigger = window.document.querySelector('[aria-label="Open navigation menu"]');
     trigger.focus();
     await click(trigger);
     assert.equal(dialog().querySelector('[aria-label="Collapse sidebar"]'), null);
+    assert.equal(dialog().querySelector('a[href="/dashboard"]').getAttribute('aria-current'), 'page');
+    assert.ok(dialog().querySelector('a[href="/promoter"]'));
+    assert.equal(dialog().querySelector('a[href="/admin/overview"]'), null);
     await React.act(async () => window.document.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
     await settle();
     assert.equal(dialog(), null);
@@ -85,6 +91,17 @@ test('Ads mobile navigation closes, releases its modal lock, and can reopen afte
     await click(dialog().querySelector('[aria-label="Close navigation menu"]'));
     assert.equal(dialog(), null);
     assert.notEqual(window.document.body.style.pointerEvents, 'none');
+
+    await click(trigger);
+    const promoterLink = dialog().querySelector('a[href="/promoter"]');
+    promoterLink.addEventListener('click', event => event.preventDefault(), { once: true });
+    await click(promoterLink);
+    assert.equal(dialog(), null);
+
+    isStaff = true;
+    await render(false);
+    await click(trigger);
+    assert.equal(dialog().querySelector('a[href="/admin/overview"]').textContent, 'Admin Console');
   } finally {
     await React.act(async () => root.unmount());
     Module._load = load;
