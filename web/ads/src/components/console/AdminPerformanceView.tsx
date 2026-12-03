@@ -32,6 +32,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { sessionFetch } from "@/lib/session";
+import reflow from "./WorkspaceReflow.module.css";
 import { DeliveryReadinessPanel, ReadinessOperations, SlotAuctionEvidence, StaffCampaignLookup, type Readiness } from "./DeliveryReadinessPanel";
 import { WebsitePolicyReview } from "./WebsitePolicyReview";
 import { SlotLifecycleManagement } from "./SlotLifecycleManagement";
@@ -212,23 +213,23 @@ export function AdminPerformanceView({
     Boolean(data?.items.some(row => row.websiteId || row.promoterId));
 
   return (
-    <section className="cf-report-root tw:grid tw:min-w-0 tw:gap-[1.25rem]" aria-label="Performance report">
+    <section className={`cf-report-root tw:grid tw:min-w-0 tw:gap-[1.25rem] ${reflow.content}`} aria-label="Performance report">
       {/* Header & Breadcrumb Context */}
       <div className="tw:flex tw:flex-col tw:sm:flex-row tw:sm:items-center tw:sm:justify-between tw:gap-4 tw:pb-2 tw:border-b tw:border-[var(--border-subtle)]">
         <div>
-          <div className="tw:flex tw:flex-wrap tw:items-center tw:gap-2 tw:text-xs tw:text-[var(--text-secondary)] tw:mb-2">
+          <nav aria-label="Report breadcrumb" className="tw:flex tw:flex-wrap tw:items-center tw:gap-2 tw:text-xs tw:text-[var(--text-secondary)] tw:mb-2">
             <Link href="/admin/house-ads" className="tw:text-[var(--color-crimson)] tw:underline tw:underline-offset-2">
               House Ads
             </Link>
-            <ChevronRight size={12} />
+            <ChevronRight size={12} aria-hidden="true" />
             <span>Reporting</span>
             {kind !== "house" && (
               <>
-                <ChevronRight size={12} />
-                <span className="tw:font-semibold tw:text-[var(--text-primary)]">{titles[kind]}</span>
+                <ChevronRight size={12} aria-hidden="true" />
+                <span aria-current="page" className="tw:font-semibold tw:text-[var(--text-primary)]">{titles[kind]}</span>
               </>
             )}
-          </div>
+          </nav>
           <h1 className="cf-page-title">
             {titles[kind]}
           </h1>
@@ -679,7 +680,7 @@ export function AdminPerformanceView({
               <span>
                 Page {data.page} · {data.total} records total
               </span>
-              <div className="tw:flex tw:items-center tw:gap-2">
+              <div className={`tw:flex tw:items-center tw:gap-2 ${reflow.actions}`}>
                 <Button
                   variant="outline"
                   size="sm"

@@ -25,6 +25,7 @@ test('website detail retries failed slots, ignores the previous website, and rep
   }));
   const element = tag => ({ children, ...props }) => React.createElement(tag, props, children);
   const dependencies = {
+    '@/components/console/WorkspaceReflow.module.css': { default: { content: 'workspace-reflow' } },
     'next/navigation': { useRouter: () => ({ push: href => navigation.push(href) }) },
     'next/link': { default: element('a') },
     '@/lib/campaigns-api': { loadWebsites: async () => sites },

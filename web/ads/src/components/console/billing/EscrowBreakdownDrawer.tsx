@@ -5,6 +5,7 @@ import React from 'react';
 import { X, Lock, CheckCircle2, AlertCircle, RefreshCw } from 'lucide-react';
 import type { EscrowAllocation } from '../../../types/billing';
 import { Button } from '../../ui/button';
+import { useDialog } from '../../../lib/use-dialog';
 
 interface EscrowBreakdownDrawerProps {
   isOpen: boolean;
@@ -19,6 +20,7 @@ export function EscrowBreakdownDrawer({
   escrows,
   onReleaseEscrow,
 }: EscrowBreakdownDrawerProps) {
+  const drawer = useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   const totalAllocated = escrows.reduce((sum, e) => sum + e.allocatedUsd, 0);
@@ -39,6 +41,11 @@ export function EscrowBreakdownDrawer({
       onClick={onClose}
     >
       <div
+        ref={drawer}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="escrow-breakdown-title"
+        tabIndex={-1}
         style={{
           width: '100%',
           maxWidth: '520px',
@@ -72,7 +79,7 @@ export function EscrowBreakdownDrawer({
               <Lock style={{ width: 18, height: 18 }} />
             </div>
             <div>
-              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: 'var(--text-primary)' }}>
+              <h3 id="escrow-breakdown-title" style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: 'var(--text-primary)' }}>
                 Reserved campaign funds
               </h3>
               <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-secondary)' }}>

@@ -111,6 +111,9 @@ test('PLAN-0154 AdvertiserMilestonesCard shows error state on failure, all 7 tie
   };
 
   const { AdvertiserMilestonesCard } = loadTsx('src/components/console/AdvertiserMilestonesCard.tsx', {
+    '@/components/ui/action-feedback': {
+      ActionFeedback: ({ title, children }) => React.createElement('div', null, title, children),
+    },
     '../../lib/session': {
       sessionFetch: async (url, init) => {
         if (failFirst) return { ok: false, status: 503, json: async () => null };
@@ -150,7 +153,9 @@ test('PLAN-0154 AdvertiserMilestonesCard shows error state on failure, all 7 tie
     assert.match(text, /Prestige 10K/);
     assert.match(text, /Prestige 100K/);
     assert.match(text, /Prestige 1M/);
-    assert.match(text, /All 7 Milestones/);
+    assert.match(text, /Reward milestones/);
+    assert.match(text, /Total Bonus Ad Credit claimed/);
+    assert.doesNotMatch(text, /3,320|Lifetime Claimed/);
 
     const claimBtn = [...dom.window.document.querySelectorAll('button')].find((b) => /Claim/.test(b.textContent));
     assert.equal(claimBtn.disabled, true);

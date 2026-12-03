@@ -1,6 +1,8 @@
 'use client';
 
 import { ActionFeedback } from '@/components/ui/action-feedback';
+import reflow from '@/components/console/WorkspaceReflow.module.css';
+
 import React, { use, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -267,7 +269,7 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
   const dnsStatus=(website.ownershipChecks?.dns_txt?.status??(isOwnershipVerified&&website.verificationMethod==='dns_txt'?'verified':'not_verified'));
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', paddingBottom: '40px' }}>
+    <div className={reflow.content} style={{ display: 'flex', flexDirection: 'column', gap: '24px', paddingBottom: '40px' }}>
       {copyFallback !== null && (
         <label style={{ display: 'grid', gap: 6 }} role="alert">
           Copy manually
@@ -286,23 +288,23 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
         </Button>
 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>
-          <div>
+          <div style={{ minWidth: 0, maxWidth: '100%' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <Globe style={{ width: 24, height: 24, color: 'var(--color-crimson)' }} />
-              <h1 style={{ fontSize: '24px', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
+              <Globe aria-hidden="true" style={{ width: 24, height: 24, flexShrink: 0, color: 'var(--color-crimson)' }} />
+              <h1 className="cf-page-title" style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
                 {website.domain}
               </h1>
               <a
                 href={website.url || `https://${website.domain}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                style={{ color: 'var(--text-muted)', display: 'inline-flex', alignItems: 'center' }}
-                title="Open domain in new tab"
+                style={{ color: 'var(--text-secondary)', display: 'inline-flex', alignItems: 'center', flexShrink: 0 }}
+                aria-label="Open domain in new tab"
               >
                 <ExternalLink style={{ width: 16, height: 16 }} />
               </a>
             </div>
-            <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: '4px 0 0' }}>
+            <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: '4px 0 0', overflowWrap: 'anywhere' }}>
               {website.url || `https://${website.domain}`}
             </p>
             <details>
@@ -425,7 +427,7 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
 
       {/* Domain Ownership Verification Proof Instructions */}
       <div id="ownership-verification" className="theme-card" style={{ padding: '24px', borderRadius: '12px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 'var(--space-2)', marginBottom: '16px' }}>
           <div>
             <h2 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>
               Verify you own this website
@@ -465,7 +467,7 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
               backgroundColor: 'var(--bg-surface, #F8FAFC)',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 'var(--space-2)', marginBottom: '10px' }}>
               <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-primary)', textTransform: 'uppercase' }}>
                 Option 1: HTML Head Meta Tag
               </span>
@@ -474,12 +476,12 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
               </Badge>
             </div>
             <p style={{ fontSize: '12px', color: 'var(--text-secondary)', margin: '0 0 10px' }}>
-              Add this meta tag anywhere inside the root <code>&lt;head&gt;</code> section of <code>https://{website.domain}/</code>:
+              Add this meta tag anywhere inside the root <code>&lt;head&gt;</code> section of <code style={{ overflowWrap: 'anywhere' }}>https://{website.domain}/</code>:
             </p>
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: '1fr auto',
+                gridTemplateColumns: 'minmax(0, 1fr) auto',
                 gap: '8px',
                 alignItems: 'center',
                 fontSize: '12px',
@@ -522,7 +524,7 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
               backgroundColor: 'var(--bg-surface, #F8FAFC)',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 'var(--space-2)', marginBottom: '10px' }}>
               <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-primary)', textTransform: 'uppercase' }}>
                 Option 2: DNS TXT Record
               </span>
@@ -537,7 +539,7 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
               <div
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: '80px 1fr auto',
+                  gridTemplateColumns: 'minmax(0, 80px) minmax(0, 1fr) auto',
                   gap: '8px',
                   alignItems: 'center',
                   fontSize: '12px',
@@ -548,11 +550,12 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
                 }}
               >
                 <span style={{ color: 'var(--text-secondary)', fontWeight: 600 }}>Host / Name:</span>
-                <code style={{ fontFamily: 'monospace', color: 'var(--text-primary)' }}>@ (or {website.domain})</code>
+                <code style={{ fontFamily: 'monospace', color: 'var(--text-primary)', overflowWrap: 'anywhere' }}>@ (or {website.domain})</code>
                 <Button
                   type="button"
                   size="sm"
                   variant="ghost"
+                  aria-label="Copy DNS host"
                   onClick={() => handleCopy('@', 'copy-dns-host')}
                   style={{ height: '26px', padding: '0 6px' }}
                 >
@@ -563,7 +566,7 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
               <div
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: '80px 1fr auto',
+                  gridTemplateColumns: 'minmax(0, 80px) minmax(0, 1fr) auto',
                   gap: '8px',
                   alignItems: 'center',
                   fontSize: '12px',
@@ -581,6 +584,7 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
                   type="button"
                   size="sm"
                   variant="ghost"
+                  aria-label="Copy DNS verification value"
                   onClick={() => handleCopy(`crimfig-site-verification=${website.verificationToken}`, 'copy-dns-val')}
                   style={{ height: '26px', padding: '0 6px' }}
                 >

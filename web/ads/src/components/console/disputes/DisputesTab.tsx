@@ -4,7 +4,9 @@ import React, { useState, useEffect } from 'react';
 import { AdsDisputeItem } from '../../../types/disputes';
 import { apiData, arrayData } from '../../../lib/api-data';
 import { fetchDisputes, createDispute } from '../../../lib/disputes-api';
+import { useDialog } from '../../../lib/use-dialog';
 import { Button } from '../../ui/button';
+import { Input } from '../../ui/input';
 import { Textarea } from '../../ui/textarea';
 import {
   Table,
@@ -50,6 +52,13 @@ export function DisputesTab({
 
   // Selected Dispute Details Modal
   const [viewingDispute, setViewingDispute] = useState<AdsDisputeItem | null>(null);
+  const closeSubmission = () => {
+    if (isSubmitting) return;
+    setError(null);
+    setIsModalOpen(false);
+  };
+  const submissionDialog = useDialog(isModalOpen, closeSubmission);
+  const detailsDialog = useDialog(viewingDispute !== null, () => setViewingDispute(null));
 
   useEffect(() => {
     let active = true;
@@ -76,6 +85,7 @@ export function DisputesTab({
     if ((scope === 'campaign' && !selectedCampaignId) || (scope === 'placement' && !selectedPlacementId)) { setError('Choose an owned campaign or placement for this dispute.'); return; }
 
     setIsSubmitting(true);
+    setError(null);
     try {
       const created = await createDispute({
         role,
@@ -111,7 +121,7 @@ export function DisputesTab({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-      {error && <p role="alert">{error}</p>}
+      {error && !isModalOpen && <p role="alert">{error}</p>}
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px' }}>
         <div>
@@ -126,7 +136,7 @@ export function DisputesTab({
         </div>
 
         <Button
-          onClick={() => setIsModalOpen(true)}
+          onClick={event => { event.currentTarget.focus(); setIsModalOpen(true); }}
           style={{
             padding: '9px 16px',
             backgroundColor: 'var(--color-crimson)',
@@ -282,7 +292,7 @@ export function DisputesTab({
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => setViewingDispute(d)}
+                        onClick={event => { event.currentTarget.focus(); setViewingDispute(d); }}
                         style={{
                           fontSize: '11px',
                           fontWeight: 600,
@@ -311,23 +321,25 @@ export function DisputesTab({
           zIndex: 1000,
           backdropFilter: 'blur(3px)',
         }}>
-          <div style={{
-            background: 'var(--card-bg, #FFFFFF)',
+          <div ref={submissionDialog} role="dialog" aria-modal="true" aria-labelledby="dispute-submission-title" tabIndex={-1} style={{
+            background: 'var(--bg-elevated)',
             borderRadius: '16px',
             padding: '28px',
             maxWidth: '520px',
             width: '90%',
-            maxHeight: '90vh',
+            maxHeight: 'calc(100dvh - 32px)',
             overflowY: 'auto',
+            boxSizing: 'border-box',
             boxShadow: '0 20px 40px rgba(0,0,0,0.2)',
           }}>
             <form onSubmit={handleSubmit}>
-              <h3 style={{ fontSize: '18px', fontWeight: 700, margin: '0 0 8px', color: 'var(--text-primary)' }}>
+              <h3 id="dispute-submission-title" style={{ fontSize: '18px', fontWeight: 700, margin: '0 0 8px', color: 'var(--text-primary)' }}>
                 {role === 'advertiser' ? 'File Invalid-Traffic Report' : 'Submit Quality Audit Appeal'}
               </h3>
               <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: '0 0 20px', lineHeight: 1.5 }}>
                 Our compliance team will inspect IP subnet clusters, rapid click velocity, and viewability timelines within 5 business days.
               </p>
+              {error && <p role="alert" style={{ color: 'var(--text-primary)' }}>{error}</p>}
 
               {/* Scope */}
               <div style={{ marginBottom: '16px' }}>
@@ -414,64 +426,41 @@ export function DisputesTab({
               )}
 
               {/* Date Window */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '16px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 10rem), 1fr))', gap: '12px', marginBottom: '16px' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '6px' }}>
+                  <label htmlFor="dispute-from" style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '6px' }}>
                     From Date
                   </label>
-                  <input
+                  <Input
+                    id="dispute-from"
                     type="date"
                     value={periodFrom}
                     onChange={(e) => setPeriodFrom(e.target.value)}
-                    style={{
-                      width: '100%',
-                      padding: '8px 12px',
-                      borderRadius: '8px',
-                      border: '1px solid var(--border-color)',
-                      fontSize: '12px',
-                      color: 'var(--text-primary)',
-                      background: 'var(--input-bg, #FFFFFF)',
-                    }}
                   />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '6px' }}>
+                  <label htmlFor="dispute-to" style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '6px' }}>
                     To Date
                   </label>
-                  <input
+                  <Input
+                    id="dispute-to"
                     type="date"
                     value={periodTo}
                     onChange={(e) => setPeriodTo(e.target.value)}
-                    style={{
-                      width: '100%',
-                      padding: '8px 12px',
-                      borderRadius: '8px',
-                      border: '1px solid var(--border-color)',
-                      fontSize: '12px',
-                      color: 'var(--text-primary)',
-                      background: 'var(--input-bg, #FFFFFF)',
-                    }}
                   />
                 </div>
               </div>
 
               {/* Reason */}
               <div style={{ marginBottom: '16px' }}>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '6px' }}>
+                <label htmlFor="dispute-reason" style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '6px' }}>
                   Primary Reason
                 </label>
                 <select
+                  id="dispute-reason"
+                  className="cf-input"
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
-                  style={{
-                    width: '100%',
-                    padding: '10px 14px',
-                    borderRadius: '8px',
-                    border: '1px solid var(--border-color)',
-                    fontSize: '13px',
-                    color: 'var(--text-primary)',
-                    background: 'var(--input-bg, #FFFFFF)',
-                  }}
                 >
                   {role === 'advertiser' ? (
                     <>
@@ -507,10 +496,11 @@ export function DisputesTab({
                 />
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', flexWrap: 'wrap', gap: '10px' }}>
                 <Button
                   type="button"
-                  onClick={() => setIsModalOpen(false)}
+                  onClick={closeSubmission}
+                  disabled={isSubmitting}
                   style={{
                     padding: '9px 16px',
                     borderRadius: '8px',
@@ -557,15 +547,19 @@ export function DisputesTab({
           zIndex: 1000,
           backdropFilter: 'blur(3px)',
         }}>
-          <div style={{
-            background: 'var(--card-bg, #FFFFFF)',
+          <div ref={detailsDialog} role="dialog" aria-modal="true" aria-labelledby="dispute-details-title" tabIndex={-1} style={{
+            background: 'var(--bg-elevated)',
             borderRadius: '16px',
             padding: '28px',
             maxWidth: '500px',
             width: '90%',
+            maxHeight: 'calc(100dvh - 32px)',
+            overflowY: 'auto',
+            boxSizing: 'border-box',
+            overflowWrap: 'anywhere',
             boxShadow: '0 20px 40px rgba(0,0,0,0.2)',
           }}>
-            <h3 style={{ fontSize: '18px', fontWeight: 700, margin: '0 0 12px', color: 'var(--text-primary)' }}>
+            <h3 id="dispute-details-title" style={{ fontSize: '18px', fontWeight: 700, margin: '0 0 12px', color: 'var(--text-primary)' }}>
               Case Dossier: {viewingDispute.id}
             </h3>
 
@@ -584,7 +578,7 @@ export function DisputesTab({
                 <strong style={{ color: 'var(--text-secondary)' }}>Reason:</strong>{' '}
                 {viewingDispute.reason}
               </div>
-              <div style={{ background: 'var(--bg-secondary, #F8FAFC)', padding: '12px', borderRadius: '8px', color: 'var(--text-primary)' }}>
+              <div style={{ background: 'var(--bg-surface)', padding: '12px', borderRadius: '8px', color: 'var(--text-primary)' }}>
                 <strong>Claim Details:</strong>
                 <p style={{ margin: '4px 0 0', lineHeight: 1.5, fontSize: '12px' }}>
                   {viewingDispute.details}
@@ -592,7 +586,7 @@ export function DisputesTab({
               </div>
 
               {viewingDispute.outcome && (
-                <div style={{ background: 'rgba(16, 185, 129, 0.08)', border: '1px solid rgba(16, 185, 129, 0.2)', padding: '12px', borderRadius: '8px', color: '#065F46' }}>
+                <div style={{ background: 'rgba(16, 185, 129, 0.08)', border: '1px solid rgba(16, 185, 129, 0.2)', padding: '12px', borderRadius: '8px', color: 'var(--text-primary)' }}>
                   <strong>Compliance Finding:</strong>
                   <p style={{ margin: '4px 0 0', lineHeight: 1.5, fontSize: '12px' }}>
                     {viewingDispute.outcome}

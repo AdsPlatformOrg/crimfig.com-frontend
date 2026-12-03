@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { apiData } from '../../../lib/api-data';
 import { loadWebsites, registerWebsite } from '../../../lib/campaigns-api';
+import { useDialog } from '../../../lib/use-dialog';
 import { EmptyState } from '../../EmptyState';
 import { TableSkeleton } from '../../LoadingStates';
 import { Button } from '../../ui/button';
@@ -76,6 +77,21 @@ export function PromoterWebsitesView() {
   const [reviewMessage, setReviewMessage] = useState('');
   const [actionError, setActionError] = useState<string | null>(null);
 
+  const [registrationError, setRegistrationError] = useState<string | null>(null);
+  const closeRegistration = () => {
+    if (isSubmitting) return;
+    setRegistrationError(null);
+    setIsAddWebsiteOpen(false);
+  };
+  const registrationDialog = useDialog(isAddWebsiteOpen, closeRegistration);
+
+  useEffect(() => {
+    const panel = registrationDialog.current;
+    if (registrationError && panel && !panel.contains(document.activeElement)) {
+      panel.querySelector<HTMLInputElement>('#promoter-website-domain')?.focus();
+    }
+  }, [registrationError, registrationDialog]);
+
   // Ad Spaces Modal
 
   useEffect(() => {
@@ -101,13 +117,13 @@ export function PromoterWebsitesView() {
 
     try {
       setIsSubmitting(true);
-      setActionError(null);
+      setRegistrationError(null);
       await registerWebsite(newWebDomain, newWebMethod);
       setIsAddWebsiteOpen(false);
       setNewWebDomain('');
       fetchWebsites();
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : 'Website registration could not be confirmed.');
+      setRegistrationError(err instanceof Error ? err.message : 'Website registration could not be confirmed.');
     } finally {
       setIsSubmitting(false);
     }
@@ -157,16 +173,16 @@ export function PromoterWebsitesView() {
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
         <div>
-          <h3 style={{ fontSize: '20px', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
+          <h1 className="cf-page-title">
             Registered Websites &amp; Ad Slots
-          </h3>
+          </h1>
           <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: '4px 0 0' }}>
             Verify that you own your website, then request approval for paid ads. Websites in testing earn no $cfig.
           </p>
         </div>
         <Button
           type="button"
-          onClick={() => setIsAddWebsiteOpen(true)}
+          onClick={event => { event.currentTarget.focus(); setIsAddWebsiteOpen(true); }}
           style={{
             display: 'flex',
             alignItems: 'center',
@@ -203,6 +219,7 @@ export function PromoterWebsitesView() {
           <Search style={{ width: 16, height: 16, color: 'var(--text-muted)', position: 'absolute', left: 12 }} />
           <Input
             type="search"
+            aria-label="Search registered websites"
             placeholder="Search registered domain..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -284,7 +301,7 @@ export function PromoterWebsitesView() {
           </Button>
         </div>
       ) : (
-        <Table>
+        <Table scrollLabel="Registered websites">
           <TableHeader>
             <TableRow>
               <TableHead style={{ minWidth: '220px' }}>Website Domain</TableHead>
@@ -484,22 +501,31 @@ export function PromoterWebsitesView() {
           }}
         >
           <div
+            ref={registrationDialog}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="register-website-title"
+            tabIndex={-1}
             className="theme-card"
             style={{
               width: '100%',
               maxWidth: '480px',
+              maxHeight: 'calc(100dvh - 32px)',
+              overflowY: 'auto',
+              boxSizing: 'border-box',
               padding: '28px',
               borderRadius: '16px',
               boxShadow: 'var(--shadow-xl)',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
-              <h3 style={{ fontSize: '18px', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
+              <h3 id="register-website-title" style={{ fontSize: '18px', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
                 Register Website Property
               </h3>
               <Button
                 type="button"
-                onClick={() => setIsAddWebsiteOpen(false)}
+                onClick={closeRegistration}
+                disabled={isSubmitting}
                 aria-label="Close website registration"
                 style={{ background: 'none', border: 'none', fontSize: '20px', color: 'var(--text-muted)', cursor: 'pointer' }}
               >
@@ -508,6 +534,7 @@ export function PromoterWebsitesView() {
             </div>
 
             <form onSubmit={handleAddWebsite} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              {registrationError && <p role="alert" style={{ color: 'var(--text-primary)' }}>{registrationError}</p>}
               <div>
                 <label htmlFor="promoter-website-domain" style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '6px' }}>
                   Website Domain or Root URL
@@ -569,7 +596,7 @@ export function PromoterWebsitesView() {
               </div>
 
               <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end', marginTop: '12px' }}>
-                <Button type="button" variant="outline" onClick={() => setIsAddWebsiteOpen(false)}>
+                <Button type="button" variant="outline" onClick={closeRegistration} disabled={isSubmitting}>
                   Cancel
                 </Button>
                 <Button

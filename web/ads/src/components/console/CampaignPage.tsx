@@ -2,6 +2,7 @@
 
 import { ActionFeedback } from '../ui/action-feedback';
 import styles from './CampaignPage.module.css';
+import reflow from './WorkspaceReflow.module.css';
 import { legacySchedule, scheduleText } from '../../lib/daily-schedule';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -169,16 +170,16 @@ export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean 
   const dailySchedule = campaign.schedule ?? legacySchedule(campaign.targetHours);
 
   return (
-    <div className={styles.detail} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+    <div className={`${styles.detail} ${reflow.content}`} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
       <CampaignBreadcrumbs items={[{ label: campaign.title || 'Campaign' }]} campaignsHref={campaignsHref} />
 
 
       {/* Campaign Summary Card */}
       <Card style={{ padding: '24px', borderRadius: '12px' }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>
-          <div>
+          <div style={{ minWidth: 0, maxWidth: '100%' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-              <h1 style={{ fontSize: '1rem', fontWeight: 700, margin: 0, color: 'var(--text-primary)' }}>{campaign.title}</h1>
+              <h1 className="cf-page-title" style={{ minWidth: 0, overflowWrap: 'anywhere' }}>{campaign.title}</h1>
               <Badge
                 variant={campaign.status === 'active' ? 'secondary' : 'outline'}
                 style={{
@@ -234,7 +235,7 @@ export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean 
             {can?.canEdit ? (
               <Button onClick={() => router.push(withCampaignReturnTo(`/campaigns/${id}/edit`, returnTo))}>Continue editing draft</Button>
             ) : (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div className={reflow.actions} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <Button disabled={!can?.canBeginEdit || busy} onClick={() => setConfirmEdit(true)}>
                   Edit and restart review
                 </Button>
@@ -432,8 +433,7 @@ export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean 
           </div>
         </div>
 
-        <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
-          <ShadTable density="compact" style={{ width: '100%', borderCollapse: 'collapse', minWidth: '600px' }}>
+          <ShadTable scrollLabel="Ad stacks" density="compact" style={{ width: '100%', borderCollapse: 'collapse', minWidth: '600px' }}>
             <TableHeader>
               <TableRow style={{ backgroundColor: 'var(--bg-surface)', borderBottom: '1px solid var(--border-subtle)' }}>
                 <TableHead aria-sort={table.sortDirection('title')} style={{ padding: '12px 16px' }}>{table.sortButton('title', 'Stack Name')}</TableHead>
@@ -522,7 +522,6 @@ export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean 
             </TableBody>
           </ShadTable>
           {stacks.footer}
-        </div>
       </Card>
     </div>
   );

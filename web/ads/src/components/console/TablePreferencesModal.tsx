@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import { X, SlidersHorizontal } from 'lucide-react';
 import { Button } from '../ui/button';
+import { useDialog } from '../../lib/use-dialog';
 
 export interface ColumnConfig {
   key: string;
@@ -20,6 +21,8 @@ interface TablePreferencesModalProps {
 
 export function TablePreferencesModal({ isOpen, onClose, columns, onSave }: TablePreferencesModalProps) {
   const [localColumns, setLocalColumns] = useState<ColumnConfig[]>(columns);
+  const titleId = useId();
+  const dialog = useDialog(isOpen, onClose);
 
   if (!isOpen) return null;
 
@@ -49,9 +52,15 @@ export function TablePreferencesModal({ isOpen, onClose, columns, onSave }: Tabl
       }}
     >
       <div
+        ref={dialog}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
         style={{
           width: '100%',
           maxWidth: '480px',
+          maxHeight: '100%',
           borderRadius: '16px',
           backgroundColor: 'var(--bg-elevated)',
           border: '1px solid var(--border-subtle)',
@@ -69,11 +78,12 @@ export function TablePreferencesModal({ isOpen, onClose, columns, onSave }: Tabl
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
+            flexShrink: 0,
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <SlidersHorizontal style={{ width: 18, height: 18, color: 'var(--color-crimson)' }} />
-            <h3 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>
+            <h3 id={titleId} style={{ fontSize: '16px', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>
               Customize Table Columns
             </h3>
           </div>
@@ -89,7 +99,7 @@ export function TablePreferencesModal({ isOpen, onClose, columns, onSave }: Tabl
         </div>
 
         {/* Column Checkboxes */}
-        <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '12px', minHeight: 0, overflowY: 'auto' }}>
           <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: '0 0 8px' }}>
             Choose which performance metrics are displayed in your campaign management table:
           </p>
@@ -130,6 +140,8 @@ export function TablePreferencesModal({ isOpen, onClose, columns, onSave }: Tabl
             backgroundColor: 'var(--bg-surface)',
             display: 'flex',
             justifyContent: 'flex-end',
+            flexWrap: 'wrap',
+            flexShrink: 0,
             gap: '12px',
           }}
         >

@@ -271,7 +271,7 @@ export function BillingLedger() {
           </Button>
           <Button
             type="button"
-            onClick={() => setIsEscrowDrawerOpen(true)}
+            onClick={event => { event.currentTarget.focus(); setIsEscrowDrawerOpen(true); }}
             variant="outline"
             size="lg"
             style={{
