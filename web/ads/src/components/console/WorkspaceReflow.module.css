@@ -1,0 +1,21 @@
+.content {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 520px) {
+  .content :global(.cf-button):not(:global(.cf-button--icon)) {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    white-space: normal;
+  }
+
+  .content :global(.cf-button) > svg {
+    flex-shrink: 0;
+  }
+
+  .actions {
+    flex-wrap: wrap;
+    min-inline-size: 0;
+  }
+}

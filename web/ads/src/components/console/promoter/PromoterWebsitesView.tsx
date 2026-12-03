@@ -185,9 +185,9 @@ export function PromoterWebsitesView() {
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
         <div>
-          <h3 style={{ fontSize: '20px', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
+          <h1 className="cf-page-title">
             Registered Websites &amp; Ad Slots
-          </h3>
+          </h1>
           <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: '4px 0 0' }}>
             DNS verifies ownership automatically. Suitability approval is a separate existing staff review; TESTING websites earn zero $cfig.
           </p>
@@ -231,6 +231,7 @@ export function PromoterWebsitesView() {
           <Search style={{ width: 16, height: 16, color: 'var(--text-muted)', position: 'absolute', left: 12 }} />
           <Input
             type="search"
+            aria-label="Search registered websites"
             placeholder="Search registered domain..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -312,7 +313,7 @@ export function PromoterWebsitesView() {
           </Button>
         </div>
       ) : (
-        <Table>
+        <Table scrollLabel="Registered websites">
           <TableHeader>
             <TableRow>
               <TableHead style={{ minWidth: '220px' }}>Website Domain</TableHead>

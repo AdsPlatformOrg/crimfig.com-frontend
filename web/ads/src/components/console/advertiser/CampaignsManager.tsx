@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import styles from './CampaignsManager.module.css';
+import reflow from '../WorkspaceReflow.module.css';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
   BarChart3,
@@ -162,7 +163,7 @@ export function CampaignsManager() {
   const visibleCols = columnsConfig.filter((c) => c.visible);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+    <div className={reflow.content} style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
       {actionError && (
         <div
           role="alert"
@@ -182,9 +183,9 @@ export function CampaignsManager() {
       {/* Header with Title and Actions */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>
         <div>
-          <h3 style={{ fontSize: '20px', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
+          <h1 className="cf-page-title">
             My Ad Campaigns
-          </h3>
+          </h1>
           <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: '4px 0 0' }}>
             Filter by moderation status, customize performance columns, and manage live delivery.
           </p>
@@ -282,9 +283,8 @@ export function CampaignsManager() {
       </div>
 
       {/* Table Area */}
-      <Card style={{ overflow: 'hidden' }}>
-        <div style={{ overflowX: 'auto' }}>
-          <ShadTable density="compact">
+      <Card style={{ minWidth: 0 }}>
+          <ShadTable scrollLabel="Ad campaigns" density="compact">
             <TableHeader>
               <TableRow style={{ borderBottom: '1px solid var(--border-subtle)', color: 'var(--text-muted)', backgroundColor: 'var(--bg-surface)' }}>
                 {visibleCols.map((c) => {
@@ -601,16 +601,15 @@ export function CampaignsManager() {
               ))}
             </TableBody>
           </ShadTable>
-        </div>
       </Card>
       {!isLoading && (
         <nav aria-label="Campaign pages" style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+          <div className={reflow.actions} style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
             <Button variant="outline" disabled={page === 1} onClick={() => setPage(p => p - 1)}>Previous</Button>
             {page === 1 && <ActionHelp action="Previous page" reason="You are on the first page." />}
           </div>
           <span aria-live="polite">Page {page} of {Math.max(1, Math.ceil(total / pageSize))} · {total} campaigns</span>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+          <div className={reflow.actions} style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
             <Button variant="outline" disabled={page * pageSize >= total} onClick={() => setPage(p => p + 1)}>Next</Button>
             {page * pageSize >= total && <ActionHelp action="Next page" reason="There are no more campaign pages in this filter." />}
           </div>
