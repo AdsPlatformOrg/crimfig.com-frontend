@@ -1,4 +1,6 @@
 'use client';
+
+import submittedDialog from './SubmittedItemDialog.module.css';
 import { CampaignReadiness } from './DeliveryReadinessPanel';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -39,7 +41,7 @@ const labels = {creative:'Ads',stack:'Ad Stacks',campaign:'Campaigns'};
 const plural = {creative:'creatives',stack:'stacks',campaign:'campaigns'} as const;
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
 const message = (err:unknown) => err instanceof Error ? err.message : 'Request unavailable. Try again.';
-const title = (row:Record<string,unknown>) => String(row.title || row.name || row.headline || 'Untitled item');
+const title = (row:Record<string,unknown>, fallback = 'Untitled item') => String(row.title || row.name || row.headline || fallback);
 const display = (value:unknown):string => value === null || value === undefined ? 'Not supplied' : typeof value === 'object' ? JSON.stringify(value,null,2) : String(value);
 function age(start:unknown,asOf:unknown,floor?:unknown){const time=typeof start==='string'?Date.parse(start):NaN,now=typeof asOf==='string'?Date.parse(asOf):NaN,min=floor===undefined?time:typeof floor==='string'?Date.parse(floor):NaN;if(!Number.isFinite(time)||!Number.isFinite(now)||!Number.isFinite(min)||time>now||time<min)return 'Unavailable';const minutes=Math.floor((now-time)/60000);return `${Math.floor(minutes/60)}h ${minutes%60}m`;}
 function clockTime(row:Record<string,unknown>,key:string){return row.reviewClock&&typeof row.reviewClock==='object'?(row.reviewClock as Record<string,unknown>)[key]:null;}
@@ -180,6 +182,8 @@ export function AdminModerationQueue(_props:{apiBase:string}) {
   }
   const canRole=roles.some(r=>['ads_admin','super_admin',stage==='reviewer'?'ads_reviewer':'ads_manager'].includes(r));
   const rows=((queueContext===currentContext?queue?.[plural[kind]]:null) || []) as Record<string,unknown>[];
+  const submittedTitle = title(detail?.item ?? {}, title(detail?.content ?? {}, 'Submitted item'));
+  const destination = safeDestination(detail?.content?.destinationUrl);
   return <section className="cf-moderation cf-admin-ui" aria-label="Moderation queue">
     <header className="cf-mod-toolbar"><div><p className="cf-mod-eyebrow">Compliance & moderation</p><h1 className="cf-page-title">Moderation</h1><p>Inspect submitted content, then record the permitted review.</p></div><Button data-moderation-refresh variant="outline" disabled={loading||revalidating||writing} onClick={()=>void refreshWorkspace()}><RefreshCw size={16}/> Refresh</Button></header>
     <div className="cf-mod-toolbar" aria-label="Review stage">{(['reviewer','manager'] as const).map((value,i)=><Button key={value} variant={stage===value?'default':'outline'} aria-pressed={stage===value} disabled={writing||!!uncertain} onClick={()=>{setStage(value);setPage(1);setReviewing(false);}}>Review {i+1} ({i===0?'Primary':'Manager Approval'})</Button>)}</div>
@@ -220,11 +224,27 @@ export function AdminModerationQueue(_props:{apiBase:string}) {
         <nav className="cf-mod-toolbar" aria-label="Queue pagination"><Button variant="outline" disabled={page===1||writing||!!uncertain} onClick={()=>setPage(p=>p-1)}>Previous</Button><span>Page {page}</span><Button variant="outline" disabled={!queue?.hasMore?.[plural[kind]]||writing||!!uncertain} onClick={()=>setPage(p=>p+1)}>Next</Button></nav>
       </>}
     </>}
-    <Dialog.Root open={!!selection} onOpenChange={value=>{if(!value)close();}}><Dialog.Portal><Dialog.Overlay className="cf-report-overlay"/><Dialog.Content className="cf-report-dialog cf-mod-detail cf-admin-ui" onCloseAutoFocus={event=>{event.preventDefault();if(opener.current?.isConnected)opener.current.focus();else document.querySelector<HTMLButtonElement>('[data-moderation-refresh]')?.focus();}} onEscapeKeyDown={e=>{if(writing||uncertain)e.preventDefault();}} onPointerDownOutside={e=>{if(writing||uncertain)e.preventDefault();}}>
-      <header className="cf-mod-toolbar"><div><Dialog.Title>Submitted item details</Dialog.Title><Dialog.Description>Read-only evidence. Previewing does not serve an ad or record delivery events.</Dialog.Description></div><Button variant="outline" aria-label="Close details" disabled={writing||!!uncertain} onClick={close}><X size={18}/></Button></header>
+    <Dialog.Root open={!!selection} onOpenChange={value=>{if(!value)close();}}><Dialog.Portal><Dialog.Overlay className="cf-report-overlay"/><Dialog.Content className={`cf-report-dialog cf-mod-detail cf-admin-ui ${submittedDialog.panel}`} onCloseAutoFocus={event=>{event.preventDefault();if(opener.current?.isConnected)opener.current.focus();else document.querySelector<HTMLButtonElement>('[data-moderation-refresh]')?.focus();}} onEscapeKeyDown={e=>{if(writing||uncertain)e.preventDefault();}} onPointerDownOutside={e=>{if(writing||uncertain)e.preventDefault();}}>
+      <header className={submittedDialog.header}><div><Dialog.Title>Submitted item details</Dialog.Title><Dialog.Description>Read-only evidence. Previewing does not serve an ad or record delivery events.</Dialog.Description></div><Button variant="outline" size="icon" aria-label="Close details" disabled={writing||!!uncertain} onClick={close}><X size={18} aria-hidden="true"/></Button></header>
+      <div className={submittedDialog.body}>
       {!reviewing&&(detailError?<p role="alert">{detailError}</p>:!detail?<p role="status">Loading authorized details…</p>:<>
-        <h2>{title(detail.item)}</h2><Button variant="outline" onClick={()=>void navigator.clipboard.writeText(detail.targetId).catch(()=>setDetailError('Could not copy ID. Select the ID text to copy manually.'))}>Copy item ID</Button><p className="cf-muted">Immutable submission; revision {detail.contentRevision??'Unavailable'}</p>
-        {detail.targetType==='campaign'&&<p>Review 2 approval activates this campaign if the server accepts its current prerequisites.</p>}{detail.content&&<><h3>Ad content</h3>{typeof detail.content?.destinationUrl==='string'&&safeDestination(detail.content.destinationUrl)&&<p><a href={safeDestination(detail.content.destinationUrl)!} target="_blank" rel="noopener noreferrer">Open advertiser destination (new tab)</a></p>}{typeof detail.content.imageUrl==='string'&&<MediaPreview source={detail.content.imageUrl} mode="review"/>}{typeof detail.content.videoUrl==='string'&&<MediaPreview source={detail.content.videoUrl} mode="review"/>}<Fields value={Object.fromEntries(Object.entries(detail.content).filter(([key])=>['title','name','headline','bodyText','ctaText','destinationUrl','adType','adFormat','imageSpecs','mediaFormat','schedule','geoMode','targetDevices'].includes(key)))}/><Technical value={detail.content}/></>}
+        <div className={submittedDialog.identity}>
+          <div><h2>{submittedTitle}</h2><p>Immutable submission; revision {detail.contentRevision??'Unavailable'}</p></div>
+          <Button variant="outline" onClick={()=>void navigator.clipboard.writeText(detail.targetId).catch(()=>setDetailError('Could not copy the item ID.'))}>Copy item ID</Button>
+        </div>
+        {detail.targetType==='campaign'&&<p>Review 2 approval activates this campaign if the server accepts its current prerequisites.</p>}
+        {detail.content&&<>
+          <h3>Ad content</h3>
+          {(destination || typeof detail.content.imageUrl==='string' || typeof detail.content.videoUrl==='string') && (
+            <div className={submittedDialog.preview}>
+              {destination && <a href={destination} target="_blank" rel="noopener noreferrer">Open advertiser destination (new tab)</a>}
+              {typeof detail.content.imageUrl==='string' && <MediaPreview source={detail.content.imageUrl} mode="review"/>}
+              {typeof detail.content.videoUrl==='string' && <MediaPreview source={detail.content.videoUrl} mode="review"/>}
+            </div>
+          )}
+          <Fields value={Object.fromEntries(Object.entries(detail.content).filter(([key])=>['title','name','headline','bodyText','ctaText','destinationUrl','adType','adFormat','imageSpecs','mediaFormat','schedule','geoMode','targetDevices'].includes(key)))}/>
+          <Technical value={detail.content}/>
+        </>}
         <ModerationClaimPanel key={`${detail.targetType}:${detail.targetId}:${detail.submissionId}:${detail.contentRevision}:${stage}:${actorId}`} type={detail.targetType} id={detail.targetId} submissionId={detail.submissionId} revision={detail.contentRevision} stage={stage} actorId={actorId} canReview={fresh&&detail.capabilities[stage].allowed} isAdmin={roles.some(role=>['ads_admin','super_admin'].includes(role))}/>
         <h3>Current item & review state</h3><Fields value={Object.fromEntries(Object.entries(detail.item).filter(([key])=>['status','reviewStatus','moderationStatus','primaryReviewerId','primaryReviewedAt','managerReviewerId','managerReviewedAt','rejectionReason'].includes(key)))}/><Technical value={{item:detail.item,campaign:detail.campaign,submissionId:detail.submissionId,revision:detail.contentRevision,history:detail.history,targets:detail.targets,children:detail.children}}/>
         <details><summary>Paid delivery readiness</summary><CampaignReadiness key={detail.campaign.id} campaignId={detail.campaign.id} staff /></details><h3>Parent campaign</h3><p>{detail.campaign.title} · {detail.campaign.status} · {detail.campaign.moderationStatus}</p><p>Budget: {typeof detail.campaign.budgetUsdCents==='number'?new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(detail.campaign.budgetUsdCents/100):'Unavailable'} · Pricing: {detail.campaign.pricingModel||'Unavailable'}</p>{detail.targetType!=='creative'&&<p>Approved active ads: {detail.creativeProgress?.approved??'Unavailable'} / {detail.creativeProgress?.total??'Unavailable'}</p>}{detail.targetType!=='campaign'&&<Button variant="outline" disabled={!fresh||writing||!!uncertain} onClick={()=>open('campaign',detail.campaign.id)}>View parent campaign</Button>}{detail.targetType==='creative'&&typeof detail.item.adStackId==='string'&&<Button variant="outline" disabled={!fresh||writing||!!uncertain} onClick={()=>open('stack',detail.item.adStackId as string)}>View parent stack</Button>}<details><summary>Campaign settings and targeting</summary><Fields value={detail.campaign}/></details>
@@ -234,7 +254,8 @@ export function AdminModerationQueue(_props:{apiBase:string}) {
         <div className="cf-mod-toolbar"><Button variant="outline" disabled={detailPage===1||writing||!!uncertain} onClick={()=>setDetailPage(p=>p-1)}>Previous details</Button><span>Details page {detailPage}</span><Button variant="outline" disabled={(!detail.hasMoreChildren&&!detail.hasMoreHistory)||writing||!!uncertain} onClick={()=>setDetailPage(p=>p+1)}>Next details</Button></div>
         <p>{detail.capabilities[stage].reason||'Review is available for this immutable submission. Approval prerequisites are rechecked on the server.'}</p><Button disabled={!fresh||!detail.capabilities[stage].allowed||writing||!!uncertain} onClick={()=>setReviewing(true)}>Review {stage==='reviewer'?1:2}</Button>
       </>)}
-    {reviewing&&detail&&<ModerationReviewDialog embedded key={`${detail.targetType}:${detail.targetId}:${detail.submissionId}:${detail.contentRevision}:${stage}`} isOpen={reviewing} onClose={()=>{if(!busy.current&&!uncertain)setReviewing(false);}} targetType={detail.targetType} targetTitle={`${title(detail.item)} · revision ${detail.contentRevision}`} stage={stage} isPlatformAdmin={roles.some(r=>['ads_admin','super_admin'].includes(r))} locked={!!uncertain} reasons={detail.reviewOptions?.reasons} onSubmit={confirm}/>}
+    {reviewing&&detail&&<ModerationReviewDialog embedded key={`${detail.targetType}:${detail.targetId}:${detail.submissionId}:${detail.contentRevision}:${stage}`} isOpen={reviewing} onClose={()=>{if(!busy.current&&!uncertain)setReviewing(false);}} targetType={detail.targetType} targetTitle={`${submittedTitle} · revision ${detail.contentRevision}`} stage={stage} isPlatformAdmin={roles.some(r=>['ads_admin','super_admin'].includes(r))} locked={!!uncertain} reasons={detail.reviewOptions?.reasons} onSubmit={confirm}/>}
+      </div>
     </Dialog.Content></Dialog.Portal></Dialog.Root>
 
   </section>;
