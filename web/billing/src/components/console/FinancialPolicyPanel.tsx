@@ -182,7 +182,7 @@ export function FinancialPolicyPanel() {
         {/* Reviewer Step-Up Modal */}
         {isReviewModalOpen && (
           <div style={{ position: 'fixed', inset: 0, zIndex: 1400, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px', backgroundColor: 'rgba(15, 23, 42, 0.65)', backdropFilter: 'blur(4px)' }}>
-            <div ref={reviewDialog} role="dialog" aria-modal="true" aria-label="Confirm Independent Review Authorization" tabIndex={-1} className="theme-card" style={{ width: '100%', maxWidth: '440px', padding: '28px', backgroundColor: 'var(--bg-page)', borderRadius: '16px', position: 'relative', boxSizing: 'border-box', boxShadow: 'var(--shadow-lg)' }}>
+            <div ref={reviewDialog} role="dialog" aria-modal="true" aria-label="Confirm Independent Review Authorization" tabIndex={-1} className="theme-card" style={{ width: '100%', maxWidth: '440px', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto', overflowWrap: 'anywhere', padding: '28px', backgroundColor: 'var(--bg-page)', borderRadius: '16px', position: 'relative', boxSizing: 'border-box', boxShadow: 'var(--shadow-lg)' }}>
               <Button
                 type="button"
                 variant="ghost"
