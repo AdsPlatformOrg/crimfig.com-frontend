@@ -74,7 +74,9 @@ export function ReplaceCreativeModal({
   const [error, setError] = useState<string | null>(null);
 
   const fieldId = React.useId();
-  const panel = useDialog(isOpen && Boolean(creative), onClose);
+  const panel = useDialog(isOpen && Boolean(creative), () => {
+    if (!isSubmitting) onClose();
+  });
 
   if (!isOpen || !creative) return null;
 
@@ -131,6 +133,7 @@ export function ReplaceCreativeModal({
         alignItems: "center",
         justifyContent: "center",
         padding: "16px",
+        boxSizing: "border-box",
       }}
     >
       <div
@@ -150,7 +153,8 @@ export function ReplaceCreativeModal({
           overflow: "hidden",
           display: "flex",
           flexDirection: "column",
-          maxHeight: "90vh",
+          maxHeight: "100%",
+          overflowWrap: "anywhere",
         }}
       >
         {/* Header */}
@@ -161,6 +165,7 @@ export function ReplaceCreativeModal({
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
+            flexShrink: 0,
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
@@ -180,8 +185,9 @@ export function ReplaceCreativeModal({
           </div>
           <Button
             type="button"
-            aria-label="Close replacement dialog"
+            aria-label={creative.createInStack ? "Close add creative dialog" : "Close replacement dialog"}
             onClick={onClose}
+            disabled={isSubmitting}
             style={{
               background: "none",
               border: "none",
@@ -200,6 +206,7 @@ export function ReplaceCreativeModal({
           onSubmit={handleSubmit}
           style={{
             overflowY: "auto",
+            minHeight: 0,
             padding: "24px",
             display: "flex",
             flexDirection: "column",
@@ -401,6 +408,12 @@ export function ReplaceCreativeModal({
             />
           </div>
 
+          {error && (
+            <p role="alert" style={{ margin: 0, color: "var(--color-error)" }}>
+              {error}
+            </p>
+          )}
+
           {/* Form Actions */}
           <div
             style={{
@@ -408,6 +421,7 @@ export function ReplaceCreativeModal({
               borderTop: "1px solid var(--border-subtle)",
               display: "flex",
               justifyContent: "flex-end",
+              flexWrap: "wrap",
               gap: "12px",
             }}
           >
