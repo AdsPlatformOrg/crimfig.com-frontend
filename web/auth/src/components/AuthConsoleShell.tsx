@@ -27,14 +27,11 @@ export function AuthConsoleShell({ children, activePath = '/dashboard', isStaff 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   useEffect(() => {
     if (!mobileMenuOpen) return;
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setMobileMenuOpen(false);
-        document.getElementById('auth-mobile-menu-toggle')?.focus();
-      }
-    };
-    document.addEventListener('keydown', handleEscape);
-    return () => document.removeEventListener('keydown', handleEscape);
+    const compact = window.matchMedia('(max-width: 899px)');
+    const closeOnDesktop = () => { if (!compact.matches) setMobileMenuOpen(false); };
+    closeOnDesktop();
+    compact.addEventListener('change', closeOnDesktop);
+    return () => compact.removeEventListener('change', closeOnDesktop);
   }, [mobileMenuOpen]);
 
   const adsBase = ecosystemOrigin('ads', process.env.NEXT_PUBLIC_ADS_WEB_URL || process.env.NEXT_PUBLIC_ADS_URL);
@@ -90,7 +87,7 @@ export function AuthConsoleShell({ children, activePath = '/dashboard', isStaff 
       <header style={{ borderBottom: '1px solid var(--border-subtle)', background: 'var(--bg-page)', position: 'sticky', top: 0, zIndex: 40 }}>
         <div className="cf-console-row">
           <div className="cf-console-brand">
-            <Button id="auth-mobile-menu-toggle" variant="outline" size="icon" className="auth-mobile-menu-toggle" aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={mobileMenuOpen} aria-controls="auth-console-sidebar" onClick={() => setMobileMenuOpen(value => !value)}>{mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}</Button>
+            <Button id="auth-mobile-menu-toggle" variant="outline" size="icon" className="auth-mobile-menu-toggle" aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={mobileMenuOpen} aria-controls="auth-dashboard-sidebar" onClick={event => { event.currentTarget.focus(); setMobileMenuOpen(value => !value); }}>{mobileMenuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}</Button>
             <CrimFigLogo variant="brand" app="Auth" href="/" />
           </div>
           <div className="cf-console-actions">

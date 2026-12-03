@@ -141,14 +141,11 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
   const [showAdsReturn, setShowAdsReturn] = useState(false);
   useEffect(() => {
     if (!isMobileNavOpen) return;
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setIsMobileNavOpen(false);
-        document.getElementById('billing-mobile-menu-toggle')?.focus();
-      }
-    };
-    document.addEventListener('keydown', handleEscape);
-    return () => document.removeEventListener('keydown', handleEscape);
+    const compact = window.matchMedia('(max-width: 960px)');
+    const closeOnDesktop = () => { if (!compact.matches) setIsMobileNavOpen(false); };
+    closeOnDesktop();
+    compact.addEventListener('change', closeOnDesktop);
+    return () => compact.removeEventListener('change', closeOnDesktop);
   }, [isMobileNavOpen]);
 
   // Loading Indicators
@@ -570,7 +567,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
       <header style={{borderBottom:'1px solid var(--border-subtle)',background:'var(--bg-page)',position:'sticky',top:0,zIndex:40}}>
         <div className="cf-console-row">
           <div className="cf-console-brand">
-            <Button id="billing-mobile-menu-toggle" type="button" variant="outline" size="icon" className="cf-console-mobile-menu" aria-label="Open navigation menu" aria-expanded={isMobileNavOpen} aria-controls="billing-dashboard-sidebar" onClick={()=>setIsMobileNavOpen(true)}><Menu size={20} aria-hidden="true" /></Button>
+            <Button id="billing-mobile-menu-toggle" type="button" variant="outline" size="icon" className="cf-console-mobile-menu" aria-label="Open navigation menu" aria-expanded={isMobileNavOpen} aria-controls="billing-dashboard-sidebar" onClick={event=>{event.currentTarget.focus();setIsMobileNavOpen(true);}}><Menu size={20} aria-hidden="true" /></Button>
             <CrimFigLogo variant="brand" app="Billing" href="/" />
           </div>
           <nav className="cf-workspace-nav" aria-label="Billing workspaces">

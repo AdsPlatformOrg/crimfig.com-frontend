@@ -1,6 +1,7 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
+import { activateDialog } from '../../../../shared/ui/dialog';
 import Link from 'next/link';
 import { Button } from './ui/button';
 import {
@@ -76,8 +77,15 @@ export function DashboardSidebar({
   onCloseMobile,
   switchAppLink,
 }: DashboardSidebarProps) {
+  const drawer = useRef<HTMLDivElement>(null);
+  const close = useRef(onCloseMobile);
+  close.current = onCloseMobile;
+  useEffect(() => {
+    if (isMobileOpen && drawer.current) return activateDialog(drawer.current, () => close.current?.());
+  }, [isMobileOpen]);
+
   return (
-    <>
+    <div ref={drawer} style={{ display: 'contents' }}>
       {/* Mobile Drawer Backdrop */}
       {isMobileOpen && (
         <div
@@ -99,6 +107,8 @@ export function DashboardSidebar({
         className="cf-dashboard-sidebar"
         data-mobile-open={isMobileOpen}
         aria-label={`${app} navigation`}
+        role={isMobileOpen ? 'dialog' : undefined}
+        aria-modal={isMobileOpen || undefined}
         style={{
           width: isCollapsed ? '72px' : '260px',
           minWidth: isCollapsed ? '72px' : '260px',
@@ -362,6 +372,6 @@ export function DashboardSidebar({
           )}
         </div>
       </aside>
-    </>
+    </div>
   );
 }

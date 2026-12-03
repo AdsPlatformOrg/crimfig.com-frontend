@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useDialog } from '../../../lib/use-dialog';
 import {
   Sparkles,
   ShieldCheck,
@@ -49,6 +50,7 @@ export function AdminApiTestConsole() {
   const [selectedCategory, setSelectedCategory] = useState<'all' | 'ads' | 'adstation' | 'billing' | 'auth'>('all');
   const [allowSensitiveSessionTests, setAllowSensitiveSessionTests] = useState(false);
   const [showSettingsModal, setShowSettingsModal] = useState(false);
+  const settingsDialog = useDialog(showSettingsModal, () => setShowSettingsModal(false));
   const [expandedResponseId, setExpandedResponseId] = useState<string | null>(null);
 
   const initialTests: ApiEndpointTest[] = [
@@ -325,7 +327,7 @@ export function AdminApiTestConsole() {
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <Button
             type="button"
-            onClick={() => setShowSettingsModal(true)}
+            onClick={event => { event.currentTarget.focus(); setShowSettingsModal(true); }}
             variant="outline"
             size="sm"
           >
@@ -531,9 +533,18 @@ export function AdminApiTestConsole() {
           }}
         >
           <div
+            ref={settingsDialog}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="api-test-settings-title"
+            tabIndex={-1}
             style={{
               maxWidth: '520px',
               width: '100%',
+              maxHeight: 'calc(100dvh - 32px)',
+              overflowY: 'auto',
+              overflowWrap: 'anywhere',
+              boxSizing: 'border-box',
               backgroundColor: 'var(--bg-elevated)',
               borderRadius: '16px',
               border: '1px solid var(--border-subtle)',
@@ -545,7 +556,7 @@ export function AdminApiTestConsole() {
             }}
           >
             <div>
-              <h2 style={{ fontSize: '18px', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
+              <h2 id="api-test-settings-title" style={{ fontSize: '18px', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
                 Admin Unit Test Settings
               </h2>
               <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: '4px 0 0' }}>
