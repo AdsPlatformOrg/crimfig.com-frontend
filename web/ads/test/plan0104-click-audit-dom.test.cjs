@@ -18,6 +18,8 @@ test('Click Audit exposes missing evidence and preserves campaign scope when fil
   const root = createRoot(container);
   const navigation = [];
   const campaign = '5837d2c4-eb9d-4295-ad8d-a50341b47824';
+  const website = '10b93b92-d6a3-48dd-93ae-4d3e953ecaaa';
+  const slot = '3d69daf9-e7f5-4e73-8f0f-42ec87bd67c4';
   const tags = entries => Object.fromEntries(Object.entries(entries).map(([name, tag]) =>
     [name, ({ variant, size, asChild, ...props }) => asChild ? props.children : React.createElement(tag, props)]));
   const deps = {
@@ -33,7 +35,8 @@ test('Click Audit exposes missing evidence and preserves campaign scope when fil
       counts: { all: 4, redirects: 4, valid: 0, rejected: 2, missing: 2, billed: 0 },
       total: 4, page: 1, pageSize: 25, from: '2026-11-11', to: '2026-11-11',
       items: [{ id: 'receipt-id', receipt_id: 'receipt-id', event_id: null, valid: null, billed: false,
-        at: '2026-11-11T09:28:02Z', campaign: 'Jed Test Campaign', domain: 'jed.com.ng', reason: null }],
+        at: '2026-11-11T09:28:02Z', campaign_id: campaign, website_id: website, slot_id: slot,
+        campaign: 'Campaign 42', domain: 'publisher.example', slot: 'Article header', reason: null }],
     }) },
     './click-audit.module.css': { default: {} },
   };
@@ -43,9 +46,10 @@ test('Click Audit exposes missing evidence and preserves campaign scope when fil
       module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2020,
     } });
     const exports = {};
-    vm.runInNewContext(outputText, { exports, URLSearchParams, AbortController, require: name => deps[name] ?? require(name) });
+    vm.runInNewContext(outputText, { exports, URLSearchParams, AbortController, FormData: dom.window.FormData,
+      require: name => deps[name] ?? require(name) });
     await React.act(async () => root.render(React.createElement(exports.default)));
-    assert.match(container.textContent, /Jed Test Campaign.*Click event missing/);
+    assert.match(container.textContent, /Campaign 42.*Click event missing/);
     const details = [...container.querySelectorAll('button')].find(button => button.textContent === 'View details');
     await React.act(async () => details.click());
     assert.equal(details.getAttribute('aria-expanded'), 'true');
@@ -56,6 +60,18 @@ test('Click Audit exposes missing evidence and preserves campaign scope when fil
     assert.equal(next.searchParams.get('campaign'), campaign);
     assert.equal(next.searchParams.get('outcome'), 'missing');
     assert.equal(next.searchParams.has('page'), false);
+    const form = container.querySelector('form');
+    const slotPicker = form.querySelector('select[name="slot"]');
+    assert.equal(slotPicker.options[1].textContent, 'Article header · publisher.example');
+    await React.act(async () => {
+      slotPicker.value = slot;
+      slotPicker.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+      form.dispatchEvent(new dom.window.Event('submit', { bubbles: true, cancelable: true }));
+    });
+    const selected = new URL(navigation[1], 'https://example.test');
+    assert.equal(selected.searchParams.get('campaign'), campaign);
+    assert.equal(selected.searchParams.get('slot'), slot);
+    assert.equal(selected.searchParams.has('page'), false);
   } finally {
     await React.act(async () => root.unmount());
     dom.window.close();

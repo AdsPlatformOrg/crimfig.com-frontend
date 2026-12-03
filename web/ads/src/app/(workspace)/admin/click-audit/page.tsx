@@ -19,6 +19,7 @@ type Outcome = typeof outcomes[number][0];
 type Row = {
   id: string; at: string; receipt_id: string | null; event_id: string | null; serve_id: string | null;
   campaign: string; domain: string | null; slot: string | null; valid: boolean | null; billed: boolean;
+  campaign_id: string; website_id: string | null; slot_id: string | null;
   reason: string | null; request_id: string | null; reservation_state: string | null;
   event_deadline: string | null; claim_event_id: string | null; settled_at: string | null;
   visitor_history?: "unknown" | "established" | null; release_reason?: string | null;
@@ -42,6 +43,31 @@ const reasonLabels: Record<string, string> = {
 };
 const reasonText = (reason: string | null) => reason ? reasonLabels[reason] ?? reason : 'Unknown';
 
+function RecordFilter({ name, label, initial, options }: {
+  name: 'campaign' | 'website' | 'slot';
+  label: string;
+  initial: string;
+  options: Map<string, string>;
+}) {
+  const [value, setValue] = useState(initial);
+  const exactId = value && !options.has(value) ? value : '';
+  return <div className={styles.recordFilter}>
+    <label>{label}
+      <select name={name} value={value} onChange={event => setValue(event.target.value)}>
+        <option value="">Any {label.toLowerCase()}</option>
+        {exactId && <option value={exactId}>Selected by ID: {exactId}</option>}
+        {Array.from(options, ([id, text]) => <option value={id} key={id}>{text}</option>)}
+      </select>
+    </label>
+    <details>
+      <summary>Enter {label.toLowerCase()} ID</summary>
+      <label>Exact {label.toLowerCase()} UUID
+        <Input value={exactId || value} onChange={event => setValue(event.target.value.trim())} />
+      </label>
+    </details>
+  </div>;
+}
+
 export default function ClickAuditPage() {
   const params = useSearchParams();
   const { identityVersion } = useSessionSnapshot();
@@ -56,6 +82,14 @@ function AuditWorkspace({ query }: { query: string }) {
   const [expanded, setExpanded] = useState<string | null>(null);
   const params = new URLSearchParams(query);
   const active = params.get('outcome') || 'all';
+  const campaigns = new Map<string, string>();
+  const websites = new Map<string, string>();
+  const slots = new Map<string, string>();
+  for (const row of data?.items ?? []) {
+    if (row.campaign_id) campaigns.set(row.campaign_id, row.campaign);
+    if (row.website_id && row.domain) websites.set(row.website_id, row.domain);
+    if (row.slot_id && row.slot) slots.set(row.slot_id, row.domain ? `${row.slot} · ${row.domain}` : row.slot);
+  }
   useEffect(() => {
     const controller = new AbortController();
     apiData<Result>('/api/v1/admin/ads/click-audit?' + query, { signal: controller.signal, cache: 'no-store' })
@@ -88,9 +122,10 @@ function AuditWorkspace({ query }: { query: string }) {
       }
       navigate(next);
     }}>
-      <label>Campaign ID<Input name="campaign" defaultValue={params.get('campaign') ?? ''} /></label>
-      <label>Website ID<Input name="website" defaultValue={params.get('website') ?? ''} /></label>
-      <label>Slot ID<Input name="slot" defaultValue={params.get('slot') ?? ''} /></label>
+      <p className={styles.filterHint}>Choose from the current results or enter an exact ID to look up another record.</p>
+      <RecordFilter label="Campaign" name="campaign" initial={params.get('campaign') ?? ''} options={campaigns} />
+      <RecordFilter label="Website" name="website" initial={params.get('website') ?? ''} options={websites} />
+      <RecordFilter label="Slot" name="slot" initial={params.get('slot') ?? ''} options={slots} />
       <label>From<Input name="from" type="date" defaultValue={params.get('from') ?? ''} /></label>
       <label>To<Input name="to" type="date" defaultValue={params.get('to') ?? ''} /></label>
       <label>Outcome<select name="outcome" defaultValue={active}>
