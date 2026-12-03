@@ -46,7 +46,6 @@ interface Rewards {
     reservedBonusCreditCents: number;
     consumedBonusCreditCents: number;
     lifetimeClaimedCents: number;
-    lifetimeMaxCents: number;
     claims: {
       id: string;
       milestoneId: string;
@@ -161,7 +160,7 @@ export function AdvertiserMilestonesCard() {
       <header className={styles.header}>
         <div>
           <h1 id="advertiser-rewards-heading">Advertiser Rewards</h1>
-          <p>Track your lifetime cleared cash spend milestones, Prestige badges, and Bonus Ad Credit ($3,320 max lifetime).</p>
+          <p>Earn Bonus Ad Credit and badges as your eligible ad spend grows.</p>
         </div>
       </header>
 
@@ -186,7 +185,7 @@ export function AdvertiserMilestonesCard() {
                   <dd>{rewards.progress.totalCampaigns}</dd>
                 </div>
                 <div>
-                  <dt>Completed campaigns awaiting verification</dt>
+                  <dt>Completed campaigns under review</dt>
                   <dd>{rewards.progress.completedCampaignsAwaitingVerification}</dd>
                 </div>
                 <div>
@@ -194,7 +193,7 @@ export function AdvertiserMilestonesCard() {
                   <dd>{rewards.progress.verifiedCompletedCampaigns ?? 'Pending verification'}</dd>
                 </div>
                 <div>
-                  <dt>Eligible cumulative cleared cash spend</dt>
+                  <dt>Ad spend that counts toward rewards</dt>
                   <dd>
                     {rewards.progress.eligibleClearedSpendCents === null
                       ? 'Pending verification'
@@ -208,14 +207,12 @@ export function AdvertiserMilestonesCard() {
                       <dd>{usd(rewards.bonusWallet.availableBonusCreditCents)}</dd>
                     </div>
                     <div>
-                      <dt>Reserved in Bonus Campaigns</dt>
+                      <dt>Set aside for bonus campaigns</dt>
                       <dd>{usd(rewards.bonusWallet.reservedBonusCreditCents)}</dd>
                     </div>
                     <div>
-                      <dt>Lifetime Claimed</dt>
-                      <dd>
-                        {usd(rewards.bonusWallet.lifetimeClaimedCents)} / {usd(rewards.bonusWallet.lifetimeMaxCents)}
-                      </dd>
+                      <dt>Total Bonus Ad Credit claimed</dt>
+                      <dd>{usd(rewards.bonusWallet.lifetimeClaimedCents)}</dd>
                     </div>
                   </>
                 )}
@@ -226,7 +223,7 @@ export function AdvertiserMilestonesCard() {
 
           <Card>
             <CardContent className={styles.content}>
-              <h2>Bonus ad credit terms &amp; status</h2>
+              <h2>How Bonus Ad Credit works</h2>
               <p>{rewards.monetaryProgram.reason}</p>
               <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 12, fontSize: 13 }}>
                 <input
@@ -235,7 +232,7 @@ export function AdvertiserMilestonesCard() {
                   onChange={e => setAcceptTerms(e.target.checked)}
                 />
                 <span>
-                  I accept that Bonus Ad Credit is non-withdrawable, non-transferable, never expires once claimed, and runs only on eligible unsold inventory after paid demand.
+                  I accept that claimed credit never expires. I can use it for ads in eligible space left after paid campaigns. I can’t withdraw or transfer it.
                 </span>
               </label>
               {claimError && (
@@ -253,8 +250,8 @@ export function AdvertiserMilestonesCard() {
 
           <Card>
             <CardContent className={styles.content}>
-              <h2>All 7 Milestones — A1–A4 &amp; Prestige Tiers</h2>
-              <p>Permanent Prestige recognition plus one-time bonus ad credits across lifetime cumulative cleared cash spend.</p>
+              <h2>Reward milestones</h2>
+              <p>Each milestone offers a one-time credit. Prestige milestones also earn a permanent badge.</p>
               <ul className={styles.list} role="list">
                 {rewards.definitions.map(({
                   tier,
@@ -262,7 +259,6 @@ export function AdvertiserMilestonesCard() {
                   requirement,
                   state,
                   isPrestige,
-                  cumulativeSpendTargetCents,
                   bonusCreditCents,
                 }) => (
                   <li key={tier} className={styles.trophy}>
@@ -276,14 +272,7 @@ export function AdvertiserMilestonesCard() {
                     <div className={styles.details}>
                       <h3>{title}</h3>
                       <p>{requirement}</p>
-                      <p>
-                        {typeof cumulativeSpendTargetCents === 'number'
-                          ? `Target: ${usd(cumulativeSpendTargetCents)} cumulative cleared cash spend`
-                          : null}
-                        {typeof bonusCreditCents === 'number'
-                          ? ` · Bonus Credit: ${usd(bonusCreditCents)}`
-                          : null}
-                      </p>
+                      {typeof bonusCreditCents === 'number' && <p>Bonus Ad Credit {usd(bonusCreditCents)}</p>}
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>
                       <Badge className={styles.status} variant="outline">
