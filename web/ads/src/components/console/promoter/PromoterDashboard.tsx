@@ -336,7 +336,7 @@ export function PromoterDashboard() {
               <Share2 size={16} style={{ color: 'var(--color-crimson)' }} />
             </div>
             <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-secondary)' }}>
-              {summary?.adNetwork.directSlotsCount ?? 0} Direct Ad Slots configured. Requires active Ad Network + manual approval.
+              {summary?.adNetwork.directSlotsCount ?? 0} ad slots with AdStation on. Sell your ad space to your own sponsors.
             </p>
             <Button asChild variant="outline" size="sm">
               <Link href="/promoter/adstation">

@@ -57,6 +57,7 @@ test('slot installation shows and copies only the current format and isolates em
     '../ui/badge': loadComponent('ui/badge.tsx', { '@/lib/utils': { cn: (...values) => values.filter(Boolean).join(' ') } }),
     '../ui/card': loadComponent('ui/card.tsx', { '@/lib/utils': { cn: (...values) => values.filter(Boolean).join(' ') } }),
     '../ui/tabs': loadComponent('ui/tabs.tsx', { '@/lib/utils': { cn: (...values) => values.filter(Boolean).join(' ') } }),
+    './adstation/AdStationSlotSwitch': { AdStationSlotSwitch: () => null },
     './HouseSizeSamples': { HouseSizeSamples: () => null },
     './ConsequentialConfirmDialog': { ConsequentialConfirmDialog: ({title,description,onOpenChange}) => React.createElement('div',{role:'dialog'},title,description,React.createElement('button',{onClick:()=>onOpenChange(false)},'Cancel')) },
     '../../lib/house-samples': { houseSampleCatalog: require('../src/data/house-samples.json') },
@@ -182,18 +183,20 @@ test('slot installation shows and copies only the current format and isolates em
 
     const direct = { ...slots[1], slotType: 'direct', installationStatus: 'verified' };
     const approvedSite = { ...website, policyStatus: 'approved' };
-    for (const [index, [manualReviewStatus, label, canAct]] of [
-      ['not_submitted', 'Ready to submit', true],
-      ['pending_review', 'Waiting for admin review', false],
-      ['rejected', 'Needs changes', true],
-      ['approved', 'Approved', false],
+    for (const [index, [slotType, manualReviewStatus, blocked, share]] of [
+      ['direct', 'not_submitted', false, true],
+      ['hybrid', 'approved', false, true],
+      ['hybrid', 'rejected', true, true],
+      ['network', 'rejected', false, false],
     ].entries()) {
       await render(ids[5]);
       await reply(16 + index * 2, []);
       await render(direct.id);
-      await reply(17 + index * 2, [{ ...direct, manualReviewStatus }], true, approvedSite);
-      assert.match(document.body.textContent, new RegExp(label));
-      assert.equal(!!document.querySelector('a[href="/promoter/adstation?websiteId=' + site + '"]'), canAct);
+      await reply(17 + index * 2, [{ ...direct, slotType, manualReviewStatus, reviewReason: 'Unsafe sponsor' }], true, approvedSite);
+      assert.doesNotMatch(document.body.textContent, /Ready to submit|Waiting for admin review/);
+      assert.equal(/blocked sponsor ads in this slot. Unsafe sponsor/.test(document.body.textContent), blocked);
+      assert.equal(/Share for Network ads/.test(document.body.textContent), share);
+      assert.equal(!!document.querySelector('a[href="/promoter/adstation?websiteId=' + site + '"]'), share);
     }
   } finally {
     await React.act(async () => root.unmount());

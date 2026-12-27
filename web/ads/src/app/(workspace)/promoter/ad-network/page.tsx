@@ -66,7 +66,7 @@ export default function CrimFigAdNetworkDashboardPage() {
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '13px' }}>
                 <AlertTriangle size={18} style={{ color: 'var(--color-warning)', flexShrink: 0 }} />
                 <span>
-                  Complete domain verification, policy approval, and at least one verified active CrimFig Ad Network slot to start receiving network traffic (and unlock AdStation Direct Ad Slots on that website).
+                  Complete domain verification, policy approval, and at least one active ad slot to start showing Network ads. You can sell the same slot to your own sponsors with AdStation.
                 </span>
               </div>
               <Button asChild size="sm" variant="outline">

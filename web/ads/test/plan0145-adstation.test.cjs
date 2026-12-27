@@ -12,7 +12,7 @@ function component(file, imports) {
   const exports = {};
   const source = fs.readFileSync(path.join(__dirname, '../src/components', file), 'utf8');
   vm.runInNewContext(ts.transpileModule(source, {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
+    compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true, target: ts.ScriptTarget.ES2022 },
   }).outputText, {
     exports, AbortController, URLSearchParams,
     navigator: global.window.navigator,
@@ -76,11 +76,13 @@ test('AdStation scopes data and feedback to the selected website and confirms sa
     assert.doesNotMatch(document.body.textContent, /Old site/);
     await respond(requests[4], [{
       id: 'slot-b', name: 'Current slot', slotType: 'direct', format: 'general', slotTagId: 'tag-b',
-      adstationReadiness: { networkActiveOnWebsite: false, manualReviewApprovedOnCurrentRevision: true, liveEligible: false, displayStatus: 'Approved — Network Not Active', blockerReasons: [] },
+      adstationReadiness: { networkActiveOnWebsite: false, manualReviewApprovedOnCurrentRevision: true, liveEligible: false, displayStatus: 'Website Approval Needed', blockerReasons: ['Website ownership and approval are required before sponsor ads can show.'] },
     }]);
     await respond(requests[5], []);
     assert.match(document.body.textContent, /Current slot/);
-    assert.match(document.body.textContent, /1 of 1 approved/);
+    assert.match(document.body.textContent, /0 of 1 live/);
+    assert.match(document.body.textContent, /Website ownership and approval are required/);
+    assert.doesNotMatch(document.body.textContent, /Submit for Review|revision/);
     assert.equal(Array.from(document.querySelectorAll('button')).find(item => item.textContent === 'Go Live').disabled, true);
     assert.ok(document.querySelector('a[href*="setup?websiteId=site-b"]'));
     const button = name => Array.from(document.querySelectorAll('button')).find(item => item.textContent === name);
@@ -98,7 +100,7 @@ test('AdStation scopes data and feedback to the selected website and confirms sa
     assert.equal(requests.at(-1).url, '/api/v1/adstation/direct-creatives/prepared');
     assert.equal(requests.at(-1).init.body.get('manifest'), '{}');
     await respond(requests.at(-1), { assetId: 'image-b', cdnUrl: 'https://cdn.example.test/creative.webp' });
-    assert.equal(button('Create deal').disabled, true, 'an uploaded image still requires a live Direct slot');
+    assert.equal(button('Create deal').disabled, true, 'an uploaded image still requires a live AdStation slot');
     await tab('Delivery Ratio');
     const high = button('High');
     await React.act(async () => high.click());
@@ -106,6 +108,10 @@ test('AdStation scopes data and feedback to the selected website and confirms sa
     assert.equal(failedSave.init.method, 'PUT');
     await respond(failedSave, {}, false);
     assert.match(document.body.textContent, /change could not be confirmed/);
+    assert.equal(button('Medium').getAttribute('aria-pressed'), 'true');
+    await React.act(async () => button('Off').click());
+    await React.act(async () => requests.at(-1).resolve({ ok: false, status: 409, json: async () => ({ message: 'Choose Low instead.' }) }));
+    assert.match(document.body.textContent, /Choose Low instead/);
     assert.equal(button('Medium').getAttribute('aria-pressed'), 'true');
     assert.ok(button('Off'));
     assert.ok(button('Full'));
