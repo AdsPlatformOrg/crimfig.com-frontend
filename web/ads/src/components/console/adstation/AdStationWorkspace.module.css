@@ -23,6 +23,7 @@
 .details p { margin: 6px 0; font-size: .8125rem; }
 .form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
 .dealEditor { display: grid; gap: 16px; max-width: 46rem; margin-top: 16px; padding: clamp(12px, 3vw, 24px); border: 1px solid var(--border-subtle); border-radius: 12px; }
+.slotPicker { gap: 0; min-width: 0; border: 0; overflow-wrap: anywhere; }
 .creative { display: grid; gap: 8px; min-width: 0; padding-block: 16px; border-block: 1px solid var(--border-subtle); }
 .creative h3, .creative p { margin: 0; }
 .dealThumbnail { display: block; width: 96px; height: 60px; object-fit: contain; margin-block-end: 8px; }

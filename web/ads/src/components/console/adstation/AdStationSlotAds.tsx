@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { sessionFetch } from '../../../lib/session';
-import { sponsorAdState, type SponsorAd } from '../../../lib/sponsor-ads';
+import { dealSlotIds, sponsorAdState, type SponsorAd } from '../../../lib/sponsor-ads';
 import { Button } from '../../ui/button';
 import styles from './AdStationWorkspace.module.css';
 
@@ -34,7 +34,7 @@ export function AdStationSlotAds({ websiteId, slot }: Props) {
     return () => controller.abort();
   }, [websiteId, attempt]);
 
-  const here = ads?.filter(ad => ad.status !== 'archived' && (!ad.slotId || ad.slotId === slot.id))
+  const here = ads?.filter(ad => ad.status !== 'archived' && (dealSlotIds(ad)?.includes(slot.id) ?? true))
     .map(ad => ({ ad, state: sponsorAdState(ad, slot) }));
   const ready = here?.filter(item => item.state.ready).length ?? 0;
   const status = slot.adstationReadiness?.displayStatus;
