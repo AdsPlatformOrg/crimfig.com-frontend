@@ -44,7 +44,7 @@ export const ADS_FAQ_ITEMS: readonly AdsFaqItem[] = [
   {
     question: '8. What is CrimFig AdStation?',
     answer:
-      "AdStation allows eligible website owners to manage direct advertising opportunities and sponsorship placements on their websites, separately from CrimFig's automated Ad Network.",
+      "AdStation lets approved website owners sell ad space to their own sponsors. The same ad slot can show sponsor ads and CrimFig Network ads, so you add the code to your website once.",
   },
   {
     question: '9. How does CrimFig prevent invalid clicks and impressions?',

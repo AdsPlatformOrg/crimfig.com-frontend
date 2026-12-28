@@ -54,3 +54,7 @@
 .link:focus-visible { outline: 2px solid var(--color-crimson); outline-offset: 3px; border-radius: 2px; }
 .success { color: var(--color-success); border-color: currentColor; }
 .warning { color: var(--color-warning); border-color: currentColor; }
+.slotChoices { list-style: none; margin: 16px 0; padding: 0; display: grid; }
+.slotChoices li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--border-subtle); min-width: 0; }
+.slotChoices li > div { min-width: 0; overflow-wrap: anywhere; }
+.slotChoices p { margin: 4px 0 0; }

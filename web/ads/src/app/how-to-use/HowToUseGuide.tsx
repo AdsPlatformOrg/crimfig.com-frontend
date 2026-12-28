@@ -131,7 +131,7 @@ export const PROMOTER_GUIDE_STEPS: readonly GuideStep[] = [
     summary:
       'Open your verified website, name your placement, choose Dynamic Ad Slot, and click Create ad slot.',
     checklist: [
-      'Enter a Slot name and choose Inventory mode.',
+      'Enter a Slot name.',
       'Keep Dynamic Ad Slot so ads fit your container.',
       'Click Create ad slot.',
     ],

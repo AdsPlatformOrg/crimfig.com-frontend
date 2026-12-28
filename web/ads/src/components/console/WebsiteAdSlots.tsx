@@ -14,10 +14,11 @@ import {Tabs, TabsContent, TabsList, TabsTrigger} from '../ui/tabs';
 import {Table,TableBody,TableCell,TableHead,TableHeader,TableRow} from '../ui/table';
 import {HouseSizeSamples} from './HouseSizeSamples';
 import {houseSampleCatalog} from '../../lib/house-samples';
+import {AdStationSlotSwitch} from './adstation/AdStationSlotSwitch';
 import styles from './WebsiteAdSlots.module.css';
 
 type Slot={id:string;websiteId:string;name:string;slotTagId:string;slotType:string;lifecycleStatus:string;installationStatus:string;width?:number|null;height?:number|null;
-  allowedPresetIds:string|null;updatedAt:string;format:string;retiredAt?:string|null;allowedAdTypes?:string|null;manualReviewStatus?:string;reviewReason?:string|null;adstationReadiness?:{manualReviewApprovedOnCurrentRevision:boolean;networkActiveOnWebsite:boolean};slotDeliveryPreference?:string|null};
+  allowedPresetIds:string|null;updatedAt:string;format:string;retiredAt?:string|null;allowedAdTypes?:string|null;manualReviewStatus?:string;reviewReason?:string|null;adstationReadiness?:{networkMode?:string};slotDeliveryPreference?:string|null};
 type WebsiteStatus = {
   policyStatus: string;
   verificationStatus: string;
@@ -49,13 +50,12 @@ function websiteNextStep(website?: WebsiteStatus) {
   if (website.policyStatus !== 'approved') return 'Website approval needed for paid ads';
 }
 
-function directReviewLabel(slot: Slot) {
-  switch (slot.manualReviewStatus) {
-    case 'pending_review': return 'Waiting for admin review';
-    case 'approved': return slot.adstationReadiness?.manualReviewApprovedOnCurrentRevision === false ? 'Ready to resubmit' : 'Approved';
-    case 'rejected': return 'Needs changes';
-    default: return 'Ready to submit';
-  }
+const canSell = (slotType?: string) => slotType === 'direct' || slotType === 'hybrid';
+const sponsorAdsBlocked = (slot: Slot) => canSell(slot.slotType) && slot.manualReviewStatus === 'rejected';
+
+function slotUse(slotType: string) {
+  if (slotType === 'hybrid') return 'Network and sponsor ads';
+  return slotType === 'direct' ? 'Sponsor ads first' : 'Network ads';
 }
 
 function installationLabel(slot: Slot) {
@@ -66,9 +66,9 @@ function installationLabel(slot: Slot) {
 
 function slotNextStep(slot: Slot, website?: WebsiteStatus) {
   if (slot.retiredAt || ['paused', 'suspended', 'disabled'].includes(slot.lifecycleStatus)) return installationLabel(slot);
-  if (slot.slotType === 'direct' && directReviewLabel(slot) !== 'Approved') return directReviewLabel(slot);
+  if (sponsorAdsBlocked(slot)) return 'Sponsor ads blocked by CrimFig';
   if (slot.installationStatus !== 'verified') return installationLabel(slot);
-  return websiteNextStep(website) ?? (slot.adstationReadiness?.networkActiveOnWebsite === false ? 'Network setup needed' : installationLabel(slot));
+  return websiteNextStep(website) ?? installationLabel(slot);
 }
 
 function ids(slot?:Slot):string[]{try{const value=JSON.parse(slot?.allowedPresetIds??'[]');return Array.isArray(value)?value:[];}catch{return [];}}
@@ -193,7 +193,7 @@ export function WebsiteAdSlots({websiteId,slotId,mode='list'}:{websiteId:string;
         {statusTabs.map(([value])=><TabsContent key={value} value={value} className={styles.statusPanel}>
           {status===value&&<>
             {!loading&&!error&&!filtered.length&&<p>No matching ad slots. Add a slot or change the filters.</p>}
-            {!!filtered.length&&<div className={styles.table}><Table><TableHeader><TableRow><TableHead><button type="button" onClick={()=>setSort('name')}>Slot name</button></TableHead><TableHead>Mode / Ad Sizes</TableHead><TableHead>Lifecycle / next step</TableHead><TableHead><button type="button" onClick={()=>setSort('updatedAt')}>Updated</button></TableHead><TableHead>Action</TableHead></TableRow></TableHeader><TableBody>{filtered.map(item=><TableRow key={item.id}><TableCell><Link href={`${base}/${item.id}`}>{item.name}</Link></TableCell><TableCell>{item.slotType}<br/>{ids(item).length===0?'Dynamic Ad Slot':ids(item).length===1?'1 selected size':`${ids(item).length} selected sizes`}</TableCell><TableCell>{statusLabel(item.retiredAt?'retired':item.lifecycleStatus)}<br/>{slotNextStep(item,websiteStatus)}</TableCell><TableCell>{new Date(item.updatedAt).toLocaleString()}</TableCell><TableCell><Link href={`${base}/${item.id}`}>Open</Link></TableCell></TableRow>)}</TableBody></Table></div>}
+            {!!filtered.length&&<div className={styles.table}><Table><TableHeader><TableRow><TableHead><button type="button" onClick={()=>setSort('name')}>Slot name</button></TableHead><TableHead>Shows / Ad Sizes</TableHead><TableHead>Lifecycle / next step</TableHead><TableHead><button type="button" onClick={()=>setSort('updatedAt')}>Updated</button></TableHead><TableHead>Action</TableHead></TableRow></TableHeader><TableBody>{filtered.map(item=><TableRow key={item.id}><TableCell><Link href={`${base}/${item.id}`}>{item.name}</Link></TableCell><TableCell>{slotUse(item.slotType)}<br/>{ids(item).length===0?'Dynamic Ad Slot':ids(item).length===1?'1 selected size':`${ids(item).length} selected sizes`}</TableCell><TableCell>{statusLabel(item.retiredAt?'retired':item.lifecycleStatus)}<br/>{slotNextStep(item,websiteStatus)}</TableCell><TableCell>{new Date(item.updatedAt).toLocaleString()}</TableCell><TableCell><Link href={`${base}/${item.id}`}>Open</Link></TableCell></TableRow>)}</TableBody></Table></div>}
           </>}
         </TabsContent>)}
       </Tabs>
@@ -207,13 +207,8 @@ export function WebsiteAdSlots({websiteId,slotId,mode='list'}:{websiteId:string;
           <dl className={styles.statusSummary}>
             <div><dt>Slot status</dt><dd><Badge variant="secondary">{statusLabel(slot.retiredAt?'retired':slot.lifecycleStatus)}</Badge></dd></div>
             <div><dt>Installation</dt><dd><Badge variant="secondary">{installationLabel(slot)}</Badge></dd></div>
-            {slot.slotType==='direct'&&<div><dt>Direct slot review</dt><dd><Badge variant="secondary">{directReviewLabel(slot)}</Badge></dd></div>}
           </dl>
           {!slot.retiredAt&&websiteStep&&<p><strong>{websiteStep}.</strong> <Link href={`/promoter/websites/${websiteId}`}>View website status</Link></p>}
-          {!slot.retiredAt&&slot.slotType==='direct'&&['Ready to submit','Ready to resubmit','Needs changes'].includes(directReviewLabel(slot))&&
-            <p>{slot.manualReviewStatus==='rejected'&&slot.reviewReason&&<>{slot.reviewReason} </>}<Link href={`/promoter/adstation?websiteId=${websiteId}`}>Manage Direct slot review</Link></p>}
-          {!slot.retiredAt&&!websiteStep&&slot.adstationReadiness?.networkActiveOnWebsite===false&&
-            <p>Direct ads require an active, verified Network slot on this website. <Link href={base}>View website slots</Link></p>}
           {!slot.retiredAt&&!installationResult&&slot.installationStatus!=='verified'&&
             <p>{slot.installationStatus==='missing'?'We haven’t detected an ad displaying yet. Load the page with the ad, then check again.':'Install the ad tag and load the page with the ad, then check installation.'}</p>}
           {installationResult&&<p role={installationResult.failed?'alert':'status'}>{installationResult.text}</p>}
@@ -243,17 +238,24 @@ export function WebsiteAdSlots({websiteId,slotId,mode='list'}:{websiteId:string;
           <h2 id={installationId+'-settings'}>Slot settings</h2>
           <SlotForm key={slot.id+':'+slot.updatedAt} slot={slot} busy={busy} onSave={values=>void mutate('update',values)} />
         </section>
+        {slot.slotType!=='consideration'&&<section className={styles.confirm} aria-labelledby={installationId+'-sponsors'}>
+          <h2 id={installationId+'-sponsors'}>Sell this space to your own sponsors</h2>
+          {slot.slotType==='network'?<p>AdStation is off. Turn it on to show your sponsor ads here alongside CrimFig Network ads. You keep the same code.</p>
+            :<p>AdStation is on. <Link href={`/promoter/adstation?websiteId=${websiteId}`}>Manage sponsor ads</Link></p>}
+          {sponsorAdsBlocked(slot)&&<p role="status"><strong>CrimFig blocked sponsor ads in this slot.</strong> {slot.reviewReason} <a href="mailto:support@crimfig.com">Contact support</a> to request a review.</p>}
+          <AdStationSlotSwitch key={slot.id+':'+slot.updatedAt} slot={slot} disabled={locked} onSaved={enabled=>{setNotice(enabled?'AdStation is on for this slot.':'AdStation is off for this slot.');void load();}} />
+        </section>}
         <section className={styles.confirm} aria-label="Manage slot">
           <h2>Manage slot</h2>
           <div className={styles.actions}>
-            {slot.slotType==='network'&&<Button type="button" variant="outline" disabled={busy||loading} onClick={event=>{actionTrigger.current=event.currentTarget;setDecision('duplicate');}}><Copy size={16} aria-hidden="true"/>Duplicate configuration</Button>}
+            {['network','hybrid'].includes(slot.slotType)&&<Button type="button" variant="outline" disabled={busy||loading} onClick={event=>{actionTrigger.current=event.currentTarget;setDecision('duplicate');}}><Copy size={16} aria-hidden="true"/>Duplicate configuration</Button>}
             <Button type="button" variant="destructive" disabled={locked} onClick={event=>{actionTrigger.current=event.currentTarget;setDecision('retire');}}><Archive size={16} aria-hidden="true"/>Retire slot</Button>
           </div>
         </section>
         {decision&&<ConsequentialConfirmDialog open onOpenChange={open=>{if(!open){setDecision(null);setTimeout(()=>actionTrigger.current?.focus(),0);}}}
           title={decision==='duplicate'?'Duplicate configuration':decision==='retire'?'Retire slot':decision==='resume'?'Resume delivery':'Pause delivery'}
           description={<><strong>{slot.name}</strong>{decision==='duplicate'
-            ? ' will remain unchanged. The copy uses its approved size selections, with a new tag and no existing installation or history.'
+            ? ' will remain unchanged. The copy uses its approved size selections, with a new tag and no existing installation or history. AdStation starts off in the copy.'
             : decision==='retire'?' will permanently stop serving ads on its installed tag. Historical activity is retained.'
             : decision==='resume'?' can serve ads again when it meets delivery requirements.'
             : ' will temporarily stop serving ads on its installed tag.'}</>}
@@ -365,20 +367,19 @@ function InstallationSnippet({label, code}: {label: string; code: string}) {
 }
 
 function SlotForm({slot,busy,onSave}:{slot?:Slot;busy:boolean;onSave:(value:Record<string,unknown>)=>void}){
-  const initial=ids(slot),[name,setName]=useState(slot?.name??''),[policy,setPolicy]=useState(initial.length===0?'dynamic':'selected'),[selected,setSelected]=useState(initial),[type,setType]=useState(slot?.slotType??'network');
+  const initial=ids(slot),[name,setName]=useState(slot?.name??''),[policy,setPolicy]=useState(initial.length===0?'dynamic':'selected'),[selected,setSelected]=useState(initial);
+  const sells=canSell(slot?.slotType);
   const valid=name.trim().length>0&&name.trim().length<=150&&(policy==='dynamic'||selected.length>0);
   const [deliveryMode, setDeliveryMode] = useState(slot?.slotDeliveryPreference ?? '');
   const selectedSizes = policy === 'dynamic' ? [] : selected;
   const sizesChanged = selectedSizes.length !== initial.length || selectedSizes.some(size => !initial.includes(size));
-  return <form className={styles.form} onSubmit={event=>{event.preventDefault();if(valid)onSave({name:name.trim(),...(!slot?{slotType:type,format:'general',allowedAdTypes:['image'],responsive:true}:{}),...(!slot||sizesChanged?{allowedPresetIds:selectedSizes}:{}),...(type==='direct'&&deliveryMode!==(slot?.slotDeliveryPreference??'')?{slotDeliveryPreference:deliveryMode||null}:{})});}}>
+  return <form className={styles.form} onSubmit={event=>{event.preventDefault();if(valid)onSave({name:name.trim(),...(!slot?{slotType:'network',format:'general',allowedAdTypes:['image'],responsive:true}:{}),...(!slot||sizesChanged?{allowedPresetIds:selectedSizes}:{}),...(sells&&deliveryMode!==(slot?.slotDeliveryPreference??'')?{slotDeliveryPreference:deliveryMode||null}:{})});}}>
     <label>Slot name<Input required maxLength={150} value={name} onChange={event=>setName(event.target.value)} /></label>
-    {type === 'direct' && <label>Network ad delivery<select className={`cf-input ${styles.deliverySelect}`} value={deliveryMode} disabled={busy} onChange={event => setDeliveryMode(event.target.value)}>
-      <option value="">Inherit website default</option><option value="off">Off</option><option value="low">Low</option>
-      <option value="medium">Medium</option><option value="high">High</option><option value="full">Full</option>
-    </select></label>}
-    {!slot&&<fieldset><legend>How will you sell ads in this slot?</legend><div className={styles.actions}>{[['network','Crimfig Ad Network'],['direct','AdStation Direct']].map(([value,label])=><Button key={value} type="button" variant={type===value?'default':'outline'} aria-pressed={type===value} onClick={()=>setType(value)}>{label}</Button>)}</div>
-      <p>{type === 'direct' ? 'Sell ads to your own clients. Install the slot and submit it to Crimfig for approval.' : 'Crimfig finds advertisers for this slot.'}</p>
-    </fieldset>}
+    {sells && <><label>Share for Network ads<select className={`cf-input ${styles.deliverySelect}`} value={deliveryMode} disabled={busy} onChange={event => setDeliveryMode(event.target.value)}>
+      <option value="">Use the website default</option><option value="off">Off: sponsor ads only</option><option value="low">Low: about 15% of views</option>
+      <option value="medium">Medium: about 40% of views</option><option value="high">High: about 75% of views</option><option value="full">Full: Network ads only</option>
+    </select></label>
+    <p>Network ads also fill this slot when you have no sponsor ad running. Off needs another active slot on this website that shows Network ads.{slot?.adstationReadiness?.networkMode==='low'&&slot.slotDeliveryPreference==='off'?' No other slot does right now, so Low applies.':''}</p></>}
     <fieldset><legend>Ad Sizes</legend><div className={styles.actions}>{[['dynamic','Dynamic Ad Slot'],['selected','Selected Sizes']].map(([value,label])=><Button key={value} type="button" variant={policy===value?'default':'outline'} aria-pressed={policy===value} onClick={()=>setPolicy(value)}>{label}</Button>)}</div><p>Dynamic accepts approved sizes that fit the available space. Selected Sizes lets you pick one or more sizes.</p></fieldset>
     {policy!=='dynamic'&&<fieldset><legend>Approved sizes</legend><div className={styles.sizes}>{presets.map(item=><label key={item.preset}><input type="checkbox" name="approved-size" checked={selected.includes(item.preset)} onChange={event=>setSelected(current=>event.target.checked?[...current,item.preset]:current.filter(id=>id!==item.preset))}/>{item.width} × {item.height}</label>)}</div></fieldset>}
     <p>Images available. Text ads and video ads are coming soon.</p>

@@ -4265,6 +4265,7 @@ export interface components {
             requestId: string;
         };
         ManagedUpdateSlotDto: {
+            adstationEnabled?: boolean | null;
             allowedPresetIds?: string[] | null;
             expectedUpdatedAt: string;
             height?: number | null;
@@ -4273,6 +4274,8 @@ export interface components {
             name?: string | null;
             /** Format: uuid */
             requestId: string;
+            /** @enum {string|null} */
+            slotDeliveryPreference?: "off" | "low" | "medium" | "high" | "full" | null;
             width?: number | null;
         };
         ModerationClaimDto: {
