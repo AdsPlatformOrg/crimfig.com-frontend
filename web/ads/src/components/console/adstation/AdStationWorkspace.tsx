@@ -24,9 +24,10 @@ interface Slot {
   lifecycleStatus?: string; isConsiderationSlot?: boolean; isConsiderationVerified?: boolean;
   adstationReadiness?: {
     networkActiveOnWebsite: boolean; manualReviewApprovedOnCurrentRevision: boolean;
-    liveEligible: boolean; displayStatus: string; blockerReasons: string[];
+    liveEligible: boolean; displayStatus: string; blockerReasons: string[]; networkMode?: AdStationDeliveryMode;
   };
 }
+interface WebsiteStatus { policyStatus: string; verificationStatus: string; isSuspended?: boolean }
 interface Deal {
   id: string; clientName: string; campaignTitle: string; destinationUrl: string;
   targetImpressions: number; deliveredImpressions: number; deliveredClicks: number; status: string;
@@ -55,11 +56,19 @@ async function uploadDirectImage(body: FormData, signal: AbortSignal): Promise<P
   return response.data;
 }
 
+/** The server refused the change and said why. */
+class RefusedError extends Error {}
+
 async function request(path: string, init?: RequestInit) {
   const response = await sessionFetch(path, init);
-  if (!response.ok) throw new Error('The request could not be completed. Please try again.');
+  if (!response.ok) {
+    const message = response.status >= 400 && response.status < 500 ? (await response.json().catch(() => null))?.message : undefined;
+    throw typeof message === 'string' ? new RefusedError(message) : new Error('The request could not be completed. Please try again.');
+  }
   return response.json();
 }
+
+const canSell = (slot: Slot) => slot.slotType === 'direct' || slot.slotType === 'hybrid';
 
 export function AdStationWorkspace(props: Props) {
   return <PropertyWorkspace key={props.websiteId ?? 'none'} {...props} />;
@@ -165,6 +174,7 @@ function PropertyWorkspace({ websiteId, websiteDomain, initialPreference, onClos
   const report = useAdStationPerformance(websiteId);
   const directTotals = report.rows && totals(report.rows.filter(row => row.source === 'direct'));
   const [slots, setSlots] = useState<Slot[]>();
+  const [website, setWebsite] = useState<WebsiteStatus>();
   const [deals, setDeals] = useState<Deal[]>();
   const [revision, setRevision] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -207,6 +217,7 @@ function PropertyWorkspace({ websiteId, websiteDomain, initialPreference, onClos
     ]).then(([slotResult, dealResult]) => {
       if (controller.signal.aborted) return;
       setSlots(slotResult.status === 'fulfilled' && Array.isArray(slotResult.value.data) ? slotResult.value.data : undefined);
+      setWebsite(slotResult.status === 'fulfilled' ? slotResult.value.websiteStatus : undefined);
       setDeals(dealResult.status === 'fulfilled' && Array.isArray(dealResult.value.data) ? dealResult.value.data : undefined);
       setLoading(false);
     });
@@ -244,8 +255,8 @@ function PropertyWorkspace({ websiteId, websiteDomain, initialPreference, onClos
       confirmed?.();
       setNotification({ error: false, text });
       setRevision(value => value + 1);
-    } catch {
-      if (alive.current) setNotification({ error: true, text: 'The change could not be confirmed. Check the current status before trying again.' });
+    } catch (reason) {
+      if (alive.current) setNotification({ error: true, text: reason instanceof RefusedError ? reason.message : 'The change could not be confirmed. Check the current status before trying again.' });
     } finally {
       lock.current = false;
       if (alive.current) setPending(false);
@@ -300,7 +311,7 @@ function PropertyWorkspace({ websiteId, websiteDomain, initialPreference, onClos
       'PATCH', 'Direct deal status saved.', () => setArchiveDeal(undefined));
   }
 
-  const direct = slots?.filter(slot => slot.slotType === 'direct') ?? [];
+  const direct = slots?.filter(slot => canSell(slot) && !slot.retiredAt) ?? [];
   const liveSlots = direct.filter(slot => slot.adstationReadiness?.displayStatus === 'Live');
   const canTargetSlot = liveSlots.some(slot => !slotId || slot.id === slotId);
   const canUpload = terms?.version === directTermsVersion && Boolean(terms.acceptedAt);
@@ -324,9 +335,7 @@ function PropertyWorkspace({ websiteId, websiteDomain, initialPreference, onClos
       if (alive.current) setPending(false);
     });
   }
-  const knownReadiness = direct.map(slot => slot.adstationReadiness).filter((item): item is NonNullable<Slot['adstationReadiness']> => Boolean(item));
-  const networkActive = knownReadiness.length ? knownReadiness[0].networkActiveOnWebsite : null;
-  const reviewCount = knownReadiness.filter(item => item.manualReviewApprovedOnCurrentRevision).length;
+  const websiteApproved = website ? website.verificationStatus === 'verified' && website.policyStatus === 'approved' && !website.isSuspended : null;
 
   function saveSlotMode(event: FormEvent<HTMLFormElement>, slot: Slot) {
     event.preventDefault();
@@ -357,16 +366,16 @@ function PropertyWorkspace({ websiteId, websiteDomain, initialPreference, onClos
       </dl>
     </section>}
     <section className={styles.panel} aria-labelledby="direct-readiness">
-      <h2 id="direct-readiness">Direct delivery readiness</h2>
+      <h2 id="direct-readiness">AdStation status</h2>
       <p>{websiteDomain}</p>
       <div className={styles.gates}>
-        <div><h3>Network integration on this website</h3>
-          <Badge variant="outline" className={networkActive === true ? styles.success : networkActive === false ? styles.warning : undefined}>{loading ? 'Checking' : networkActive === null ? 'Unavailable' : networkActive ? 'Active' : 'Action needed'}</Badge>
-          {networkActive !== true && <Link className={styles.link} href="/promoter/websites">Check website and Network installation</Link>}
+        <div><h3>Website approval</h3>
+          <Badge variant="outline" className={websiteApproved ? styles.success : websiteApproved === false ? styles.warning : undefined}>{loading ? 'Checking' : websiteApproved === null ? 'Unavailable' : websiteApproved ? 'Approved' : 'Action needed'}</Badge>
+          {websiteApproved === false && <Link className={styles.link} href={'/promoter/websites/' + websiteId}>View website status</Link>}
         </div>
-        <div><h3>Staff approval for each Direct slot</h3>
-          <Badge variant="outline" className={direct.length && reviewCount === direct.length ? styles.success : direct.length ? styles.warning : undefined}>{loading ? 'Checking' : !slots ? 'Unavailable' : !direct.length ? 'Create a Direct slot' : reviewCount + ' of ' + direct.length + ' approved'}</Badge>
-          <p>Approval applies to the current slot revision.</p>
+        <div><h3>Slots with AdStation on</h3>
+          <Badge variant="outline" className={liveSlots.length ? styles.success : undefined}>{loading ? 'Checking' : !slots ? 'Unavailable' : direct.length ? liveSlots.length + ' of ' + direct.length + ' live' : 'None yet'}</Badge>
+          {!loading && slots && !direct.length && <Link className={styles.link} href={setupUrl}>Choose a slot</Link>}
         </div>
       </div>
     </section>
@@ -381,25 +390,23 @@ function PropertyWorkspace({ websiteId, websiteDomain, initialPreference, onClos
         <TabsTrigger value="performance" disabled={imageBusy}>Performance</TabsTrigger>
       </TabsList>
       <TabsContent value="slots">
-        <div className={styles.actions}><Link className={styles.link} href={setupUrl}>Setup a Direct Ad Slot</Link><Link className={styles.link} href="/promoter/websites">Websites &amp; Ad Slots</Link></div>
-        {loading ? <p role="status">Loading slots…</p> : !slots ? <div role="alert"><p>Slots could not be loaded.</p><Button onClick={() => setRevision(value => value + 1)}>Try again</Button></div> : slots.length === 0 ? <p>Create a Direct slot to begin setup.</p> :
+        <div className={styles.actions}><Link className={styles.link} href={setupUrl}>Choose a slot</Link><Link className={styles.link} href="/promoter/websites">Websites &amp; Ad Slots</Link></div>
+        {loading ? <p role="status">Loading slots…</p> : !slots ? <div role="alert"><p>Slots could not be loaded.</p><Button onClick={() => setRevision(value => value + 1)}>Try again</Button></div> : slots.length === 0 ? <p>This website has no ad slots yet. Choose or create one to begin.</p> :
           <div className={styles.table}><Table><TableHeader><TableRow>
-            <TableHead>Name</TableHead><TableHead>Type</TableHead><TableHead>Format</TableHead><TableHead>Status and readiness</TableHead><TableHead>Actions</TableHead>
+            <TableHead>Name</TableHead><TableHead>AdStation</TableHead><TableHead>Format</TableHead><TableHead>Status</TableHead><TableHead>Actions</TableHead>
           </TableRow></TableHeader><TableBody>{slots.map(slot => <TableRow key={slot.id}>
-            <TableCell>{slot.name}</TableCell><TableCell>{slot.slotType === 'network' ? 'Network' : slot.slotType === 'direct' ? 'Direct' : slot.slotType}</TableCell>
+            <TableCell>{slot.name}</TableCell><TableCell>{canSell(slot) ? 'On' : 'Off'}</TableCell>
             <TableCell>{slot.format}</TableCell><TableCell>
               <Badge variant="outline">{slot.adstationReadiness?.displayStatus ?? slot.lifecycleStatus ?? 'Unavailable'}</Badge>
-              {slot.slotType === 'direct' && <div className={styles.details}>
-                <p>Network integration {slot.adstationReadiness ? slot.adstationReadiness.networkActiveOnWebsite ? 'active' : 'required' : 'unavailable'}</p>
-                <p>Current revision {slot.adstationReadiness ? slot.adstationReadiness.manualReviewApprovedOnCurrentRevision ? 'approved' : 'awaiting approval' : 'unavailable'}</p>
-                <p>Network mode {deliveryModes.find(([mode]) => mode === (slot.slotDeliveryPreference ?? preference))?.[1] ?? 'Unavailable'}</p>
+              {slot.adstationReadiness && <div className={styles.details}>
+                {slot.adstationReadiness.blockerReasons.map(reason => <p key={reason}>{reason}</p>)}
+                <p>Network share {deliveryModes.find(([mode]) => mode === (slot.adstationReadiness?.networkMode ?? slot.slotDeliveryPreference ?? preference))?.[1] ?? 'Unavailable'}</p>
               </div>}
             </TableCell><TableCell><div className={styles.actions}>
               <Button asChild variant="outline" size="sm"><Link href={'/promoter/websites/' + websiteId + '/slots/' + slot.id}>Manage</Link></Button>
               <Button variant="outline" size="sm" onClick={() => void copy(slot)}>{copied === slot.id ? 'Copied' : 'Copy tag ID'}</Button>
               {slot.slotType === 'direct' && slot.adstationReadiness && <>
-                {!slot.adstationReadiness.manualReviewApprovedOnCurrentRevision && <Button variant="outline" size="sm" disabled={pending} onClick={() => void mutate('/api/v1/adstation/slots/' + slot.id + '/submit-review', undefined, 'POST', 'Slot submitted for review.')}>Submit for Review</Button>}
-                {slot.adstationReadiness.displayStatus !== 'Live' && <Button size="sm" disabled={pending || !slot.adstationReadiness.liveEligible} onClick={() => void mutate('/api/v1/publisher/slots/' + slot.id, { lifecycleStatus: 'active' }, 'PATCH', 'Direct slot is Live.')}>Go Live</Button>}
+                {slot.adstationReadiness.displayStatus !== 'Live' && <Button size="sm" disabled={pending || !slot.adstationReadiness.liveEligible} onClick={() => void mutate('/api/v1/publisher/slots/' + slot.id, { lifecycleStatus: 'active' }, 'PATCH', 'Slot is live.')}>Go Live</Button>}
               </>}
               {slot.isConsiderationSlot && !slot.isConsiderationVerified && <Button variant="outline" size="sm" disabled={pending} onClick={() => void mutate('/api/v1/adstation/websites/' + websiteId + '/slots/' + slot.id + '/verify-consideration', undefined, 'POST', 'Placement verification confirmed.')}>Verify placement</Button>}
             </div></TableCell>
@@ -416,11 +423,11 @@ function PropertyWorkspace({ websiteId, websiteDomain, initialPreference, onClos
             <label>Target impressions (0 for no target)<Input required type="number" min={0} step={1} value={target} onChange={event => setTarget(event.target.value)} /></label>
             <label>Start time (UTC)<Input type="datetime-local" value={starts} onChange={event => setStarts(event.target.value)} /></label>
             <label>End time (UTC)<Input type="datetime-local" value={ends} onChange={event => setEnds(event.target.value)} /></label>
-            <label>Direct ad slot<select value={slotId} onChange={event => setSlotId(event.target.value)}>
-              <option value="">All compatible Direct slots</option>
+            <label>Ad slot<select value={slotId} onChange={event => setSlotId(event.target.value)}>
+              <option value="">All AdStation slots</option>
               {liveSlots.map(slot => <option key={slot.id} value={slot.id}>{slot.name} · {slot.format}</option>)}
             </select></label>
-            {!loading && !liveSlots.length && <p>Bring a Direct slot live before creating a deal.</p>}
+            {!loading && !liveSlots.length && <p>Turn on AdStation for a live slot before creating a deal. <Link className={styles.link} href={setupUrl}>Choose a slot</Link></p>}
             <div className={styles.creative}>
               <h3>Ad image</h3>
               {canUpload ? <ImagePreparation key={editing?.id ?? 'new'} uploadPrepared={uploadDirectImage} onUploaded={setImage} onBusyChange={setImageBusy} currentUrl={image?.cdnUrl ?? editing?.imageUrl ?? undefined} currentSpecs={image} /> : <>
@@ -444,7 +451,7 @@ function PropertyWorkspace({ websiteId, websiteDomain, initialPreference, onClos
             <TableHead>Campaign</TableHead><TableHead>Client</TableHead><TableHead>Impressions</TableHead><TableHead>Clicks</TableHead><TableHead>Status</TableHead>
           </TableRow></TableHeader><TableBody>{deals.map(deal => <TableRow key={deal.id}>
             <TableCell>{deal.imageUrl && <img className={styles.dealThumbnail} src={deal.imageUrl} alt="" loading="lazy" />}<strong>{deal.campaignTitle}</strong>
-              <p>{deal.slotId ? direct.find(slot => slot.id === deal.slotId)?.name ?? 'Assigned slot' : 'All compatible Direct slots'}</p>
+              <p>{deal.slotId ? direct.find(slot => slot.id === deal.slotId)?.name ?? 'Assigned slot' : 'All AdStation slots'}</p>
               <details><summary>Creative and flight</summary><p>{deal.width && deal.height ? `Image · ${deal.width} × ${deal.height} px` : 'Image dimensions unavailable'}</p>
                 {deal.eligibleSizes?.length ? <p>Eligible creative sizes {deal.eligibleSizes.map(size => `${size.width} × ${size.height}`).join(', ')}</p> : null}
                 <p>{deal.destinationUrl}</p><p>{deal.startsAt?.slice(0, 16).replace('T', ' ')} – {deal.endsAt?.slice(0, 16).replace('T', ' ') || 'No end date'} (UTC)</p></details>
@@ -467,17 +474,17 @@ function PropertyWorkspace({ websiteId, websiteDomain, initialPreference, onClos
         {websiteId && <AdStationPerformance report={report} slots={slots ?? []} deals={deals ?? []} />}
       </TabsContent>
       <TabsContent value="ratio">
-        <h2>Network delivery settings</h2>
-        <p>Choose a website default and override it on individual Direct slots.</p>
-        <p>When a Direct deal is eligible, Off serves Direct ads only. Low, Medium, and High allocate 15%, 40%, and 75% to the Network, respectively. Full uses the Network for every request.</p>
+        <h2>Share for Network ads</h2>
+        <p>Choose a website default, or set a different share for one slot.</p>
+        <p>While a sponsor ad is running, Low, Medium and High give about 15%, 40% and 75% of views to Network ads. Full shows only Network ads. Off shows only sponsor ads, and needs another active slot on this website that shows Network ads.</p>
         <h3>Website default</h3>
         <p>Saved mode: {deliveryModes.find(([value]) => value === preference)?.[1] ?? 'Unavailable'}</p>
         <div className={styles.actions} role="group" aria-label="Website default Network mode">{deliveryModes.map(([value, label]) =>
           <Button key={value} aria-pressed={preference === value} variant={preference === value ? 'default' : 'outline'} disabled={!websiteId || pending}
             onClick={() => void mutate('/api/v1/adstation/websites/' + websiteId + '/delivery-preference', { preference: value }, 'PUT', 'Delivery preference saved.', () => setPreference(value))}>{label}</Button>)}</div>
         <div className={styles.slotModes}>
-          <h3>Direct slot overrides</h3>
-          {loading && !slots ? <p role="status">Loading slots…</p> : !slots ? <p role="alert">Slot settings could not be loaded.</p> : !direct.length ? <p>Create a Direct slot to set an override.</p> : direct.map(slot => {
+          <h3>Share for each slot</h3>
+          {loading && !slots ? <p role="status">Loading slots…</p> : !slots ? <p role="alert">Slot settings could not be loaded.</p> : !direct.length ? <p>Turn on AdStation for a slot to set its share.</p> : direct.map(slot => {
             const savedMode = deliveryModes.find(([value]) => value === slot.slotDeliveryPreference);
             const websiteMode = deliveryModes.find(([value]) => value === preference);
             return <form key={slot.id} className={styles.slotMode} onSubmit={event => saveSlotMode(event, slot)}>

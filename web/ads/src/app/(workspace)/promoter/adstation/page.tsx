@@ -42,11 +42,11 @@ export default function PromoterAdStationPage() {
           {websites.map(site => <option value={site.id} key={site.id}>{site.domain}</option>)}
         </select>
       </label>}
-      <Button asChild><Link href={setup}>Setup a Direct Ad Slot</Link></Button>
+      <Button asChild><Link href={setup}>Choose a slot</Link></Button>
     </header>
     {status === 'loading' && <p role="status">Loading your websites…</p>}
     {status === 'failed' && <div role="alert"><p>Your websites could not be loaded.</p><Button onClick={() => setAttempt(value => value + 1)}>Try again</Button></div>}
-    {status === 'ready' && !selected && <section className={styles.panel}><h2>Add your first website</h2><p>Register a website to manage its direct ad slots and deals.</p><Link href="/promoter/websites">Websites &amp; Ad Slots</Link></section>}
+    {status === 'ready' && !selected && <section className={styles.panel}><h2>Add your first website</h2><p>Register a website to sell ad space to your own sponsors.</p><Link href="/promoter/websites">Websites &amp; Ad Slots</Link></section>}
     {status === 'ready' && selected && <AdStationWorkspace key={selected.id} websiteId={selected.id} websiteDomain={selected.domain} initialPreference={selected.deliveryPreference} />}
   </div>;
 }

@@ -170,7 +170,7 @@ export function workspaceNavigation(
         },
         {
           id: "adstation_setup",
-          label: "Setup a Direct Ad Slot",
+          label: "Choose a slot",
           icon: Plus,
           href: "/promoter/adstation/setup",
         },

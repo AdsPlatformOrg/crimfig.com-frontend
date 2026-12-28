@@ -13,6 +13,7 @@ test('slot pages isolate website data, show failures honestly and create Dynamic
   imports['../ui/badge'] = {Badge:native('span')};
   imports['../ui/card'] = {Card:native('div'),CardContent:native('div')};
   imports['./ConsequentialConfirmDialog'] = {};
+  imports['./adstation/AdStationSlotSwitch'] = {AdStationSlotSwitch:()=>null};
   const exports={};vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(__dirname,'../src/components/console/WebsiteAdSlots.tsx'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true}}).outputText,{exports,localStorage:dom.window.localStorage,crypto:global.crypto,require: name => name === '@/components/ui/action-feedback' ? require('./fixtures/action-feedback.cjs') : imports[name]??require(name)});
   const root=createRoot(document.getElementById('root')),Component=exports.WebsiteAdSlots;
   const first='00000000-0000-4000-8000-000000000001',second='00000000-0000-4000-8000-000000000002';
@@ -39,6 +40,7 @@ test('slot pages isolate website data, show failures honestly and create Dynamic
     assert.doesNotMatch(document.body.textContent,/No matching/);
     await render({websiteId:first,mode:'new'});await reply(2,200,[]);
     const dynamic=Array.from(document.querySelectorAll('button')).find(button=>button.textContent==='Dynamic Ad Slot');assert.equal(dynamic.getAttribute('aria-pressed'),'true');
+    assert.doesNotMatch(document.body.textContent,/Inventory mode|AdStation Direct/);
     await React.act(async()=>input.current.onChange({target:{value:'Article slot'}}));
     await React.act(async()=>document.querySelector('form').dispatchEvent(new dom.window.Event('submit',{bubbles:true,cancelable:true})));
     const creation=requests[3];assert.equal(creation.url,'/api/v1/publisher/slots/managed');assert.equal(creation.init.method,'POST');

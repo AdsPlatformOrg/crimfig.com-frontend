@@ -89,7 +89,7 @@ test('Promoter Hub hierarchy contains Overview, CrimFig Ad Network, and AdStatio
   const adstation = promoterGroups.find((g) => g.title === 'AdStation');
   assert.deepEqual(
     Array.from(adstation.items, (i) => i.label),
-    ['Control Center', 'Setup a Direct Ad Slot'],
+    ['Control Center', 'Choose a slot'],
   );
 
   assert.deepEqual(Array.from(resolveWorkspaceContext('/promoter')), ['promoter', 'promoter_dashboard']);
@@ -171,8 +171,8 @@ test('PromoterDashboard, Affiliate gating, and AdStation gating UI enforce hones
     path.resolve(__dirname, '../src/components/console/adstation/AdStationWorkspace.tsx'),
     'utf8',
   );
-  assert.match(adstation, /Direct delivery readiness/);
-  assert.match(adstation, /Submit for Review/);
+  assert.match(adstation, /Website approval/);
+  assert.doesNotMatch(adstation, /Submit for Review|submit-review/);
   assert.match(adstation, /Go Live/);
 });
 
