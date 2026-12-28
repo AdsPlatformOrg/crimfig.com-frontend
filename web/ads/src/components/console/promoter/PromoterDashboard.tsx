@@ -34,9 +34,7 @@ export interface PromoterSummaryData {
   };
   performance: {
     impressions: number;
-    grossImpressions: number;
     clicks: number;
-    grossClicks: number;
     ctr: number;
     acquisitions: number | null;
     acquisitionsSupported: boolean;
