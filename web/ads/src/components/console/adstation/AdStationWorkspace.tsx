@@ -6,7 +6,9 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { sessionFetch } from '../../../lib/session';
 import { imageFitsSlot } from '../../../lib/sponsor-ads';
 import { Button } from '../../ui/button';
+import { Field } from '../../ui/field';
 import { Input } from '../../ui/input';
+import { Select } from '../../ui/select';
 import { Badge } from '../../ui/badge';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../../ui/table';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '../../ui/tabs';
@@ -132,11 +134,11 @@ function AdStationPerformance({ report, slots, deals }: {
   return <section className={styles.form}>
     <div><h2>AdStation performance</h2><p>Click rate (CTR) is valid clicks divided by viewable impressions. For ads billed per click, impressions show how often ads were displayed.</p></div>
     <div className={styles.actions}>
-      <label>Direct deal details<select value={dealId} onChange={event => setDealId(event.target.value)}>
+      <Field label="Direct deal details" className={styles.filter}><Select value={dealId} onChange={event => setDealId(event.target.value)}>
         <option value="">All Direct deals</option>{deals.map(deal => <option key={deal.id} value={deal.id}>{deal.campaignTitle}</option>)}
-      </select></label>
+      </Select></Field>
     </div>
-    {failed ? <p role="alert">Performance data could not be loaded.</p> : !rows ? <p role="status">Loading performance…</p> :
+    {failed ? <ActionFeedback variant="destructive" title="Performance data could not be loaded." /> : !rows ? <p role="status">Loading performance…</p> :
       <div className={styles.performanceGrid}>
         {(['direct', 'network'] as const).map(source => {
           const items = rows.filter(row => row.source === source && (source === 'network' || !dealId || row.dealId === dealId));
@@ -369,12 +371,12 @@ function PropertyWorkspace({ websiteId, websiteDomain, initialPreference, onClos
     {websiteId && <section className={styles.panel} aria-labelledby="direct-performance">
       <h2 id="direct-performance">Direct ad performance</h2>
       <div className={styles.actions}>
-        <label>Reporting period<select value={report.days} onChange={event => report.changePeriod(Number(event.target.value))}>
+        <Field label="Reporting period" className={styles.filter}><Select value={report.days} onChange={event => report.changePeriod(Number(event.target.value))}>
           <option value={7}>Last 7 days</option><option value={30}>Last 30 days</option><option value={90}>Last 90 days</option>
-        </select></label>
+        </Select></Field>
       </div>
-      {report.failed ? <div role="alert" className={styles.notice}><span>Performance data could not be loaded.</span>
-        <Button variant="outline" size="sm" onClick={report.retry}>Try again</Button></div>
+      {report.failed ? <ActionFeedback variant="warning" title="Performance data could not be loaded."
+        action={<Button variant="outline" size="sm" onClick={report.retry}>Try again</Button>} />
         : !directTotals && <p role="status">Loading performance…</p>}
       <dl className={styles.summaryMetrics}>
         <div><dt>Direct earnings</dt><dd>Not tracked</dd><p>Payments are collected directly from sponsors.</p></div>
@@ -408,7 +410,8 @@ function PropertyWorkspace({ websiteId, websiteDomain, initialPreference, onClos
       </TabsList>
       <TabsContent value="slots">
         <div className={styles.actions}><Link className={styles.link} href={setupUrl}>Choose a slot</Link><Link className={styles.link} href="/promoter/websites">Websites &amp; Ad Slots</Link></div>
-        {loading ? <p role="status">Loading slots…</p> : !slots ? <div role="alert"><p>Slots could not be loaded.</p><Button onClick={() => setRevision(value => value + 1)}>Try again</Button></div> : slots.length === 0 ? <p>This website has no ad slots yet. Choose or create one to begin.</p> :
+        {loading ? <p role="status">Loading slots…</p> : !slots ? <ActionFeedback variant="destructive" title="Slots could not be loaded."
+          action={<Button variant="outline" size="sm" onClick={() => setRevision(value => value + 1)}>Try again</Button>} /> : slots.length === 0 ? <p>This website has no ad slots yet. Choose or create one to begin.</p> :
           <div className={styles.table}><Table><TableHeader><TableRow>
             <TableHead>Name</TableHead><TableHead>AdStation</TableHead><TableHead>Format</TableHead><TableHead>Status</TableHead><TableHead>Actions</TableHead>
           </TableRow></TableHeader><TableBody>{slots.map(slot => <TableRow key={slot.id}>
@@ -434,17 +437,17 @@ function PropertyWorkspace({ websiteId, websiteDomain, initialPreference, onClos
         {showDeal && <section className={styles.dealEditor} aria-labelledby="direct-deal-heading">
           <div><h2 id="direct-deal-heading" ref={dealHeading} tabIndex={-1}>{editing ? 'Edit Direct Deal' : 'New Direct Deal'}</h2><p>Sponsor campaign for {websiteDomain}.</p></div>
           <form className={styles.form} onSubmit={createDeal}>
-            <label>Client or sponsor<Input required maxLength={255} value={clientName} onChange={event => setClientName(event.target.value)} /></label>
-            <label>Campaign title<Input required maxLength={255} value={title} onChange={event => setTitle(event.target.value)} /></label>
-            <label>Destination URL<Input required type="url" value={url} onChange={event => setUrl(event.target.value)} /></label>
-            <label>Target impressions (0 for no target)<Input required type="number" min={0} step={1} value={target} onChange={event => setTarget(event.target.value)} /></label>
-            <label>Start time (UTC)<Input type="datetime-local" value={starts} onChange={event => setStarts(event.target.value)} /></label>
-            <label>End time (UTC)<Input type="datetime-local" value={ends} onChange={event => setEnds(event.target.value)} /></label>
-            <label>Ad slot<select value={slotId} onChange={event => setSlotId(event.target.value)}>
+            <Field label="Client or sponsor"><Input required maxLength={255} value={clientName} onChange={event => setClientName(event.target.value)} /></Field>
+            <Field label="Campaign title"><Input required maxLength={255} value={title} onChange={event => setTitle(event.target.value)} /></Field>
+            <Field label="Destination URL"><Input required type="url" value={url} onChange={event => setUrl(event.target.value)} /></Field>
+            <Field label="Target impressions (0 for no target)"><Input required type="number" min={0} step={1} value={target} onChange={event => setTarget(event.target.value)} /></Field>
+            <Field label="Start time (UTC)"><Input type="datetime-local" value={starts} onChange={event => setStarts(event.target.value)} /></Field>
+            <Field label="End time (UTC)"><Input type="datetime-local" value={ends} onChange={event => setEnds(event.target.value)} /></Field>
+            <Field label="Ad slot"><Select value={slotId} onChange={event => setSlotId(event.target.value)}>
               <option value="">All AdStation slots</option>
               {liveSlots.map(slot => <option key={slot.id} value={slot.id}>{slot.name} · {slot.format}</option>)}
               {assignedSlotOff && <option value={slotId}>{assignedSlot?.name ?? 'Assigned slot'} (not live)</option>}
-            </select></label>
+            </Select></Field>
             {!loading && assignedSlotOff && liveSlots.length > 0 && <p role="status">{assignedSlot?.name ?? 'The assigned slot'} is not live, so this deal cannot be saved there. Choose another slot, or make that slot live first.</p>}
             {imageSizes && targetSlots.length > 0 && <p role="status">{unfitSlots.length === 0
               ? slotId ? 'This image fits ' + targetSlots[0].name + '.' : 'This image fits every live AdStation slot.'
@@ -459,18 +462,19 @@ function PropertyWorkspace({ websiteId, websiteDomain, initialPreference, onClos
                 {!terms && !termsError && <p role="status">Loading the AdStation Terms of Use…</p>}
                 {terms?.version === directTermsVersion && <><p>Review the AdStation Terms of Use before your first upload. They cover creative rights, destination rules, and your responsibilities to sponsors.</p>
                   <div className={styles.actions}><Link className={styles.link} href={termsPage} target="_blank" rel="noopener">Read the terms (opens in a new tab)</Link>
-                    <Button type="button" disabled={pending} onClick={acceptTerms}>Agree to the terms</Button></div></>}
-                {terms && terms.version !== directTermsVersion && <p role="alert">The current terms are unavailable. Uploads will resume when the terms are available.</p>}
+                    <Button type="button" loading={pending} onClick={acceptTerms}>Agree to the terms</Button></div></>}
+                {terms && terms.version !== directTermsVersion && <ActionFeedback variant="warning" title="The current terms are unavailable.">Uploads will resume when the terms are available.</ActionFeedback>}
                 {termsError && <Button type="button" variant="outline" onClick={() => setTermsAttempt(value => value + 1)}>Check again</Button>}
               </>}
             </div>
             <div className={styles.actions}>
               <Button type="button" variant="outline" disabled={pending || imageBusy} onClick={() => { setShowDeal(false); newDealButton.current?.focus(); }}>Close draft</Button>
-              <Button type="submit" disabled={pending || imageBusy || !(image || editing?.mediaAssetId) || !canUpload || !canTargetSlot}>{pending ? 'Saving…' : editing ? 'Save deal' : 'Create deal'}</Button>
+              <Button type="submit" loading={pending} disabled={pending || imageBusy || !(image || editing?.mediaAssetId) || !canUpload || !canTargetSlot}>{pending ? 'Saving…' : editing ? 'Save deal' : 'Create deal'}</Button>
             </div>
           </form>
         </section>}
-        {loading ? <p role="status">Loading deals…</p> : !deals ? <div role="alert"><p>Direct deals could not be loaded.</p><Button onClick={() => setRevision(value => value + 1)}>Try again</Button></div> : !deals.length ? <p>Your direct client campaigns will appear here.</p> :
+        {loading ? <p role="status">Loading deals…</p> : !deals ? <ActionFeedback variant="destructive" title="Direct deals could not be loaded."
+          action={<Button variant="outline" size="sm" onClick={() => setRevision(value => value + 1)}>Try again</Button>} /> : !deals.length ? <p>Your direct client campaigns will appear here.</p> :
           <div className={styles.table}><Table><TableHeader><TableRow>
             <TableHead>Campaign</TableHead><TableHead>Client</TableHead><TableHead>Impressions</TableHead><TableHead>Clicks</TableHead><TableHead>Status</TableHead>
           </TableRow></TableHeader><TableBody>{deals.map(deal => <TableRow key={deal.id}>
@@ -508,7 +512,7 @@ function PropertyWorkspace({ websiteId, websiteDomain, initialPreference, onClos
             onClick={() => void mutate('/api/v1/adstation/websites/' + websiteId + '/delivery-preference', { preference: value }, 'PUT', 'Delivery preference saved.', () => setPreference(value))}>{label}</Button>)}</div>
         <div className={styles.slotModes}>
           <h3>Share for each slot</h3>
-          {loading && !slots ? <p role="status">Loading slots…</p> : !slots ? <p role="alert">Slot settings could not be loaded.</p> : !direct.length ? <p>Turn on AdStation for a slot to set its share.</p> : direct.map(slot => {
+          {loading && !slots ? <p role="status">Loading slots…</p> : !slots ? <ActionFeedback variant="destructive" title="Slot settings could not be loaded." /> : !direct.length ? <p>Turn on AdStation for a slot to set its share.</p> : direct.map(slot => {
             const savedMode = deliveryModes.find(([value]) => value === slot.slotDeliveryPreference);
             const websiteMode = deliveryModes.find(([value]) => value === preference);
             return <form key={slot.id} className={styles.slotMode} onSubmit={event => saveSlotMode(event, slot)}>
@@ -516,10 +520,10 @@ function PropertyWorkspace({ websiteId, websiteDomain, initialPreference, onClos
                 <label htmlFor={'network-mode-' + slot.id}>{slot.name}</label>
                 <p>Saved mode: {savedMode?.[1] ?? 'Inherit website default (' + (websiteMode?.[1] ?? 'Unavailable') + ')'}</p>
               </div>
-              <select id={'network-mode-' + slot.id} name="mode" defaultValue={savedMode?.[0] ?? ''} disabled={pending || Boolean(slot.retiredAt) || slot.lifecycleStatus === 'suspended'}>
+              <Select id={'network-mode-' + slot.id} name="mode" defaultValue={savedMode?.[0] ?? ''} disabled={pending || Boolean(slot.retiredAt) || slot.lifecycleStatus === 'suspended'}>
                 <option value="">Inherit website default</option>
                 {deliveryModes.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-              </select>
+              </Select>
               <Button type="submit" variant="outline" disabled={pending || Boolean(slot.retiredAt) || slot.lifecycleStatus === 'suspended'} aria-label={'Save mode for ' + slot.name}>Save</Button>
             </form>;
           })}

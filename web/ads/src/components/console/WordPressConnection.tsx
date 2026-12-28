@@ -8,6 +8,8 @@ import { Alert } from '@/components/ui/alert';
 import { ActionFeedback } from '@/components/ui/action-feedback';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Field } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
 import styles from './WordPressConnection.module.css';
 
 type PairingCode = { code: string; expiresAt: string };
@@ -148,10 +150,9 @@ export function WordPressConnection({ websiteId }: { websiteId: string }) {
 
         {pairing && waiting && (
           <div className={styles.codeBox}>
-            <label className={styles.codeLabel}>
-              Pairing code
-              <input ref={codeField} className={styles.code} type="text" value={pairing.code} readOnly autoComplete="off" spellCheck={false} />
-            </label>
+            <Field label="Pairing code">
+              <Input ref={codeField} className={styles.code} type="text" value={pairing.code} readOnly autoComplete="off" spellCheck={false} />
+            </Field>
             <p>Expires at {new Date(pairing.expiresAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' })}.</p>
             <div className={styles.actions}>
               <Button type="button" size="sm" variant="outline" disabled={Boolean(pending)} onClick={() => void copyCode()}>Copy code</Button>

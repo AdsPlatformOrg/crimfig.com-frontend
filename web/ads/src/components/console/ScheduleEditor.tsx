@@ -8,7 +8,10 @@ import {
   SCHEDULE_LABEL,
   type DailySchedule,
 } from "../../lib/daily-schedule";
-import { Button } from "../ui/button";
+import { Button } from "@/components/ui/button";
+import { Choice } from "@/components/ui/choice";
+import { Field } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 export function ScheduleEditor({
   value,
   onChange,
@@ -46,32 +49,34 @@ export function ScheduleEditor({
       <p id={`${id}-hint`}>{SCHEDULE_LABEL}</p>
       <div className="cf-schedule-modes">
         {modes.map((mode) => (
-          <label key={mode}>
-            <input
-              type="radio"
-              name={id}
-              checked={value.mode === mode}
-              onChange={() =>
-                onChange(
-                  mode === "inherit"
-                    ? inherited()
-                    : mode === "round_the_clock"
-                      ? allDay()
-                      : {
-                          version: 1,
-                          mode: "custom",
-                          timezone: "Africa/Lagos",
-                          ranges: retained.current,
-                        },
-                )
-              }
-            />
-            {mode === "inherit"
-              ? "Use campaign schedule"
-              : mode === "round_the_clock"
-                ? "Round the Clock"
-                : "Custom time ranges"}
-          </label>
+          <Choice
+            key={mode}
+            type="radio"
+            controlClassName="cf-radio"
+            name={id}
+            checked={value.mode === mode}
+            onChange={() =>
+              onChange(
+                mode === "inherit"
+                  ? inherited()
+                  : mode === "round_the_clock"
+                    ? allDay()
+                    : {
+                        version: 1,
+                        mode: "custom",
+                        timezone: "Africa/Lagos",
+                        ranges: retained.current,
+                      },
+              )
+            }
+            label={
+              mode === "inherit"
+                ? "Use campaign schedule"
+                : mode === "round_the_clock"
+                  ? "Round the Clock"
+                  : "Custom time ranges"
+            }
+          />
         ))}
       </div>
       {value.mode === "round_the_clock" && (
@@ -87,9 +92,8 @@ export function ScheduleEditor({
           {value.ranges.map((range, index) => (
             <div className="cf-schedule-range" key={index}>
               {(["startMinute", "endMinute"] as const).map((field, i) => (
-                <label key={field}>
-                  {i ? "End time" : "Start time"}
-                  <input
+                <Field key={field} label={i ? "End time" : "Start time"}>
+                  <Input
                     type="time"
                     step={60}
                     value={time(range[field])}
@@ -107,7 +111,7 @@ export function ScheduleEditor({
                       });
                     }}
                   />
-                </label>
+                </Field>
               ))}
               <Button
                 type="button"
@@ -146,7 +150,7 @@ export function ScheduleEditor({
         </>
       )}
       {error && (
-        <p role="alert" id={`${id}-error`}>
+        <p role="alert" id={`${id}-error`} className="cf-field-error">
           {error}
         </p>
       )}

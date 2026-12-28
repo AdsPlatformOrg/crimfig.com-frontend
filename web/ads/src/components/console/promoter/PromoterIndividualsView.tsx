@@ -1,12 +1,13 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Share2, Copy, Check } from 'lucide-react';
 import { apiData } from '../../../lib/api-data';
 import { EmptyState } from '../../EmptyState';
 import { CardSkeleton } from '../../LoadingStates';
 import { Button } from '../../ui/button';
 import { Input } from '../../ui/input';
+import { ActionFeedback } from '../../ui/action-feedback';
 import { Badge } from '../../ui/badge';
 
 interface Placement {
@@ -21,13 +22,16 @@ interface Placement {
 }
 
 export function PromoterIndividualsView() {
+  const copyTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [placements, setPlacements] = useState<Placement[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [copyError, setCopyError] = useState<string | null>(null);
   const [copiedToken, setCopiedToken] = useState<string | null>(null);
 
   useEffect(() => {
     loadPlacements();
+    return () => { if (copyTimer.current) clearTimeout(copyTimer.current); };
   }, []);
 
   const loadPlacements = async () => {
@@ -43,15 +47,21 @@ export function PromoterIndividualsView() {
     }
   };
 
-  const handleCopy = (text: string, id: string) => {
-    navigator.clipboard.writeText(text);
-    setCopiedToken(id);
-    setTimeout(() => setCopiedToken(null), 2500);
+  const handleCopy = async (text: string, id: string) => {
+    setCopyError(null); setCopiedToken(null);
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
+      await navigator.clipboard.writeText(text);
+      setCopiedToken(id);
+      if (copyTimer.current) clearTimeout(copyTimer.current);
+      copyTimer.current = setTimeout(() => setCopiedToken(current => current === id ? null : current), 2500);
+    } catch { setCopyError('The link could not be copied. Select and copy the link directly.'); }
   };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
       <header><h1 className="cf-page-title">Affiliate Links</h1><Badge variant="outline">Coming Soon</Badge><p>New affiliate link issuance is not available yet. Existing approved links remain available below.</p></header>
+      {copyError && <ActionFeedback variant="destructive" title={copyError} />}
       {/* Share Links List */}
       <div>
         <h3 style={{ fontSize: '18px', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '14px' }}>
@@ -60,7 +70,10 @@ export function PromoterIndividualsView() {
 
         {isLoading ? (
           <CardSkeleton count={2} />
-        ) : error ? (<div role="alert"><p>{error}</p><Button onClick={loadPlacements}>Retry</Button></div>) : placements.length === 0 ? (
+        ) : error ? (
+          <ActionFeedback variant="destructive" title={error}
+            action={<Button type="button" variant="outline" onClick={loadPlacements}>Retry</Button>} />
+        ) : placements.length === 0 ? (
           <EmptyState
             icon={Share2}
             title="No Active Share Campaigns"
@@ -104,16 +117,7 @@ export function PromoterIndividualsView() {
                     aria-label={`Share link for ${placement.campaign?.title || "campaign"}`}
                     readOnly
                     value={placement.shareLink}
-                    style={{
-                      flex: 1, minWidth: 0,
-                      padding: '8px 12px',
-                      borderRadius: '6px',
-                      border: '1px solid var(--border-subtle)',
-                      backgroundColor: 'var(--bg-page)',
-                      fontSize: '12px',
-                      color: 'var(--text-secondary)',
-                      fontFamily: 'monospace',
-                    }}
+                    style={{ flex: 1, minWidth: 0, fontFamily: 'monospace' }}
                   />
                   <Button
                     type="button"

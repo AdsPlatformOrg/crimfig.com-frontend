@@ -2,8 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronRight, Globe2, Loader2, MapPin, Plus, Search, X } from 'lucide-react';
-import { Button } from '../ui/button';
-import { Input } from '../ui/input';
+import { ActionFeedback } from '@/components/ui/action-feedback';
+import { Button } from '@/components/ui/button';
+import { Field } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
 import {
   createLocationSession,
   getLocation,
@@ -183,51 +186,44 @@ export function LocationTargeting({ value, onChange, disabled = false, compact =
           {selected.map((place) => (
             <span
               key={place.id}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '6px 10px', borderRadius: '999px', border: '1px solid var(--border-subtle)', background: 'var(--badge-bg)', color: 'var(--text-primary)', fontSize: '12px', fontWeight: 600 }}
+              style={{ display: 'inline-flex', alignItems: 'center', paddingInlineStart: '12px', gap: '2px', borderRadius: '999px', border: '1px solid var(--border-subtle)', background: 'var(--badge-bg)', color: 'var(--text-primary)', fontSize: '12px', fontWeight: 600 }}
             >
               <MapPin size={12} aria-hidden="true" /> {place.name}
-              <button
-                type="button"
-                onClick={() => removePlace(place.id)}
-                disabled={disabled}
-                aria-label={`Remove ${place.name}`}
-                style={{ border: 0, background: 'transparent', color: 'var(--text-muted)', cursor: disabled ? 'not-allowed' : 'pointer', padding: '2px', display: 'inline-flex' }}
-              >
-                <X size={12} aria-hidden="true" />
-              </button>
+              <Button type="button" variant="ghost" size="icon" onClick={() => removePlace(place.id)} disabled={disabled} aria-label={`Remove ${place.name}`} style={{ borderRadius: '999px' }}>
+                <X size={14} aria-hidden="true" />
+              </Button>
             </span>
           ))}
         </div>
       )}
 
       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-        <label style={{ flex: '1 1 150px', display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '12px', fontWeight: 600, color: 'var(--text-secondary)' }}>
-          Search level
-          <select
+        <div style={{ flex: '1 1 150px' }}>
+          <Field label="Search level">
+          <Select
             value={scope}
             onChange={(event) => setScope(event.target.value as SearchScope)}
             disabled={disabled}
-            style={{ minHeight: '44px', padding: '8px 10px', borderRadius: '8px', border: '1px solid var(--border-subtle)', background: 'var(--bg-elevated)', color: 'var(--text-primary)', font: 'inherit', fontSize: '13px' }}
           >
             <option value="country">Country</option>
             <option value="state">State / Province</option>
             <option value="city">City / Locality</option>
-          </select>
-        </label>
-        <label style={{ flex: '2 1 220px', display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '12px', fontWeight: 600, color: 'var(--text-secondary)' }}>
-          Search location
-          <span style={{ position: 'relative', display: 'block' }}>
-            <Search size={14} aria-hidden="true" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
+          </Select>
+          </Field>
+        </div>
+        <div style={{ flex: '2 1 220px', position: 'relative' }}>
+          <Search size={14} aria-hidden="true" style={{ position: 'absolute', insetInlineStart: '12px', bottom: '15px', color: 'var(--text-muted)' }} />
+          <Field label="Search location">
             <Input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="City, state, or country"
               disabled={disabled}
-              style={{ paddingLeft: '34px' }}
+              style={{ paddingInlineStart: '34px' }}
               aria-label="Search locations"
             />
-          </span>
-        </label>
+          </Field>
+        </div>
       </div>
 
       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
@@ -242,25 +238,26 @@ export function LocationTargeting({ value, onChange, disabled = false, compact =
       </div>
 
       {searching && <p role="status" style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)' }}><Loader2 size={12} aria-hidden="true" /> Searching…</p>}
-      {error && <p role="alert" style={{ margin: 0, fontSize: '12px', color: 'var(--color-error, #B42318)' }}>{error}</p>}
+      {error && <ActionFeedback variant="destructive" title={error} />}
 
       {results.length > 0 && (
         <div style={{ border: '1px solid var(--border-subtle)', borderRadius: '10px', overflow: 'hidden' }}>
           <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
             {results.map((suggestion) => (
               <li key={`${suggestion.provider}:${suggestion.providerPlaceId}`} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
                   onClick={() => void chooseSuggestion(suggestion)}
                   disabled={Boolean(resolvingId) || disabled}
-                  style={{ width: '100%', textAlign: 'left', padding: '10px 12px', border: 0, background: 'transparent', color: 'var(--text-primary)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', minHeight: '44px' }}
+                  style={{ width: '100%', textAlign: 'start', whiteSpace: 'normal', justifyContent: 'space-between', padding: '10px 12px', borderRadius: 0, color: 'var(--text-primary)' }}
                 >
                   <span>
                     <span style={{ display: 'block', fontSize: '13px', fontWeight: 600 }}>{suggestion.label}</span>
                     {suggestion.description && <span style={{ display: 'block', fontSize: '11px', color: 'var(--text-muted)' }}>{suggestion.description}</span>}
                   </span>
                   {resolvingId === suggestion.providerPlaceId ? <Loader2 size={14} aria-hidden="true" /> : <Plus size={14} aria-hidden="true" />}
-                </button>
+                </Button>
               </li>
             ))}
           </ul>
@@ -272,16 +269,16 @@ export function LocationTargeting({ value, onChange, disabled = false, compact =
         <div style={{ border: '1px solid var(--border-subtle)', borderRadius: '10px', padding: '12px', background: 'var(--bg-surface)', display: 'flex', flexDirection: 'column', gap: '10px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
             <strong style={{ fontSize: '12px' }}>Browse canonical geography</strong>
-            <button type="button" onClick={() => setBrowseOpen(false)} aria-label="Close browse" style={{ border: 0, background: 'transparent', color: 'var(--text-muted)', cursor: 'pointer' }}>
+            <Button type="button" variant="ghost" size="icon" onClick={() => setBrowseOpen(false)} aria-label="Close browse">
               <X size={14} aria-hidden="true" />
-            </button>
+            </Button>
           </div>
           <nav aria-label="Geography breadcrumb" style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', alignItems: 'center' }}>
-            <button type="button" onClick={() => void browseBack(0)} style={{ border: 0, background: 'transparent', color: 'var(--color-crimson)', fontSize: '11px', cursor: 'pointer' }}>World</button>
+            <Button type="button" variant="ghost" size="sm" onClick={() => void browseBack(0)}>World</Button>
             {browsePath.map((place, index) => (
               <span key={place.id} style={{ display: 'inline-flex', alignItems: 'center', gap: '2px', fontSize: '11px', color: 'var(--text-secondary)' }}>
                 <ChevronRight size={10} aria-hidden="true" />
-                <button type="button" onClick={() => void browseBack(index + 1)} style={{ border: 0, background: 'transparent', color: 'var(--text-secondary)', fontSize: '11px', cursor: 'pointer' }}>{place.name}</button>
+                <Button type="button" variant="ghost" size="sm" onClick={() => void browseBack(index + 1)}>{place.name}</Button>
               </span>
             ))}
           </nav>
@@ -290,14 +287,9 @@ export function LocationTargeting({ value, onChange, disabled = false, compact =
           ) : browseOptions.length > 0 ? (
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
               {browseOptions.map((place) => (
-                <button
-                  key={place.id}
-                  type="button"
-                  onClick={() => void chooseBrowse(place)}
-                  style={{ padding: '7px 10px', borderRadius: '8px', border: '1px solid var(--border-subtle)', background: 'var(--bg-elevated)', color: 'var(--text-primary)', fontSize: '12px', cursor: 'pointer', minHeight: '36px' }}
-                >
+                <Button key={place.id} type="button" variant="outline" size="sm" onClick={() => void chooseBrowse(place)}>
                   {place.name}
-                </button>
+                </Button>
               ))}
             </div>
           ) : (

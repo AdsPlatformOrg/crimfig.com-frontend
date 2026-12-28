@@ -2,11 +2,12 @@
 
 import { ActionFeedback } from '@/components/ui/action-feedback';
 import { useEffect, useRef, useState } from 'react';
-import { Award, CheckCircle2, Coins, Trophy } from 'lucide-react';
+import { Award, Coins, Trophy } from 'lucide-react';
 import { sessionFetch } from '../../lib/session';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { Card, CardContent } from '../ui/card';
+import { Checkbox } from '../ui/checkbox';
 import styles from './AdvertiserMilestonesCard.module.css';
 
 interface MilestoneDefinition {
@@ -74,6 +75,7 @@ const usd = (cents: number) =>
   new Intl.NumberFormat(undefined, {
     style: 'currency',
     currency: 'USD',
+    currencyDisplay: 'narrowSymbol',
   }).format(cents / 100);
 
 const milestoneStates: Record<string, string> = {
@@ -83,8 +85,24 @@ const milestoneStates: Record<string, string> = {
   QUALIFIED: 'Qualification verified',
   IN_PROGRESS: 'In Progress',
   PENDING_CLEARANCE: 'Pending verification',
+  UNDER_INVESTIGATION: 'Under review',
   LOCKED: 'Locked',
 };
+
+const creditStates: Record<string, string> = { available: 'Available', exhausted: 'Used up' };
+
+const completedStates = ['CLAIMED', 'CLAIMABLE', 'EARNED', 'QUALIFIED'];
+
+/** Only spend is measured here. A milestone can still need account age or a clean record after its target is reached. */
+function SpendProgress({ title, spend, target }: { title: string; spend: number | null; target: number }) {
+  if (spend === null) return null;
+  return (
+    <div className={styles.progress}>
+      <progress aria-label={`${title}: counted ad spend`} value={Math.min(spend, target)} max={target} />
+      <span>{spend < target ? `${usd(spend)} of ${usd(target)}` : 'Spend target reached'}</span>
+    </div>
+  );
+}
 
 export function AdvertiserMilestonesCard() {
   const [rewards, setRewards] = useState<Rewards>();
@@ -168,12 +186,11 @@ export function AdvertiserMilestonesCard() {
       </header>
 
       {failed && (
-        <div role="alert">
-          <p>Rewards status is temporarily unavailable.</p>
-          <Button variant="outline" onClick={() => setAttempt(value => value + 1)}>
-            Try again
-          </Button>
-        </div>
+        <ActionFeedback
+          variant="destructive"
+          title="Rewards status is temporarily unavailable"
+          action={<Button variant="outline" size="sm" onClick={() => setAttempt(value => value + 1)}>Try again</Button>}
+        />
       )}
       {!rewards && !failed && <p role="status">Loading rewards status…</p>}
 
@@ -181,7 +198,7 @@ export function AdvertiserMilestonesCard() {
         <>
           <Card>
             <CardContent className={styles.content}>
-              <h2>Milestone progress</h2>
+              <h2>Progress</h2>
               <dl className={styles.summary}>
                 <div>
                   <dt>Campaigns</dt>
@@ -196,54 +213,44 @@ export function AdvertiserMilestonesCard() {
                   <dd>{rewards.progress.verifiedCompletedCampaigns ?? 'Pending verification'}</dd>
                 </div>
                 <div>
-                  <dt>Confirmed cash ad spend that counts toward rewards</dt>
+                  <dt>Ad spend that counts toward rewards</dt>
                   <dd>
                     {rewards.progress.eligibleClearedSpendCents === null
                       ? 'Pending verification'
                       : usd(rewards.progress.eligibleClearedSpendCents)}
                   </dd>
                 </div>
-                {rewards.bonusWallet && (
-                  <>
-                    <div>
-                      <dt>Available Bonus Ad Credit</dt>
-                      <dd>{usd(rewards.bonusWallet.availableBonusCreditCents)}</dd>
-                    </div>
-                    <div>
-                      <dt>Set aside for bonus campaigns</dt>
-                      <dd>{usd(rewards.bonusWallet.reservedBonusCreditCents)}</dd>
-                    </div>
-                    <div>
-                      <dt>Total Bonus Ad Credit claimed</dt>
-                      <dd>{usd(rewards.bonusWallet.lifetimeClaimedCents)}</dd>
-                    </div>
-                  </>
-                )}
               </dl>
               <p>{rewards.progress.explanation}</p>
             </CardContent>
           </Card>
 
+          {rewards.bonusWallet && (
+            <Card>
+              <CardContent className={styles.content}>
+                <h2>Bonus credit</h2>
+                <dl className={styles.summary}>
+                  <div>
+                    <dt>Available Bonus Ad Credit</dt>
+                    <dd>{usd(rewards.bonusWallet.availableBonusCreditCents)}</dd>
+                  </div>
+                  <div>
+                    <dt>Set aside for bonus campaigns</dt>
+                    <dd>{usd(rewards.bonusWallet.reservedBonusCreditCents)}</dd>
+                  </div>
+                  <div>
+                    <dt>Total Bonus Ad Credit claimed</dt>
+                    <dd>{usd(rewards.bonusWallet.lifetimeClaimedCents)}</dd>
+                  </div>
+                </dl>
+              </CardContent>
+            </Card>
+          )}
+
           <Card>
             <CardContent className={styles.content}>
               <h2>How Bonus Ad Credit works</h2>
               <p>{rewards.monetaryProgram.reason}</p>
-              <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 12, fontSize: 13 }}>
-                <input
-                  type="checkbox"
-                  checked={acceptTerms}
-                  onChange={e => setAcceptTerms(e.target.checked)}
-                />
-                <span>
-                  I accept that claimed credit never expires. I can use it for ads in eligible space left after paid campaigns. I can’t withdraw or transfer it.
-                </span>
-              </label>
-              {claimError && (
-                <ActionFeedback variant="destructive" title="Could not claim Bonus Ad Credit">{claimError}</ActionFeedback>
-              )}
-              {claimSuccess && (
-                <ActionFeedback variant="success" title="Bonus Ad Credit claimed">{claimSuccess}</ActionFeedback>
-              )}
             </CardContent>
           </Card>
 
@@ -251,6 +258,21 @@ export function AdvertiserMilestonesCard() {
             <CardContent className={styles.content}>
               <h2>Reward milestones</h2>
               <p>Each milestone offers a one-time credit. Prestige milestones also earn a permanent badge.</p>
+              {rewards.definitions.some(({ state }) => state === 'CLAIMABLE') && (
+                <Checkbox
+                  className={styles.terms}
+                  checked={acceptTerms}
+                  onChange={event => setAcceptTerms(event.target.checked)}
+                  label="I accept that claimed credit never expires. I can use it for ads in eligible space left after paid campaigns. I can’t withdraw or transfer it."
+                  hint="Accept these terms to claim a credit."
+                />
+              )}
+              {claimError && (
+                <ActionFeedback variant="destructive" title="Could not claim Bonus Ad Credit">{claimError}</ActionFeedback>
+              )}
+              {claimSuccess && (
+                <ActionFeedback variant="success" title="Bonus Ad Credit claimed">{claimSuccess}</ActionFeedback>
+              )}
               <ul className={styles.list} role="list">
                 {rewards.definitions.map(({
                   tier,
@@ -259,6 +281,7 @@ export function AdvertiserMilestonesCard() {
                   state,
                   isPrestige,
                   bonusCreditCents,
+                  cumulativeSpendTargetCents,
                 }) => (
                   <li key={tier} className={styles.trophy}>
                     <span className={styles.emblem}>
@@ -272,27 +295,26 @@ export function AdvertiserMilestonesCard() {
                       <h3>{title}</h3>
                       <p>{requirement}</p>
                       {typeof bonusCreditCents === 'number' && <p>Bonus Ad Credit {usd(bonusCreditCents)}</p>}
+                      {!completedStates.includes(state) && !!cumulativeSpendTargetCents && (
+                        <SpendProgress title={title} spend={rewards.progress.eligibleClearedSpendCents} target={cumulativeSpendTargetCents} />
+                      )}
                     </div>
-                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>
-                      <Badge className={styles.status} variant="outline">
+                    <div className={styles.actions}>
+                      <Badge variant={state === 'CLAIMED' || state === 'EARNED' ? 'success' : 'outline'}>
                         {milestoneStates[state] ?? 'Unavailable'}
                       </Badge>
                       {state === 'CLAIMABLE' && (
                         <Button
                           size="sm"
-                          disabled={claimingTier === tier || !acceptTerms}
+                          loading={claimingTier === tier}
+                          disabled={claimingTier !== null || !acceptTerms}
                           onClick={() => void handleClaim(tier)}
                         >
-                          <Coins size={14} aria-hidden="true" style={{ marginRight: 6 }} />
+                          <Coins size={14} aria-hidden="true" />
                           {claimingTier === tier
                             ? 'Claiming…'
                             : `Claim ${typeof bonusCreditCents === 'number' ? usd(bonusCreditCents) : 'Credit'}`}
                         </Button>
-                      )}
-                      {state === 'CLAIMED' && (
-                        <span style={{ fontSize: 12, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                          <CheckCircle2 size={14} aria-hidden="true" /> Claimed
-                        </span>
                       )}
                     </div>
                   </li>
@@ -314,10 +336,11 @@ export function AdvertiserMilestonesCard() {
                         </h3>
                         <p>
                           Claimed {new Date(claim.claimedAt).toLocaleDateString()} · Total {usd(claim.creditCents)} · Remaining{' '}
-                          {usd(claim.remainingCreditCents)} · Reserved {usd(claim.reservedCreditCents)} · No expiry
+                          {usd(claim.remainingCreditCents)} · Reserved {usd(claim.reservedCreditCents)} · Used{' '}
+                          {usd(claim.consumedCreditCents)} · No expiry
                         </p>
                       </div>
-                      <Badge variant="outline">{claim.state}</Badge>
+                      <Badge variant="outline">{creditStates[claim.state] ?? 'Under review'}</Badge>
                     </li>
                   ))}
                 </ul>

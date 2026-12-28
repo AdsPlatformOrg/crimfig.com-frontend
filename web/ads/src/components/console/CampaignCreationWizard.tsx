@@ -5,13 +5,11 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
-  AlertCircle,
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
   Globe,
   Layers,
-  Loader2,
   Plus,
   ShieldCheck,
   Sliders,
@@ -19,11 +17,13 @@ import {
   Target,
 } from "lucide-react";
 
-import { Button } from "../ui/button";
-
-import { Input } from "../ui/input";
-
-import { Textarea } from "../ui/textarea";
+import { ActionFeedback } from "@/components/ui/action-feedback";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Field } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 
 import {
   CampaignWorkflowError,
@@ -325,7 +325,9 @@ export function CampaignCreationWizard({
     form.current?.querySelectorAll('[aria-invalid="true"]').forEach((e) => {
       if (!e.closest(".cf-schedule")) {
         e.removeAttribute("aria-invalid");
-        e.removeAttribute("aria-describedby");
+        const kept = (e.getAttribute("aria-describedby") ?? "").replace("campaign-field-error", "").trim();
+        if (kept) e.setAttribute("aria-describedby", kept);
+        else e.removeAttribute("aria-describedby");
       }
     });
 
@@ -369,9 +371,9 @@ export function CampaignCreationWizard({
       message.id = "campaign-field-error";
       message.dataset.inlineError = "true";
       message.textContent = error;
-      message.style.color = "var(--color-error)";
+      message.className = "cf-field-error";
       bad.setAttribute("aria-invalid", "true");
-      bad.setAttribute("aria-describedby", message.id);
+      bad.setAttribute("aria-describedby", [bad.getAttribute("aria-describedby"), message.id].filter(Boolean).join(" "));
       bad.insertAdjacentElement("afterend", message);
       bad.focus();
       bad.scrollIntoView({ block: "center" });
@@ -739,7 +741,7 @@ export function CampaignCreationWizard({
         <p
           style={{
             margin: "0 0 4px",
-            fontSize: "11px",
+            fontSize: "12px",
             fontWeight: 700,
             letterSpacing: "0.08em",
             textTransform: "uppercase",
@@ -796,8 +798,10 @@ export function CampaignCreationWizard({
           const done = currentStep > item.step;
 
           return (
-            <button
+            <Button
               type="button"
+              variant={active ? "secondary" : "ghost"}
+              size="sm"
               disabled={
                 item.step > maxVisited.current || isSubmitting || mediaBusy
               }
@@ -807,18 +811,7 @@ export function CampaignCreationWizard({
               }}
               key={item.step}
               aria-current={active ? "step" : undefined}
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "6px",
-                padding: "6px 10px",
-                borderRadius: "999px",
-                border: `1px solid ${active ? "var(--color-crimson)" : "var(--border-subtle)"}`,
-                background: active ? "var(--badge-bg)" : "transparent",
-                color: active ? "var(--color-crimson)" : "var(--text-muted)",
-                fontSize: "12px",
-                fontWeight: 600,
-              }}
+              style={active ? { borderColor: "var(--color-crimson)" } : undefined}
             >
               {done ? (
                 <CheckCircle2 size={12} aria-hidden="true" />
@@ -826,7 +819,7 @@ export function CampaignCreationWizard({
                 <span aria-hidden="true">{item.step}</span>
               )}{" "}
               {item.label}
-            </button>
+            </Button>
           );
         })}
       </nav>
@@ -881,39 +874,18 @@ export function CampaignCreationWizard({
             </p>
           </div>
 
-          <label
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: "5px",
-              fontSize: "12px",
-              fontWeight: 600,
-            }}
-          >
-            <span>
-              Campaign title <span aria-hidden="true" style={{ color: "var(--color-crimson)" }}>*</span>
-            </span>
+          <Field label="Campaign title">
             <Input
               id="campaign-title"
               value={title}
               maxLength={255}
               required
-              aria-required="true"
               onChange={(event) => setTitle(event.target.value)}
               placeholder="e.g. Spring product launch"
             />
-          </label>
+          </Field>
 
-          <label
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: "5px",
-              fontSize: "12px",
-              fontWeight: 600,
-            }}
-          >
-            Description
+          <Field label="Description">
             <Textarea
               value={description}
               rows={3}
@@ -921,39 +893,20 @@ export function CampaignCreationWizard({
               onChange={(event) => setDescription(event.target.value)}
               placeholder="What should reviewers and publishers understand?"
             />
-          </label>
+          </Field>
 
-          <label
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: "5px",
-              fontSize: "12px",
-              fontWeight: 600,
-            }}
-          >
-            Category
-            <select
+          <Field label="Category">
+            <Select
               value={category}
               onChange={(event) => setCategory(event.target.value)}
-              style={{
-                minHeight: "44px",
-                padding: "8px 10px",
-                borderRadius: "8px",
-                border: "1px solid var(--border-subtle)",
-                background: "var(--bg-elevated)",
-                color: "var(--text-primary)",
-                font: "inherit",
-                fontSize: "13px",
-              }}
             >
               {CATEGORIES.map((value) => (
                 <option key={value} value={value}>
                   {value}
                 </option>
               ))}
-            </select>
-          </label>
+            </Select>
+          </Field>
         </section>
       )}
 
@@ -1086,61 +1039,28 @@ export function CampaignCreationWizard({
             role="group"
             aria-label="Campaign geography mode"
           >
-            <button
+            <Button
               type="button"
+              variant={geoMode === "global" ? "default" : "outline"}
               aria-pressed={geoMode === "global"}
               onClick={() => {
                 setGeoMode("global");
                 setLocations([]);
               }}
-              style={{
-                minHeight: "40px",
-                padding: "8px 14px",
-                borderRadius: "9px",
-                border: `1px solid ${geoMode === "global" ? "var(--color-crimson)" : "var(--border-subtle)"}`,
-                background:
-                  geoMode === "global"
-                    ? "var(--badge-bg)"
-                    : "var(--bg-elevated)",
-                color:
-                  geoMode === "global"
-                    ? "var(--color-crimson)"
-                    : "var(--text-secondary)",
-                fontWeight: 600,
-                cursor: "pointer",
-              }}
             >
               <Globe size={14} aria-hidden="true" /> Global
-            </button>
+            </Button>
 
             {capabilities?.geoTargetingEnabled && (
-            <button
+            <Button
               type="button"
+              variant={geoMode === "targeted" ? "default" : "outline"}
               disabled={!capabilities?.geoTargetingEnabled}
               aria-pressed={geoMode === "targeted"}
               onClick={() => setGeoMode("targeted")}
-              style={{
-                opacity: capabilities?.geoTargetingEnabled ? 1 : 0.55,
-                minHeight: "40px",
-                padding: "8px 14px",
-                borderRadius: "9px",
-                border: `1px solid ${geoMode === "targeted" ? "var(--color-crimson)" : "var(--border-subtle)"}`,
-                background:
-                  geoMode === "targeted"
-                    ? "var(--badge-bg)"
-                    : "var(--bg-elevated)",
-                color:
-                  geoMode === "targeted"
-                    ? "var(--color-crimson)"
-                    : "var(--text-secondary)",
-                fontWeight: 600,
-                cursor: capabilities?.geoTargetingEnabled
-                  ? "pointer"
-                  : "not-allowed",
-              }}
             >
               <Target size={14} aria-hidden="true" /> Target locations
-            </button>
+            </Button>
             )}
           </div>
 
@@ -1167,53 +1087,29 @@ export function CampaignCreationWizard({
                 margin: 0,
               }}
             >
-              <legend
-                style={{ padding: "0 4px", fontSize: "12px", fontWeight: 600 }}
-              >
+              <legend className="cf-field-label" style={{ padding: "0 4px" }}>
                 Device categories
               </legend>
 
               {["desktop", "mobile"].map((device) => (
-                <label
+                <Checkbox
                   key={device}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "8px",
-                    minHeight: "36px",
-                    fontSize: "13px",
-                    color: "var(--text-secondary)",
-                  }}
-                >
-                  <input
-                    type="checkbox"
-                    checked={devices.includes(device)}
-                    onChange={(event) =>
-                      setDevices(
-                        event.target.checked
-                          ? [...devices, device]
-                          : devices.filter((item) => item !== device),
-                      )
-                    }
-                  />
-
-                  {device === "desktop" ? "Desktop & laptop" : "Mobile"}
-                </label>
+                  label={device === "desktop" ? "Desktop & laptop" : "Mobile"}
+                  checked={devices.includes(device)}
+                  onChange={(event) =>
+                    setDevices(
+                      event.target.checked
+                        ? [...devices, device]
+                        : devices.filter((item) => item !== device),
+                    )
+                  }
+                />
               ))}
             </fieldset>
 
             <ScheduleEditor value={schedule} onChange={setSchedule} />
 
-            <label
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: "6px",
-                fontSize: "12px",
-                fontWeight: 600,
-              }}
-            >
-              Daily frequency cap: {frequencyCap}
+            <Field label={`Daily frequency cap: ${frequencyCap}`} hint="Maximum impressions per person per day.">
               <input
                 type="range"
                 min={1}
@@ -1224,10 +1120,7 @@ export function CampaignCreationWizard({
                 }
                 style={{ width: "100%", accentColor: "var(--color-crimson)" }}
               />
-              <span style={{ fontSize: "10px", color: "var(--text-muted)" }}>
-                Maximum impressions per person per day.
-              </span>
-            </label>
+            </Field>
           </div>
         </section>
       )}
@@ -1273,47 +1166,28 @@ export function CampaignCreationWizard({
             }}
           >
             {(["cpm", "cpc"] as const).map((model) => (
-              <button
+              <Button
                 key={model}
                 type="button"
+                variant={pricingModel === model ? "default" : "outline"}
                 aria-pressed={pricingModel === model}
                 onClick={() => setPricingModel(model)}
                 style={{
-                  textAlign: "left",
+                  flexDirection: "column",
+                  alignItems: "flex-start",
+                  gap: "4px",
                   padding: "14px",
-                  borderRadius: "10px",
-                  border: `2px solid ${pricingModel === model ? "var(--color-crimson)" : "var(--border-subtle)"}`,
-                  background:
-                    pricingModel === model
-                      ? "var(--badge-bg)"
-                      : "var(--bg-elevated)",
-                  cursor: "pointer",
+                  textAlign: "start",
+                  whiteSpace: "normal",
                 }}
               >
-                <span
-                  style={{
-                    display: "block",
-                    fontSize: "14px",
-                    fontWeight: 700,
-                    color: "var(--text-primary)",
-                  }}
-                >
-                  {model.toUpperCase()}
-                </span>
-
-                <span
-                  style={{
-                    display: "block",
-                    marginTop: "4px",
-                    fontSize: "11px",
-                    color: "var(--text-secondary)",
-                  }}
-                >
+                <span>{model.toUpperCase()}</span>
+                <span style={{ fontSize: "12px", fontWeight: 400 }}>
                   {model === "cpm"
                     ? "Per 1,000 viewable impressions"
                     : "Per verified click"}
                 </span>
-              </button>
+              </Button>
             ))}
           </div>
 
@@ -1324,16 +1198,7 @@ export function CampaignCreationWizard({
               gap: "12px",
             }}
           >
-            <label
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: "5px",
-                fontSize: "12px",
-                fontWeight: 600,
-              }}
-            >
-              Total budget (USD)
+            <Field label="Total budget (USD)" hint="Minimum $5.00">
               <Input
                 type="number"
                 min={5}
@@ -1341,21 +1206,9 @@ export function CampaignCreationWizard({
                 value={budgetUsd}
                 onChange={(event) => setBudgetUsd(Number(event.target.value))}
               />
-              <span style={{ fontSize: "10px", color: "var(--text-muted)" }}>
-                Minimum $5.00
-              </span>
-            </label>
+            </Field>
 
-            <label
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: "5px",
-                fontSize: "12px",
-                fontWeight: 600,
-              }}
-            >
-              Daily budget limit (USD)
+            <Field label="Daily budget limit (USD)">
               <Input
                 type="number"
                 min={1}
@@ -1365,19 +1218,10 @@ export function CampaignCreationWizard({
                   setDailyBudgetUsd(Number(event.target.value))
                 }
               />
-            </label>
+            </Field>
 
             {pricingModel === "cpm" ? (
-              <label
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "5px",
-                  fontSize: "12px",
-                  fontWeight: 600,
-                }}
-              >
-                CPM bid (cents)
+              <Field label="CPM bid (cents)" hint="Minimum: $0.50 per 1,000 viewable impressions">
                 <Input
                   type="number"
                   min={50}
@@ -1387,23 +1231,9 @@ export function CampaignCreationWizard({
                     setCpmBidCents(Number(event.target.value))
                   }
                 />
-                <span
-                  style={{ fontSize: "10px", color: "var(--color-crimson)" }}
-                >
-                  Minimum: $0.50 per 1,000 viewable impressions
-                </span>
-              </label>
+              </Field>
             ) : (
-              <label
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "5px",
-                  fontSize: "12px",
-                  fontWeight: 600,
-                }}
-              >
-                CPC bid (cents)
+              <Field label="CPC bid (cents)" hint="Minimum: $0.10 per click">
                 <Input
                   type="number"
                   min={10}
@@ -1413,12 +1243,7 @@ export function CampaignCreationWizard({
                     setCpcBidCents(Number(event.target.value))
                   }
                 />
-                <span
-                  style={{ fontSize: "10px", color: "var(--color-crimson)" }}
-                >
-                  Minimum: $0.10 per click
-                </span>
-              </label>
+              </Field>
             )}
           </div>
 
@@ -1440,19 +1265,8 @@ export function CampaignCreationWizard({
               : `${bidEstimate(budgetUsd, cpcBidCents, "cpc")?.toLocaleString() ?? "—"} clicks`}
           </div>
           {availableBonusCreditCents >= 500 && (
-            <label
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "8px",
-                padding: "10px 12px",
-                borderRadius: "8px",
-                border: "1px solid var(--border-subtle)",
-                fontSize: "12px",
-              }}
-            >
-              <input
-                type="checkbox"
+            <div style={{ padding: "0 12px", borderRadius: "8px", border: "1px solid var(--border-subtle)" }}>
+              <Checkbox
                 checked={useBonusCredit}
                 onChange={(e) => {
                   const checked = e.target.checked;
@@ -1462,12 +1276,12 @@ export function CampaignCreationWizard({
                     setCpmBidCents(50);
                   }
                 }}
-              />
-              <span>
+                label={<>
                 Fund <strong>100% with Bonus Ad Credit</strong> ($
                 {(availableBonusCreditCents / 100).toFixed(2)} available. Ads use eligible space left after paid campaigns at a base rate of $0.50 per 1,000 impressions. Your cash wallet is unaffected.)
-              </span>
-            </label>
+                </>}
+              />
+            </div>
           )}
         </section>
       )}
@@ -1582,7 +1396,7 @@ export function CampaignCreationWizard({
                   {stack.name || `Ad Stack #${index + 1}`}
                 </h4>
 
-                <span style={{ fontSize: "11px", color: "var(--text-muted)" }}>
+                <span style={{ fontSize: "12px", color: "var(--text-muted)" }}>
                   {stack.geoMode === "inherit"
                     ? "Inherits campaign settings"
                     : `Override: ${stack.geoMode}`}
@@ -1638,7 +1452,7 @@ export function CampaignCreationWizard({
                         borderRadius: "999px",
                         background: "var(--badge-bg)",
                         color: "var(--text-primary)",
-                        fontSize: "10px",
+                        fontSize: "12px",
                         fontWeight: 700,
                         textTransform: "uppercase",
                       }}
@@ -1658,7 +1472,7 @@ export function CampaignCreationWizard({
               <div
                 style={{
                   marginTop: "8px",
-                  fontSize: "11px",
+                  fontSize: "12px",
                   color: "var(--text-muted)",
                 }}
               >
@@ -1709,28 +1523,7 @@ export function CampaignCreationWizard({
       )}
 
       {error && (
-        <div
-          role="alert"
-          style={{
-            display: "flex",
-            gap: "8px",
-            alignItems: "flex-start",
-            padding: "12px 14px",
-            borderRadius: "10px",
-            border: "1px solid rgba(180,35,24,0.25)",
-            background: "rgba(180,35,24,0.06)",
-            color: "var(--text-primary)",
-            fontSize: "13px",
-          }}
-        >
-          <AlertCircle
-            size={16}
-            aria-hidden="true"
-            style={{ color: "var(--color-error, #B42318)", flexShrink: 0 }}
-          />
-
-          <span>{error}</span>
-        </div>
+        <ActionFeedback variant="destructive" title={error} />
       )}
 
       {(submissionUncertain || savedCampaignId) && (
@@ -1747,12 +1540,12 @@ export function CampaignCreationWizard({
           >
             Check campaign status
           </Button>
-          {savedCampaignId && <Link href="/campaigns">Open saved campaigns</Link>}
+          {savedCampaignId && <Button asChild variant="ghost"><Link href="/campaigns">Open saved campaigns</Link></Button>}
         </div>
       )}
 
       <div style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap'}}>
-        <Button type="button" variant="outline" disabled={isSubmitting||mediaBusy||submissionUncertain||!requestId} onClick={()=>void submit(false)}>{pendingAction === 'save' ? 'Saving…' : 'Save Draft'}</Button>
+        <Button type="button" variant="outline" loading={pendingAction==='save'} disabled={isSubmitting||mediaBusy||submissionUncertain||!requestId} onClick={()=>void submit(false)}>{pendingAction === 'save' ? 'Saving…' : 'Save Draft'}</Button>
         {(mediaBusy||submissionUncertain||!requestId)&&<ActionHelp action="Save Draft" reason={mediaBusy?'Wait for the image preparation to finish.':submissionUncertain?'Check whether the save completed before trying again.':'Wait for your draft identity to be ready.'}/>}
         {dirty&&<span style={{color:'var(--text-secondary)',fontSize:13}}>Unsaved changes are retained for this account on this device.</span>}
       </div>
@@ -1795,6 +1588,7 @@ export function CampaignCreationWizard({
         ) : (
           <Button
             type="button"
+            loading={pendingAction === "review"}
             onClick={() => void submit(true)}
             disabled={
               isSubmitting ||
@@ -1804,9 +1598,7 @@ export function CampaignCreationWizard({
             }
           >
             {pendingAction === "review" ? (
-              <>
-                <Loader2 size={14} aria-hidden="true" /> Submitting…
-              </>
+              "Submitting…"
             ) : (
               <>
                 <Sparkles size={14} aria-hidden="true" /> Submit for review
@@ -1840,7 +1632,7 @@ function SummaryCard({
       <span
         style={{
           display: "block",
-          fontSize: "10px",
+          fontSize: "12px",
           fontWeight: 700,
           textTransform: "uppercase",
           letterSpacing: "0.05em",
@@ -1866,7 +1658,7 @@ function SummaryCard({
           key={line}
           style={{
             display: "block",
-            fontSize: "11px",
+            fontSize: "12px",
             color: "var(--text-secondary)",
             lineHeight: 1.5,
           }}

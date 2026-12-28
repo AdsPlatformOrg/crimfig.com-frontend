@@ -33,7 +33,8 @@ test('changed component call boundaries agree with generated/domain DTOs (compon
   const names = ['console/CampaignCreationWizard.tsx', 'console/CampaignPage.tsx', 'console/ReplaceCreativeModal.tsx', 'console/ImagePreparation.tsx', 'console/AdminModerationQueue.tsx','console/ModerationClaimPanel.tsx', 'MediaPreview.tsx', 'ActionHelp.tsx', 'console/advertiser/CampaignsManager.tsx'];
   const roots = names.map(name => path.join(components, name));
   const options = { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler,
-    jsx: ts.JsxEmit.ReactJSX, strict: true, esModuleInterop: true, resolveJsonModule: true, skipLibCheck: true, noEmit: true };
+    jsx: ts.JsxEmit.ReactJSX, strict: true, esModuleInterop: true, resolveJsonModule: true, skipLibCheck: true, noEmit: true,
+    paths: { '@/*': [path.resolve(components, '../*')] } };
   const host = ts.createCompilerHost(options);
   host.resolveModuleNames = (names, containing) => names.map(name => name === 'next/navigation' ? {resolvedFileName:path.join(root,'test/navigation-stub.d.ts'),extension:ts.Extension.Dts} : name.endsWith('/session') && path.normalize(containing).toLowerCase().includes(`${path.sep}web${path.sep}ads${path.sep}`) ?
     { resolvedFileName: path.join(root, 'test/session-stub.d.ts'), extension: ts.Extension.Dts } : (name.endsWith('.module.css') || name.endsWith('.css')) ?

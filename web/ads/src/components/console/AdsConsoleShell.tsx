@@ -138,7 +138,7 @@ export function AdsConsoleShell({ children, role, activeNavId, pendingSession = 
               ))}
             </nav>
             <div className="cf-console-actions">
-              {role === 'advertiser' && pathname !== '/campaigns/new' && <Button asChild size="sm" className="cf-console-context-action"><Link href="/campaigns/new"><Plus size={16} aria-hidden="true" />New Campaign</Link></Button>}
+              {role === 'advertiser' && !['/campaigns', '/campaigns/new'].includes(pathname) && <Button asChild size="sm" className="cf-console-context-action"><Link href="/campaigns/new"><Plus size={16} aria-hidden="true" />New Campaign</Link></Button>}
               {role === 'promoter' && <Button asChild variant="secondary" size="sm" className="cf-console-context-action"><Link href="/promoter/websites?action=new"><Plus size={16} aria-hidden="true" />Add Property</Link></Button>}
               {publishedLocales.length > 1 && <LanguagePicker publishedOnly />}
               {!pendingSession && <AccountMenu session={dashboardSession()} links={[{ label: 'Profile & Avatar', href: `${authBase}/profile` }, { label: 'Ads Settings', href: `/settings?workspace=${role}` }, { label: 'Account Security', href: `${authBase}/security` }]} />}

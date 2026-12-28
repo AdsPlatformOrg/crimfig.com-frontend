@@ -40,7 +40,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     return (
       <Component
         ref={ref}
-        className={cn(buttonVariants({ variant, size }), className)}
+        className={cn(buttonVariants({ variant, size }), loading && 'cf-button--loading', className)}
         aria-busy={loading || undefined}
         disabled={disabled || loading}
         {...props}

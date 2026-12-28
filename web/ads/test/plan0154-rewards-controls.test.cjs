@@ -27,6 +27,7 @@ function loadTsx(relPath, deps = {}) {
       CardContent: native('div'),
     },
     '../ui/input': { Input: native('input') },
+    '../ui/checkbox': require('./fixtures/ui-components.cjs'),
     '../ui': {
       Button: native('button'),
       Badge: native('span'),
@@ -50,7 +51,9 @@ function loadTsx(relPath, deps = {}) {
     window: global.window,
     crypto: global.crypto,
     URLSearchParams: global.URLSearchParams,
-    require: (n) => deps[n] ?? baseDeps[n] ?? require(n),
+    require: (n) => deps[n] ?? baseDeps[n] ?? (
+      n === '@/components/ui/action-feedback' ? require('./fixtures/action-feedback.cjs') : require(n)
+    ),
   });
   return exports;
 }
@@ -111,9 +114,6 @@ test('PLAN-0154 AdvertiserMilestonesCard shows error state on failure, all 7 tie
   };
 
   const { AdvertiserMilestonesCard } = loadTsx('src/components/console/AdvertiserMilestonesCard.tsx', {
-    '@/components/ui/action-feedback': {
-      ActionFeedback: ({ title, children }) => React.createElement('div', null, title, children),
-    },
     '../../lib/session': {
       sessionFetch: async (url, init) => {
         if (failFirst) return { ok: false, status: 503, json: async () => null };

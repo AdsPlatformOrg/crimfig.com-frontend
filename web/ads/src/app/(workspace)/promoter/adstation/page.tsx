@@ -4,7 +4,10 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { AdStationWorkspace, type AdStationDeliveryMode } from '../../../../components/console/adstation/AdStationWorkspace';
 import { sessionFetch } from '../../../../lib/session';
+import { ActionFeedback } from '../../../../components/ui/action-feedback';
 import { Button } from '../../../../components/ui/button';
+import { Field } from '../../../../components/ui/field';
+import { Select } from '../../../../components/ui/select';
 import styles from '../../../../components/console/adstation/AdStationWorkspace.module.css';
 
 interface Website {
@@ -40,15 +43,16 @@ export default function PromoterAdStationPage() {
   return <div className={styles.workspace}>
     <header className={styles.header}>
       <h1 className="cf-page-title">AdStation Control Center</h1>
-      {selected && <label className={styles.property}>Website
-        <select value={selectedId} onChange={event => setSelectedId(event.target.value)}>
+      {selected && <Field label="Website" className={styles.property}>
+        <Select value={selectedId} onChange={event => setSelectedId(event.target.value)}>
           {websites.map(site => <option value={site.id} key={site.id}>{site.domain}</option>)}
-        </select>
-      </label>}
+        </Select>
+      </Field>}
       <Button asChild><Link href={setup}>Choose a slot</Link></Button>
     </header>
     {status === 'loading' && <p role="status">Loading your websites…</p>}
-    {status === 'failed' && <div role="alert"><p>Your websites could not be loaded.</p><Button onClick={() => setAttempt(value => value + 1)}>Try again</Button></div>}
+    {status === 'failed' && <ActionFeedback variant="destructive" title="Your websites could not be loaded."
+      action={<Button variant="outline" size="sm" onClick={() => setAttempt(value => value + 1)}>Try again</Button>} />}
     {status === 'ready' && !selected && <section className={styles.panel}><h2>Add your first website</h2><p>Register a website to sell ad space to your own sponsors.</p><Link href="/promoter/websites">Websites &amp; Ad Slots</Link></section>}
     {status === 'ready' && selected && <AdStationWorkspace key={selected.id} websiteId={selected.id} websiteDomain={selected.domain} initialPreference={selected.deliveryPreference} initialDealId={requested?.websiteId === selected.id ? requested.dealId : undefined} />}
   </div>;

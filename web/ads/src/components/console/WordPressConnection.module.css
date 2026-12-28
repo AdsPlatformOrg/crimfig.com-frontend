@@ -24,8 +24,7 @@
 }
 
 .summary:focus-visible,
-.download:focus-visible,
-.code:focus-visible {
+.download:focus-visible {
   outline: 2px solid var(--color-crimson);
   outline-offset: 3px;
 }
@@ -76,23 +75,8 @@
   background: var(--bg-surface);
 }
 
-.codeLabel {
-  display: grid;
-  gap: 6px;
-  min-width: 0;
-  font-weight: 600;
-}
-
-.code {
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 42px;
-  padding: 8px 10px;
-  border: 1px solid var(--border-subtle);
-  border-radius: 6px;
-  background: var(--bg-card, var(--bg-surface));
-  color: var(--text-primary);
-  font: 400 14px ui-monospace, monospace;
+.codeBox .code {
+  font-family: ui-monospace, monospace;
 }
 
 .actions {
