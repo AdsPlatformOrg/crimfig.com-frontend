@@ -2,7 +2,7 @@
 .header, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .header { justify-content: space-between; }
 .header h1 { margin: 0; }
-.property, .form label { display: grid; gap: 6px; min-width: 0; font-size: .875rem; }
+.property, .form label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; min-width: 0; font-size: .875rem; }
 .property select, .form select, .slotMode select { max-width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--border-subtle); border-radius: 8px; background: var(--bg-surface); color: var(--text-primary); font: inherit; }
 .property select:focus-visible, .form select:focus-visible, .slotMode select:focus-visible { outline: 2px solid var(--color-crimson); outline-offset: 2px; }
 .panel { padding: 20px; border: 1px solid var(--border-subtle); border-radius: 12px; background: var(--bg-surface); min-width: 0; }
@@ -20,7 +20,7 @@
 .table table { min-width: 620px; font-size: .875rem; font-variant-numeric: tabular-nums; }
 .table td { vertical-align: top; }
 .details p { margin: 6px 0; font-size: .8125rem; }
-.form { display: grid; gap: 16px; min-width: 0; }
+.form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
 .dealEditor { display: grid; gap: 16px; max-width: 46rem; margin-top: 16px; padding: clamp(12px, 3vw, 24px); border: 1px solid var(--border-subtle); border-radius: 12px; }
 .creative { display: grid; gap: 8px; min-width: 0; padding-block: 16px; border-block: 1px solid var(--border-subtle); }
 .creative h3, .creative p { margin: 0; }

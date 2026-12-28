@@ -17,6 +17,7 @@ export default function PromoterAdStationPage() {
   const [selectedId, setSelectedId] = useState('');
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [attempt, setAttempt] = useState(0);
+  const [requested, setRequested] = useState<{ websiteId: string | null; dealId?: string }>();
   useEffect(() => {
     const controller = new AbortController();
     setStatus('loading');
@@ -26,7 +27,9 @@ export default function PromoterAdStationPage() {
       if (!Array.isArray(body.data)) throw new Error('Websites unavailable');
       if (controller.signal.aborted) return;
       setWebsites(body.data);
-      const requestedId = new URLSearchParams(window.location.search).get('websiteId');
+      const params = new URLSearchParams(window.location.search);
+      const requestedId = params.get('websiteId');
+      setRequested({ websiteId: requestedId, dealId: params.get('dealId') ?? undefined });
       setSelectedId(current => [current, requestedId].find(id => body.data.some((site: Website) => site.id === id)) ?? body.data[0]?.id ?? '');
       setStatus('ready');
     }).catch(() => { if (!controller.signal.aborted) setStatus('failed'); });
@@ -47,6 +50,6 @@ export default function PromoterAdStationPage() {
     {status === 'loading' && <p role="status">Loading your websites…</p>}
     {status === 'failed' && <div role="alert"><p>Your websites could not be loaded.</p><Button onClick={() => setAttempt(value => value + 1)}>Try again</Button></div>}
     {status === 'ready' && !selected && <section className={styles.panel}><h2>Add your first website</h2><p>Register a website to sell ad space to your own sponsors.</p><Link href="/promoter/websites">Websites &amp; Ad Slots</Link></section>}
-    {status === 'ready' && selected && <AdStationWorkspace key={selected.id} websiteId={selected.id} websiteDomain={selected.domain} initialPreference={selected.deliveryPreference} />}
+    {status === 'ready' && selected && <AdStationWorkspace key={selected.id} websiteId={selected.id} websiteDomain={selected.domain} initialPreference={selected.deliveryPreference} initialDealId={requested?.websiteId === selected.id ? requested.dealId : undefined} />}
   </div>;
 }
