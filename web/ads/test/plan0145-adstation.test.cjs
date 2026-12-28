@@ -55,6 +55,7 @@ test('AdStation scopes data and feedback to the selected website and confirms sa
     '../../ui/input': { Input: ui('input') },
     '../../ui/field': { Field: sharedUi.Field },
     '../../ui/select': { Select: sharedUi.Select },
+    '../../ui/checkbox': sharedUi, '../../ui/radio-group': sharedUi,
     '../../ui/badge': { Badge: ({ variant, ...props }) => React.createElement('span', props) },
     '../../ui/table': { Table: ui('table'), TableHeader: ui('thead'), TableBody: ui('tbody'), TableRow: ui('tr'), TableHead: ui('th'), TableCell: ui('td') },
     '../../ui/tabs': component('ui/tabs.tsx', { '@/lib/utils': { cn: (...values) => values.filter(Boolean).join(' ') } }),

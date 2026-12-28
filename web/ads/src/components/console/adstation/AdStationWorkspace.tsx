@@ -4,10 +4,12 @@ import { ActionFeedback } from '@/components/ui/action-feedback';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { sessionFetch } from '../../../lib/session';
-import { imageFitsSlot } from '../../../lib/sponsor-ads';
+import { dealSlotIds, imageFitsSlot } from '../../../lib/sponsor-ads';
 import { Button } from '../../ui/button';
+import { Checkbox } from '../../ui/checkbox';
 import { Field } from '../../ui/field';
 import { Input } from '../../ui/input';
+import { RadioGroup } from '../../ui/radio-group';
 import { Select } from '../../ui/select';
 import { Badge } from '../../ui/badge';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../../ui/table';
@@ -38,7 +40,7 @@ interface WebsiteStatus { policyStatus: string; verificationStatus: string; isSu
 interface Deal {
   id: string; clientName: string; campaignTitle: string; destinationUrl: string;
   targetImpressions: number; deliveredImpressions: number; deliveredClicks: number; status: string;
-  slotId?: string | null; imageUrl?: string | null; mediaAssetId?: string | null;
+  slotId?: string | null; slotIds?: string[] | null; imageUrl?: string | null; mediaAssetId?: string | null;
   width?: number | null; height?: number | null; startsAt?: string; endsAt?: string | null;
   eligibleSizes?: Array<{ id: string; width: number; height: number }>;
 }
@@ -201,7 +203,8 @@ function PropertyWorkspace({ websiteId, websiteDomain, initialPreference, onClos
   const [termsAttempt, setTermsAttempt] = useState(0);
   const [image, setImage] = useState<PreparedImageAsset>();
   const [imageBusy, setImageBusy] = useState(false);
-  const [slotId, setSlotId] = useState('');
+  const [everySlot, setEverySlot] = useState(true);
+  const [chosenIds, setChosenIds] = useState<string[]>([]);
   const newDealButton = useRef<HTMLButtonElement>(null);
   const dealHeading = useRef<HTMLHeadingElement>(null);
   const [clientName, setClientName] = useState('');
@@ -286,7 +289,7 @@ function PropertyWorkspace({ websiteId, websiteDomain, initialPreference, onClos
   function createDeal(event: FormEvent) {
     event.preventDefault();
     const mediaAssetId = image?.assetId ?? editing?.mediaAssetId;
-    if (!mediaAssetId || !canUpload || imageBusy || !canTargetSlot) return;
+    if (!mediaAssetId || !canUpload || imageBusy || !canPlace) return;
     if (starts && ends && starts >= ends) {
       setNotification({ error: true, text: 'The end time must be after the start time.' });
       return;
@@ -294,12 +297,12 @@ function PropertyWorkspace({ websiteId, websiteDomain, initialPreference, onClos
     void mutate('/api/v1/adstation/direct-campaigns' + (editing ? '/' + editing.id : ''), {
       websiteId, clientName: clientName.trim(), campaignTitle: title.trim(),
       destinationUrl: url.trim(), targetImpressions: Number(target),
-      slotId: slotId || undefined, mediaAssetId,
+      slotIds: everySlot ? undefined : chosenSlots.map(slot => slot.id), mediaAssetId,
       startsAt: starts ? starts + 'Z' : undefined, endsAt: ends ? ends + 'Z' : undefined,
       status: editing?.status === 'paused' ? 'paused' : undefined,
     }, editing ? 'PATCH' : 'POST', editing ? 'Direct deal saved.' : 'Direct deal created.', () => {
       setShowDeal(false); setClientName(''); setTitle(''); setUrl(''); setTarget('10000');
-      setImage(undefined); setSlotId('');
+      setImage(undefined); setEverySlot(true); setChosenIds([]);
       setEditing(undefined); setStarts(''); setEnds('');
       newDealButton.current?.focus();
     });
@@ -308,7 +311,9 @@ function PropertyWorkspace({ websiteId, websiteDomain, initialPreference, onClos
   function editDeal(deal: Deal) {
     setEditing(deal); setImage(undefined); setTerms(undefined);
     setClientName(deal.clientName); setTitle(deal.campaignTitle); setUrl(deal.destinationUrl);
-    setTarget(String(deal.targetImpressions)); setSlotId(deal.slotId ?? '');
+    setTarget(String(deal.targetImpressions));
+    const ids = dealSlotIds(deal);
+    setEverySlot(!ids); setChosenIds(ids ?? []);
     setStarts(deal.startsAt?.slice(0, 16) ?? ''); setEnds(deal.endsAt?.slice(0, 16) ?? '');
     setShowDeal(true);
   }
@@ -321,22 +326,34 @@ function PropertyWorkspace({ websiteId, websiteDomain, initialPreference, onClos
   }, [deals]);
 
   function setDealStatus(deal: Deal, status: 'active' | 'paused' | 'archived') {
-    const { clientName, campaignTitle, destinationUrl, slotId, startsAt, endsAt, targetImpressions, mediaAssetId } = deal;
+    const { clientName, campaignTitle, destinationUrl, startsAt, endsAt, targetImpressions, mediaAssetId } = deal;
+    const ids = dealSlotIds(deal);
+    const usable = ids?.filter(id => direct.some(slot => slot.id === id));
+    const slotIds = usable?.length ? usable : ids ?? undefined;
     void mutate('/api/v1/adstation/direct-campaigns/' + deal.id, {
       websiteId, status, clientName, campaignTitle, destinationUrl,
-      ...(status === 'active' ? { slotId, startsAt, endsAt, targetImpressions, mediaAssetId } : {}),
+      ...(status === 'active' ? { slotIds, startsAt, endsAt, targetImpressions, mediaAssetId } : {}),
     },
       'PATCH', 'Direct deal status saved.', () => setArchiveDeal(undefined));
   }
 
   const direct = slots?.filter(slot => canSell(slot) && !slot.retiredAt) ?? [];
   const liveSlots = direct.filter(slot => slot.adstationReadiness?.displayStatus === 'Live');
-  const canTargetSlot = liveSlots.some(slot => !slotId || slot.id === slotId);
-  const assignedSlot = slotId ? slots?.find(slot => slot.id === slotId) : undefined;
-  const assignedSlotOff = Boolean(slotId) && !canTargetSlot;
+  const chosenSlots = direct.filter(slot => chosenIds.includes(slot.id));
+  const lostSlots = chosenIds.filter(id => !direct.some(slot => slot.id === id));
   const imageSizes = image ? image.eligibleSizes : editing?.eligibleSizes;
-  const targetSlots = slotId ? liveSlots.filter(slot => slot.id === slotId) : liveSlots;
+  const targetSlots = everySlot ? liveSlots : chosenSlots;
   const unfitSlots = imageSizes ? targetSlots.filter(slot => !imageFitsSlot(imageSizes, slot)) : [];
+  const placementProblem = !liveSlots.length ? undefined
+    : !targetSlots.length ? 'Choose at least one slot.'
+    : !targetSlots.some(slot => liveSlots.includes(slot)) ? 'None of the chosen slots is live, so this deal cannot be saved. Choose a live slot, or make one live first.'
+    : unfitSlots.length === targetSlots.length ? 'This image does not fit any ' + (everySlot ? 'live AdStation' : 'chosen') + ' slot, so this deal cannot be saved. Use another image' + (everySlot ? '.' : ' or slot.')
+    : undefined;
+  const canPlace = liveSlots.length > 0 && !placementProblem;
+  const slotHint = (slot: Slot) => [
+    !liveSlots.includes(slot) && 'Not live. The ad will not show here until the slot is live.',
+    imageSizes && (imageFitsSlot(imageSizes, slot) ? 'The image fits.' : 'The image does not fit, so the ad will not show here.'),
+  ].filter(Boolean).join(' ') || undefined;
   const canUpload = terms?.version === directTermsVersion && Boolean(terms.acceptedAt);
 
   function acceptTerms() {
@@ -447,17 +464,18 @@ function PropertyWorkspace({ websiteId, websiteDomain, initialPreference, onClos
             <Field label="Target impressions (0 for no target)"><Input required type="number" min={0} step={1} value={target} onChange={event => setTarget(event.target.value)} /></Field>
             <Field label="Start time (UTC)"><Input type="datetime-local" value={starts} onChange={event => setStarts(event.target.value)} /></Field>
             <Field label="End time (UTC)"><Input type="datetime-local" value={ends} onChange={event => setEnds(event.target.value)} /></Field>
-            <Field label="Ad slot"><Select value={slotId} onChange={event => setSlotId(event.target.value)}>
-              <option value="">All AdStation slots</option>
-              {liveSlots.map(slot => <option key={slot.id} value={slot.id}>{slot.name} · {slot.format}</option>)}
-              {assignedSlotOff && <option value={slotId}>{assignedSlot?.name ?? 'Assigned slot'} (not live)</option>}
-            </Select></Field>
-            {!loading && assignedSlotOff && liveSlots.length > 0 && <p role="status">{assignedSlot?.name ?? 'The assigned slot'} is not live, so this deal cannot be saved there. Choose another slot, or make that slot live first.</p>}
-            {imageSizes && targetSlots.length > 0 && <p role="status">{unfitSlots.length === 0
-              ? slotId ? 'This image fits ' + targetSlots[0].name + '.' : 'This image fits every live AdStation slot.'
-              : unfitSlots.length === targetSlots.length
-                ? slotId ? 'This image does not fit ' + targetSlots[0].name + ', so the ad will not show there. Use another image or slot.' : 'This image does not fit any live AdStation slot, so the ad will not show. Use another image.'
-                : 'This image does not fit ' + unfitSlots.map(slot => slot.name).join(', ') + ', so the ad will not show there.'}</p>}
+            <RadioGroup legend="Where should this ad run?" name="deal-slots" value={everySlot ? 'all' : 'chosen'}
+              onValueChange={value => setEverySlot(value === 'all')}
+              options={[{ value: 'all', label: 'All AdStation slots, including new ones' }, { value: 'chosen', label: 'Only the slots I choose' }]} />
+            {!everySlot && direct.length > 0 && <fieldset className={'cf-field ' + styles.slotPicker}>
+              <legend className="cf-field-label">Ad slots</legend>
+              {direct.map(slot => <Checkbox key={slot.id} label={slot.name} hint={slotHint(slot)} checked={chosenIds.includes(slot.id)}
+                onChange={event => { const { checked } = event.target; setChosenIds(ids => checked ? [...ids, slot.id] : ids.filter(id => id !== slot.id)); }} />)}
+            </fieldset>}
+            {!loading && !everySlot && lostSlots.length > 0 && direct.length > 0 && <p>{lostSlots.map(id => slots?.find(slot => slot.id === id)?.name ?? 'A chosen slot').join(', ')} no longer has AdStation on and will be removed from this deal when you save.</p>}
+            {!loading && (placementProblem ? <p role="status">{placementProblem}</p>
+              : everySlot && imageSizes && liveSlots.length > 0 && <p role="status">{unfitSlots.length === 0 ? 'This image fits every live AdStation slot.'
+                : 'This image does not fit ' + unfitSlots.map(slot => slot.name).join(', ') + ', so the ad will not show there.'}</p>)}
             {!loading && !liveSlots.length && <p>Turn on AdStation for a live slot before creating a deal. <Link className={styles.link} href={setupUrl}>Choose a slot</Link></p>}
             <div className={styles.creative}>
               <h3>Ad image</h3>
@@ -473,7 +491,7 @@ function PropertyWorkspace({ websiteId, websiteDomain, initialPreference, onClos
             </div>
             <div className={styles.actions}>
               <Button type="button" variant="outline" disabled={pending || imageBusy} onClick={() => { setShowDeal(false); newDealButton.current?.focus(); }}>Close draft</Button>
-              <Button type="submit" loading={pending} disabled={pending || imageBusy || !(image || editing?.mediaAssetId) || !canUpload || !canTargetSlot}>{pending ? 'Saving…' : editing ? 'Save deal' : 'Create deal'}</Button>
+              <Button type="submit" loading={pending} disabled={pending || imageBusy || !(image || editing?.mediaAssetId) || !canUpload || !canPlace}>{pending ? 'Saving…' : editing ? 'Save deal' : 'Create deal'}</Button>
             </div>
           </form>
         </section>}
@@ -483,7 +501,7 @@ function PropertyWorkspace({ websiteId, websiteDomain, initialPreference, onClos
             <TableHead>Campaign</TableHead><TableHead>Client</TableHead><TableHead>Impressions</TableHead><TableHead>Clicks</TableHead><TableHead>Status</TableHead>
           </TableRow></TableHeader><TableBody>{deals.map(deal => <TableRow key={deal.id}>
             <TableCell>{deal.imageUrl && <img className={styles.dealThumbnail} src={deal.imageUrl} alt="" loading="lazy" />}<strong>{deal.campaignTitle}</strong>
-              <p>{deal.slotId ? direct.find(slot => slot.id === deal.slotId)?.name ?? 'Assigned slot' : 'All AdStation slots'}</p>
+              <p>{dealSlotIds(deal)?.map(id => slots?.find(slot => slot.id === id)?.name ?? 'Unavailable slot').join(', ') ?? 'All AdStation slots'}</p>
               <details><summary>Creative and flight</summary><p>{deal.width && deal.height ? `Image · ${deal.width} × ${deal.height} px` : 'Image dimensions unavailable'}</p>
                 {deal.eligibleSizes?.length ? <p>Eligible creative sizes {deal.eligibleSizes.map(size => `${size.width} × ${size.height}`).join(', ')}</p> : null}
                 <p>{deal.destinationUrl}</p><p><DateTime value={deal.startsAt} time /> – {deal.endsAt? <DateTime value={deal.endsAt} time /> : 'No end date'}</p></details>
