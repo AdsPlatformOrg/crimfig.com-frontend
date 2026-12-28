@@ -65,3 +65,5 @@
 .installationSummary dl { min-width:0; }
 .settings { display:grid; gap:.625rem; }
 .form .deliverySelect { width:100%; padding-inline-end:2rem; }
+.confirm a { color: var(--text-primary); text-decoration: underline; text-underline-offset: 3px; }
+.confirm a:focus-visible { outline: 2px solid var(--color-crimson); outline-offset: 3px; border-radius: 2px; }
