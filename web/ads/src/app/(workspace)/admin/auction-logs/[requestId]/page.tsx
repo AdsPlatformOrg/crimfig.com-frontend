@@ -22,6 +22,7 @@ import {
   Check,
   HelpCircle,
 } from 'lucide-react';
+import { DateTime } from '../../../../../../../../shared/ui/datetime/DateTime';
 
 export default function AuctionDecisionDetailPage({
   params,
@@ -212,7 +213,7 @@ export default function AuctionDecisionDetailPage({
           <div style={{ textAlign: 'right' }}>
             <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Recorded At</span>
             <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--text-primary)' }}>
-              {new Date(decision.createdAt).toLocaleString()}
+              <DateTime value={decision.createdAt} time />
             </div>
           </div>
         </div>

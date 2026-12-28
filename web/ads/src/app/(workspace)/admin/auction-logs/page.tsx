@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { History, Eye, Copy, Check, Filter } from 'lucide-react';
+import { DateTime } from '../../../../../../../shared/ui/datetime/DateTime';
 
 export type AuctionDecisionRow = {
   id: string;
@@ -79,7 +80,7 @@ export default function AdminAuctionLogsPage() {
       header: 'Timestamp',
       cell: (row) => (
         <div style={{ fontSize: '12px', whiteSpace: 'nowrap' }}>
-          {new Date(row.createdAt).toLocaleString()}
+          <DateTime value={row.createdAt} time />
         </div>
       ),
     },

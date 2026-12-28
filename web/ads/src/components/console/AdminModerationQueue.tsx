@@ -16,6 +16,7 @@ import { Table,TableHeader,TableBody,TableRow,TableHead,TableCell } from '../ui/
 import {amount,dimensions,fieldValue,humanLabel} from '../../lib/admin-format';
 import {ModerationClaimPanel} from './ModerationClaimPanel';
 import { ModerationReviewDialog } from './ModerationReviewDialog';
+import { DateTime } from '../../../../../shared/ui/datetime/DateTime';
 
 type Kind = 'creative' | 'stack' | 'campaign';
 type Stage = 'reviewer' | 'manager';
@@ -46,7 +47,7 @@ const display = (value:unknown):string => value === null || value === undefined 
 function age(start:unknown,asOf:unknown,floor?:unknown){const time=typeof start==='string'?Date.parse(start):NaN,now=typeof asOf==='string'?Date.parse(asOf):NaN,min=floor===undefined?time:typeof floor==='string'?Date.parse(floor):NaN;if(!Number.isFinite(time)||!Number.isFinite(now)||!Number.isFinite(min)||time>now||time<min)return 'Unavailable';const minutes=Math.floor((now-time)/60000);return `${Math.floor(minutes/60)}h ${minutes%60}m`;}
 function clockTime(row:Record<string,unknown>,key:string){return row.reviewClock&&typeof row.reviewClock==='object'?(row.reviewClock as Record<string,unknown>)[key]:null;}
 function safeDestination(value:unknown){try{const url=new URL(String(value));return ['https:','http:'].includes(url.protocol)&&!url.username&&!url.password?url.href:null;}catch{return null;}}
-function Fields({value}:{value:Record<string,unknown>}) {return <dl className="cf-mod-fields">{Object.entries(value).filter(([key])=>!/(?:^id$|Id$|Ids$|revision|hash|fingerprint)/i.test(key)).map(([key,value])=><div key={key}><dt>{humanLabel(key.replace(/UsdCents$/,''))}</dt><dd>{fieldValue(key,value)}</dd></div>)}</dl>;}
+function Fields({value}:{value:Record<string,unknown>}) {return <dl className="cf-mod-fields">{Object.entries(value).filter(([key])=>!/(?:^id$|Id$|Ids$|revision|hash|fingerprint)/i.test(key)).map(([key,value])=><div key={key}><dt>{humanLabel(key.replace(/UsdCents$/,''))}</dt><dd>{key.endsWith('At')&&typeof value==='string'?<DateTime value={value} time />:fieldValue(key,value)}</dd></div>)}</dl>;}
 function Technical({value}:{value:unknown}){return <details className="cf-technical cf-dialog-section"><summary>Technical &amp; audit details</summary><pre>{JSON.stringify(value,null,2)}</pre></details>;}
 
 export function AdminModerationQueue(_props:{apiBase:string}) {
@@ -197,8 +198,8 @@ export function AdminModerationQueue(_props:{apiBase:string}) {
         <p className="cf-mod-meta">{labels[kind]} · All pending pages · Counts are moderation work items</p>
         {summaryError?<p role="status">{summaryError}</p>:!summary?<p role="status">Loading backlog summary…</p>:<>
           <div className="cf-mod-toolbar"><Button variant="outline" disabled={writing||!!uncertain} onClick={()=>{setStage('reviewer');setPage(1);}}>Review 1 pending: {summary.reviewerCount}</Button><Button variant="outline" disabled={writing||!!uncertain} onClick={()=>{setStage('manager');setPage(1);}}>Review 2 pending: {summary.managerCount}</Button><span>{summary.submissionCount} distinct submissions</span></div>
-          <p>Oldest known submission: {summary.oldestSubmittedAt?`${age(summary.oldestSubmittedAt,summary.asOf)} (${new Date(summary.oldestSubmittedAt).toISOString()})`:summary.reviewerCount+summary.managerCount===0?'No pending submissions':'Unavailable (no valid timestamp)'}{summary.unknownAgeCount>0?` · ${summary.unknownAgeCount} items have unavailable age`:''}</p>
-          <p className="cf-mod-meta">As of {summary.asOf} · UTC · Target not configured · Overdue count unavailable</p>
+          <p>Oldest known submission: {summary.oldestSubmittedAt?<>{age(summary.oldestSubmittedAt,summary.asOf)} (<DateTime value={summary.oldestSubmittedAt} time />)</>:summary.reviewerCount+summary.managerCount===0?'No pending submissions':'Unavailable (no valid timestamp)'}{summary.unknownAgeCount>0?` · ${summary.unknownAgeCount} items have unavailable age`:''}</p>
+          <p className="cf-mod-meta">As of <DateTime value={summary.asOf} time /> · Target not configured · Overdue count unavailable</p>
         </>}
       </aside>
       <div className="cf-mod-tabs" aria-label="Item type">{kinds.map(type=><Button key={type} variant={type===kind?'default':'outline'} aria-pressed={type===kind} disabled={writing||!!uncertain} onClick={()=>{setKind(type);setPage(1);}}>{labels[type]}</Button>)}</div>

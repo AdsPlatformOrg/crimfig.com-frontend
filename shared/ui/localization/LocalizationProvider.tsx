@@ -1,6 +1,7 @@
 'use client';
 import React,{createContext,useContext,useEffect,useState} from 'react';
 import {NextIntlClientProvider} from 'next-intl';
+import {useAccountTimeZone} from '../datetime/account-time-zone';
 import {commonMessages} from './catalog';
 import {localeDirection,formattingLocale,locales,supportedLocale,type Locale} from './locale';
 
@@ -8,11 +9,11 @@ type LanguageSession = {
   getSnapshot: () => {status:string;signOut:unknown;identityVersion?:number};
   subscribe: (listener: () => void) => () => void;
   bootstrap: () => Promise<{status:string}>;
-  getProfile: () => Promise<{preferredLocale?:string}>;
+  getProfile: () => Promise<{preferredLocale?:string;timeZone?:string|null}>;
   updatePreferredLocale: (locale:Locale) => Promise<void>;
 };
 
-type LanguageContext={locale:Locale;availableLocales:readonly Locale[];setLanguage:(locale:Locale)=>Promise<void>;pending:boolean;error:boolean};
+type LanguageContext={locale:Locale;/** Account choice; null means the device's zone. */timeZone?:string|null;availableLocales:readonly Locale[];setLanguage:(locale:Locale)=>Promise<void>;pending:boolean;error:boolean};
 const Context=createContext<LanguageContext|null>(null);
 const allLocales = locales.map(([tag]) => tag);
 export function useLanguage(){const context=useContext(Context);if(!context)throw new Error('Language provider is missing');return context;}
@@ -21,6 +22,7 @@ export function LocalizationProvider({initialLocale,children,savePreference,avai
   getSession?:()=>LanguageSession;
 }) {
   const [locale,setLocale]=useState(availableLocales.includes(initialLocale)?initialLocale:'en'),[pending,setPending]=useState(false),[error,setError]=useState(false);
+  const timeZone=useAccountTimeZone(getSession);
   const inFlight=React.useRef(false);
   const changeVersion=React.useRef(0);
   useEffect(()=>{
@@ -72,5 +74,5 @@ export function LocalizationProvider({initialLocale,children,savePreference,avai
       const url=new URL(location.href);url.searchParams.set('lang',next);history.replaceState(history.state,'',url);
     }catch{setError(true);}finally{inFlight.current=false;setPending(false);}
   }
-  return <Context.Provider value={{locale,availableLocales,setLanguage,pending,error}}><NextIntlClientProvider locale={formattingLocale(locale)} messages={{common:commonMessages(locale)}} timeZone="Africa/Lagos">{children}</NextIntlClientProvider></Context.Provider>;
+  return <Context.Provider value={{locale,timeZone,availableLocales,setLanguage,pending,error}}><NextIntlClientProvider locale={formattingLocale(locale)} messages={{common:commonMessages(locale)}} timeZone="Africa/Lagos">{children}</NextIntlClientProvider></Context.Provider>;
 }

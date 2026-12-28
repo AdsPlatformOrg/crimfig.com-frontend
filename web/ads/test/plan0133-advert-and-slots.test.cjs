@@ -24,7 +24,7 @@ function loadTsx(relPath, mocks) {
     crypto: global.crypto,
     URL: global.URL,
     Error: global.Error,
-    require: (id) => mocks[id] ?? require(id),
+    require: (id) => mocks[id] ?? require('./fixtures/dates.cjs')(id) ?? require(id),
   });
   return exports;
 }
@@ -263,7 +263,7 @@ test('WebsiteAdSlots hides placement limits and omits dimensions when creating o
       fs.readFileSync(path.join(__dirname, '../src/components/console/WebsiteAdSlots.tsx'), 'utf8'),
       { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }
     ).outputText,
-    { exports, AbortController, localStorage: dom.window.localStorage, crypto: global.crypto, require: (name) => name === '@/components/ui/action-feedback' ? require('./fixtures/action-feedback.cjs') : mocks[name] ?? require(name) }
+    { exports, AbortController, localStorage: dom.window.localStorage, crypto: global.crypto, require: (name) => name === '@/components/ui/action-feedback' ? require('./fixtures/action-feedback.cjs') : mocks[name] ?? require('./fixtures/dates.cjs')(name) ?? require(name) }
   );
 
   const Component = exports.WebsiteAdSlots;

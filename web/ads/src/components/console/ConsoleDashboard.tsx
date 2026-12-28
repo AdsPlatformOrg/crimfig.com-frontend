@@ -23,6 +23,7 @@ import {
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../ui/card';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
+import { formatDay } from '../../../../../shared/ui/datetime/dates';
 import { useLanguage } from '../../../../../shared/ui/localization/LocalizationProvider';
 import { getAdsDashboardCopy } from '../../lib/ads-copy';
 
@@ -60,7 +61,7 @@ interface TimeseriesPoint {
 interface ChannelBreakdown {
   channel: string;
   impressions: number;
-  clicks: number;
+  validClicks?: number;
   percentage: number;
 }
 
@@ -478,9 +479,9 @@ export function ConsoleDashboard({
               </div>
 
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--text-muted)', marginTop: '8px' }}>
-                <span>{timeseries[0]?.date}</span>
-                <span>{timeseries[Math.floor(timeseries.length / 2)]?.date}</span>
-                <span>{timeseries[timeseries.length - 1]?.date}</span>
+                <span>{timeseries[0] && formatDay(timeseries[0].date, locale)}</span>
+                <span>{timeseries.length > 0 && formatDay(timeseries[Math.floor(timeseries.length / 2)].date, locale)}</span>
+                <span>{timeseries.length > 0 && formatDay(timeseries[timeseries.length - 1].date, locale)}</span>
               </div>
             </CardContent>
           </Card>
@@ -516,7 +517,7 @@ export function ConsoleDashboard({
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
                       <span>{ch.impressions.toLocaleString()} {copy.views}</span>
-                      <span>{ch.clicks.toLocaleString()} {copy.clicks.toLowerCase()}</span>
+                      <span>{(ch.validClicks ?? 0).toLocaleString()} {copy.clicks.toLowerCase()}</span>
                     </div>
                   </div>
                 ))}

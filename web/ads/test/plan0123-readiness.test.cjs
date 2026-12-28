@@ -12,7 +12,7 @@ function load(file, imports) {
   const exports = {};
   const source = fs.readFileSync(path.join(__dirname,'../src',file),'utf8');
   const code = ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText;
-  vm.runInNewContext(code,{exports,require:name=>imports[name]??require(name)});
+  vm.runInNewContext(code,{exports,require:name=>imports[name]?? require('./fixtures/dates.cjs')(name) ?? require(name)});
   return exports;
 }
 
@@ -35,16 +35,16 @@ test('readiness refresh retains expansion, handles failure, and isolates a diffe
     await React.act(async()=>requests[0].resolve(report));
     const details = document.querySelector('details');
     details.open = true;
-    await React.act(async()=>document.querySelector('button').click());
+    await React.act(async()=>document.querySelector('button:not(time button)').click());
     assert.equal(document.querySelector('details'),details);
     assert.equal(details.open,true);
-    assert.equal(document.querySelector('button').disabled,true);
+    assert.equal(document.querySelector('button:not(time button)').disabled,true);
     await React.act(async()=>requests[1].reject(new Error('offline')));
     assert.equal(document.querySelector('details'),details);
     assert.equal(details.open,true);
     assert.match(document.body.textContent,/last checked results/);
-    assert.equal(document.querySelector('button').disabled,false);
-    await React.act(async()=>document.querySelector('button').click());
+    assert.equal(document.querySelector('button:not(time button)').disabled,false);
+    await React.act(async()=>document.querySelector('button:not(time button)').click());
     await React.act(async()=>requests[2].resolve({...report,evaluatedAt:'2026-11-20T01:00:00Z'}));
     assert.equal(document.querySelector('details'),details);
     assert.equal(details.open,true);

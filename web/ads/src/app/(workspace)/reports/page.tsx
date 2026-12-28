@@ -11,6 +11,9 @@ import { useSessionSnapshot } from '@/components/SessionGate';
 import { aggregateCampaigns, metric, money, ratio, readDailyReport, reportPreset, type DailyReport, type Metrics, type ReportRole } from '@/lib/daily-reports';
 import { ecosystemOrigin } from '../../../../../../shared/ui/origins';
 import styles from './reports.module.css';
+import { DateTime } from '../../../../../../shared/ui/datetime/DateTime';
+import { formatDay, formatDayRange } from '../../../../../../shared/ui/datetime/dates';
+import { useLanguage } from '../../../../../../shared/ui/localization/LocalizationProvider';
 
 const presets = [['7','Last 7 days'], ['30','Last 30 days'], ['today','Today'], ['yesterday','Yesterday'],
   ['month','This month'], ['last-month','Last month'], ['custom','Custom range']];
@@ -26,6 +29,7 @@ export default function ReportsPage() {
 }
 
 function ReportWorkspace({ role, params }: { role: ReportRole; params: string }) {
+  const { locale } = useLanguage();
   const router = useRouter();
   const query = useMemo(() => new URLSearchParams(params), [params]);
   const [preset, setPreset] = useState(query.get('preset') ?? (query.has('from') ? 'custom' : '7'));
@@ -97,9 +101,7 @@ function ReportWorkspace({ role, params }: { role: ReportRole; params: string })
       {!state.error && !report && <p role="status">Loading report…</p>}
       {retry > 0 && report && <ActionFeedback variant="success" title="Report updated" />}
       {report && <>
-        <p className={styles.secondary}>{report.from} to {report.to} · {report.timezone} · Updated {new Intl.DateTimeFormat('en-GB', {
-          dateStyle: 'medium', timeStyle: 'short', timeZone: report.timezone,
-        }).format(new Date(report.updatedAt))}</p>
+        <p className={styles.secondary}>{formatDayRange(report.from, report.to, locale)} · {report.timezone} · Updated <DateTime value={report.updatedAt} time /></p>
         {view === 'overview' && <>
           <Summary report={report} />
           {promoter ? <p className={styles.secondary}>Earnings and withdrawals are tracked separately.{' '}
@@ -112,7 +114,7 @@ function ReportWorkspace({ role, params }: { role: ReportRole; params: string })
           <h2 id="daily-report-title">{promoter ? 'Daily activity' : 'Daily performance'}</h2>
           <p className={styles.secondary}>{promoter ? 'Earnings follow the qualifying event date. Recoveries appear on their posting date.' :
             'Event spend follows the qualifying event date. Debits and credits follow their posting date. A debit can include fractional spend carried from an earlier day.'}</p>
-          <ReportTable role={role} label="Date" rows={report.daily.map(row => ({ key: row.date, label: row.date + (row.incomplete ? ' · In progress' : ''), metrics: row }))} />
+          <ReportTable role={role} label="Date" rows={report.daily.map(row => ({ key: row.date, label: formatDay(row.date, locale) + (row.incomplete ? ' · In progress' : ''), metrics: row }))} />
         </section>}
         {view === 'breakdown' && <section className={styles.surface} aria-labelledby="report-breakdown-title">
           <div className={styles.sectionHeading}><h2 id="report-breakdown-title">Breakdown</h2>
@@ -158,25 +160,27 @@ function Summary({ report }: { report: DailyReport }) {
 }
 
 function Comparison({ report }: { report: DailyReport }) {
+  const { locale } = useLanguage();
   if (!report.comparison) return null;
   const key = report.role === 'promoter' ? 'confirmed' : 'spend';
   const previous = metric(report.comparison.totals, key);
   const delta = BigInt(metric(report.totals, key)) - BigInt(previous);
   return <section className={styles.surface}>
     <h2>Previous period</h2>
-    <p>{report.comparison.from} to {report.comparison.to} · {money(previous)}</p>
+    <p>{formatDayRange(report.comparison.from, report.comparison.to, locale)} · {money(previous)}</p>
     <p>Change in {key === 'spend' ? 'event spend' : 'confirmed earnings'} {money(delta)} · {percent(ratio(delta.toString(), previous, 100))}</p>
   </section>;
 }
 
 function Trend({ report }: { report: DailyReport }) {
+  const { locale } = useLanguage();
   const key = report.role === 'promoter' ? 'confirmed' : 'spend';
   const values = report.daily.map(row => Number(metric(row, key)));
   const max = Math.max(0, ...values);
   if (!max || values.length < 2) return <p className={styles.secondary}>No trend to display for this period.</p>;
   return <div aria-hidden="true" className={styles.trend}>{values.map((value, index) =>
     <span key={report.daily[index].date} style={{ height: (value / max * 100) + '%' }}
-      title={report.daily[index].date + ' ' + money(metric(report.daily[index], key))} />)}</div>;
+      title={formatDay(report.daily[index].date, locale) + ' ' + money(metric(report.daily[index], key))} />)}</div>;
 }
 
 function ReportTable({ role, label, rows }: { role: ReportRole; label: string; rows: { key: string; label: string; metrics: Metrics }[] }) {

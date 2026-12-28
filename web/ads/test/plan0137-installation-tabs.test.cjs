@@ -19,7 +19,7 @@ function loadComponent(file, imports) {
     AbortController,
     setTimeout,
     navigator: global.window.navigator,
-    require: name => name === '@/components/ui/action-feedback' ? require('./fixtures/action-feedback.cjs') : imports[name] ?? require(name),
+    require: name => name === '@/components/ui/action-feedback' ? require('./fixtures/action-feedback.cjs') : imports[name] ?? require('./fixtures/dates.cjs')(name) ?? require(name),
   });
   return exports;
 }

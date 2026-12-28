@@ -9,6 +9,7 @@ import { ActionFeedback } from '@/components/ui/action-feedback';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import styles from './WordPressConnection.module.css';
+import { DateTime } from '../../../../../shared/ui/datetime/DateTime';
 
 type PairingCode = { code: string; expiresAt: string };
 type Connection = { connectedAt: string | null };
@@ -152,7 +153,7 @@ export function WordPressConnection({ websiteId }: { websiteId: string }) {
               Pairing code
               <input ref={codeField} className={styles.code} type="text" value={pairing.code} readOnly autoComplete="off" spellCheck={false} />
             </label>
-            <p>Expires at {new Date(pairing.expiresAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' })}.</p>
+            <p>Expires at <DateTime value={pairing.expiresAt} time />.</p>
             <div className={styles.actions}>
               <Button type="button" size="sm" variant="outline" disabled={Boolean(pending)} onClick={() => void copyCode()}>Copy code</Button>
               <Button type="button" size="sm" disabled={Boolean(pending)} loading={pending === 'status'} onClick={() => void run('status')}>

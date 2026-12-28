@@ -36,6 +36,9 @@ import reflow from "./WorkspaceReflow.module.css";
 import { DeliveryReadinessPanel, ReadinessOperations, SlotAuctionEvidence, StaffCampaignLookup, type Readiness } from "./DeliveryReadinessPanel";
 import { WebsitePolicyReview } from "./WebsitePolicyReview";
 import { SlotLifecycleManagement } from "./SlotLifecycleManagement";
+import { DateTime } from "../../../../../shared/ui/datetime/DateTime";
+import { formatDay } from "../../../../../shared/ui/datetime/dates";
+import { useLanguage } from "../../../../../shared/ui/localization/LocalizationProvider";
 
 type Kind =
   | "house"
@@ -113,6 +116,7 @@ export function AdminPerformanceView({
   kind: Kind;
   id?: string;
 }) {
+  const { locale } = useLanguage();
   const [storedData, setData] = useState<Report | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -477,7 +481,7 @@ export function AdminPerformanceView({
                   </Badge>
                   {Boolean(data.subject?.slotId?.installationCheckedAt) && (
                     <span className="tw:text-[var(--text-secondary)]">
-                      · Last evaluated {new Date(String(data.subject?.slotId?.installationCheckedAt)).toLocaleString()}
+                      · Last evaluated <DateTime value={String(data.subject?.slotId?.installationCheckedAt)} time />
                     </span>
                   )}
                 </div>
@@ -564,7 +568,7 @@ export function AdminPerformanceView({
               </span>
               <span>Issued serves awaiting render confirmation: {data.summary.renderPending ?? "Unknown"}</span>
               <span className="tw:text-[var(--text-secondary)]">
-                Updated {new Date(data.asOf).toLocaleString()} (UTC window)
+                Updated <DateTime value={data.asOf} time /> · Report days use UTC
               </span>
             </div>
             <p className="tw:text-[var(--text-secondary)]">{data.definitions.basis}</p>
@@ -609,7 +613,7 @@ export function AdminPerformanceView({
                         <span>{row.label || row.id}</span>
                         {row.lastRenderAt && (
                           <p className="tw:text-xs tw:text-[var(--text-secondary)]">
-                            Last render: {new Date(row.lastRenderAt).toLocaleString()}
+                            Last render: <DateTime value={row.lastRenderAt} time />
                           </p>
                         )}
                       </div>
@@ -721,7 +725,7 @@ export function AdminPerformanceView({
               <TableBody>
                 {data.series.map((row) => (
                   <TableRow key={row.day}>
-                    <TableCell className="tw:font-mono tw:text-xs">{row.day?.slice(0, 10)}</TableCell>
+                    <TableCell className="tw:font-mono tw:text-xs">{formatDay(row.day?.slice(0, 10) ?? '', locale)}</TableCell>
                     <TableCell className="tw:text-right">{row.serves.toLocaleString()}</TableCell>
                     <TableCell className="tw:text-right">{row.renders.toLocaleString()}</TableCell>
                     <TableCell className="tw:text-right">{row.clicks.toLocaleString()}</TableCell>

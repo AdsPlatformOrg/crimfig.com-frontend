@@ -76,7 +76,7 @@ function renderAuctionTrace(decision) {
   vm.runInNewContext(outputText, {
     exports,
     encodeURIComponent,
-    require: name => (name === 'react' ? wrappedReact : deps[name] ?? require(name)),
+    require: name => (name === 'react' ? wrappedReact : deps[name] ?? require('./fixtures/dates.cjs')(name) ?? require(name)),
   });
 
   return {

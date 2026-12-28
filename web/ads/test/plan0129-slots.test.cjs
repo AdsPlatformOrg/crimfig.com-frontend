@@ -15,7 +15,7 @@ test('slot pages isolate website data, show failures honestly and create Dynamic
   imports['./ConsequentialConfirmDialog'] = {};
   imports['./adstation/AdStationSlotAds'] = {AdStationSlotAds:()=>null};
   imports['./adstation/AdStationSlotSwitch'] = {AdStationSlotSwitch:()=>null};
-  const exports={};vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(__dirname,'../src/components/console/WebsiteAdSlots.tsx'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true}}).outputText,{exports,localStorage:dom.window.localStorage,crypto:global.crypto,require: name => name === '@/components/ui/action-feedback' ? require('./fixtures/action-feedback.cjs') : imports[name]??require(name)});
+  const exports={};vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(__dirname,'../src/components/console/WebsiteAdSlots.tsx'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true}}).outputText,{exports,localStorage:dom.window.localStorage,crypto:global.crypto,require: name => name === '@/components/ui/action-feedback' ? require('./fixtures/action-feedback.cjs') : imports[name]??require('./fixtures/dates.cjs')(name) ?? require(name)});
   const root=createRoot(document.getElementById('root')),Component=exports.WebsiteAdSlots;
   const first='00000000-0000-4000-8000-000000000001',second='00000000-0000-4000-8000-000000000002';
   const render=props=>React.act(async()=>root.render(React.createElement(Component,props)));

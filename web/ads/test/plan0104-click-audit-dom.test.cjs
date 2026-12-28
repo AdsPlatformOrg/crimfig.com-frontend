@@ -47,7 +47,7 @@ test('Click Audit exposes missing evidence and preserves campaign scope when fil
     } });
     const exports = {};
     vm.runInNewContext(outputText, { exports, URLSearchParams, AbortController, FormData: dom.window.FormData,
-      require: name => deps[name] ?? require(name) });
+      require: name => deps[name] ?? require('./fixtures/dates.cjs')(name) ?? require(name) });
     await React.act(async () => root.render(React.createElement(exports.default)));
     assert.match(container.textContent, /Campaign 42.*Click event missing/);
     const details = [...container.querySelectorAll('button')].find(button => button.textContent === 'View details');

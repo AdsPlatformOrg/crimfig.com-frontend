@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { apiData } from '../../../lib/api-data';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../ui/table';
+import { DateTime } from '../../../../../../shared/ui/datetime/DateTime';
 
 interface RecentTransaction {
   id: string;
@@ -52,7 +53,7 @@ export function RecentBillingTransactions() {
         )}
         {rows?.map(row => (
         <TableRow key={row.id}>
-          <TableCell><time dateTime={row.createdAt}>{new Date(row.createdAt).toLocaleDateString()}</time></TableCell>
+          <TableCell><DateTime value={row.createdAt} /></TableCell>
           <TableCell>{row.type.replaceAll('_', ' ')}</TableCell>
           <TableCell className="cf-numeric">{usd.format(row.amountUsdCents / 100)}</TableCell>
           <TableCell>{row.status.replaceAll('_', ' ')}</TableCell>

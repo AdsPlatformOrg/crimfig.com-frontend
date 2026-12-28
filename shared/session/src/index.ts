@@ -18,6 +18,8 @@ export interface UserProfile {
   userId: string;
   email: string;
   preferredLocale?: string;
+  /** IANA zone chosen in the account; null means automatic (this device). */
+  timeZone?: string | null;
   avatar: {
     kind: 'default' | 'preset';
     presetId: string;
@@ -290,6 +292,21 @@ export function createSessionClient(options: SessionOptions) {
     if(typeof window!=='undefined')window.dispatchEvent(new Event('crimfig-profile-updated'));
   }
 
+  async function updateTimeZone(timeZone: string | null): Promise<void> {
+    const bearer = await accessToken(), started = generation;
+    const response = await fetcher(`${authOrigin}/api/v1/auth/profile/time-zone`, {
+      method: 'PATCH', headers: { Authorization: `Bearer ${bearer}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ timeZone }), credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(timeoutMs),
+    });
+    if (started !== generation || signOut) throw new SessionError('cancelled', 'Session changed');
+    if (!response.ok) throw new SessionError('temporary', 'Time zone could not be saved');
+    const data = await response.json();
+    if (started !== generation || signOut) throw new SessionError('cancelled', 'Session changed');
+    if (data?.timeZone !== timeZone) throw new SessionError('temporary', 'Invalid time zone response');
+    profileCache = null;
+    if (typeof window !== 'undefined') window.dispatchEvent(new Event('crimfig-profile-updated'));
+  }
+
   async function request(input: string | URL, init: RequestInit = {}): Promise<Response> {
     const url = new URL(input);
     if (url.username || url.password || !apiOrigins.has(url.origin)) {
@@ -395,6 +412,7 @@ export function createSessionClient(options: SessionOptions) {
     request,
     getProfile,
     updatePreferredLocale,
+    updateTimeZone,
     logout,
     clearSession,
     dispose() {

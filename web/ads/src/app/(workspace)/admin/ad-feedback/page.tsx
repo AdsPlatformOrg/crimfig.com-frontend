@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { apiData, arrayData } from '@/lib/api-data';
+import { DateTime } from '../../../../../../../shared/ui/datetime/DateTime';
 
 type Feedback = { id: string; rating: 'love' | 'like' | 'dislike'; receivedAt: string };
 type Advert = {
@@ -26,7 +27,7 @@ function FeedbackList({ advert }: { advert: Advert }) {
   return <FeedbackResults<Feedback> key={path} path={path} empty="No feedback for this ad in the last 30 days."
     page={page} onPage={setPage} render={rows => (
       <ul>{rows.map(row => <li key={row.id}>
-        {labels[row.rating]} · <time dateTime={row.receivedAt}>{new Date(row.receivedAt).toLocaleString()}</time>
+        {labels[row.rating]} · <DateTime value={row.receivedAt} time />
       </li>)}</ul>
     )} />;
 }

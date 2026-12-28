@@ -23,6 +23,7 @@ import {
   XCircle,
   X,
 } from 'lucide-react';
+import { DateTime } from '../../../../../../../../../shared/ui/datetime/DateTime';
 
 export default function AdminWebsiteDetailPage({
   params,
@@ -79,7 +80,6 @@ export default function AdminWebsiteDetailPage({
     if (checkingOwnership || cooldownSeconds > 0) return;
     setCheckingOwnership(true);
     setOwnershipResult(null);
-    const checkedAt = new Date().toLocaleString();
     try {
       const response = await sessionFetch(`/api/v1/admin/ads/websites/${websiteId}/ownership-retest`, {
         method: 'POST',
@@ -103,7 +103,7 @@ export default function AdminWebsiteDetailPage({
       if (result.data.website) {
         setData((prev: any) => (prev ? { ...prev, website: { ...prev.website, ...result.data.website } } : prev));
       }
-      setOwnershipResult({ websiteId, text, isVerified, method, checkedAt });
+      setOwnershipResult({ websiteId, text, isVerified, method, checkedAt: result.data.checkedAt });
       setPendingRefreshAfterDialog(true);
       setOwnershipDialogOpen(true);
     } catch (err) {
@@ -112,7 +112,6 @@ export default function AdminWebsiteDetailPage({
         text: err instanceof Error ? err.message : 'Ownership check unavailable.',
         isVerified: false,
         method,
-        checkedAt,
       });
       setOwnershipDialogOpen(true);
     } finally {
@@ -361,12 +360,12 @@ export default function AdminWebsiteDetailPage({
           </div>
           <div>
             <span style={{ color: 'var(--text-muted)' }}>Verified At:</span>
-            <div style={{ marginTop: '2px' }}>{website.verifiedAt ? new Date(website.verifiedAt).toLocaleString() : 'Never verified'}</div>
+            <div style={{ marginTop: '2px' }}>{website.verifiedAt ? <DateTime value={website.verifiedAt} time /> : 'Never verified'}</div>
           </div>
           <div>
             <span style={{ color: 'var(--text-muted)' }}>Token Expiry:</span>
             <div style={{ marginTop: '2px', color: renewalDue ? 'var(--color-error)' : 'inherit' }}>
-              {website.verificationExpiresAt ? new Date(website.verificationExpiresAt).toLocaleString() : 'No recheck date recorded'}
+              {website.verificationExpiresAt ? <DateTime value={website.verificationExpiresAt} time /> : 'No recheck date recorded'}
               {renewalDue && ' (RECHECK DUE)'}
             </div>
           </div>
@@ -479,7 +478,7 @@ export default function AdminWebsiteDetailPage({
               {ownershipResult?.checkedAt && (
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px' }}>
                   <span style={{ color: 'var(--text-muted, #64748B)' }}>Checked At:</span>
-                  <span>{ownershipResult.checkedAt}</span>
+                  <span><DateTime value={ownershipResult.checkedAt} time /></span>
                 </div>
               )}
             </div>
@@ -626,7 +625,7 @@ export default function AdminWebsiteDetailPage({
               {history.map((entry: any) => (
                 <TableRow key={entry.id}>
                   <TableCell style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
-                    {new Date(entry.createdAt).toLocaleString()}
+                    <DateTime value={entry.createdAt} time />
                   </TableCell>
                   <TableCell style={{ fontSize: '12px' }}>
                     <div style={{ fontWeight: 500 }}>{entry.actorRole || 'staff'}</div>
