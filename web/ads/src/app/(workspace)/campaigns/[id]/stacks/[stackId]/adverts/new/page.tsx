@@ -6,6 +6,8 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { AdSizePolicy, type AdSizeMode } from '@/components/console/AdSizePolicy';
 import { ImagePreparation } from '@/components/console/ImagePreparation';
 import { Button, Input } from '@/components/ui';
+import { ActionFeedback } from '@/components/ui/action-feedback';
+import { Field } from '@/components/ui/field';
 import { adsApi } from '@/lib/ads-api-client';
 import type { CampaignDetails } from '@/lib/campaign-editor';
 import { campaignsReturnHref, withCampaignReturnTo } from '@/lib/campaign-navigation';
@@ -67,13 +69,13 @@ export default function NewAdvertPage() {
   }
 
   return <section className="cf-section" style={{ maxWidth: 900, marginInline: 'auto' }}>
-    <Link href={back}>Back to stack</Link>
+    <Link href={back} style={{ color: 'inherit' }}>Back to stack</Link>
     <h1 className="cf-page-title">Add an Advert</h1>
     {!campaign && !error && <p role="status">Loading campaign…</p>}
     {campaign && !ready && <p role="status">This stack is unavailable for new adverts.</p>}
     {ready && <form onSubmit={submit} className="cf-section cf-surface" style={{ padding: 16 }}>
       <fieldset className="cf-section" style={{ border: 0, padding: 0, margin: 0 }}>
-        <legend className="cf-form-label">Advert type</legend>
+        <legend className="cf-field-label">Advert type</legend>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
           <Button type="button" variant="default" aria-pressed="true">Image Ads — Available</Button>
           <Button type="button" variant="outline" disabled aria-disabled="true">Text Ads — Coming Soon</Button>
@@ -84,15 +86,15 @@ export default function NewAdvertPage() {
         <ImagePreparation approvedSizesOnly currentUrl={asset?.cdnUrl} currentSpecs={asset}
           onBusyChange={setUploading} onUploaded={setAsset} />
         <AdSizePolicy value={policy} selected={presets} image={asset} onChange={(mode, ids) => { setPolicy(mode); setPresets(ids); }} />
-        <label className="cf-form-group cf-form-label">Destination URL
+        <Field label="Destination URL">
           <Input type="url" value={destinationUrl} onChange={event => setDestinationUrl(event.target.value)} required />
-        </label>
+        </Field>
         <p className="cf-muted">New adverts need Review 1 and Review 2 before they can serve.</p>
-        <Button type="submit" disabled={saving || uploading || !asset || (policy !== 'dynamic' && presets.length === 0)} style={{ alignSelf: 'flex-start' }}>
+        <Button type="submit" loading={saving} disabled={saving || uploading || !asset || (policy !== 'dynamic' && presets.length === 0)} style={{ alignSelf: 'flex-start' }}>
           {saving ? 'Submitting…' : 'Submit new Advert for review'}
         </Button>
       </fieldset>
     </form>}
-    {error && <p role="alert">{error}</p>}
+    {error && <ActionFeedback variant="destructive" title={error} />}
   </section>;
 }

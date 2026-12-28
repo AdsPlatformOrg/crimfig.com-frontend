@@ -27,7 +27,7 @@ function harness() {
     exports, React: react,
     require(name) {
       if (name === 'react') return react;
-      if (name === '../ui') return { Button: 'button' };
+      if (name.startsWith('@/components/ui/')) return { Button: 'button', Field: 'field', Input: 'input' };
       throw new Error(`Unexpected import ${name}`);
     },
   });
@@ -39,7 +39,7 @@ const columns = { count: item => item.count };
 const fixtures = Array.from({ length: 45 }, (_, index) => ({
   title: `Ad ${String(index).padStart(2, '0')}`, count: 45 - index,
 }));
-const searchInput = table => table.controls('ads').props.children[0].props.children.find(child => child?.type === 'input');
+const searchInput = table => table.controls('ads').props.children.find(child => child?.type === 'input');
 const next = table => table.paginate(fixtures).footer.props.children[2].props.onClick();
 
 test('unmatched search produces no rows and no pagination without mutating input', () => {

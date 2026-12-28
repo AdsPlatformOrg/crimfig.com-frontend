@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { Button } from '../ui';
+import { Button } from '@/components/ui/button';
+import { Field } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
 
 export function useCampaignTable() {
   const [search, setSearch] = useState('');
@@ -53,9 +55,11 @@ export function useCampaignTable() {
   }
 
   function controls(label: string) {
-    return <>
-      <label>Search {label} <input type="search" value={search} onChange={event => { setSearch(event.target.value); setPage(1); }} /></label>
-    </>;
+    return (
+      <Field label={`Search ${label}`}>
+        <Input type="search" value={search} onChange={event => { setSearch(event.target.value); setPage(1); }} />
+      </Field>
+    );
   }
   return { rows, paginate, controls, sortButton, sortDirection, resetPage: () => setPage(1) };
 }

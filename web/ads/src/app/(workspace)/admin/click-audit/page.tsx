@@ -150,7 +150,7 @@ function AuditWorkspace({ query }: { query: string }) {
       <section className={styles.panel} aria-labelledby="results-heading">
         <div className={styles.sectionHeading}><h2 id="results-heading">Click records</h2><span>{data.total.toLocaleString()} results</span></div>
         {data.items.length === 0 ? <p>No click records match these filters.</p> :
-          <Table aria-label="Click audit records">
+          <Table scrollLabel="Click audit records">
             <TableHeader><TableRow>
               {['Time', 'Campaign', 'Site or slot', 'Click outcome', 'Billing', 'Details'].map(label => <TableHead scope="col" key={label}>{label}</TableHead>)}
             </TableRow></TableHeader>

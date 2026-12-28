@@ -38,7 +38,7 @@ test('WordPress setup exposes actions for the current state and reports failures
     compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022 },
   });
   const exports = {};
-  vm.runInNewContext(outputText, { exports, window, Error, navigator: window.navigator, require: name => dependencies[name] ?? require(name) });
+  vm.runInNewContext(outputText, { exports, window, Error, navigator: window.navigator, require: name => /^@\/components\/ui\/(checkbox|field|input|select|textarea)$/.test(name) ? require('./fixtures/ui-components.cjs') : dependencies[name] ?? require(name) });
   const root = createRoot(document.getElementById('root'));
   const button = name => [...document.querySelectorAll('button')].find(node => node.textContent === name);
   const reply = value => React.act(async () => requests.at(-1).resolve(value));

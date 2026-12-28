@@ -19,3 +19,14 @@ export function hydrateCampaign(c:CampaignDetails) {
     dailyBudgetUsd:c.dailyBudgetUsdCents==null?null:c.dailyBudgetUsdCents/100,cpmBidCents:c.costPerImpressionUsdCents??50,cpcBidCents:c.costPerClickUsdCents??10};
 }
 export function editorRecoveryScope(owner:string,id?:string,revision?:number) {return id?`${owner}:${id}:${revision}`:owner;}
+export function isLiveCampaign(campaign:CampaignDetails) {return campaign.moderationStatus==='approved'&&['active','paused'].includes(campaign.status);}
+/** What the replacement window needs. A rejected ad, or any ad in a live campaign, can be replaced. */
+export function creativeToReplace(campaign:CampaignDetails,ad:CampaignDetails['creatives'][number]) {
+  const live=isLiveCampaign(campaign),specs=ad.imageSpecs;
+  if(ad.reviewStatus!=='rejected'&&!live)return null;
+  return {...ad,expectedRevision:campaign.contentRevision??1,expectedUpdatedAt:campaign.updatedAt,live,
+    imageUrl:ad.imageUrl??undefined,videoUrl:ad.videoUrl??undefined,mediaFormat:ad.mediaFormat??undefined,
+    mediaAssetId:ad.mediaAssetId??undefined,rejectionReason:ad.rejectionReason??undefined,
+    imageSpecs:specs&&typeof specs.width==='number'&&typeof specs.height==='number'&&typeof specs.bytes==='number'
+      ?{width:specs.width,height:specs.height,bytes:specs.bytes,mimeType:specs.mimeType}:undefined};
+}

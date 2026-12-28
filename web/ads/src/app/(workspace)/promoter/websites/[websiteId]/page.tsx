@@ -1,8 +1,8 @@
 'use client';
 
-import { ActionFeedback } from '@/components/ui/action-feedback';
 import reflow from '@/components/console/WorkspaceReflow.module.css';
 
+import { ActionFeedback } from '@/components/ui/action-feedback';
 import React, { use, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -34,7 +34,10 @@ import {
   generateCrimFigVerifyMetaTag,
 } from '@/components/CrimFigAdSlot';
 import { Button } from '@/components/ui/button';
+import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
+import { Field } from '@/components/ui/field';
+import { Textarea } from '@/components/ui/textarea';
 import { WordPressConnection } from '@/components/console/WordPressConnection';
 import {
   Table,
@@ -246,19 +249,7 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
         <Button variant="ghost" size="sm" onClick={() => router.push('/promoter/websites')} style={{ width: 'fit-content', paddingLeft: 0 }}>
           <ArrowLeft style={{ width: 16, height: 16, marginRight: 6 }} /> Back to Registered Websites
         </Button>
-        <div
-          role="alert"
-          style={{
-            padding: '16px',
-            borderRadius: '8px',
-            backgroundColor: 'var(--color-error-bg)',
-            color: 'var(--color-error)',
-            fontSize: '14px',
-            border: '1px solid rgba(220, 38, 38, 0.25)',
-          }}
-        >
-          {error || 'Website not found.'}
-        </div>
+        <ActionFeedback variant="destructive" title={error || 'Website not found.'} />
       </div>
     );
   }
@@ -271,10 +262,11 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
   return (
     <div className={reflow.content} style={{ display: 'flex', flexDirection: 'column', gap: '24px', paddingBottom: '40px' }}>
       {copyFallback !== null && (
-        <label style={{ display: 'grid', gap: 6 }} role="alert">
-          Copy manually
-          <textarea readOnly value={copyFallback} rows={3} onFocus={(event) => event.currentTarget.select()} />
-        </label>
+        <Alert variant="warning" role="alert">
+          <Field label="Copy manually">
+            <Textarea readOnly value={copyFallback} rows={3} onFocus={(event) => event.currentTarget.select()} />
+          </Field>
+        </Alert>
       )}
       {/* Navigation header */}
       <div>
@@ -320,21 +312,7 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
         </div>
       </div>
 
-      {reviewSuccessMessage && (
-        <div
-          role="status"
-          style={{
-            padding: '12px 16px',
-            borderRadius: '8px',
-            backgroundColor: 'var(--color-success-bg, #ECFDF5)',
-            color: 'var(--color-success, #059669)',
-            fontSize: '13px',
-            border: '1px solid rgba(16, 185, 129, 0.25)',
-          }}
-        >
-          {reviewSuccessMessage}
-        </div>
-      )}
+      {reviewSuccessMessage && <ActionFeedback variant="success" title={reviewSuccessMessage} />}
 
       {isOwnershipVerified && website.verificationErrorMessage && (
         <ActionFeedback variant="warning" title="The last ownership check could not be confirmed"
@@ -401,10 +379,10 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
             </p>
           </div>
           {!isOwnershipVerified
-            ? <a href="#ownership-verification">Verify ownership</a>
+            ? <a href="#ownership-verification" style={{ color: 'var(--text-primary)', textDecoration: 'underline' }}>Verify ownership</a>
             : website.policyStatus === 'testing' && !website.isSuspended && website.isActive !== false
-              ? <a href="#paid-ad-approval">Request paid ad approval</a>
-              : <a href="/promoter/rewards">View rewards</a>}
+              ? <a href="#paid-ad-approval" style={{ color: 'var(--text-primary)', textDecoration: 'underline' }}>Request paid ad approval</a>
+              : <a href="/promoter/rewards" style={{ color: 'var(--text-primary)', textDecoration: 'underline' }}>View rewards</a>}
         </div>
 
         <div className="theme-card" style={{ padding: '20px', borderRadius: '12px' }}>
@@ -442,18 +420,8 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
         </div>
 
         {website.verificationErrorMessage && !isOwnershipVerified && (
-          <div
-            style={{
-              padding: '12px 16px',
-              borderRadius: '8px',
-              backgroundColor: 'var(--color-error-bg)',
-              color: 'var(--color-error)',
-              fontSize: '13px',
-              marginBottom: '16px',
-              border: '1px solid rgba(220, 38, 38, 0.25)',
-            }}
-          >
-            {website.verificationErrorMessage}
+          <div style={{ marginBottom: '16px' }}>
+            <ActionFeedback variant="destructive" title={website.verificationErrorMessage} />
           </div>
         )}
 
@@ -596,11 +564,11 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '16px' }}>
-          <Button type="button" variant="outline" disabled={Boolean(verifying)}
+          <Button type="button" variant="outline" disabled={Boolean(verifying)} loading={verifying === 'html_meta'}
             onClick={() => void handleTriggerVerification('html_meta')}>
             {verifying === 'html_meta' ? 'Checking HTML Meta Tag…' : 'Verify Ownership via HTML'}
           </Button>
-          <Button type="button" variant="outline" disabled={Boolean(verifying)}
+          <Button type="button" variant="outline" disabled={Boolean(verifying)} loading={verifying === 'dns_txt'}
             onClick={() => void handleTriggerVerification('dns_txt')}>
             {verifying === 'dns_txt' ? 'Checking DNS TXT…' : 'Verify Ownership via DNS TXT'}
           </Button>
@@ -656,10 +624,8 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
         )}
 
         {slotState === 'failed' ? (
-          <div role="alert">
-            <p>Ad slots could not be loaded.</p>
-            <Button type="button" size="sm" variant="outline" onClick={() => void loadSlots()}>Retry loading ad slots</Button>
-          </div>
+          <ActionFeedback variant="destructive" title="Ad slots could not be loaded."
+            action={<Button type="button" variant="outline" onClick={() => void loadSlots()}>Retry loading ad slots</Button>} />
         ) : slotState === 'loading' ? (
           <p role="status">Loading ad slots…</p>
         ) : slots.length === 0 ? (
@@ -769,18 +735,8 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
           </div>
           <Button
             type="button"
-            disabled={submittingReview}
+            loading={submittingReview}
             onClick={handleSubmitForReview}
-            style={{
-              backgroundColor: 'var(--color-crimson)',
-              color: '#FFFFFF',
-              fontWeight: 700,
-              fontSize: '12px',
-              padding: '8px 16px',
-              borderRadius: '8px',
-              border: 'none',
-              cursor: 'pointer',
-            }}
           >
             {submittingReview ? 'Submitting…' : 'Request paid ad approval'}
           </Button>

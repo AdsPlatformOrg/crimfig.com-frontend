@@ -4,7 +4,11 @@ import { createPortal } from "react-dom";
 import ReactCrop, { type PercentCrop } from "react-image-crop";
 import "react-image-crop/dist/ReactCrop.css";
 import { ImagePlus, RotateCw, RotateCcw, X } from "lucide-react";
-import { Button } from "../ui/button";
+import { ActionFeedback } from "@/components/ui/action-feedback";
+import { Button } from "@/components/ui/button";
+import { Field } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import { MediaPreview } from "../MediaPreview";
 import { useDialog } from "../../lib/use-dialog";
 import { adsApi } from '../../lib/ads-api-client';
@@ -506,9 +510,8 @@ export function ImagePreparation({
                 {source && (
                   <>
                     <div className="cf-crop-toolbar">
-                      <label>
-                        Crop ratio
-                        <select
+                      <Field label="Crop ratio">
+                        <Select
                           value={ratioChoice}
                           onChange={(e) =>
                             setRatioChoice(Number(e.target.value))
@@ -520,14 +523,13 @@ export function ImagePreparation({
                               {name}
                             </option>
                           ))}
-                        </select>
-                      </label>
-                      <span>Source ratio {((rotation % 180 ? source.height / source.width : source.width / source.height)).toFixed(2)}:1</span>
+                        </Select>
+                      </Field>
+                      <span className="cf-crop-source">Source ratio {((rotation % 180 ? source.height / source.width : source.width / source.height)).toFixed(2)}:1</span>
                       {ratioChoice === -1 && (
                         <>
-                          <label>
-                            Custom width
-                            <input
+                          <Field label="Custom width">
+                            <Input
                               type="number"
                               min=".01"
                               step="any"
@@ -537,10 +539,9 @@ export function ImagePreparation({
                               }
                               disabled={working}
                             />
-                          </label>
-                          <label>
-                            Custom height
-                            <input
+                          </Field>
+                          <Field label="Custom height">
+                            <Input
                               type="number"
                               min=".01"
                               step="any"
@@ -550,7 +551,7 @@ export function ImagePreparation({
                               }
                               disabled={working}
                             />
-                          </label>
+                          </Field>
                         </>
                       )}
                       <Button
@@ -591,9 +592,7 @@ export function ImagePreparation({
                       Publisher slots can restrict which image sizes they accept.
                     </p>
                     {!validRatio && (
-                      <p role="alert">
-                        {approvedSizesOnly?'Choose a ratio matching an approved display size.':'Enter a positive width and height with a ratio no greater than 50:1.'}
-                      </p>
+                      <ActionFeedback variant="destructive" title={approvedSizesOnly?'Choose a ratio matching an approved display size.':'Enter a positive width and height with a ratio no greater than 50:1.'} />
                     )}
                     <div className="cf-crop-workspace">
                       <ReactCrop
@@ -627,15 +626,12 @@ export function ImagePreparation({
                     </details>
                   </>
                 )}
-                <p role="status">
-                  {status}
-                  {working && progress ? ` ${progress}%` : ""}
-                </p>
-                {error && (
-                  <p role="alert" className="cf-crop-error">
-                    {error}
-                  </p>
-                )}
+                {error
+                  ? <ActionFeedback variant="destructive" title={error}>{status}</ActionFeedback>
+                  : <p role="status">
+                      {status}
+                      {working && progress ? ` ${progress}%` : ""}
+                    </p>}
               </div>
               <footer className="cf-crop-footer">
                 <Button type="button" variant="outline" onClick={cancel}>
@@ -644,6 +640,7 @@ export function ImagePreparation({
                 <Button
                   type="button"
                   onClick={() => void confirmImage()}
+                  loading={working}
                   disabled={
                     working ||
                     !source ||
@@ -748,11 +745,7 @@ export function ImagePreparation({
       <p className="cf-image-limit">
         Up to 24 megapixels / 16,384px per edge. Device processing limits apply.
       </p>
-      {!open && error && (
-        <p role="alert" className="cf-crop-error">
-          {error}
-        </p>
-      )}
+      {!open && error && <ActionFeedback variant="destructive" title={error} />}
       {dialog}
     </div>
   );

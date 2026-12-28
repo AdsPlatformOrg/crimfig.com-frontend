@@ -18,7 +18,7 @@ test('advertiser rewards rejects the legacy balance contract, retries and shows 
   const source = fs.readFileSync(path.join(__dirname, '../src/components/console/AdvertiserMilestonesCard.tsx'), 'utf8');
   const dependencies = {
     '../../lib/session': { sessionFetch: () => new Promise(resolve => requests.push(resolve)) },
-    '../ui/badge': { Badge: native('span') }, '../ui/button': { Button: native('button') },
+    '../ui/badge': { Badge: native('span') }, '../ui/button': { Button: native('button') }, '../ui/checkbox': require('./fixtures/ui-components.cjs'),
     '../ui/card': { Card: native('div'), CardContent: native('div') },
     './AdvertiserMilestonesCard.module.css': { default: {} },
   };

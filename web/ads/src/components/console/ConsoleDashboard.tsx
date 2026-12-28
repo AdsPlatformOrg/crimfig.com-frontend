@@ -1,39 +1,21 @@
 'use client';
 
-import { dashboardData } from '../../lib/analytics-api';
-import React, { useState, useEffect } from 'react';
-import {
-  TrendingUp,
-  TrendingDown,
-  Calendar,
-  AlertCircle,
-  CheckCircle2,
-  DollarSign,
-  Eye,
-  MousePointer,
-  Hand,
-  Layers,
-  Sparkles,
-  ArrowRight,
-  RefreshCw,
-  SlidersHorizontal,
-  ChevronRight,
-  ExternalLink,
-} from 'lucide-react';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../ui/card';
-import { Button } from '../ui/button';
-import { Badge } from '../ui/badge';
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { ChevronRight, DollarSign, Eye, MousePointer, Plus, type LucideIcon } from 'lucide-react';
+import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from 'recharts';
+import { ActionFeedback } from '@/components/ui/action-feedback';
 import { useLanguage } from '../../../../../shared/ui/localization/LocalizationProvider';
 import { getAdsDashboardCopy } from '../../lib/ads-copy';
+import { dashboardData } from '../../lib/analytics-api';
+import { Button } from '../ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from '../ui/chart';
+import { Skeleton } from '../ui/skeleton';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table';
+import styles from './ConsoleDashboard.module.css';
 
 interface DashboardSummary {
-  period: string;
-  startDate: string;
-  endDate: string;
-  creativeAlertCounts: {
-    rejected: number;
-    pendingReview: number;
-  };
   financials: {
     totalBudgetUsd: number;
     totalSpentUsd: number;
@@ -48,559 +30,265 @@ interface DashboardSummary {
   };
 }
 
-interface TimeseriesPoint {
-  date: string;
-  impressions: number;
-  clicks: number;
-  hovers: number;
-  touches: number;
-  spendUsd: number;
+interface DashboardData {
+  summary: DashboardSummary;
+  timeseries: { date: string; impressions: number; spendUsd: number }[];
+  channels: { channel: string; impressions: number; clicks: number; percentage: number }[];
+  alerts: { id: string; type: 'warning' | 'error' | 'info'; title: string; message: string; actionLabel?: string; actionUrl?: string }[];
 }
 
-interface ChannelBreakdown {
-  channel: string;
-  impressions: number;
-  clicks: number;
-  percentage: number;
+const periods = [
+  { value: '7d', label: '7 Days', range: 'last 7 days' },
+  { value: '30d', label: '30 Days', range: 'last 30 days' },
+  { value: '90d', label: '3 Months', range: 'last 3 months' },
+] as const;
+
+const alertLimit = 3;
+
+/** The service sends `/ads/campaigns/<id>`; only the campaign part is a page here. */
+const alertHref = (url?: string) => url?.match(/^\/ads(\/campaigns\/[\w-]+)/)?.[1] ?? '/campaigns';
+
+function Metric({ label, value, note, icon: Icon }: { label: string; value: string; note?: string; icon?: LucideIcon }) {
+  return (
+    <Card className={styles.metric}>
+      <div className={styles.metricLabel}>
+        <span>{label}</span>
+        {Icon && <Icon size={16} aria-hidden="true" />}
+      </div>
+      <strong>{value}</strong>
+      {note && <p>{note}</p>}
+    </Card>
+  );
 }
 
-interface AlertItem {
-  id: string;
-  type: 'warning' | 'error' | 'info';
-  title: string;
-  message: string;
-  severity: 'high' | 'medium' | 'low';
-  actionLabel?: string;
-  actionUrl?: string;
-}
-
-interface ConsoleDashboardProps {
-  onNavigateToCampaigns: (statusFilter?: string) => void;
-  onNavigateToPromoterHub: (section?: string) => void;
-  onOpenCreateCampaign: () => void;
-}
-
-export function ConsoleDashboard({
-  onNavigateToCampaigns,
-  onNavigateToPromoterHub,
-  onOpenCreateCampaign,
-}: ConsoleDashboardProps) {
+export function ConsoleDashboard() {
   const { locale } = useLanguage();
   const copy = getAdsDashboardCopy(locale);
-  const [period, setPeriod] = useState<'7d' | '30d' | '90d' | 'custom'>('30d');
-  const [customStartDate, setCustomStartDate] = useState<string>('2026-09-10');
-  const [customEndDate, setCustomEndDate] = useState<string>('2026-10-10');
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-
-  // Replacement Modal state
-
-  const [summary, setSummary] = useState<DashboardSummary | null>(null);
-  const [timeseries, setTimeseries] = useState<TimeseriesPoint[]>([]);
-  const [channelData, setChannelData] = useState<ChannelBreakdown[]>([]);
-  const [alerts, setAlerts] = useState<AlertItem[]>([]);
+  const [period, setPeriod] = useState<(typeof periods)[number]['value']>('30d');
+  const [data, setData] = useState<DashboardData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [showAllAlerts, setShowAllAlerts] = useState(false);
+
   useEffect(() => {
     let active = true;
-    setIsLoading(true); setError(null);
-    void dashboardData(period).then(result => {
-      if (active) { setSummary(result.summary); setTimeseries(result.timeseries); setChannelData(result.channels); setAlerts(result.alerts); }
-    }).catch(err => { if (active) setError(err instanceof Error ? err.message : 'Analytics unavailable.'); })
-      .finally(() => { if (active) setIsLoading(false); });
+    setData(null);
+    setError(null);
+    dashboardData(period).then(
+      result => { if (active) setData(result); },
+      reason => { if (active) setError(reason instanceof Error ? reason.message : 'Analytics unavailable.'); },
+    );
     return () => { active = false; };
   }, [period, attempt]);
 
-  // Compute SVG coordinates for the area chart
-  const maxImp = Math.max(...timeseries.map((p) => p.impressions), 100);
-  const chartHeight = 160;
-  const chartWidth = 720;
-
-  const pointsString = timeseries
-    .map((p, idx) => {
-      const x = (idx / (timeseries.length - 1 || 1)) * chartWidth;
-      const y = chartHeight - (p.impressions / maxImp) * (chartHeight - 20) - 10;
-      return `${x},${y}`;
-    })
-    .join(' ');
-
-  const areaString = `0,${chartHeight} ${pointsString} ${chartWidth},${chartHeight}`;
-
-  if (isLoading) return <div role="status" className="theme-card" style={{ padding: 24 }}>Loading account analyticsâ€¦</div>;
-  if (error || !summary) return <div role="alert" className="theme-card" style={{ padding: 24 }}>
-    <p>{error || 'Account analytics unavailable.'}</p><Button type="button" onClick={() => setAttempt(value => value + 1)} variant="outline" size="sm">Retry analytics</Button>
-  </div>;
-
+  const usd = (amount: number) => new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD', currencyDisplay: 'narrowSymbol' }).format(amount);
+  const count = (value: number) => value.toLocaleString(locale);
+  const day = (date: string, options: Intl.DateTimeFormatOptions = {}) =>
+    new Date(date).toLocaleDateString(locale, { month: 'short', day: 'numeric', timeZone: 'UTC', ...options });
+  const range = periods.find(({ value }) => value === period)?.range;
+  const hasViews = data?.timeseries.some(({ impressions }) => impressions > 0);
+  const hasActivity = hasViews || data?.timeseries.some(({ spendUsd }) => spendUsd > 0);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
-      {/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-          1. HEADER & WORKING TIMEFRAME FILTER BAR
-          â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '16px',
-        }}
-      >
+    <div className={styles.dashboard}>
+      <header className={styles.header}>
         <div>
-          <h2
-            style={{
-              fontSize: '24px',
-              fontWeight: 800,
-              color: 'var(--text-primary)',
-              letterSpacing: '-0.5px',
-              margin: '0 0 4px',
-            }}
-          >
-            {copy.title}
-          </h2>
-          <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: 0 }}>
-            Recorded account activity, including events pending verification. Use Billing for confirmed charges.
-          </p>
+          <h1>{copy.title}</h1>
+          <p>Recorded account activity, including events pending verification. Use Billing for confirmed charges.</p>
         </div>
-
-        {/* Timeframe Selector & Actions */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              padding: '4px',
-              borderRadius: '10px',
-              backgroundColor: 'var(--bg-surface)',
-              border: '1px solid var(--border-subtle)',
-            }}
-          >
-            {(['7d', '30d', '90d'] as const).map((p) => (
+        <div className={styles.controls}>
+          <div className={styles.periods} role="group" aria-label="Period">
+            {periods.map(({ value, label }) => (
               <Button
-                key={p}
+                key={value}
                 type="button"
-                onClick={() => setPeriod(p)}
-                variant={period === p ? 'default' : 'ghost'}
+                onClick={() => setPeriod(value)}
+                variant={period === value ? 'default' : 'ghost'}
                 size="sm"
-                aria-pressed={period === p}
+                aria-pressed={period === value}
               >
-                {p === '7d' ? '7 Days' : p === '30d' ? '30 Days' : p === '90d' ? '3 Months' : 'Custom'}
+                {label}
               </Button>
             ))}
           </div>
-
-          {/* Custom Date Pickers when 'custom' is active */}
-          {period === 'custom' && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <input
-                type="date"
-                value={customStartDate}
-                onChange={(e) => setCustomStartDate(e.target.value)}
-                style={{
-                  padding: '6px 10px',
-                  borderRadius: '8px',
-                  border: '1px solid var(--border-subtle)',
-                  backgroundColor: 'var(--bg-elevated)',
-                  color: 'var(--text-primary)',
-                  fontSize: '12px',
-                }}
-              />
-              <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>to</span>
-              <input
-                type="date"
-                value={customEndDate}
-                onChange={(e) => setCustomEndDate(e.target.value)}
-                style={{
-                  padding: '6px 10px',
-                  borderRadius: '8px',
-                  border: '1px solid var(--border-subtle)',
-                  backgroundColor: 'var(--bg-elevated)',
-                  color: 'var(--text-primary)',
-                  fontSize: '12px',
-                }}
-              />
-            </div>
-          )}
-
-          <Button
-            type="button"
-            onClick={onOpenCreateCampaign}
-            size="sm"
-          >
-            <span>+ Create Ad</span>
+          <Button asChild size="sm" className={styles.create}>
+            <Link href="/campaigns/new"><Plus size={16} aria-hidden="true" />New Campaign</Link>
           </Button>
         </div>
-      </div>
+      </header>
 
-      {/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-          2. ACTIONABLE ALERTS STREAM
-          â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
-      {alerts.length > 0 && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-          {alerts.map((alert) => (
-            <div
-              key={alert.id}
-              style={{
-                borderRadius: '12px',
-                padding: '16px 20px',
-                backgroundColor: alert.type === 'error' ? 'var(--color-error-bg)' : 'var(--color-warning-bg)',
-                border: alert.type === 'error' ? '1px solid rgba(220, 38, 38, 0.25)' : '1px solid rgba(217, 119, 6, 0.25)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                flexWrap: 'wrap',
-                gap: '12px',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <AlertCircle
-                  style={{
-                    width: 20,
-                    height: 20,
-                    color: alert.type === 'error' ? 'var(--color-error)' : 'var(--color-warning)',
-                    flexShrink: 0,
-                  }}
-                />
-                <div>
-                  <div
-                    style={{
-                      fontSize: '14px',
-                      fontWeight: 700,
-                      color: alert.type === 'error' ? 'var(--color-error)' : 'var(--color-warning)',
-                    }}
-                  >
-                    {alert.title}
-                  </div>
-                  <div style={{ fontSize: '13px', color: 'var(--text-primary)', marginTop: '2px' }}>
-                    {alert.message}
-                  </div>
-                </div>
-              </div>
-
-              {alert.actionLabel && (
-                <Button
-                  type="button"
-                  onClick={() => {
-                    onNavigateToCampaigns(alert.type === 'error' ? 'rejected' : 'active');
-                  }}
-                  variant="outline"
-                  size="sm"
-                  style={{
-                    backgroundColor: alert.type === 'error' ? 'var(--color-error)' : 'var(--color-warning)',
-                    color: '#FFFFFF',
-                    borderColor: alert.type === 'error' ? 'var(--color-error)' : 'var(--color-warning)',
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  {alert.actionLabel}
-                </Button>
-              )}
-            </div>
-          ))}
+      {error && (
+        <ActionFeedback
+          variant="destructive"
+          title="Could not load your dashboard"
+          action={<Button type="button" variant="outline" size="sm" onClick={() => setAttempt(value => value + 1)}>Retry analytics</Button>}
+        >
+          {error}
+        </ActionFeedback>
+      )}
+      {!data && !error && (
+        <div role="status">
+          <span className="tw:sr-only">Loading account analytics…</span>
+          <div className={styles.metrics}>
+            {[0, 1, 2].map(item => <Skeleton key={item} style={{ height: 112 }} />)}
+          </div>
         </div>
       )}
 
-      {/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-          3. PRIMARY KPI SUMMARY CARDS (3 Headline Metrics)
-          â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-          gap: '20px',
-        }}
-      >
-        {/* Card 1: Ad Spend */}
-        <Card>
-          <CardHeader style={{ padding: '20px 24px 8px 24px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)' }}>{copy.adSpend}</span>
-              <DollarSign style={{ width: 16, height: 16, color: 'var(--color-crimson)' }} />
-            </div>
-          </CardHeader>
-          <CardContent style={{ padding: '0 24px 20px 24px' }}>
-            <div style={{ fontSize: '28px', fontWeight: 800, color: 'var(--text-primary)', margin: '4px 0 4px' }}>
-              ${(summary.financials.netSettledSpendUsd ?? summary.financials.totalSpentUsd).toFixed(2)}
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Card 2: Impressions (Valid only) */}
-        <Card>
-          <CardHeader style={{ padding: '20px 24px 8px 24px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)' }}>{copy.impressions}</span>
-              <Eye style={{ width: 16, height: 16, color: 'var(--color-crimson)' }} />
-            </div>
-          </CardHeader>
-          <CardContent style={{ padding: '0 24px 20px 24px' }}>
-            <div style={{ fontSize: '28px', fontWeight: 800, color: 'var(--text-primary)', margin: '4px 0 4px' }}>
-              {summary.performance.impressions.toLocaleString()}
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Card 3: Clicks (Finally valid only) */}
-        <Card>
-          <CardHeader style={{ padding: '20px 24px 8px 24px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)' }}>{copy.clicks}</span>
-              <MousePointer style={{ width: 16, height: 16, color: 'var(--color-crimson)' }} />
-            </div>
-          </CardHeader>
-          <CardContent style={{ padding: '0 24px 20px 24px' }}>
-            <div style={{ fontSize: '28px', fontWeight: 800, color: 'var(--text-primary)', margin: '4px 0 4px' }}>
-              {(summary.performance.validClicks ?? 0).toLocaleString()}
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-          4. ADDITIONAL DETAILS (Supporting Metrics, Timeseries & Breakdowns)
-          â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
-      <section aria-label="Additional Details" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
-          <h2 style={{ margin: 0, fontSize: '15px', fontWeight: 700, color: 'var(--text-primary)' }}>
-            Additional Details
-          </h2>
-          <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-            Budget, billed click rates, and channel performance
-          </span>
-        </div>
-
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-            gap: '12px',
-          }}
-        >
-          <Card>
-            <CardContent style={{ padding: '14px 16px' }}>
-              <div style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)' }}>{copy.remainingBudget}</div>
-              <div style={{ fontSize: '18px', fontWeight: 700, color: 'var(--text-primary)', marginTop: '4px' }}>
-                ${summary.financials.remainingBudgetUsd.toFixed(2)}
-              </div>
-              <div style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '2px' }}>
-                of ${summary.financials.totalBudgetUsd.toFixed(2)} allocated
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent style={{ padding: '14px 16px' }}>
-              <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)' }}>Billed CTR</div>
-              <div style={{ fontSize: '18px', fontWeight: 700, color: 'var(--text-primary)', marginTop: '4px' }}>
-                {summary.performance.impressions > 0 ? `${summary.performance.ctr.toFixed(2)}%` : 'Unavailable'}
-              </div>
-              <div style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '2px' }}>
-                {(summary.performance.billedClicks ?? 0).toLocaleString()} billed clicks
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '24px' }}>
-          {/* Left: Engagement Area Chart */}
-          <Card style={{ gridColumn: 'span 2' }}>
-            <CardHeader style={{ padding: '24px 28px 20px 28px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <div>
-                  <CardTitle style={{ fontSize: '16px', fontWeight: 700, margin: '0 0 4px' }}>
-                    {copy.engagementTimeseries}
-                  </CardTitle>
-                  <CardDescription style={{ fontSize: '12px', margin: 0 }}>
-                    Recorded ad impressions and interactions by day ({period.toUpperCase()})
-                  </CardDescription>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '16px', fontSize: '12px', fontWeight: 600 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <span style={{ width: '10px', height: '10px', borderRadius: '50%', backgroundColor: 'var(--color-crimson)' }} />
-                    <span>Impressions</span>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <span style={{ width: '10px', height: '10px', borderRadius: '50%', backgroundColor: 'var(--color-fig-dark)' }} />
-                    <span>Estimated spend ($)</span>
-                  </div>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent style={{ padding: '0 28px 28px 28px' }}>
-
-
-              {/* SVG Smooth Curve Area Chart */}
-              <div style={{ width: '100%', overflowX: 'auto' }}>
-                <svg
-                  viewBox={`0 0 ${chartWidth} ${chartHeight}`}
-                  style={{ width: '100%', height: '180px', overflow: 'visible' }}
+      {data && (
+        <>
+          {data.alerts.length > 0 && (
+            <div className={styles.alerts}>
+              {data.alerts.slice(0, showAllAlerts ? undefined : alertLimit).map(alert => (
+                <ActionFeedback
+                  key={alert.id}
+                  variant={alert.type === 'error' ? 'destructive' : alert.type}
+                  title={alert.title}
+                  action={alert.actionLabel && (
+                    <Button asChild variant="outline" size="sm"><Link href={alertHref(alert.actionUrl)}>{alert.actionLabel}</Link></Button>
+                  )}
                 >
-                  <defs>
-                    <linearGradient id="crimsonAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#D4143A" stopOpacity="0.25" />
-                      <stop offset="100%" stopColor="#D4143A" stopOpacity="0.0" />
-                    </linearGradient>
-                  </defs>
-
-                  {/* Grid guide lines */}
-                  <line x1="0" y1={chartHeight * 0.25} x2={chartWidth} y2={chartHeight * 0.25} stroke="var(--border-subtle)" strokeDasharray="4 4" />
-                  <line x1="0" y1={chartHeight * 0.5} x2={chartWidth} y2={chartHeight * 0.5} stroke="var(--border-subtle)" strokeDasharray="4 4" />
-                  <line x1="0" y1={chartHeight * 0.75} x2={chartWidth} y2={chartHeight * 0.75} stroke="var(--border-subtle)" strokeDasharray="4 4" />
-
-                  {/* Shaded Area */}
-                  <polygon points={areaString} fill="url(#crimsonAreaGrad)" />
-
-                  {/* Top Trend Line */}
-                  <polyline
-                    points={pointsString}
-                    fill="none"
-                    stroke="var(--color-crimson)"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-
-                  {/* Data points dots */}
-                  {timeseries.filter((_, i) => i % (period === '90d' ? 6 : 2) === 0).map((pt, idx) => {
-                    const x = (timeseries.indexOf(pt) / (timeseries.length - 1 || 1)) * chartWidth;
-                    const y = chartHeight - (pt.impressions / maxImp) * (chartHeight - 20) - 10;
-                    return (
-                      <circle
-                        key={idx}
-                        cx={x}
-                        cy={y}
-                        r="4"
-                        fill="#FFFFFF"
-                        stroke="var(--color-crimson)"
-                        strokeWidth="2"
-                      />
-                    );
-                  })}
-                </svg>
-              </div>
-
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--text-muted)', marginTop: '8px' }}>
-                <span>{timeseries[0]?.date}</span>
-                <span>{timeseries[Math.floor(timeseries.length / 2)]?.date}</span>
-                <span>{timeseries[timeseries.length - 1]?.date}</span>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Right: Channel Breakdown */}
-          <Card style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-            <CardHeader style={{ padding: '24px 28px 12px 28px' }}>
-              <CardTitle style={{ fontSize: '16px', fontWeight: 700, margin: '0 0 4px' }}>
-                {copy.channelAttribution}
-              </CardTitle>
-              <CardDescription style={{ fontSize: '12px', margin: 0 }}>
-                Audience acquisition distribution across network surfaces
-              </CardDescription>
-            </CardHeader>
-            <CardContent style={{ padding: '0 28px 24px 28px' }}>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                {channelData.map((ch, idx) => (
-                  <div key={idx}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>
-                      <span style={{ color: 'var(--text-primary)' }}>{ch.channel}</span>
-
-                      <span style={{ color: 'var(--color-crimson)' }}>{ch.percentage}%</span>
-                    </div>
-                    <div style={{ height: '8px', borderRadius: '9999px', backgroundColor: 'var(--badge-bg)', overflow: 'hidden' }}>
-                      <div
-                        style={{
-                          height: '100%',
-                          width: `${ch.percentage}%`,
-                          backgroundColor: idx === 0 ? 'var(--color-crimson)' : idx === 1 ? 'var(--color-fig-dark)' : '#3B82F6',
-                          borderRadius: '9999px',
-                        }}
-                      />
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                      <span>{ch.impressions.toLocaleString()} {copy.views}</span>
-                      <span>{ch.clicks.toLocaleString()} {copy.clicks.toLowerCase()}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-
-
-          </Card>
-        </div>
-
-
-        {/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-          5. QUICK ACTIONS & STATUS DIRECTORY
-          â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-            gap: '20px',
-          }}
-        >
-          <Card
-            style={{
-              padding: '24px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              cursor: 'pointer',
-              transition: 'all 0.15s ease',
-            }}
-            onClick={() => onNavigateToCampaigns()}
-          >
-            <div>
-              <div style={{ fontWeight: 700, fontSize: '15px', color: 'var(--text-primary)' }}>Manage Campaigns</div>
-              <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '2px' }}>
-                View performance tables, pause, or update creatives
-              </div>
+                  {alert.message}
+                </ActionFeedback>
+              ))}
+              {data.alerts.length > alertLimit && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className={styles.showAll}
+                  aria-expanded={showAllAlerts}
+                  onClick={() => setShowAllAlerts(value => !value)}
+                >
+                  {showAllAlerts ? 'Show fewer alerts' : `Show all ${data.alerts.length} alerts`}
+                </Button>
+              )}
             </div>
-            <ChevronRight style={{ width: 18, height: 18, color: 'var(--text-muted)' }} />
-          </Card>
+          )}
 
-          <Card
-            style={{
-              padding: '24px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              cursor: 'pointer',
-              transition: 'all 0.15s ease',
-            }}
-            onClick={() => onNavigateToPromoterHub('websites')}
-          >
-            <div>
-              <div style={{ fontWeight: 700, fontSize: '15px', color: 'var(--text-primary)' }}>Promoter Channels</div>
-              <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '2px' }}>
-                Website embed codes, Mobile SDKs & Reels consent
-              </div>
+          <div className={styles.metrics}>
+            <Metric label={copy.adSpend} value={usd(data.summary.financials.netSettledSpendUsd ?? data.summary.financials.totalSpentUsd)} icon={DollarSign} />
+            <Metric label={copy.impressions} value={count(data.summary.performance.impressions)} icon={Eye} />
+            <Metric label={copy.clicks} value={count(data.summary.performance.validClicks ?? 0)} icon={MousePointer} />
+          </div>
+
+          <section aria-labelledby="dashboard-details" className={styles.details}>
+            <h2 id="dashboard-details">{copy.additionalDetails}</h2>
+            <div className={styles.metrics}>
+              <Metric
+                label={copy.remainingBudget}
+                value={usd(data.summary.financials.remainingBudgetUsd)}
+                note={`of ${usd(data.summary.financials.totalBudgetUsd)} allocated`}
+              />
+              <Metric
+                label={copy.billedCtr}
+                value={data.summary.performance.impressions > 0 ? `${data.summary.performance.ctr.toFixed(2)}%` : copy.unavailable}
+                note={`${count(data.summary.performance.billedClicks ?? 0)} ${copy.billedClicks}`}
+              />
             </div>
-            <ChevronRight style={{ width: 18, height: 18, color: 'var(--text-muted)' }} />
-          </Card>
 
-          <Card
-            style={{
-              padding: '24px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              cursor: 'pointer',
-              transition: 'all 0.15s ease',
-            }}
-            onClick={() => onNavigateToPromoterHub('marketplace')}
-          >
-            <div>
-              <div style={{ fontWeight: 700, fontSize: '15px', color: 'var(--text-primary)' }}>Ad Marketplace</div>
-              <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '2px' }}>
-                Browse active sponsor campaigns by category
-              </div>
+            <div className={styles.charts}>
+              <Card>
+                <CardHeader>
+                  <CardTitle>{copy.engagementTimeseries}</CardTitle>
+                  <CardDescription>{copy.impressions} per day, {range}</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {hasViews ? (
+                    <ChartContainer
+                      config={{ impressions: { label: copy.impressions, color: 'var(--color-crimson)' } }}
+                      style={{ width: '100%', height: 220, aspectRatio: 'auto' }}
+                    >
+                      <AreaChart data={data.timeseries} margin={{ left: 0, right: 8, top: 8, bottom: 0 }}>
+                        <CartesianGrid stroke="var(--border-subtle)" vertical={false} />
+                        <XAxis
+                          dataKey="date"
+                          tickFormatter={value => day(value)}
+                          tickLine={false}
+                          axisLine={false}
+                          minTickGap={32}
+                          tick={{ fill: 'var(--text-secondary)', fontSize: 12 }}
+                        />
+                        <YAxis
+                          allowDecimals={false}
+                          tickFormatter={value => new Intl.NumberFormat(locale, { notation: 'compact' }).format(value)}
+                          tickLine={false}
+                          axisLine={false}
+                          width={44}
+                          tick={{ fill: 'var(--text-secondary)', fontSize: 12 }}
+                        />
+                        <ChartTooltip content={<ChartTooltipContent labelFormatter={value => day(String(value))} />} />
+                        <Area
+                          type="linear"
+                          dataKey="impressions"
+                          stroke="var(--color-crimson)"
+                          fill="var(--color-crimson)"
+                          fillOpacity={0.12}
+                          strokeWidth={2}
+                          isAnimationActive={false}
+                        />
+                      </AreaChart>
+                    </ChartContainer>
+                  ) : (
+                    <CardDescription>No ad views in this period.</CardDescription>
+                  )}
+                  {hasActivity && (
+                    <details className={styles.daily}>
+                      <summary><ChevronRight size={16} aria-hidden="true" />Daily numbers</summary>
+                      <div className={styles.days} role="region" aria-label="Daily numbers" tabIndex={0}>
+                        <Table density="compact">
+                          <TableHeader>
+                            <TableRow>
+                              <TableHead>Day</TableHead>
+                              <TableHead>{copy.impressions}</TableHead>
+                              <TableHead>{copy.adSpend}</TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {[...data.timeseries].reverse().map(point => (
+                              <TableRow key={point.date}>
+                                <TableCell>{day(point.date, { year: 'numeric' })}</TableCell>
+                                <TableCell>{count(point.impressions)}</TableCell>
+                                <TableCell>{usd(point.spendUsd)}</TableCell>
+                              </TableRow>
+                            ))}
+                          </TableBody>
+                        </Table>
+                      </div>
+                    </details>
+                  )}
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle>{copy.channelAttribution}</CardTitle>
+                  <CardDescription>Share of {copy.impressions.toLowerCase()} by channel</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <ul className={styles.channels} role="list">
+                    {data.channels.map(({ channel, impressions, clicks, percentage }) => (
+                      <li key={channel}>
+                        <div className={styles.channelRow}><strong>{channel}</strong><strong>{percentage}%</strong></div>
+                        <div className={styles.track} aria-hidden="true"><span style={{ width: `${percentage}%` }} /></div>
+                        <div className={styles.channelRow}>
+                          <span>{count(impressions)} {copy.views}</span>
+                          <span>{count(clicks)} {copy.clicks.toLowerCase()}</span>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </CardContent>
+              </Card>
             </div>
-            <ChevronRight style={{ width: 18, height: 18, color: 'var(--text-muted)' }} />
-          </Card>
-        </div>
+          </section>
+        </>
+      )}
 
-
-      </section>
+      <Link href="/campaigns" className={`cf-card cf-card--interactive ${styles.shortcut}`}>
+        <span><strong>Manage Campaigns</strong><span>View performance tables, pause, or update creatives</span></span>
+        <ChevronRight size={18} aria-hidden="true" />
+      </Link>
     </div>
   );
 }

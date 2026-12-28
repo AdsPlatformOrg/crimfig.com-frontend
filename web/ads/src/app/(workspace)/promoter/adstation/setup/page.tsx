@@ -4,7 +4,10 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { sessionFetch } from '../../../../../lib/session';
+import { ActionFeedback } from '../../../../../components/ui/action-feedback';
 import { Button } from '../../../../../components/ui/button';
+import { Field } from '../../../../../components/ui/field';
+import { Select } from '../../../../../components/ui/select';
 import { AdStationSlotSwitch, type AdStationSlot } from '../../../../../components/console/adstation/AdStationSlotSwitch';
 import styles from '../../../../../components/console/adstation/AdStationWorkspace.module.css';
 
@@ -61,20 +64,21 @@ export default function AdStationChooseSlotPage() {
       </div>
       <Button asChild variant="outline"><Link href={'/promoter/adstation' + (websiteId ? '?websiteId=' + encodeURIComponent(websiteId) : '')}>Back to AdStation</Link></Button>
     </header>
-    {failed && <div role="alert" className={styles.notice}><span>Your websites or ad slots could not be loaded.</span>
-      <Button variant="outline" onClick={() => setAttempt(value => value + 1)}>Try again</Button></div>}
+    {failed && <ActionFeedback variant="destructive" title="Your websites or ad slots could not be loaded."
+      action={<Button variant="outline" size="sm" onClick={() => setAttempt(value => value + 1)}>Try again</Button>} />}
     {!failed && !websites && <p role="status">Loading your websites…</p>}
     {websites?.length === 0 && <section className={styles.panel}><h2>Verify a website first</h2>
       <p>AdStation works on websites you have verified.</p><Link className={styles.link} href="/promoter/websites">Open Websites &amp; Ad Slots</Link></section>}
     {website && <section className={styles.panel} aria-labelledby="choose-slot">
       <h2 id="choose-slot">Ad slots</h2>
-      <label className={styles.property}>Website
-        <select value={websiteId} onChange={event => { setSlots(undefined); setNotice(''); setWebsiteId(event.target.value); }}>
+      <Field label="Website" className={styles.property}>
+        <Select value={websiteId} onChange={event => { setSlots(undefined); setNotice(''); setWebsiteId(event.target.value); }}>
           {websites!.map(site => <option key={site.id} value={site.id}>{site.domain}</option>)}
-        </select>
-      </label>
+        </Select>
+      </Field>
       {website.policyStatus !== 'approved' && <p>Sponsor ads can show after this website is approved.</p>}
-      {notice && <p role="status">{notice} <Link className={styles.link} href={'/promoter/adstation?websiteId=' + encodeURIComponent(websiteId)}>Open AdStation</Link></p>}
+      {notice && <ActionFeedback variant="success" title={notice}
+        action={<Link className={styles.link} href={'/promoter/adstation?websiteId=' + encodeURIComponent(websiteId)}>Open AdStation</Link>} />}
       {!failed && !slots && <p role="status">Loading ad slots…</p>}
       {slots?.length === 0 && <p>This website has no ad slots yet. Create one, add its code to your website, then turn on AdStation.</p>}
       {!!slots?.length && <ul className={styles.slotChoices}>{slots.map(slot => <li key={slot.id}>

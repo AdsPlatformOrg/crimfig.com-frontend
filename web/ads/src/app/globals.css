@@ -364,6 +364,32 @@ body {
   opacity: 0.55;
   cursor: not-allowed;
 }
+/* The label stays in place but unseen, so the width and accessible name do not change.
+   With reduced motion the label shows instead of the spinner (see below). */
+.cf-button--loading,
+.cf-button--loading:disabled {
+  --cf-button-spinner: var(--text-primary);
+  position: relative;
+  color: transparent;
+  opacity: 1;
+  cursor: progress;
+}
+.cf-button--loading:is(.cf-button--primary, .cf-button--destructive) {
+  --cf-button-spinner: #fff;
+}
+.cf-button--loading::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 18px;
+  height: 18px;
+  margin: auto;
+  box-sizing: border-box;
+  border: 2px solid var(--cf-button-spinner);
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+}
 .cf-card {
   min-width: 0;
 }
@@ -417,6 +443,81 @@ body {
   padding: 0 24px 24px;
   margin-top: auto;
 }
+.cf-table--compact {
+  --cf-table-pad: 10px;
+}
+.cf-table--compact th > .cf-button--sm {
+  margin-inline-start: -12px;
+}
+.cf-table--pin-last > :is(thead, tbody) > tr > :is(th, td):last-child:not([colspan]) {
+  position: sticky;
+  inset-inline-end: 0;
+  z-index: 1;
+  width: 1px;
+  background: var(--bg-elevated);
+  box-shadow: inset 1px 0 0 var(--border-subtle);
+}
+.cf-table--pin-last > thead > tr > th:last-child:not([colspan]) {
+  background: var(--bg-surface);
+}
+[dir="rtl"] .cf-table--pin-last > :is(thead, tbody) > tr > :is(th, td):last-child:not([colspan]) {
+  box-shadow: inset -1px 0 0 var(--border-subtle);
+}
+
+/* Rows become cards on phones. Cells with data-label show it above their value; the last cell holds the row actions. */
+@media (max-width: 640px) {
+  .cf-table--cards thead {
+    display: none;
+  }
+  .cf-table--cards,
+  .cf-table--cards > tbody {
+    display: block;
+  }
+  .cf-table--cards > tbody {
+    padding: 12px;
+  }
+  .cf-table--cards > tbody > tr {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+  }
+  .cf-table--cards > tbody > tr + tr {
+    margin-top: 12px;
+  }
+  .cf-table--cards > tbody > tr > :is(th, td) {
+    display: block;
+    grid-column: 1 / -1;
+    padding: 0 !important;
+  }
+  .cf-table--cards > tbody > tr > td[data-label] {
+    grid-column: auto;
+  }
+  .cf-table--cards > tbody > tr > td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--text-secondary);
+  }
+  .cf-table--cards > tbody > tr > td:first-child:not([colspan]) {
+    font-size: 14px;
+  }
+  .cf-table--cards.cf-table--pin-last > tbody > tr > td:first-child:not([colspan]) {
+    padding-inline-end: 92px !important;
+  }
+  .cf-table--cards.cf-table--pin-last > tbody > tr > td:last-child:not([colspan]) {
+    position: absolute;
+    inset-block-start: 4px;
+    inset-inline-end: 4px;
+    grid-column: auto;
+    width: auto;
+    background: none;
+    box-shadow: none;
+  }
+}
 .cf-badge {
   display: inline-flex;
   align-items: center;
@@ -439,7 +540,19 @@ body {
 }
 .cf-badge--destructive {
   background: var(--color-error-bg);
-  color: var(--color-error);
+  color: #991b1b;
+}
+[data-theme="dark"] .cf-badge--destructive {
+  background: #7f1d1d;
+  color: #fecaca;
+}
+.cf-badge--warning {
+  background: var(--color-warning-bg);
+  color: #854d0e;
+}
+[data-theme="dark"] .cf-badge--warning {
+  background: #713f12;
+  color: #fde68a;
 }
 .cf-badge--success {
   background: var(--color-success-bg);
@@ -469,6 +582,17 @@ body {
 .cf-input::placeholder {
   color: var(--text-muted);
 }
+.cf-input[readonly] {
+  border-style: dashed;
+  background: var(--bg-surface);
+}
+/* On dark surfaces --border-subtle matches the field and --text-muted is too faint for text. */
+[data-theme="dark"] .cf-input {
+  border-color: var(--text-muted);
+}
+[data-theme="dark"] .cf-input::placeholder {
+  color: var(--text-secondary);
+}
 .cf-input:focus-visible {
   outline: 3px solid color-mix(in srgb, var(--color-crimson) 28%, transparent);
   outline-offset: 1px;
@@ -483,6 +607,181 @@ body {
 }
 .cf-input[aria-invalid="true"]:focus-visible {
   outline-color: color-mix(in srgb, var(--color-error) 28%, transparent);
+}
+[data-theme="dark"] .cf-input:focus-visible {
+  border-color: var(--color-crimson);
+  outline-color: var(--color-crimson);
+}
+[data-theme="dark"] .cf-input[aria-invalid="true"] {
+  border-color: var(--cf-field-error-text);
+}
+[data-theme="dark"] .cf-input[aria-invalid="true"]:focus-visible {
+  outline-color: var(--cf-field-error-text);
+}
+
+/* Native select. The arrow is an image, so its gray is written out; it reads on both themes. */
+.cf-select {
+  appearance: none;
+  padding-inline-end: 36px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-position: right 12px center;
+  background-repeat: no-repeat;
+  background-size: 16px;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+[dir="rtl"] .cf-select {
+  background-position: left 12px center;
+}
+[data-theme="dark"] .cf-select {
+  color-scheme: dark;
+}
+
+/* Field label, hint and error, shared by every form control. */
+:root {
+  --cf-field-error-text: var(--color-error);
+}
+[data-theme="dark"] {
+  --cf-field-error-text: #fecaca;
+}
+.cf-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.cf-field-label {
+  color: var(--text-primary);
+  font: 600 13px/1.4 var(--font-primary);
+}
+.cf-field-required,
+.cf-field-error {
+  color: var(--cf-field-error-text);
+}
+.cf-field-hint,
+.cf-field-error {
+  font: 400 12px/1.5 var(--font-primary);
+  overflow-wrap: anywhere;
+}
+.cf-field-hint {
+  color: var(--text-secondary);
+}
+.cf-field-error {
+  font-weight: 500;
+}
+
+/* Checkbox, radio and switch. The label is part of the 44px target. */
+.cf-choice {
+  min-width: 0;
+}
+.cf-choice-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 44px;
+  min-height: 44px;
+  padding-block: 8px;
+  color: var(--text-primary);
+  font: 400 14px/1.4 var(--font-primary);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.cf-choice > :is(.cf-field-hint, .cf-field-error) {
+  margin-top: -6px;
+  margin-inline-start: var(--cf-choice-indent, 30px);
+}
+.cf-choice > .cf-field-hint + .cf-field-error {
+  margin-top: 4px;
+}
+.cf-choice:has(.cf-switch) {
+  --cf-choice-indent: 54px;
+}
+.cf-radio-group {
+  gap: 0;
+  border: 0;
+}
+:is(.cf-checkbox, .cf-radio, .cf-switch) {
+  flex: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--text-muted);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated) center / 14px no-repeat;
+  cursor: inherit;
+}
+.cf-radio {
+  border-radius: 50%;
+}
+:is(.cf-checkbox, .cf-radio, .cf-switch):checked {
+  border-color: var(--color-crimson);
+  background-color: var(--color-crimson);
+}
+.cf-checkbox:checked {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E");
+}
+.cf-radio:checked {
+  background-image: radial-gradient(circle, #fff 4px, transparent 4.5px);
+}
+.cf-switch {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  border-radius: var(--radius-full);
+}
+.cf-switch::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-start: 3px;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--text-muted);
+  transition: inset-inline-start 150ms ease;
+}
+.cf-switch:checked::before {
+  inset-inline-start: 23px;
+  background: #fff;
+}
+.cf-switch[aria-busy="true"]::before {
+  border: 2px solid var(--text-secondary);
+  border-inline-end-color: transparent;
+  background: none;
+  animation: spin 0.75s linear infinite;
+}
+.cf-switch[aria-busy="true"]:checked::before {
+  border-color: #fff;
+  border-inline-end-color: transparent;
+}
+:is(.cf-checkbox, .cf-radio, .cf-switch):focus-visible {
+  outline: 3px solid var(--color-crimson);
+  outline-offset: 2px;
+}
+:is(.cf-checkbox, .cf-switch)[aria-invalid="true"],
+.cf-radio-group[aria-invalid="true"] .cf-radio {
+  border-color: var(--cf-field-error-text);
+}
+.cf-choice-label:has(:disabled) {
+  cursor: not-allowed;
+}
+.cf-choice-label:has(:disabled:not([aria-busy="true"])) {
+  opacity: 0.6;
+}
+.cf-choice-label:has([aria-busy="true"]) {
+  cursor: progress;
+}
+@media (forced-colors: active) {
+  :is(.cf-checkbox, .cf-radio, .cf-switch) {
+    appearance: auto;
+  }
+  .cf-switch::before {
+    display: none;
+  }
+}
+[data-theme="dark"] input:is([type="date"], [type="datetime-local"], [type="time"]) {
+  color-scheme: dark;
 }
 .cf-alert {
   display: flex;
@@ -531,6 +830,12 @@ body {
   flex-wrap: wrap;
   overflow-wrap: anywhere;
 }
+[data-theme="dark"] :is(.cf-alert--info, .cf-alert--success, .cf-alert--warning, .cf-alert--destructive) {
+  background: var(--bg-elevated);
+}
+[data-theme="dark"] .cf-alert .cf-button--outline {
+  border-color: var(--text-secondary);
+}
 [data-theme="dark"] .cf-alert--info {
   color: #bfdbfe;
 }
@@ -546,6 +851,14 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .cf-button {
     transition: none;
+  }
+  .cf-button--loading,
+  .cf-button--loading:disabled {
+    color: var(--cf-button-spinner);
+    opacity: 0.55;
+  }
+  .cf-button--loading::after {
+    display: none;
   }
   .cf-button:active:not(:disabled) {
     transform: none;
@@ -737,27 +1050,11 @@ body {
   align-items: flex-end;
   flex-wrap: wrap;
 }
-.cf-schedule-range label {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+.cf-schedule-range .cf-field {
   flex: 1 1 140px;
-  font-size: 13px;
 }
-.cf-schedule input[type="time"] {
-  min-height: 44px;
-  padding: 8px;
-  border: 1px solid var(--border-subtle);
-  border-radius: 8px;
-  background: var(--bg-elevated);
-  color: var(--text-primary);
-  font: inherit;
-  min-width: 0;
-  width: 100%;
-  box-sizing: border-box;
-}
-.cf-schedule [role="alert"] {
-  color: var(--color-error);
+.cf-schedule .cf-field-error {
+  color: var(--cf-field-error-text);
 }
 [id^="step-"][id$="-heading"] {
   scroll-margin-top: 90px;
@@ -797,8 +1094,8 @@ body {
   background: var(--badge-bg);
 }
 .cf-image-limit {
-  font-size: 11px;
-  color: var(--text-muted);
+  font-size: 12px;
+  color: var(--text-secondary);
   margin: 0;
 }
 .cf-image-tile {
@@ -892,25 +1189,15 @@ body {
   align-items: flex-end;
   flex-wrap: wrap;
 }
-.cf-crop-toolbar label {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 13px;
-  min-width: 0;
+.cf-crop-toolbar .cf-field {
   flex: 1 1 150px;
 }
-.cf-crop-toolbar input,
-.cf-crop-toolbar select {
+.cf-crop-source {
+  display: inline-flex;
+  align-items: center;
   min-height: 44px;
-  padding: 8px 10px;
-  width: 100%;
-  box-sizing: border-box;
-  font: inherit;
-  border: 1px solid var(--border-subtle);
-  border-radius: 8px;
-  background: var(--bg-elevated);
-  color: var(--text-primary);
+  color: var(--text-secondary);
+  font-size: 13px;
 }
 .cf-crop-placement-hint {
   margin: 0;
@@ -975,14 +1262,9 @@ body {
   color: var(--text-secondary);
   margin: 8px 0 0;
 }
-.cf-crop-body [role="status"] {
+.cf-crop-body p[role="status"] {
   font-size: 13px;
   color: var(--text-secondary);
-  margin: 0;
-}
-.cf-crop-error {
-  font-size: 13px;
-  color: var(--color-error);
   margin: 0;
 }
 @media (max-width: 520px) {
@@ -1011,7 +1293,7 @@ body {
   .cf-crop-toolbar {
     gap: 8px;
   }
-  .cf-crop-toolbar label {
+  .cf-crop-toolbar .cf-field {
     flex-basis: 100%;
   }
   .cf-crop-footer {
