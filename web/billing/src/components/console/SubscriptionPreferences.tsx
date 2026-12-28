@@ -5,6 +5,7 @@ import { Alert, AlertDescription } from '../ui/alert';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { Input } from '../ui/input';
+import { DateTime } from '../../../../../shared/ui/datetime/DateTime';
 type SubscriptionChoice = { id: string; appSlug: string };
 type CardChoice = { id: string; provider: string; cardBrand: string; last4: string };
 
@@ -62,7 +63,7 @@ export function SubscriptionPreferences({ subscriptions, cards }: { subscription
     <Button style={{ width: '100%', marginTop: 8 }} type="button" disabled={!id || busy} loading={busy} onClick={() => void run('read')}>{busy ? 'Checking…' : 'Check current settings'}</Button>
     {message && <Alert variant="info" style={{ marginTop: 12 }}><AlertDescription>{message}</AlertDescription></Alert>}
     {settings && <>
-      <p style={{ marginTop: 12 }}>${(settings.amountUsdCents / 100).toFixed(2)} per {settings.interval === 'annual' ? 'year' : 'month'}. Paid period ends {new Date(settings.currentPeriodEnd).toLocaleString()}.</p>
+      <p style={{ marginTop: 12 }}>${(settings.amountUsdCents / 100).toFixed(2)} per {settings.interval === 'annual' ? 'year' : 'month'}. Paid period ends <DateTime value={settings.currentPeriodEnd} time />.</p>
       <p>Automatic renewal: {settings.autoRenew ? 'on' : 'off'}. {settings.entitled ? 'Paid access is verified.' : 'No current paid access is verified.'}</p>
       {settings.maxNgnKobo !== null && <p>Agreed maximum per renewal: ₦{(settings.maxNgnKobo / 100).toFixed(2)}.</p>}
       {!settings.renewalProcessingAvailable && <p>Automatic renewal processing is currently unavailable.</p>}

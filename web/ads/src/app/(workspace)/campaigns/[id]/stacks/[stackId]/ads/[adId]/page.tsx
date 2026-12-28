@@ -1,19 +1,25 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useParams, useSearchParams } from 'next/navigation';
 import { CampaignBreadcrumbs } from '@/components/console/CampaignBreadcrumbs';
 import { campaignsReturnHref, withCampaignReturnTo } from '@/lib/campaign-navigation';
 import { MediaPreview } from '@/components/MediaPreview';
 import { Button, Card } from '@/components/ui';
+import { ActionFeedback } from '@/components/ui/action-feedback';
 import { adsApi } from '@/lib/ads-api-client';
-import type { CampaignDetails } from '@/lib/campaign-editor';
+import { ReplaceCreativeModal } from '@/components/console/ReplaceCreativeModal';
+import { ReviewStatusBadge } from '@/components/console/StatusBadges';
+import { creativeToReplace, type CampaignDetails } from '@/lib/campaign-editor';
+import styles from './page.module.css';
 
 export default function CampaignAdDetails() {
   const { id, stackId, adId } = useParams<{ id: string; stackId: string; adId: string }>();
   const searchParams = useSearchParams();
   const returnTo = campaignsReturnHref(searchParams.get('returnTo'));
   const [attempt, setAttempt] = useState(0);
+  const [replacing, setReplacing] = useState(false);
   const [result, setResult] = useState<{ key: string; campaign?: CampaignDetails; error?: string }>();
   const key = JSON.stringify([id, stackId, adId, attempt]);
 
@@ -27,31 +33,54 @@ export default function CampaignAdDetails() {
   }, [id, key]);
 
   if (result?.key !== key) return <p role="status">Loading ad…</p>;
-  if (result.error) return <div><p role="alert">{result.error}</p><Button onClick={() => setAttempt(value => value + 1)}>Retry</Button></div>;
+  if (result.error) return (
+    <ActionFeedback variant="destructive" title="Ad could not be loaded"
+      action={<Button variant="outline" onClick={() => setAttempt(value => value + 1)}>Retry</Button>}>
+      {result.error}
+    </ActionFeedback>
+  );
 
   const campaign = result.campaign;
   const stack = campaign?.adStacks.find(item => item.id === stackId);
   const ad = campaign?.creatives.find(item => item.id === adId && item.adStackId === stackId);
-  if (!campaign || !stack || !ad) return <p role="alert">Ad not found in this stack.</p>;
+  const stackHref = withCampaignReturnTo(`/campaigns/${id}/stacks/${stackId}`, returnTo);
+  if (!campaign || !stack || !ad) return (
+    <ActionFeedback variant="destructive" title="Ad not found in this stack"
+      action={<Button asChild variant="outline"><Link href={stackHref}>Back to stack</Link></Button>} />
+  );
 
   const title = ad.headline || 'Image ad';
+  const replacement = creativeToReplace(campaign, ad);
+  const replaceButton = replacement && <Button variant="outline" onClick={() => setReplacing(true)}>Replace creative</Button>;
+  const rejected = ad.reviewStatus === 'rejected';
   return (
-    <section>
+    <section className={styles.page}>
       <CampaignBreadcrumbs items={[
         { label: campaign.title, href: withCampaignReturnTo(`/campaigns/${id}`, returnTo) },
-        { label: stack.name, href: withCampaignReturnTo(`/campaigns/${id}/stacks/${stackId}`, returnTo) },
+        { label: stack.name, href: stackHref },
         { label: title },
       ]} campaignsHref={returnTo} />
       <h1 className="cf-page-title">{title}</h1>
-      <Card>
+      {rejected && (
+        <ActionFeedback variant="destructive" title="This ad was rejected" action={replaceButton}>{ad.rejectionReason}</ActionFeedback>
+      )}
+      <Card className={styles.details}>
         {ad.imageUrl && <MediaPreview source={ad.imageUrl} />}
-        {ad.bodyText && <p>{ad.bodyText}</p>}
-        <dl>
-          <dt>Ad type</dt><dd>{ad.adType}</dd>
-          <dt>Review status</dt><dd>{ad.reviewStatus ?? 'Unavailable'}</dd>
-          <dt>Destination</dt><dd>{ad.destinationUrl || 'Unavailable'}</dd>
-        </dl>
+        <div className={styles.text}>
+          {ad.bodyText && <p>{ad.bodyText}</p>}
+          <dl>
+            <dt>Ad type</dt><dd>{ad.adType}</dd>
+            <dt>Review status</dt>
+            <dd>{ad.reviewStatus ? <ReviewStatusBadge status={ad.reviewStatus} /> : 'Unavailable'}</dd>
+            <dt>Destination</dt><dd>{ad.destinationUrl || 'Unavailable'}</dd>
+          </dl>
+          {!rejected && replaceButton}
+        </div>
       </Card>
+      {replacing && replacement && (
+        <ReplaceCreativeModal isOpen creative={replacement} onClose={() => setReplacing(false)}
+          onReplaceSuccess={() => { setReplacing(false); setAttempt(value => value + 1); }} />
+      )}
     </section>
   );
 }

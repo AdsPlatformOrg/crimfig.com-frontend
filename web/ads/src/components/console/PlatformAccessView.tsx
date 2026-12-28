@@ -9,6 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
+import { DateTime } from "../../../../../shared/ui/datetime/DateTime";
 type Role = { key: string; label: string; scopes: string[] };
 type Proposal = {
   id: string;
@@ -357,7 +358,7 @@ export function PlatformAccessView() {
                     </div>
                     <p>
                       Review deadline:{" "}
-                      {new Date(proposal.expires_at).toLocaleString()}
+                      <DateTime value={proposal.expires_at} time />
                     </p>
                     {canReview ? (
                       <>
@@ -432,8 +433,7 @@ export function PlatformAccessView() {
                     {grant.state} · Account {grant.account_status} · MFA{" "}
                     {grant.mfa_enabled ? "enrolled" : "not enrolled"}
                     {grant.expires_at
-                      ? " · Expires " +
-                        new Date(grant.expires_at).toLocaleString()
+                      ? <> · Expires <DateTime value={grant.expires_at} time /></>
                       : ""}
                   </p>
                 </article>
@@ -449,7 +449,7 @@ export function PlatformAccessView() {
                     {event.action} · {event.role_key} · {event.scope}
                   </p>
                   <p>{event.reason}</p>
-                  <p>{new Date(event.created_at).toLocaleString()}</p>
+                  <p><DateTime value={event.created_at} time /></p>
                 </article>
               ))}
             </CardContent>

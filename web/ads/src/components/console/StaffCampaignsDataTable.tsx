@@ -8,6 +8,7 @@ import { sessionFetch } from '@/lib/session';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ShieldCheck, ArrowRight, ExternalLink } from 'lucide-react';
+import { DateTime } from '../../../../../shared/ui/datetime/DateTime';
 
 export type StaffCampaignRow = {
   id: string;
@@ -186,11 +187,7 @@ export function StaffCampaignsDataTable() {
       header: 'Created',
       cell: row => (
         <span style={{ fontSize: '12px', color: 'var(--text-secondary, #475569)' }}>
-          {new Date(row.createdAt).toLocaleDateString(undefined, {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric',
-          })}
+          <DateTime value={row.createdAt} />
         </span>
       ),
     },

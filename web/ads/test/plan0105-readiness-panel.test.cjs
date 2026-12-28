@@ -13,7 +13,7 @@ function load(path, imports = {}) {
   const { outputText } = ts.transpileModule(source, {
     compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.CommonJS },
   });
-  runInNewContext(outputText, { exports, require: name => imports[name] ?? require(name) });
+  runInNewContext(outputText, { exports, require: name => imports[name] ?? require('./fixtures/dates.cjs')(name) ?? require(name) });
   return exports;
 }
 

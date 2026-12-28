@@ -18,6 +18,7 @@ test('recent Billing preview handles unavailable, empty and five-row responses',
   const extensions = { '.tsx': require.extensions['.tsx'], '.ts': require.extensions['.ts'] };
   require.extensions['.tsx'] = require.extensions['.ts'] = (module, filename) => module._compile(
     ts.transpileModule(fs.readFileSync(filename, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText, filename);
+  const dates = require('./fixtures/dates.cjs');
   let reply;
   Module._load = function (name, parent, isMain) {
     if (name === '../../../lib/api-data') return { apiData: (route, options) => {
@@ -26,6 +27,7 @@ test('recent Billing preview handles unavailable, empty and five-row responses',
       return reply();
     } };
     if (name === '@/lib/utils') return load.call(this, path.resolve(__dirname, '../src/lib/utils.ts'), parent, isMain);
+    if (name.endsWith('/datetime/DateTime')) return dates(name);
     return load.call(this, name, parent, isMain);
   };
   try {

@@ -1,6 +1,9 @@
 'use client';
-import { ActionFeedback } from '../ui/action-feedback';
-import { useId, useRef, useState } from 'react';
+import { ActionFeedback } from '@/components/ui/action-feedback';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Field } from '@/components/ui/field';
+import { Select } from '@/components/ui/select';
+import { useRef, useState } from 'react';
 import { adsApi } from '../../lib/ads-api-client';
 import type { CampaignDetails } from '../../lib/campaign-editor';
 import { inherited, type DailySchedule } from '../../lib/daily-schedule';
@@ -15,7 +18,6 @@ export function StackLiveSettings({ campaign, stackId, onSaving, onSaved }: {
   onSaved: () => Promise<void>;
 }) {
   const stack = campaign.adStacks.find(row=>row.id===stackId)!;
-  const id = useId();
   const [name,setName] = useState(stack.name);
   const [schedule,setSchedule] = useState<DailySchedule>(stack.settings?.schedule ?? inherited());
   const [devices,setDevices] = useState<string[]>(stack.settings?.targetDevices ?? []);
@@ -39,19 +41,21 @@ export function StackLiveSettings({ campaign, stackId, onSaving, onSaved }: {
       } catch(failure) {setError(failure instanceof Error?failure.message:'Stack settings could not be saved.');}
       finally {lock.current=false;setPending(false);}
     }}>
-      <label htmlFor={id+'name'}>Stack name</label><Input id={id+'name'} required maxLength={100} value={name} onChange={event=>setName(event.target.value)} />
+      <Field label="Stack name">
+        <Input required maxLength={100} value={name} onChange={event=>setName(event.target.value)} />
+      </Field>
       <ScheduleEditor value={schedule} campaign={campaign.schedule ?? undefined} onChange={setSchedule} disabled={pending} />
-      <fieldset><legend>Devices (none selected inherits campaign settings)</legend>
-        {['desktop','mobile','android','ios','tablet'].map(device=><label key={device} style={{display:'inline-flex',padding:8,gap:8}}>
-          <input type="checkbox" checked={devices.includes(device)} onChange={event=>setDevices(previous=>event.target.checked?[...previous,device]:previous.filter(item=>item!==device))} />{device}
-        </label>)}
+      <fieldset className="cf-field cf-radio-group"><legend className="cf-field-label">Devices (none selected inherits campaign settings)</legend>
+        <div style={{display:'flex',flexWrap:'wrap',columnGap:20}}>{['desktop','mobile','android','ios','tablet'].map(device=>
+          <Checkbox key={device} label={device} checked={devices.includes(device)} onChange={event=>setDevices(previous=>event.target.checked?[...previous,device]:previous.filter(item=>item!==device))} />
+        )}</div>
       </fieldset>
-      <label htmlFor={id+'geo'}>Locations</label><select id={id+'geo'} value={geo} onChange={event=>setGeo(event.target.value as typeof geo)} style={{minHeight:44}}>
+      <Field label="Locations"><Select value={geo} onChange={event=>setGeo(event.target.value as typeof geo)}>
         <option value="inherit">Inherit campaign locations</option><option value="global">All countries</option><option value="targeted">Selected locations</option>
-      </select>
+      </Select></Field>
       {geo==='targeted' && <LocationTargeting value={locations} onChange={setLocations} disabled={pending} />}
       {error && <ActionFeedback variant="destructive" title="Stack settings could not be saved">{error}</ActionFeedback>}
-      <Button disabled={pending} type="submit">{pending?'Saving…':'Save stack settings'}</Button>
+      <Button loading={pending} type="submit" style={{justifySelf:'start'}}>{pending?'Saving…':'Save stack settings'}</Button>
     </form>
   </details>;
 }

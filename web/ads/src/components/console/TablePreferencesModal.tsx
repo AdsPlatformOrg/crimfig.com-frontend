@@ -2,7 +2,8 @@
 
 import React, { useId, useState } from 'react';
 import { X, SlidersHorizontal } from 'lucide-react';
-import { Button } from '../ui/button';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { useDialog } from '../../lib/use-dialog';
 
 export interface ColumnConfig {
@@ -10,6 +11,8 @@ export interface ColumnConfig {
   label: string;
   visible: boolean;
   order: number;
+  /** Always shown, so it is not offered as a choice. */
+  required?: boolean;
 }
 
 interface TablePreferencesModalProps {
@@ -19,12 +22,15 @@ interface TablePreferencesModalProps {
   onSave: (updated: ColumnConfig[]) => void;
 }
 
-export function TablePreferencesModal({ isOpen, onClose, columns, onSave }: TablePreferencesModalProps) {
+/** Mounted per opening, so cancelled choices are dropped. */
+export function TablePreferencesModal({ isOpen, ...props }: TablePreferencesModalProps) {
+  return isOpen ? <ColumnChoices {...props} /> : null;
+}
+
+function ColumnChoices({ onClose, columns, onSave }: Omit<TablePreferencesModalProps, 'isOpen'>) {
   const [localColumns, setLocalColumns] = useState<ColumnConfig[]>(columns);
   const titleId = useId();
-  const dialog = useDialog(isOpen, onClose);
-
-  if (!isOpen) return null;
+  const dialog = useDialog(true, onClose);
 
   const toggleVisibility = (key: string) => {
     setLocalColumns((prev) =>
@@ -99,36 +105,13 @@ export function TablePreferencesModal({ isOpen, onClose, columns, onSave }: Tabl
         </div>
 
         {/* Column Checkboxes */}
-        <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '12px', minHeight: 0, overflowY: 'auto' }}>
+        <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '4px', minHeight: 0, overflowY: 'auto' }}>
           <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: '0 0 8px' }}>
-            Choose which performance metrics are displayed in your campaign management table:
+            Choose which details to show for each campaign. Your choice is saved in this browser.
           </p>
 
-          {localColumns.map((col) => (
-            <label
-              key={col.key}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                padding: '10px 14px',
-                borderRadius: '8px',
-                backgroundColor: col.visible ? 'var(--badge-bg)' : 'transparent',
-                border: '1px solid var(--border-subtle)',
-                cursor: 'pointer',
-                transition: 'background-color 0.15s ease',
-              }}
-            >
-              <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)' }}>
-                {col.label}
-              </span>
-              <input
-                type="checkbox"
-                checked={col.visible}
-                onChange={() => toggleVisibility(col.key)}
-                style={{ accentColor: 'var(--color-crimson)', width: '16px', height: '16px', cursor: 'pointer' }}
-              />
-            </label>
+          {localColumns.filter((col) => !col.required).map((col) => (
+            <Checkbox key={col.key} label={col.label} checked={col.visible} onChange={() => toggleVisibility(col.key)} />
           ))}
         </div>
 

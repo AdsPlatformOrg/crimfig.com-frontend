@@ -16,7 +16,7 @@ function load(file, dependencies) {
   const exports = {};
   vm.runInNewContext(outputText, {
     exports, URLSearchParams, AbortController,
-    require: name => dependencies[name] ?? require(name),
+    require: name => name === '@/components/ui/action-feedback' ? require('./fixtures/action-feedback.cjs') : dependencies[name] ?? require('./fixtures/dates.cjs')(name) ?? require(name),
   });
   return exports;
 }
@@ -41,7 +41,11 @@ test('reports clear private rows and ignore a late response when the account or 
     'next/link': { default: element('a') },
     'next/navigation': { useRouter: () => ({ push: url => pushed.push(url) }), useSearchParams: () => new URLSearchParams(params) },
     '@/components/SessionGate': { useSessionSnapshot: () => ({ identityVersion }) },
+    '@/components/ui/action-feedback': require('./fixtures/action-feedback.cjs'),
     '@/components/ui/button': { Button: element('button') },
+    '@/components/ui/checkbox': require('./fixtures/ui-components.cjs'),
+    '@/components/ui/field': require('./fixtures/ui-components.cjs'),
+    '@/components/ui/select': require('./fixtures/ui-components.cjs'),
     '@/components/ui/input': { Input: element('input') },
     '@/components/ui/table': table,
     '@/lib/daily-reports': api,

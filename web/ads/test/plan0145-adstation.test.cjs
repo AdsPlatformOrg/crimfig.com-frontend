@@ -7,6 +7,7 @@ const ts = require('typescript');
 const React = require('react');
 const { JSDOM } = require('jsdom');
 const { createRoot } = require('react-dom/client');
+const sharedUi = require('./fixtures/ui-components.cjs');
 
 function component(file, imports) {
   const exports = {};
@@ -16,7 +17,7 @@ function component(file, imports) {
   }).outputText, {
     exports, AbortController, URLSearchParams,
     navigator: global.window.navigator,
-    require: name => name === '@/components/ui/action-feedback' ? require('./fixtures/action-feedback.cjs') : imports[name] ?? require(name),
+    require: name => name === '@/components/ui/action-feedback' ? require('./fixtures/action-feedback.cjs') : imports[name] ?? require('./fixtures/dates.cjs')(name) ?? require(name),
   });
   return exports;
 }
@@ -35,7 +36,7 @@ test('AdStation scopes data and feedback to the selected website and confirms sa
   Object.assign(global, globals);
   const requests = [];
   const ui = tag => ({ children, ...props }) => React.createElement(tag, props, children);
-  const Button = ({ variant, size, asChild, children, ...props }) => asChild
+  const Button = ({ variant, size, asChild, loading, children, ...props }) => asChild
     ? React.cloneElement(children, props) : React.createElement('button', props, children);
   const { AdStationWorkspace } = component('console/adstation/AdStationWorkspace.tsx', {
     'next/link': { __esModule: true, default: ui('a') },
@@ -52,6 +53,8 @@ test('AdStation scopes data and feedback to the selected website and confirms sa
     './direct-terms': { directTermsVersion: '1.0.0' },
     '../../ui/button': { Button },
     '../../ui/input': { Input: ui('input') },
+    '../../ui/field': { Field: sharedUi.Field },
+    '../../ui/select': { Select: sharedUi.Select },
     '../../ui/badge': { Badge: ({ variant, ...props }) => React.createElement('span', props) },
     '../../ui/table': { Table: ui('table'), TableHeader: ui('thead'), TableBody: ui('tbody'), TableRow: ui('tr'), TableHead: ui('th'), TableCell: ui('td') },
     '../../ui/tabs': component('ui/tabs.tsx', { '@/lib/utils': { cn: (...values) => values.filter(Boolean).join(' ') } }),

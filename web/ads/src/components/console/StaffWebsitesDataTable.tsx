@@ -8,6 +8,7 @@ import { sessionFetch } from '@/lib/session';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ShieldCheck, ArrowRight, ExternalLink, Globe, AlertTriangle } from 'lucide-react';
+import { DateTime } from '../../../../../shared/ui/datetime/DateTime';
 
 export type AdminWebsiteRow = {
   id: string;
@@ -193,7 +194,7 @@ export function StaffWebsitesDataTable() {
               {row.policyStatus.replaceAll('_', ' ').toUpperCase()}
             </Badge>
             <span style={{ fontSize: '11px', color: 'var(--text-muted, #64748B)' }}>
-              Rev {row.policyRevision} {row.reviewedAt ? `· ${new Date(row.reviewedAt).toLocaleDateString()}` : ''}
+              Rev {row.policyRevision} {row.reviewedAt && <>· <DateTime value={row.reviewedAt} /></>}
             </span>
           </div>
         );
@@ -256,15 +257,7 @@ export function StaffWebsitesDataTable() {
       id: 'createdAt',
       header: 'Registered',
       sortable: true,
-      cell: row => {
-        const date = row.createdAt ? new Date(row.createdAt) : null;
-        if (!date || !Number.isFinite(date.getTime())) return '—';
-        const full = new Intl.DateTimeFormat('en-GB', { dateStyle: 'full', timeStyle: 'long', timeZone: 'Africa/Lagos' }).format(date);
-        const short = new Intl.DateTimeFormat('en-GB', {
-          day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Lagos',
-        }).format(date);
-        return <time dateTime={date.toISOString()} title={full} aria-label={full} style={{ whiteSpace: 'nowrap' }}>{short}</time>;
-      },
+      cell: row => <DateTime value={row.createdAt} time />,
     },
     {
       id: 'actions',

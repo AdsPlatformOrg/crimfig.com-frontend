@@ -20,6 +20,7 @@ import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { Input } from '../ui/input';
 import { ShieldCheck, X } from 'lucide-react';
+import { DateTime } from '../../../../../shared/ui/datetime/DateTime';
 
 interface Bank { id: string; bankName: string; accountNumber: string; accountName: string }
 const ngn = (kobo: number) => new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN' }).format(kobo / 100);
@@ -181,7 +182,7 @@ export function WithdrawalForm({ banks, availableUsd, onRefresh }: { banks: Bank
           <dt>Stamp duty</dt><dd style={{ margin: 0, textAlign: 'right', overflowWrap: 'anywhere' }}>{ngn(quote.stampDutyKobo)}</dd>
           <dt><strong>You receive</strong></dt><dd style={{ margin: 0, textAlign: 'right', overflowWrap: 'anywhere' }}><strong>{ngn(quote.netKobo)}</strong></dd>
         </dl>
-        <p style={{ fontSize: 12 }}>Charges are deducted from your payout. Quote expires at {new Date(quote.expiresAt).toLocaleTimeString()}.</p>
+        <p style={{ fontSize: 12 }}>Charges are deducted from your payout. Quote expires <DateTime value={quote.expiresAt} time />.</p>
         <p style={{ fontSize: 12 }}>If the transfer fails or is reversed, confirmed non-refundable charges are deducted from your refund using this exchange rate, rounded to the nearest USD cent.</p>
       </Card>}
       {available !== true && <p role="status">{available === null ? 'Checking withdrawal availability…' : 'New withdrawals are temporarily unavailable. You can still check an existing withdrawal.'}</p>}

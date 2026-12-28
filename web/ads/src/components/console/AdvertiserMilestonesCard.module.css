@@ -5,8 +5,7 @@
   min-width: 0;
 }
 
-.header,
-.summary {
+.header {
   display: flex;
   flex-wrap: wrap;
   gap: 16px 24px;
@@ -43,7 +42,18 @@
 }
 
 .summary {
-  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 16px 24px;
+  margin: 16px 0;
+}
+
+.rewards .terms {
+  margin: 12px 0;
+}
+
+.content > :global(.cf-alert) {
+  margin-top: 12px;
 }
 
 .summary dt {
@@ -83,6 +93,7 @@
 
 .history {
   grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
 }
 
 .details {
@@ -90,9 +101,27 @@
   overflow-wrap: anywhere;
 }
 
-.status {
+.actions {
+  display: grid;
   grid-column: 2;
-  justify-self: start;
+  justify-items: start;
+  gap: 6px;
+}
+
+.progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-top: 8px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.progress progress {
+  flex: 1 1 160px;
+  max-width: 320px;
+  accent-color: var(--color-crimson);
 }
 
 .emblem {
@@ -115,7 +144,12 @@
     grid-template-columns: auto minmax(0, 1fr) auto;
   }
 
-  .status {
+  .history {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .actions {
     grid-column: auto;
+    justify-items: end;
   }
 }

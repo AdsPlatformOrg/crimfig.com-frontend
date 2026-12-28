@@ -601,6 +601,7 @@ export type ProfileCopy = {
   artist: string;
   license: string;
   modifications: string;
+  timeZone: Record<'title' | 'help' | 'automatic' | 'save' | 'saving' | 'saved' | 'saveFailed' | 'loading' | 'loadFailed' | 'retry', string>;
 };
 
 const PROFILE_COPY: Partial<Record<Locale, ProfileCopy>> = {
@@ -615,6 +616,18 @@ const PROFILE_COPY: Partial<Record<Locale, ProfileCopy>> = {
     artist: 'Artist',
     license: 'License',
     modifications: 'Modifications',
+    timeZone: {
+      title: 'Time zone',
+      help: 'Choose the time zone for dates and times in your account. Automatic follows the device you are using.',
+      automatic: 'Automatic, this device',
+      save: 'Save time zone',
+      saving: 'Saving…',
+      saved: 'Your time zone has been saved.',
+      saveFailed: 'Your time zone could not be saved. Try again.',
+      loading: 'Loading your time zone…',
+      loadFailed: 'Your time zone could not be loaded.',
+      retry: 'Try again',
+    },
   },
   fr: {
     artworkAttribution: 'Attribution',
@@ -627,6 +640,18 @@ const PROFILE_COPY: Partial<Record<Locale, ProfileCopy>> = {
     artist: 'Artiste',
     license: 'Licence',
     modifications: 'Modifications',
+    timeZone: {
+      title: 'Fuseau horaire',
+      help: 'Choisissez le fuseau horaire des dates et heures de votre compte. Le mode automatique suit l’appareil utilisé.',
+      automatic: 'Automatique, cet appareil',
+      save: 'Enregistrer le fuseau horaire',
+      saving: 'Enregistrement…',
+      saved: 'Votre fuseau horaire a été enregistré.',
+      saveFailed: 'Votre fuseau horaire n’a pas pu être enregistré. Réessayez.',
+      loading: 'Chargement de votre fuseau horaire…',
+      loadFailed: 'Votre fuseau horaire n’a pas pu être chargé.',
+      retry: 'Réessayer',
+    },
   },
   es: {
     artworkAttribution: 'Atribución',
@@ -639,6 +664,18 @@ const PROFILE_COPY: Partial<Record<Locale, ProfileCopy>> = {
     artist: 'Artista',
     license: 'Licencia',
     modifications: 'Modificaciones',
+    timeZone: {
+      title: 'Zona horaria',
+      help: 'Elige la zona horaria de las fechas y horas de tu cuenta. El modo automático usa la del dispositivo.',
+      automatic: 'Automática, este dispositivo',
+      save: 'Guardar zona horaria',
+      saving: 'Guardando…',
+      saved: 'Tu zona horaria se ha guardado.',
+      saveFailed: 'No se pudo guardar tu zona horaria. Inténtalo de nuevo.',
+      loading: 'Cargando tu zona horaria…',
+      loadFailed: 'No se pudo cargar tu zona horaria.',
+      retry: 'Reintentar',
+    },
   },
 };
 

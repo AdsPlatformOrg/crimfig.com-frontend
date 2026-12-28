@@ -26,6 +26,7 @@ function mount(file, dependencies, props = {}) {
     if (name === 'react' || name === 'react/jsx-runtime') return react;
     if (name in dependencies) return dependencies[name];
     if(['../../../lib/campaign-list-sort','../../../lib/campaign-navigation','../../../lib/campaign-list-status'].includes(name)){const e={};vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.resolve(__dirname,'../../../web/ads/src/lib',path.basename(name)+'.ts'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,{exports:e,URL,URLSearchParams});return e;}
+    if (name === '../StatusBadges') return {CampaignStatusBadge:'CampaignStatusBadge',approvedAdsLabel:(approved,total)=>`${approved} of ${total}`};
     if (name === 'next/navigation') return {useRouter: () => ({push(){},replace(){}}),useSearchParams:()=>new URLSearchParams()};
     return new Proxy({}, {get: (_target, key) => String(key)});
   }, fetch: () => {throw Error('Raw cookie-only fetch is forbidden');}});

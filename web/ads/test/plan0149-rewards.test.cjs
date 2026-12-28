@@ -18,13 +18,13 @@ test('advertiser rewards rejects the legacy balance contract, retries and shows 
   const source = fs.readFileSync(path.join(__dirname, '../src/components/console/AdvertiserMilestonesCard.tsx'), 'utf8');
   const dependencies = {
     '../../lib/session': { sessionFetch: () => new Promise(resolve => requests.push(resolve)) },
-    '../ui/badge': { Badge: native('span') }, '../ui/button': { Button: native('button') },
+    '../ui/badge': { Badge: native('span') }, '../ui/button': { Button: native('button') }, '../ui/checkbox': require('./fixtures/ui-components.cjs'),
     '../ui/card': { Card: native('div'), CardContent: native('div') },
     './AdvertiserMilestonesCard.module.css': { default: {} },
   };
   vm.runInNewContext(ts.transpileModule(source, {
     compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
-  }).outputText, { exports, require: name => name === '@/components/ui/action-feedback' ? require('./fixtures/action-feedback.cjs') : dependencies[name] ?? require(name) });
+  }).outputText, { exports, require: name => name === '@/components/ui/action-feedback' ? require('./fixtures/action-feedback.cjs') : dependencies[name] ?? require('./fixtures/dates.cjs')(name) ?? require(name) });
   const root = createRoot(document.getElementById('root'));
   try {
     await React.act(async () => root.render(React.createElement(exports.AdvertiserMilestonesCard)));
@@ -49,7 +49,7 @@ test('advertiser rewards rejects the legacy balance contract, retries and shows 
     assert.match(document.body.textContent, /Under review/);
     assert.match(document.body.textContent, /Recorded remaining credit/);
     assert.doesNotMatch(document.body.textContent, /Unlocked|Claimed|Claimable|guaranteed|10000/);
-    assert.equal(document.querySelector('button'), null);
+    assert.equal(document.querySelector('button:not(time button)'), null);
   } finally {
     await React.act(async () => root.unmount());
     Object.assign(global, old);

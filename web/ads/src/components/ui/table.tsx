@@ -3,8 +3,15 @@ import { cn } from '@/lib/utils';
 
 const Table = React.forwardRef<
   HTMLTableElement,
-  React.HTMLAttributes<HTMLTableElement> & { density?: 'compact'; scrollLabel?: string }
->(({ className, style, density, scrollLabel, ...props }, ref) => (
+  React.HTMLAttributes<HTMLTableElement> & {
+    density?: 'compact';
+    scrollLabel?: string;
+    /** Keeps the last column, usually row actions, in view while the table scrolls sideways. */
+    pinLast?: boolean;
+    /** Shows each row as a card on phones. Give value cells a `data-label`, and keep sorting available outside the header. */
+    phoneCards?: boolean;
+  }
+>(({ className, style, density, scrollLabel, pinLast, phoneCards, ...props }, ref) => (
   <div
     role={scrollLabel ? 'region' : undefined}
     aria-label={scrollLabel}
@@ -18,12 +25,11 @@ const Table = React.forwardRef<
   >
     <table
       ref={ref}
-      className={cn('w-full caption-bottom text-sm', className)}
+      className={cn('w-full caption-bottom text-sm', density === 'compact' && 'cf-table--compact', pinLast && 'cf-table--pin-last', phoneCards && 'cf-table--cards', className)}
       style={{
         width: '100%',
         borderCollapse: 'collapse',
-        fontSize: density === 'compact' ? '0.625rem' : '13px',
-        ...(density === 'compact' ? { ['--cf-table-text-size']: '0.625rem' } : {}),
+        fontSize: density === 'compact' ? '12px' : '13px',
         textAlign: 'left',
         ...style,
       }}
@@ -110,7 +116,7 @@ const TableHead = React.forwardRef<
       className
     )}
     style={{
-      padding: '12px 16px',
+      padding: '12px var(--cf-table-pad, 16px)',
       color: 'var(--text-secondary, #475569)',
       fontWeight: 600,
       fontSize: 'var(--cf-table-text-size, 12px)',
@@ -134,7 +140,7 @@ const TableCell = React.forwardRef<
       className
     )}
     style={{
-      padding: '14px 16px',
+      padding: '14px var(--cf-table-pad, 16px)',
       color: 'var(--text-primary, #0F172A)',
       verticalAlign: 'middle',
       ...style,

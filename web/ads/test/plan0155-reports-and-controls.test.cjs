@@ -63,7 +63,7 @@ function loadTsx(relPath, deps = {}) {
     window: global.window,
     crypto: global.crypto,
     URLSearchParams: global.URLSearchParams,
-    require: (n) => deps[n] ?? baseDeps[n] ?? require(n),
+    require: (n) => deps[n] ?? baseDeps[n] ?? require('./fixtures/dates.cjs')(n) ?? require(n),
   });
   return exports;
 }

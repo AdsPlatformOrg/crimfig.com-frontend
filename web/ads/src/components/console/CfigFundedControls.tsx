@@ -2,7 +2,10 @@
 import { useEffect, useRef, useState } from "react";
 import { sessionFetch } from "@/lib/session";
 import { formatCfig, parseCfig } from "@/lib/cfig-format";
+import { ActionFeedback } from "@/components/ui/action-feedback";
+import { Field } from "@/components/ui/field";
 import { Button, Card, CardHeader, CardTitle, CardContent, Input } from "../ui";
+import styles from "./PromoterRewards.module.css";
 type Row = Record<string, any>;
 async function request(path: string, body?: Row) {
   const response = await sessionFetch(
@@ -119,18 +122,14 @@ export function CfigFundedControls({ mode }: { mode: "promoter" | "reserve" }) {
             : "Conditional funded conversion"}
         </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-3 text-sm">
+      <CardContent style={admin ? { fontSize: 14 } : { display: "grid", justifyItems: "start", gap: 12, fontSize: 14 }}>
         <p>
           Virtual $cfig, funded points and cash remain separate. Funding and
           launch require independent authorization; no guaranteed redeemable
           value.
         </p>
         {!data && !error && <p role="status">Loading funding status…</p>}
-        {error && (
-          <p role="alert" className="break-words">
-            {error}
-          </p>
-        )}
+        {error && <ActionFeedback variant="destructive" title={error} />}
         {data && !enabled && (
           <p>
             Funding or conversion is disabled. No monetary action is available.
@@ -143,7 +142,7 @@ export function CfigFundedControls({ mode }: { mode: "promoter" | "reserve" }) {
               <Button
                 key={c.allocationId}
                 variant="outline"
-                className="h-auto min-h-11 w-full whitespace-normal text-left"
+                style={{ width: "100%", whiteSpace: "normal", textAlign: "start", paddingBlock: 10 }}
                 disabled={!enabled || busy || !!pending.current}
                 onClick={() => setCohort(c)}
               >
@@ -161,17 +160,17 @@ export function CfigFundedControls({ mode }: { mode: "promoter" | "reserve" }) {
                 Capacity is rechecked at submission.
               </p>
             )}
-            <label className="grid gap-1">
-              $cfig to convert
+            <Field label="$cfig to convert" className={styles.amount}>
               <Input
                 inputMode="decimal"
                 value={amount}
                 disabled={!enabled || busy || !!pending.current}
                 onChange={(e) => setAmount(e.target.value)}
               />
-            </label>
+            </Field>
             <Button
               className="min-h-11"
+              loading={busy}
               disabled={!enabled || !cohort || !units || busy}
               onClick={() =>
                 void write("/conversions", {

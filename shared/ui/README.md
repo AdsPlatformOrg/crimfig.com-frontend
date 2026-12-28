@@ -22,3 +22,10 @@ reduced-motion preference was not emulated. Keep broader accessibility acceptanc
 
 Follow the [WAI modal dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/).
 No credentials, browser storage or financial behavior belongs in this helper.
+
+## Dates and times
+
+Use `datetime/DateTime.tsx` for any time the server sends: `<DateTime value={row.createdAt} />`, with `time` to include the clock time and `popup={false}` inside a link or button.
+It uses the time zone chosen in the account, supplied by `LocalizationProvider`, or the device's zone on Automatic.
+Use `formatDay` and `formatDayRange` for report, schedule and chart days, which must not be converted.
+Do not use the viewer's clock (`new Date()`) for a displayed time. See PLAN-0186.

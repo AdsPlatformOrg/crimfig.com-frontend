@@ -18,6 +18,8 @@ import { apiData } from '../../../lib/api-data';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../../ui/card';
 import { Button } from '../../ui/button';
 import { Badge } from '../../ui/badge';
+import { formatDay } from '../../../../../../shared/ui/datetime/dates';
+import { useLanguage } from '../../../../../../shared/ui/localization/LocalizationProvider';
 
 export interface PromoterSummaryData {
   period: string;
@@ -56,6 +58,7 @@ export interface PromoterSummaryData {
 }
 
 export function PromoterDashboard() {
+  const { locale } = useLanguage();
   const [period, setPeriod] = useState<'7d' | '30d' | '90d'>('30d');
   const [summary, setSummary] = useState<PromoterSummaryData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -245,7 +248,7 @@ export function PromoterDashboard() {
                   return (
                     <div
                       key={point.date}
-                      title={`${point.date}: ${point.impressions} valid impressions, ${point.clicks} clicks, $${point.earningsUsd.toFixed(2)}`}
+                      title={`${formatDay(point.date, locale)}: ${point.impressions} valid impressions, ${point.clicks} clicks, $${point.earningsUsd.toFixed(2)}`}
                       style={{
                         flex: 1,
                         height: `${pct}%`,

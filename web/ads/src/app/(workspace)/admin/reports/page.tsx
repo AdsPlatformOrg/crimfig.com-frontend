@@ -11,6 +11,9 @@ import { Input } from '@/components/ui/input';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
 import { reportPreset } from '@/lib/daily-reports';
 import styles from './reports.module.css';
+import { DateTime } from '../../../../../../../shared/ui/datetime/DateTime';
+import { formatDayRange } from '../../../../../../../shared/ui/datetime/dates';
+import { useLanguage } from '../../../../../../../shared/ui/localization/LocalizationProvider';
 
 const views = [
   ['overview', 'Overview', ['super_admin','ads_admin','ads_finance','ads_support','report_auditor','report_contact_reveal']],
@@ -41,6 +44,7 @@ export default function AdminReportsPage() {
 }
 
 function ReportContent({ query }: { query: string }) {
+  const { locale } = useLanguage();
   const router = useRouter();
   const params = new URLSearchParams(query);
   const view = views.some(([id]) => id === params.get('view')) ? params.get('view')! : 'overview';
@@ -125,7 +129,7 @@ function ReportContent({ query }: { query: string }) {
       }}><label>From<Input type="date" required value={from} max={to} onChange={event => setFrom(event.target.value)} /></label><label>To<Input type="date" required value={to} min={from} onChange={event => setTo(event.target.value)} /></label><Button type="submit">Apply</Button></form>}
       {view === 'overview' && <div className={styles.grid}>{data.sources?.map((source: {name: string;source: string;basis: string}) => <section className={styles.panel} key={source.name}><h2>{source.name}</h2><p>{source.source}</p><p>{source.basis}</p></section>)}</div>}
       {(view === 'delivery' || view === 'finance') && <>
-        <p>{data.from} to {data.to} · {data.timezone} · Updated {new Date(data.updatedAt).toLocaleString()}</p>
+        <p>{formatDayRange(data.from, data.to, locale)} · {data.timezone} · Updated <DateTime value={data.updatedAt} time /></p>
         <div className={styles.grid}>{Object.keys(metricLabels).filter(key => key in (data.metrics ?? {})).map(key => <section className={styles.panel} key={key}>
           <h2>{metricLabels[key]}</h2><strong className={styles.amount}>{/^-?\d+$/.test(data.metrics[key]) ? key.endsWith('_cents') ? '$' + (BigInt(data.metrics[key]) / 100n).toLocaleString() + '.' + (BigInt(data.metrics[key]) % 100n).toString().padStart(2, '0') : BigInt(data.metrics[key]).toLocaleString() : 'Unavailable'}</strong>
         </section>)}</div>
@@ -155,7 +159,7 @@ function ReportContent({ query }: { query: string }) {
           }}>{checkingIntegrity ? 'Checking audit integrity…' : 'Verify audit integrity'}</Button>
           {integrity && <ActionFeedback {...integrity} />}
         </div>
-        <div className={styles.table}><Table><TableHeader><TableRow><TableHead>UTC time</TableHead><TableHead>Actor</TableHead><TableHead>Action</TableHead><TableHead>Outcome</TableHead><TableHead>Correlation</TableHead></TableRow></TableHeader><TableBody>{(data as Audit[]).map(entry => <TableRow key={entry.position}><TableCell>{new Date(entry.created_at).toISOString()}</TableCell><TableCell>{entry.actor_id ?? 'Anonymous'}<p>{entry.actor_roles.join(', ')}</p></TableCell><TableCell>{entry.action}<p>{entry.reason_code}</p></TableCell><TableCell>{entry.outcome}</TableCell><TableCell>{entry.correlation_id}</TableCell></TableRow>)}</TableBody></Table></div>
+        <div className={styles.table}><Table><TableHeader><TableRow><TableHead>Time</TableHead><TableHead>Actor</TableHead><TableHead>Action</TableHead><TableHead>Outcome</TableHead><TableHead>Correlation</TableHead></TableRow></TableHeader><TableBody>{(data as Audit[]).map(entry => <TableRow key={entry.position}><TableCell><DateTime value={entry.created_at} time /></TableCell><TableCell>{entry.actor_id ?? 'Anonymous'}<p>{entry.actor_roles.join(', ')}</p></TableCell><TableCell>{entry.action}<p>{entry.reason_code}</p></TableCell><TableCell>{entry.outcome}</TableCell><TableCell>{entry.correlation_id}</TableCell></TableRow>)}</TableBody></Table></div>
       </>}
       {(view === 'contacts' || view === 'access') && <div className={styles.filters}><Button variant="outline" disabled={!Number.isSafeInteger(page) || page <= 1} onClick={() => pageLink(page - 1)}>Previous</Button><span>Page {page}</span><Button variant="outline" disabled={!Array.isArray(data) || data.length < 25} onClick={() => pageLink(page + 1)}>Next</Button></div>}
     </>}

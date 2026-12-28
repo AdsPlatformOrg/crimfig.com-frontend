@@ -6,7 +6,6 @@ import React, { useState, useEffect, useCallback } from 'react';
 import {useRouter} from 'next/navigation';
 import {
   Layers,
-  Globe,
   Plus,
   Copy,
   Check,
@@ -20,7 +19,8 @@ import {
 } from 'lucide-react';
 import { sessionFetch } from '../../../../lib/session';
 import { Button } from '../../../../components/ui/button';
-import { Input } from '../../../../components/ui/input';
+import { Field } from '../../../../components/ui/field';
+import { Select } from '../../../../components/ui/select';
 import { Badge } from '../../../../components/ui/badge';
 import { Card } from '../../../../components/ui/card';
 import {
@@ -174,7 +174,7 @@ export default function PromoterSlotsPage() {
 
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', maxWidth: '1200px', margin: '0 auto' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', width: '100%', minWidth: 0, maxWidth: '1200px', margin: '0 auto' }}>
       {/* Top Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>
         <div>
@@ -189,14 +189,6 @@ export default function PromoterSlotsPage() {
         {selectedWebsite && (
           <Button
             onClick={() => selectedWebsite && router.push('/promoter/websites/'+selectedWebsite.id+'/slots/new')}
-            style={{
-              backgroundColor: 'var(--color-crimson)',
-              color: '#FFFFFF',
-              fontWeight: 600,
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px',
-            }}
           >
             <Plus style={{ width: 16, height: 16 }} />
             Create CrimFig Ad Slot
@@ -205,36 +197,27 @@ export default function PromoterSlotsPage() {
       </div>
 
       {/* Website Selector Dropdown */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '16px', backgroundColor: 'var(--bg-elevated)', borderRadius: '10px', border: '1px solid var(--border-subtle)' }}>
-        <Globe style={{ width: 18, height: 18, color: 'var(--color-crimson)' }} />
-        <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-secondary)' }}>Selected Domain:</span>
+      <div style={{ padding: '16px', backgroundColor: 'var(--bg-elevated)', borderRadius: '10px', border: '1px solid var(--border-subtle)' }}>
         {isLoadingWebsites ? (
           <Loader2 style={{ width: 16, height: 16, animation: 'spin 1s linear infinite', color: 'var(--text-secondary)' }} />
         ) : websites.length > 0 ? (
-          <select
-            value={selectedWebsite?.id || ''}
-            onChange={(e) => {
-              const target = websites.find((w) => w.id === e.target.value);
-              setSelectedWebsite(target || null);
-            }}
-            style={{
-              padding: '6px 12px',
-              borderRadius: '6px',
-              backgroundColor: 'var(--bg-surface)',
-              color: 'var(--text-primary)',
-              border: '1px solid var(--border-subtle)',
-              fontSize: '13px',
-              fontWeight: 500,
-              fontFamily: 'Poppins, sans-serif',
-              cursor: 'pointer',
-            }}
-          >
-            {websites.map((w) => (
-              <option key={w.id} value={w.id}>
-                {w.domain} ({w.verificationStatus})
-              </option>
-            ))}
-          </select>
+          <div style={{ maxWidth: '24rem' }}>
+            <Field label="Selected Domain:">
+              <Select
+                value={selectedWebsite?.id || ''}
+                onChange={(e) => {
+                  const target = websites.find((w) => w.id === e.target.value);
+                  setSelectedWebsite(target || null);
+                }}
+              >
+                {websites.map((w) => (
+                  <option key={w.id} value={w.id}>
+                    {w.domain} ({w.verificationStatus})
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          </div>
         ) : (
           <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>No registered websites found. Add a website first.</span>
         )}
@@ -338,15 +321,6 @@ export default function PromoterSlotsPage() {
                           <Button
                             onClick={() => handleOpenInstall(slot)}
                             size="sm"
-                            style={{
-                              backgroundColor: 'var(--color-crimson)',
-                              color: '#FFFFFF',
-                              fontSize: '11px',
-                              fontWeight: 600,
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '4px',
-                            }}
                           >
                             <Code2 style={{ width: 13, height: 13 }} />
                             Code

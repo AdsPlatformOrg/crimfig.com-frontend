@@ -32,6 +32,7 @@ import {
   RewardsMeData,
   ReferralsMeData,
 } from '../../lib/rewards-api';
+import { DateTime } from '../../../../../shared/ui/datetime/DateTime';
 
 interface RewardsHubProps {
   onReturnToWallet?: () => void;
@@ -523,7 +524,7 @@ export function RewardsHub({ onReturnToWallet, onRefreshWalletBalance }: Rewards
                 <div>
                   <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)' }}>{b.badgeTitle}</div>
                   <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                    Tier {b.tier ?? '—'} • {new Date(b.achievedAt).toLocaleDateString()}
+                    Tier {b.tier ?? '—'} • <DateTime value={b.achievedAt} />
                   </div>
                 </div>
               </div>
@@ -586,7 +587,7 @@ export function RewardsHub({ onReturnToWallet, onRefreshWalletBalance }: Rewards
                       {item.activityCode}
                     </div>
                     <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                      {new Date(item.createdAt).toLocaleString()} • State: {item.state}
+                      <DateTime value={item.createdAt} time /> • State: {item.state}
                     </div>
                   </div>
                 </div>

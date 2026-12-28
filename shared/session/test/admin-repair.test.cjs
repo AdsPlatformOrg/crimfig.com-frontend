@@ -111,7 +111,9 @@ function mount(file, name, props, request, extra = {}) {
       },
     },
     require: (n) =>
-      n.endsWith("/theme")
+      n.endsWith("/localization/LocalizationProvider")
+        ? { useLanguage: () => ({ locale: "en" }) }
+        : n.endsWith("/theme")
         ? { validTheme: (v) => v === "light" || v === "dark" }
         : n.includes("workspace-navigation")
           ? registryExports

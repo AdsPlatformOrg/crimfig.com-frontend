@@ -11,6 +11,7 @@ import { ecosystemOrigin } from "../../../../../shared/ui/origins";
 import { Button, Card, CardContent, CardHeader, CardTitle } from "../ui";
 import { CfigFundedControls } from "./CfigFundedControls";
 import styles from "./PromoterRewards.module.css";
+import { DateTime } from "../../../../../shared/ui/datetime/DateTime";
 
 type PromoSummary = {
   earningEnabled: boolean;
@@ -54,7 +55,6 @@ async function request<T>(path: string, envelope = true): Promise<T> {
 const promoPath = "/api/v1/promoter/rewards/cfig";
 const value = <T,>(result: PromiseSettledResult<T>) => result.status === "fulfilled" ? result.value : null;
 const pointText = (count: number | undefined) => Number.isSafeInteger(count) ? count!.toLocaleString() : "Unavailable";
-const dateText = (date: string) => new Date(date).toLocaleDateString();
 const promoActivityLabels: Record<string, string> = {
   accrue: 'Reward pending',
   clear: 'Reward available',
@@ -138,7 +138,7 @@ export function PromoterRewards() {
           <h1>Earn Points &amp; $cfig</h1>
           <p>Track Redeemable Points from eligible paid activity and virtual $cfig from CrimFig Promo Ads.</p>
         </div>
-        <Button variant="outline" disabled={loading} onClick={() => {
+        <Button variant="outline" loading={loading} onClick={() => {
           setAnnouncement("");
           setRefreshResult(undefined);
           setLoading(true);
@@ -188,17 +188,17 @@ export function PromoterRewards() {
             <section><h3>Redeemable Points</h3><ul>{data?.points?.badges?.map(item =>
               <li key={item.id}><Award size={14} aria-hidden="true" /> {item.badgeTitle}</li>)}</ul></section>
             <section><h3>Promo ads</h3><ul>{data?.badges?.achievements?.map(item =>
-              <li key={item.badge_key}><Award size={14} aria-hidden="true" /> {item.badge_title.replace(/\bHouse\b/gi, "Promo")}{item.achieved_at && <> · <time dateTime={item.achieved_at}>{dateText(item.achieved_at)}</time></>}</li>)}</ul></section>
+              <li key={item.badge_key}><Award size={14} aria-hidden="true" /> {item.badge_title.replace(/\bHouse\b/gi, "Promo")}{item.achieved_at && <> · <DateTime value={item.achieved_at} /></>}</li>)}</ul></section>
           </CardContent>
         </Card>
       )}
       <Card><CardHeader><CardTitle>Recent activity</CardTitle></CardHeader>
         <CardContent className={styles.grid}>
           <section><h3>Redeemable Points</h3>
-            {data?.points?.recentLedger ? data.points.recentLedger.length ? <ul>{data.points.recentLedger.slice(0, 5).map(item => <li key={item.id}>{dateText(item.createdAt)} · {item.deltaPoints.toLocaleString()} points · {pointsStateLabels[item.state] ?? 'Status unavailable'}</li>)}</ul> : <p>No points activity yet.</p> : <p>{pendingStatus}</p>}
+            {data?.points?.recentLedger ? data.points.recentLedger.length ? <ul>{data.points.recentLedger.slice(0, 5).map(item => <li key={item.id}><DateTime value={item.createdAt} /> · {item.deltaPoints.toLocaleString()} points · {pointsStateLabels[item.state] ?? 'Status unavailable'}</li>)}</ul> : <p>No points activity yet.</p> : <p>{pendingStatus}</p>}
           </section>
           <section><h3>Virtual $cfig</h3>
-            {data?.ledger?.items ? data.ledger.items.length ? <ul>{data.ledger.items.slice(0, 5).map(item => <li key={item.id}>{dateText(item.created_at)} · {promoActivityLabels[item.kind] ?? 'Reward activity'}{typeof item.available_delta === "string" && /^-?\d+$/.test(item.available_delta) && BigInt(item.available_delta) !== 0n ? " · " + (item.available_delta.startsWith("-") ? "−" : "+") + formatCfig(item.available_delta.replace(/^-/, "")) : ""}</li>)}</ul> : <p>No $cfig activity yet.</p> : <p>{pendingStatus}</p>}
+            {data?.ledger?.items ? data.ledger.items.length ? <ul>{data.ledger.items.slice(0, 5).map(item => <li key={item.id}><DateTime value={item.created_at} /> · {promoActivityLabels[item.kind] ?? 'Reward activity'}{typeof item.available_delta === "string" && /^-?\d+$/.test(item.available_delta) && BigInt(item.available_delta) !== 0n ? " · " + (item.available_delta.startsWith("-") ? "−" : "+") + formatCfig(item.available_delta.replace(/^-/, "")) : ""}</li>)}</ul> : <p>No $cfig activity yet.</p> : <p>{pendingStatus}</p>}
           </section>
         </CardContent>
       </Card>

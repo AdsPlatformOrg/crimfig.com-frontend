@@ -26,6 +26,7 @@ import {
   DropdownMenuSeparator,
 } from '../../ui/dropdown-menu';
 import { loadCampaignPage, loadCampaignDetails, setCampaignStatus, type CampaignListItem } from '../../../lib/campaigns-api';
+import { ActionFeedback } from '@/components/ui/action-feedback';
 import { EmptyState } from '../../EmptyState';
 import { TableSkeleton } from '../../LoadingStates';
 import { TablePreferencesModal, type ColumnConfig } from '../TablePreferencesModal';
@@ -33,7 +34,7 @@ import { ReplaceCreativeModal } from '../ReplaceCreativeModal';
 import { ConsequentialConfirmDialog } from '../ConsequentialConfirmDialog';
 import { ActionHelp } from '../../ActionHelp';
 import { withCampaignReturnTo } from '../../../lib/campaign-navigation';
-import { campaignListStatus } from '../../../lib/campaign-list-status';
+import { CampaignStatusBadge, approvedAdsLabel } from '../StatusBadges';
 import { billedCampaignCtr, campaignSortOptions, parseCampaignSort, campaignColumnSort } from '../../../lib/campaign-list-sort';
 import {
   Card,
@@ -45,10 +46,10 @@ import {
   TableCell,
   Button,
   Input,
-  Badge,
 } from '../../ui';
 
 type Campaign = CampaignListItem;
+const HIDDEN_COLUMNS_KEY = 'crimfig-ads-hidden-campaign-columns';
 export function CampaignsManager() {
   const router = useRouter();
   const query = useSearchParams();
@@ -61,7 +62,8 @@ export function CampaignsManager() {
   const [search, setSearch] = useState(() => (query.get('search') ?? '').slice(0, 100));
   const [sort, setSort] = useState(() => parseCampaignSort(initialSort));
   const [total,setTotal]=useState(0);
-  const [counts,setCounts]=useState<Record<string,number>>({});
+  const [counts,setCounts]=useState<Record<string,number>|null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const generation=useRef(0);
   const searchInput = useRef<HTMLInputElement>(null);
   const pageSize=25;
@@ -78,16 +80,28 @@ export function CampaignsManager() {
   // Table Preferences Modal
   const [isTablePrefsOpen, setIsTablePrefsOpen] = useState(false);
   const [columnsConfig, setColumnsConfig] = useState<ColumnConfig[]>([
-    { key: 'campaign', label: 'Campaign Title', visible: true, order: 0 },
+    { key: 'campaign', label: 'Campaign Title', visible: true, order: 0, required: true },
     { key: 'status', label: 'Status', visible: true, order: 1 },
-    { key: 'creatives', label: 'Creative Progress', visible: true, order: 2 },
+    { key: 'creatives', label: 'Approved Ads', visible: true, order: 2 },
     { key: 'budget', label: 'Total Budget', visible: true, order: 3 },
     { key: 'spend', label: 'Spend', visible: true, order: 4 },
     { key: 'views', label: 'Impressions', visible: true, order: 5 },
     { key: 'clicks', label: 'Clicks', visible: true, order: 6 },
     { key: 'ctr', label: 'CTR', visible: true, order: 7 },
-    { key: 'actions', label: 'Actions', visible: true, order: 8 },
+    { key: 'actions', label: 'Actions', visible: true, order: 8, required: true },
   ]);
+
+  useEffect(() => {
+    try {
+      const hidden: unknown = JSON.parse(localStorage.getItem(HIDDEN_COLUMNS_KEY) ?? '[]');
+      if (Array.isArray(hidden) && hidden.length) setColumnsConfig(columns => columns.map(column => ({ ...column, visible: column.required || !hidden.includes(column.key) })));
+    } catch { /* Unreadable or blocked storage: show every column. */ }
+  }, []);
+  const saveColumns = (columns: ColumnConfig[]) => {
+    setColumnsConfig(columns);
+    try { localStorage.setItem(HIDDEN_COLUMNS_KEY, JSON.stringify(columns.filter(column => !column.visible).map(column => column.key))); }
+    catch { /* The choice still applies until the page reloads. */ }
+  };
 
   // Inline Creative Replacement Modal
   const [replacementCreative, setReplacementCreative] = useState<React.ComponentProps<typeof ReplaceCreativeModal>['creative']>(null);
@@ -123,9 +137,9 @@ export function CampaignsManager() {
       const data = await loadCampaignPage(statusFilter,page,pageSize,search,sort);
       if(current!==generation.current)return;
       if(page>1&&data.items.length===0){setPage(Math.max(1,Math.ceil(data.total/pageSize)));return;}
-      setCampaigns(data.items);setTotal(data.total);setCounts(data.counts);setActionError(null);
+      setCampaigns(data.items);setTotal(data.total);setCounts(data.counts);setActionError(null);setLoadError(null);
     } catch (err) {
-      if(current===generation.current)setActionError(err instanceof Error ? err.message : 'Failed to load campaigns.');
+      if(current===generation.current)setLoadError(err instanceof Error ? err.message : 'Failed to load campaigns.');
     } finally {
       if(current===generation.current)setIsLoading(false);
     }
@@ -164,21 +178,7 @@ export function CampaignsManager() {
 
   return (
     <div className={reflow.content} style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-      {actionError && (
-        <div
-          role="alert"
-          style={{
-            padding: '12px 16px',
-            borderRadius: '8px',
-            backgroundColor: 'var(--color-error-bg)',
-            color: 'var(--color-error)',
-            fontSize: '13px',
-            border: '1px solid rgba(220, 38, 38, 0.25)',
-          }}
-        >
-          {actionError}
-        </div>
-      )}
+      {actionError && <ActionFeedback variant="destructive" title={actionError} />}
 
       {/* Header with Title and Actions */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>
@@ -247,7 +247,7 @@ export function CampaignsManager() {
           { id: 'suspended', label: 'Suspended' },
           { id: 'trash', label: 'Trash' },
         ].map((tab) => {
-          const count = counts[tab.id]??0;
+          const count = isLoading ? '…' : counts ? counts[tab.id] ?? 0 : '–';
           const isSelected = statusFilter === tab.id;
           return (
             <Button
@@ -261,21 +261,20 @@ export function CampaignsManager() {
                 display: 'flex',
                 alignItems: 'center',
                 gap: '6px',
-                minHeight: '36px',
               }}
             >
               <span>{tab.label}</span>
               <span
-                aria-label={isLoading ? 'Loading campaign count' : `${count} campaigns`}
+                aria-label={isLoading ? 'Loading campaign count' : counts ? `${count} campaigns` : 'Campaign count unavailable'}
                 style={{
-                  fontSize: '11px',
+                  fontSize: '12px',
                   padding: '1px 6px',
                   borderRadius: '9999px',
                   backgroundColor: isSelected ? 'rgba(255,255,255,0.25)' : 'var(--badge-bg)',
                   color: isSelected ? '#FFFFFF' : 'var(--text-muted)',
                 }}
               >
-                {isLoading ? '…' : count}
+                {count}
               </span>
             </Button>
           );
@@ -283,14 +282,19 @@ export function CampaignsManager() {
       </div>
 
       {/* Table Area */}
-      <Card style={{ minWidth: 0 }}>
-          <ShadTable scrollLabel="Ad campaigns" density="compact">
+      {!isLoading && loadError ? (
+        <ActionFeedback variant="destructive" title="Campaigns could not be loaded"
+          action={<Button variant="outline" onClick={() => void fetchCampaigns()}>Retry</Button>}>
+          {loadError}
+        </ActionFeedback>
+      ) : <Card style={{ minWidth: 0 }}>
+          <ShadTable scrollLabel="Ad campaigns" density="compact" pinLast phoneCards role="table">
             <TableHeader>
               <TableRow style={{ borderBottom: '1px solid var(--border-subtle)', color: 'var(--text-muted)', backgroundColor: 'var(--bg-surface)' }}>
                 {visibleCols.map((c) => {
                   const columnSort = campaignColumnSort(c.key, sort);
                   return (
-                    <TableHead key={c.key} aria-sort={columnSort?.direction} style={{ padding: '14px 16px', textAlign: c.key === 'actions' ? 'right' : 'left' }}>
+                    <TableHead key={c.key} aria-sort={columnSort?.direction} style={{ textTransform: 'none', textAlign: c.key === 'actions' ? 'right' : 'left' }}>
                       {columnSort ? <Button type="button" variant="ghost" size="sm"
                         aria-label={`Sort ${c.label} ${columnSort.nextDirection}`}
                         onClick={() => { setPage(1); setSort(columnSort.next); }}>
@@ -327,26 +331,15 @@ export function CampaignsManager() {
                   </TableCell>
                 </TableRow>
               ) : displayList.map((camp) => (
-                <TableRow key={camp.id}>
+                <TableRow key={camp.id} role="row">
                   {visibleCols.map((col) => {
                     if (col.key === 'campaign') {
                       return (
-                        <TableCell key={col.key}>
+                        <TableCell key={col.key} role="cell">
                           <Link href={withCampaignReturnTo(`/campaigns/${camp.id}`, returnTo)} style={{ color: 'var(--text-primary)' }}>{camp.title}</Link>
                           {camp.headline && camp.headline !== camp.title && <div style={{ color: 'var(--text-muted)' }}>{camp.headline}</div>}
-                          <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap', marginTop: '6px' }}>
-                            {(camp.formats && camp.formats.length > 0 ? camp.formats : [camp.format]).map((fmt) => (
-                              <Badge
-                                key={fmt}
-                                variant="secondary"
-                                style={{ textTransform: 'uppercase', color: 'var(--color-crimson)' }}
-                              >
-                                {fmt}
-                              </Badge>
-                            ))}
-                          </div>
                           {camp.rejectionReason && (
-                            <div style={{ fontSize: '11px', color: 'var(--color-error)', marginTop: '4px', fontWeight: 600 }}>
+                            <div className="cf-field-error">
                               Reason: {camp.rejectionReason}
                             </div>
                           )}
@@ -354,129 +347,60 @@ export function CampaignsManager() {
                       );
                     }
                     if (col.key === 'status') {
-                      const isRejected = camp.moderationStatus === 'rejected' || camp.status === 'rejected';
-                      const isApproved = camp.moderationStatus === 'approved';
-                      const isPendingTier1 = camp.moderationStatus === 'pending_primary_review' || camp.status === 'under_review';
-                      const isPendingTier2 = camp.moderationStatus === 'pending_manager_approval';
-                      const listStatus = campaignListStatus(camp.status, camp.moderationStatus);
-                      const isActive = listStatus === 'active';
-                      const isPaused = listStatus === 'paused';
-                      const statusLabel = listStatus.replace(/_/g, ' ').toUpperCase();
-                      const moderationLabel = isApproved
-                        ? 'COMPLIANT'
-                        : isPendingTier2
-                          ? 'TIER-2 APPROVAL'
-                          : isPendingTier1
-                            ? 'TIER-1 REVIEW'
-                            : isRejected
-                              ? 'REJECTED'
-                              : camp.moderationStatus?.replace(/_/g, ' ').toUpperCase();
-
                       return (
-                        <TableCell key={col.key}>
-                          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', alignItems: 'flex-start' }}>
-                            <Badge
-                              variant={isRejected ? 'destructive' : isActive ? 'secondary' : 'outline'}
-                              style={{
-                                letterSpacing: '0.04em',
-                                backgroundColor: isActive ? 'var(--color-success-bg)' : isPaused ? 'var(--color-soft-gray)' : undefined,
-                                color: isActive ? 'var(--color-success)' : isPaused ? 'var(--color-slate-500)' : undefined,
-                              }}
-                            >
-                              ● {statusLabel}
-                            </Badge>
-                            {moderationLabel && moderationLabel !== statusLabel && (
-                              <Badge
-                                variant={isRejected ? 'destructive' : isApproved ? 'secondary' : 'outline'}
-                                style={{
-                                  backgroundColor: isApproved
-                                    ? 'rgba(16, 185, 129, 0.1)'
-                                    : isPendingTier2
-                                      ? 'rgba(99, 102, 241, 0.1)'
-                                      : isPendingTier1
-                                        ? 'var(--color-warning-bg)'
-                                        : isRejected
-                                          ? 'var(--color-error-bg)'
-                                          : 'rgba(0,0,0,0.04)',
-                                  color: isApproved
-                                    ? 'var(--color-success)'
-                                    : isPendingTier2
-                                      ? '#4f46e5'
-                                      : isPendingTier1
-                                        ? 'var(--color-warning)'
-                                        : isRejected
-                                          ? 'var(--color-error)'
-                                          : 'var(--color-slate-500)',
-                                }}
-                              >
-                                {moderationLabel}
-                              </Badge>
-                            )}
-                          </div>
+                        <TableCell key={col.key} role="cell">
+                          <CampaignStatusBadge status={camp.status} moderationStatus={camp.moderationStatus} />
                         </TableCell>
                       );
                     }
                     if (col.key === 'creatives') {
-                      const approved = camp.approvedCreativesCount ?? 0;
-                      const totalAds = camp.totalCreativesCount ?? 0;
                       return (
-                        <TableCell key={col.key}>
-                          <Badge
-                            variant="outline"
-                            style={{
-                              fontSize: '11px',
-                              fontWeight: 700,
-                              backgroundColor: approved > 0 ? 'rgba(16, 185, 129, 0.1)' : 'rgba(239, 68, 68, 0.1)',
-                              color: approved > 0 ? 'var(--color-success)' : 'var(--color-error)',
-                              border: approved > 0 ? '1px solid rgba(16, 185, 129, 0.3)' : '1px solid rgba(239, 68, 68, 0.3)',
-                            }}
-                          >
-                            {approved}/{totalAds} Ads Approved
-                          </Badge>
+                        <TableCell key={col.key} role="cell" data-label={col.label}>
+                          {approvedAdsLabel(camp.approvedCreativesCount ?? 0, camp.totalCreativesCount ?? 0)}
                         </TableCell>
                       );
                     }
                     if (col.key === 'budget') {
-                      return <TableCell key={col.key}>${camp.budgetUsd.toFixed(2)} USD</TableCell>;
+                      return <TableCell key={col.key} role="cell" data-label={col.label}>${camp.budgetUsd.toFixed(2)} USD</TableCell>;
                     }
                     if (col.key === 'spend') {
                       return (
-                        <TableCell key={col.key} style={{ fontWeight: 600, color: 'var(--color-crimson)' }}>
+                        <TableCell key={col.key} role="cell" data-label={col.label}>
                           ${camp.spentUsd.toFixed(2)} USD
                         </TableCell>
                       );
                     }
                     if (col.key === 'views') {
                       return (
-                        <TableCell key={col.key}>
+                        <TableCell key={col.key} role="cell" data-label={col.label}>
                           {camp.metricsLoaded ? camp.impressions.toLocaleString() : '—'}
                         </TableCell>
                       );
                     }
                     if (col.key === 'clicks') {
                       return (
-                        <TableCell key={col.key} style={{ color: 'var(--color-success)', fontWeight: 600 }}>
+                        <TableCell key={col.key} role="cell" data-label={col.label}>
                           {camp.metricsLoaded ? (camp.billedClicks?.toLocaleString() ?? '—') : '—'}
                         </TableCell>
                       );
                     }
                     if (col.key === 'hovers') {
                       return (
-                        <TableCell key={col.key}>
+                        <TableCell key={col.key} role="cell" data-label={col.label}>
                           {camp.metricsLoaded ? (camp.hovers ?? 0).toLocaleString() : '—'}
                         </TableCell>
                       );
                     }
                     if (col.key === 'touches') {
                       return (
-                        <TableCell key={col.key}>
+                        <TableCell key={col.key} role="cell" data-label={col.label}>
                           {camp.metricsLoaded ? (camp.touches ?? 0).toLocaleString() : '—'}
                         </TableCell>
                       );
                     }
                     if (col.key === 'ctr') {
                       return (
-                        <TableCell key={col.key} style={{ fontWeight: 700 }}>
+                        <TableCell key={col.key} role="cell" data-label={col.label}>
                           {camp.metricsLoaded ? billedCampaignCtr(camp.impressions, camp.billedClicks) : '—'}
                         </TableCell>
                       );
@@ -491,8 +415,8 @@ export function CampaignsManager() {
                           ? 'Pausing this campaign is currently unavailable.'
                           : 'This campaign needs current approval before delivery can resume.');
                       return (
-                        <TableCell key={col.key} style={{ textAlign: 'right' }}>
-                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', justifyContent: 'flex-end' }}>
+                        <TableCell key={col.key} role="cell" style={{ textAlign: 'right' }}>
+                          <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'flex-end' }}>
                             <DropdownMenu>
                               <DropdownMenuTrigger asChild>
                                 <Button variant="ghost" size="icon" aria-label={`Actions for ${camp.title}`}>
@@ -595,14 +519,14 @@ export function CampaignsManager() {
                         </TableCell>
                       );
                     }
-                    return <TableCell key={col.key}>-</TableCell>;
+                    return <TableCell key={col.key} role="cell">-</TableCell>;
                   })}
                 </TableRow>
               ))}
             </TableBody>
           </ShadTable>
-      </Card>
-      {!isLoading && (
+      </Card>}
+      {!isLoading && !loadError && (
         <nav aria-label="Campaign pages" style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
           <div className={reflow.actions} style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
             <Button variant="outline" disabled={page === 1} onClick={() => setPage(p => p - 1)}>Previous</Button>
@@ -620,7 +544,7 @@ export function CampaignsManager() {
         isOpen={isTablePrefsOpen}
         onClose={() => setIsTablePrefsOpen(false)}
         columns={columnsConfig}
-        onSave={(updated: ColumnConfig[]) => setColumnsConfig(updated)}
+        onSave={saveColumns}
       />
 
       {/* Replace Creative Modal */}
