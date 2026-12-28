@@ -1,5 +1,6 @@
 'use client';
 
+import { ActionFeedback } from '@/components/ui/action-feedback';
 import { useEffect, useRef, useState } from 'react';
 import { Award, CheckCircle2, Coins, Trophy } from 'lucide-react';
 import { sessionFetch } from '../../lib/session';
@@ -143,11 +144,13 @@ export function AdvertiserMilestonesCard() {
         body: JSON.stringify({ milestoneId, requestId, acceptTerms: true }),
       });
       const result = await response.json().catch(() => null);
-      if (!response.ok || result?.status !== 'success') {
+      if (!response.ok || result?.status !== 'success' || !result.data) {
         throw new Error(result?.message || `Claim failed (${response.status})`);
       }
-      setRewards(result.data);
-      setClaimSuccess(`Claimed bonus ad credit for ${milestoneId}. No deadline or expiry applies.`);
+      const updated: Rewards = result.data;
+      setRewards(updated);
+      const amount = updated.bonusWallet?.claims?.find(claim => claim.milestoneId === milestoneId)?.creditCents;
+      setClaimSuccess(amount === undefined ? 'Your credit never expires.' : `${usd(amount)} claimed. Your credit never expires.`);
     } catch (e) {
       setClaimError(e instanceof Error ? e.message : 'Unable to claim bonus credit');
     } finally {
@@ -193,7 +196,7 @@ export function AdvertiserMilestonesCard() {
                   <dd>{rewards.progress.verifiedCompletedCampaigns ?? 'Pending verification'}</dd>
                 </div>
                 <div>
-                  <dt>Ad spend that counts toward rewards</dt>
+                  <dt>Confirmed cash ad spend that counts toward rewards</dt>
                   <dd>
                     {rewards.progress.eligibleClearedSpendCents === null
                       ? 'Pending verification'
@@ -236,14 +239,10 @@ export function AdvertiserMilestonesCard() {
                 </span>
               </label>
               {claimError && (
-                <p role="alert" style={{ color: 'var(--color-crimson, #D4143A)', marginTop: 8 }}>
-                  {claimError}
-                </p>
+                <ActionFeedback variant="destructive" title="Could not claim Bonus Ad Credit">{claimError}</ActionFeedback>
               )}
               {claimSuccess && (
-                <p role="status" style={{ marginTop: 8 }}>
-                  {claimSuccess}
-                </p>
+                <ActionFeedback variant="success" title="Bonus Ad Credit claimed">{claimSuccess}</ActionFeedback>
               )}
             </CardContent>
           </Card>

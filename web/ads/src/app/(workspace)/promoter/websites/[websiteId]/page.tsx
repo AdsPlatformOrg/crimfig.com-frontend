@@ -1,5 +1,6 @@
 'use client';
 
+import { ActionFeedback } from '@/components/ui/action-feedback';
 import reflow from '@/components/console/WorkspaceReflow.module.css';
 
 import React, { use, useEffect, useRef, useState } from 'react';
@@ -34,6 +35,7 @@ import {
 } from '@/components/CrimFigAdSlot';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { WordPressConnection } from '@/components/console/WordPressConnection';
 import {
   Table,
   TableHeader,
@@ -220,7 +222,7 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
     setReviewSuccessMessage(null);
     try {
       await apiData(`/api/v1/promoters/websites/${website.id}/submit-review`, { method: 'POST' });
-      setReviewSuccessMessage('Website submitted for suitability review. Ads staff will review your property.');
+      setReviewSuccessMessage('Website sent for review.');
       await loadData();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to submit website for review.');
@@ -261,8 +263,8 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
     );
   }
 
-  const isExpired = website.verificationExpiresAt ? new Date(website.verificationExpiresAt).getTime() <= Date.now() : false;
-  const isOwnershipVerified = website.isVerified && !isExpired;
+  const renewalDue = Boolean(website.verificationExpiresAt && Date.parse(website.verificationExpiresAt) <= Date.now());
+  const isOwnershipVerified = website.isVerified;
   const htmlStatus=(website.ownershipChecks?.html_meta?.status??(isOwnershipVerified&&website.verificationMethod==='html_file_and_meta_tag'?'verified':'not_verified'));
   const dnsStatus=(website.ownershipChecks?.dns_txt?.status??(isOwnershipVerified&&website.verificationMethod==='dns_txt'?'verified':'not_verified'));
 
@@ -303,8 +305,16 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
               </a>
             </div>
             <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: '4px 0 0', overflowWrap: 'anywhere' }}>
-              URL: {website.url || `https://${website.domain}`} &bull; Registered Property ID: <code>{website.id}</code>
+              {website.url || `https://${website.domain}`}
             </p>
+            <details>
+              <summary>Website details</summary>
+              <p>Website ID <code style={{ overflowWrap: 'anywhere' }}>{website.id}</code></p>
+              <Button type="button" variant="outline" size="sm" onClick={() => void handleCopy(website.id, 'copy-website-id')}>
+                Copy website ID
+              </Button>
+              {copiedToken === 'copy-website-id' && <ActionFeedback variant="success" title="Website ID copied" />}
+            </details>
           </div>
 
         </div>
@@ -326,6 +336,13 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
         </div>
       )}
 
+      {isOwnershipVerified && website.verificationErrorMessage && (
+        <ActionFeedback variant="warning" title="The last ownership check could not be confirmed"
+          action={<a href="#ownership-verification">Review verification methods</a>}>
+          {website.verificationErrorMessage} Your previous verification is still in effect.
+        </ActionFeedback>
+      )}
+
       {/* Snapshot Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
         <div className="theme-card" style={{ padding: '20px', borderRadius: '12px' }}>
@@ -340,57 +357,59 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
                 padding: '3px 10px',
                 borderRadius: '9999px',
                 backgroundColor: isOwnershipVerified ? 'var(--color-success-bg, #ECFDF5)' : 'var(--color-warning-bg, #FFFBEB)',
-                color: isOwnershipVerified ? 'var(--color-success)' : !isExpired && website.verificationStatus === 'failed' ? 'var(--color-error)' : 'var(--color-warning)',
+                color: isOwnershipVerified ? 'var(--color-success)' : website.verificationStatus === 'failed' ? 'var(--color-error)' : 'var(--color-warning)',
               }}
             >
-              {isOwnershipVerified ? 'Verified Domain' : isExpired ? 'Verification Expired' : website.verificationStatus === 'failed' ? 'Verification Failed' : 'Verification Required'}
+              {isOwnershipVerified ? 'Verified Domain' : 'Verification Required'}
             </span>
           </div>
           <p style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '8px', margin: 0 }}>
             {isOwnershipVerified
-              ? 'Website ownership confirmed.'
-              : 'Requires promoter DNS TXT or HTML meta verification.'}
+              ? renewalDue ? 'Ownership confirmed. An automatic recheck is due.' : website.verificationExpiresAt ? 'Recheck by ' + new Date(website.verificationExpiresAt).toLocaleDateString() : 'Website ownership confirmed.'
+              : 'Verify that you own this website.'}
           </p>
         </div>
 
         <div className="theme-card" style={{ padding: '20px', borderRadius: '12px' }}>
           <span style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-muted)', letterSpacing: '0.05em' }}>
-            Suitability Policy
+            Paid ad approval
           </span>
           <div style={{ marginTop: '8px' }}>
             <Badge
               variant={website.policyStatus === 'suspended' || website.policyStatus === 'rejected' ? 'destructive' : 'secondary'}
               style={website.policyStatus === 'approved' ? successBadge : undefined}
             >
-              {(website.policyStatus || 'UNVERIFIED').toUpperCase()}
+              {{ approved: 'Approved', pending_approval: 'Waiting for review', testing: 'Testing only', rejected: 'Not approved', suspended: 'Suspended' }[website.policyStatus ?? ''] ?? 'Approval needed'}
             </Badge>
           </div>
           <p style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '8px', margin: 0 }}>
             {website.policyStatus === 'approved'
-              ? 'Approved for paid advertiser supply.'
+              ? 'This website is approved for paid ads.'
               : website.policyStatus === 'pending_approval'
-              ? 'Pending staff review.'
-              : 'Promo ads only until suitability approval.'}
+              ? 'Waiting for review.'
+              : 'This website needs approval to show paid ads.'}
           </p>
         </div>
 
         <div className="theme-card" style={{ padding: '20px', borderRadius: '12px' }}>
           <span style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-muted)', letterSpacing: '0.05em' }}>
-            Reward Eligibility
+            Promo ad rewards
           </span>
           <div style={{ marginTop: '8px' }}>
             <p style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>
               {houseRewardEligibility(website)}
             </p>
           </div>
-          <p style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '6px', margin: 0 }}>
-            Testing websites earn zero $cfig.
-          </p>
+          {!isOwnershipVerified
+            ? <a href="#ownership-verification">Verify ownership</a>
+            : website.policyStatus === 'testing' && !website.isSuspended && website.isActive !== false
+              ? <a href="#paid-ad-approval">Request paid ad approval</a>
+              : <a href="/promoter/rewards">View rewards</a>}
         </div>
 
         <div className="theme-card" style={{ padding: '20px', borderRadius: '12px' }}>
           <span style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-muted)', letterSpacing: '0.05em' }}>
-            Configured Ad Slots
+            Ad slots
           </span>
           <div style={{ marginTop: '8px', display: 'flex', alignItems: 'baseline', gap: '6px' }}>
             <span style={{ fontSize: '22px', fontWeight: 800, color: 'var(--text-primary)' }}>
@@ -401,7 +420,7 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
             </span>
           </div>
           <p style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '4px', margin: 0 }}>
-            Placements ready to serve ads.
+            An active slot still needs to be installed before ads can run.
           </p>
         </div>
       </div>
@@ -411,7 +430,7 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 'var(--space-2)', marginBottom: '16px' }}>
           <div>
             <h2 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>
-              Domain Ownership Verification Evidence
+              Verify you own this website
             </h2>
             <p style={{ fontSize: '12px', color: 'var(--text-secondary)', margin: '4px 0 0' }}>
               Publish either the HTML Head Meta Tag or the DNS TXT Record on your website host to prove ownership.
@@ -591,6 +610,8 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
             <Code2 aria-hidden="true" size={16} /> Get Embed Code
           </Button>
         </div>
+        <WordPressConnection key={websiteId} websiteId={websiteId} />
+
         {!isOwnershipVerified && (
           <p id="embed-ownership-required" style={{ margin: '8px 0 0', color: 'var(--text-secondary)', fontSize: '13px' }}>
             Verify ownership with either method to unlock the embed code.
@@ -723,8 +744,9 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
       </div>
 
       {/* Suitability Review Banner */}
-      {website.isVerified && website.policyStatus === 'testing' && (
+      {isOwnershipVerified && website.policyStatus === 'testing' && !website.isSuspended && website.isActive !== false && (
         <div
+          id="paid-ad-approval"
           className="theme-card"
           style={{
             padding: '20px',
@@ -739,10 +761,10 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
         >
           <div>
             <h3 style={{ fontSize: '15px', fontWeight: 700, margin: 0, color: 'var(--text-primary)' }}>
-              Ready for Paid Advertiser Supply?
+              Ready to show paid ads?
             </h3>
             <p style={{ fontSize: '12px', color: 'var(--text-secondary)', margin: '4px 0 0' }}>
-              Your domain ownership is verified. Submit your website to our staff review queue for paid ad network approval.
+              Your ownership is verified. Send your website to Crimfig for approval to show paid ads.
             </p>
           </div>
           <Button
@@ -760,7 +782,7 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
               cursor: 'pointer',
             }}
           >
-            {submittingReview ? 'Submitting…' : 'Submit for Policy Approval'}
+            {submittingReview ? 'Submitting…' : 'Request paid ad approval'}
           </Button>
         </div>
       )}

@@ -1,4 +1,5 @@
 'use client';
+import { ActionFeedback } from '@/components/ui/action-feedback';
 import {Archive,Code,Copy,Pause,Play} from "lucide-react";
 import {ConsequentialConfirmDialog} from "./ConsequentialConfirmDialog";
 import {useId,useCallback,useEffect,useRef,useState} from 'react';
@@ -43,8 +44,7 @@ function statusLabel(value: string) {
 function websiteNextStep(website?: WebsiteStatus) {
   if (!website) return;
   if (website.isSuspended || website.policyStatus === 'suspended') return 'Website suspended';
-  if (website.verificationStatus !== 'verified' ||
-      (website.verificationExpiresAt && Date.parse(website.verificationExpiresAt) <= Date.now())) return 'Verify website ownership';
+  if (website.verificationStatus !== 'verified') return 'Verify website ownership';
   if (website.policyStatus === 'pending_approval') return 'Waiting for admin website review';
   if (website.policyStatus === 'rejected') return 'Website approval declined';
   if (website.policyStatus !== 'approved') return 'Website approval needed for paid ads';
@@ -108,7 +108,7 @@ export function WebsiteAdSlots({websiteId,slotId,mode='list'}:{websiteId:string;
       if(action==='create'){
         const profile=await dashboardSession().getProfile();receiptKey=`crimfig:slot-create:v1:${profile.userId}:${websiteId}`;
         const saved=localStorage.getItem(receiptKey);
-        if(saved){const pending=JSON.parse(saved);if(pending.key!==key){setRecovery({body:pending.body,target:pending.target});throw new Error('An earlier slot creation is unconfirmed. Reconcile it before creating another slot.');}mutation.current={key,requestId:pending.requestId};}
+        if(saved){const pending=JSON.parse(saved);if(pending.key!==key){setRecovery({body:pending.body,target:pending.target});throw new Error('An earlier slot creation is unconfirmed. Finish saving it before creating another slot.');}mutation.current={key,requestId:pending.requestId};}
         else localStorage.setItem(receiptKey,JSON.stringify({...mutation.current,body,target}));
       }
       const url=action==='create'?'/api/v1/publisher/slots/managed':`/api/v1/publisher/slots/${target}/managed`;
@@ -116,7 +116,7 @@ export function WebsiteAdSlots({websiteId,slotId,mode='list'}:{websiteId:string;
         body:JSON.stringify({...body,requestId:mutation.current!.requestId,...(action!=='create'?{expectedUpdatedAt:slot?.updatedAt}:{})})});
       const json=await response.json();if(!response.ok||!json.data?.id){if(receiptKey&&response.status>=400&&response.status<500)localStorage.removeItem(receiptKey);throw new Error(json.message||'The change could not be confirmed.');}
       if(receiptKey)localStorage.removeItem(receiptKey);setRecovery(null);
-      mutation.current=null;setDecision(null);setNotice(action==='retire'?'Slot retired. Historical activity is retained.':'Saved.');
+      mutation.current=null;setDecision(null);setNotice(action==='retire'?'Ad slot retired. Historical activity is retained.' : action === 'pause' ? 'Ad slot paused.' : action === 'resume' ? 'Ad slot resumed.' : 'Ad slot saved.');
       if(action==='create')router.push(`${base}/${json.data.id}`);else await load();
     }catch(error){setDecision(null);setError(error instanceof Error?error.message:'The change could not be confirmed.');}
     finally{lock.current=false;setBusy(false);}
@@ -174,9 +174,13 @@ export function WebsiteAdSlots({websiteId,slotId,mode='list'}:{websiteId:string;
           {paused?<Play size={16} aria-hidden="true"/>:<Pause size={16} aria-hidden="true"/>}{paused?'Resume':'Pause'}
         </Button>}
     </header>
-    {error&&<div role="alert"><p>{error}</p><Button type="button" variant="outline" onClick={()=>void load()}>Reload slots</Button></div>}
-    {notice&&<p role="status">{notice}</p>}
-    {recovery&&<section><p>Unconfirmed creation: {String(recovery.body.name??'Ad slot')}</p><Button type="button" variant="outline" disabled={busy} onClick={()=>void mutate('create',recovery.body,recovery.target)}>Reconcile pending creation</Button></section>}
+    {error && <ActionFeedback variant={notice || recovery ? 'warning' : 'destructive'}
+      title={notice ? 'Ad slot saved. The list could not be refreshed.' : recovery ? 'Ad slot creation could not be confirmed' : error}
+      action={<Button type="button" variant="outline" onClick={()=>void load()}>Reload slots</Button>}>
+      {(notice || recovery) && error}
+    </ActionFeedback>}
+    {notice && !error && !loading && <ActionFeedback variant="success" title={notice} />}
+    {recovery&&<section><p>Unconfirmed creation: {String(recovery.body.name??'Ad slot')}</p><Button type="button" variant="outline" disabled={busy} onClick={()=>void mutate('create',recovery.body,recovery.target)}>Finish saving this ad slot</Button></section>}
     {loading&&<p role="status">Loading ad slots…</p>}
     {mode==='list'&&<>
       <div className={styles.filters}>
@@ -227,7 +231,7 @@ export function WebsiteAdSlots({websiteId,slotId,mode='list'}:{websiteId:string;
         <div id={installationId} hidden={!installationOpen} className={installationOpen ? styles.installationPanel : undefined}>
           {installationOpen&&<>
             <h2 tabIndex={-1} ref={installationHeading}>Installation instructions</h2>
-            <SlotInstallation key={slot.id} slotId={slot.id} />
+            <SlotInstallation key={slot.id} slotId={slot.id} slotTagId={slot.slotTagId} websiteId={websiteId} />
           </>}
         </div>
         <section className={styles.settings} aria-labelledby={installationId+'-settings'}>
@@ -258,7 +262,6 @@ export function WebsiteAdSlots({websiteId,slotId,mode='list'}:{websiteId:string;
           confirmLabel={decision==='duplicate'?'Create slot copy':decision==='retire'?'Confirm retirement':decision==='resume'?'Resume delivery':'Pause delivery'}
           confirmVariant={decision==='retire'?'destructive':'default'} isPending={busy} onConfirm={confirmAction} />}
       </>}
-      <HouseSizeSamples context="publisher" allowedPresets={ids(slot)} maxWidth={slot.width} maxHeight={slot.height} />
     </>}
   </section>;
 }
@@ -271,7 +274,7 @@ type SlotEmbed = {
   consentInstructions?: string;
 };
 
-function SlotInstallation({slotId}: {slotId: string}) {
+function SlotInstallation({slotId, slotTagId, websiteId}: {slotId: string; slotTagId: string; websiteId: string}) {
   const [embed, setEmbed] = useState<SlotEmbed | null>(null);
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
@@ -314,7 +317,7 @@ function SlotInstallation({slotId}: {slotId: string}) {
       <TabsList aria-label="Installation format" className={styles.installationTabs}>
         <TabsTrigger value="html">HTML</TabsTrigger>
         <TabsTrigger value="react">React / Next.js</TabsTrigger>
-        <TabsTrigger value="wordpress" disabled>WordPress (Coming soon)</TabsTrigger>
+        <TabsTrigger value="wordpress">WordPress</TabsTrigger>
       </TabsList>
       <TabsContent value="html">
         <p>Load the SDK once per page. Place the slot markup where you want the ad to appear.</p>
@@ -329,6 +332,13 @@ function SlotInstallation({slotId}: {slotId: string}) {
           <p>Use this example with your application's existing CrimFigAdSlot component. Pass your visitor's measurement consent choice before mounting.</p>
           <InstallationSnippet label="React / Next.js snippet" code={embed.nextJsSnippet} />
         </> : <p>React / Next.js snippet unavailable.</p>}
+      </TabsContent>
+      <TabsContent value="wordpress">
+        <p>Connect the Crimfig Ads plugin in <Link href={`/promoter/websites/${encodeURIComponent(websiteId)}#wordpress-setup`}>WordPress setup for this website</Link>.</p>
+        <p>In WordPress, refresh slots under <strong>Settings → Crimfig Ads</strong>. Select this slot in the <strong>Crimfig Ad Slot</strong> block or paste the shortcode into a Shortcode block.</p>
+        {/^cf-slot-[a-z0-9-]{1,56}$/.test(slotTagId)
+          ? <InstallationSnippet label="WordPress shortcode" code={`[crimfig_ad slot="${slotTagId}"]`} />
+          : <p>A WordPress shortcode is unavailable for this slot.</p>}
       </TabsContent>
     </Tabs>}
   </section>;

@@ -11,7 +11,9 @@ function mount(file, dependencies, props = {}) {
   const slots = [], effects = [], timers=[], history=[]; let cursor = 0, tree, component;
   const changed = (a, b) => !a || a.length !== b.length || a.some((v, i) => v !== b[i]);
   const react = {
-    createElement: (type, props, ...children) => ({type, props: props || {}, children}),
+    createElement: (type, props, ...children) => type === 'ActionFeedback'
+      ? {type, props, children: [props.title, ...children, props.action]}
+      : {type, props: props || {}, children},
     useId: () => 'help-id',
     useRef(initial = null) {const i=cursor++;if(!(i in slots))slots[i]={current:initial};return slots[i];},
     useState(initial) { const i = cursor++; if (!(i in slots)) slots[i] = typeof initial==='function'?initial():initial; return [slots[i], value => {slots[i] = typeof value === 'function' ? value(slots[i]) : value;}]; },

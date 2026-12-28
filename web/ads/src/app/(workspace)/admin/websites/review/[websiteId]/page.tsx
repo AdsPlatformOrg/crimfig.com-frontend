@@ -210,8 +210,8 @@ export default function AdminWebsiteDetailPage({
   }
 
   const { website, slots, history, readiness } = data;
-  const isExpired = website.verificationExpiresAt ? new Date(website.verificationExpiresAt).getTime() <= Date.now() : false;
-  const isOwnershipVerified = website.verificationStatus === 'verified' && Boolean(website.verificationExpiresAt) && !isExpired;
+  const renewalDue = website.verificationExpiresAt ? new Date(website.verificationExpiresAt).getTime() <= Date.now() : false;
+  const isOwnershipVerified = website.verificationStatus === 'verified' && Boolean(website.verificationExpiresAt);
   const isPolicyApproved = website.policyStatus === 'approved' && website.isActive && !website.isSuspended;
   const hasReadySlot = slots.some((slot: { isActive: boolean; lifecycleStatus: string; installationStatus: string }) =>
     slot.isActive && slot.lifecycleStatus === 'active' && slot.installationStatus === 'verified');
@@ -288,11 +288,11 @@ export default function AdminWebsiteDetailPage({
           <div style={{ marginTop: '6px', display: 'flex', alignItems: 'center', gap: '6px' }}>
             {isOwnershipVerified ? <CheckCircle2 size={18} color="var(--color-success, #10B981)" /> : <XCircle size={18} color="var(--color-error, #EF4444)" />}
             <span style={{ fontWeight: 700, fontSize: '15px', color: isOwnershipVerified ? 'var(--color-success)' : 'var(--color-error)' }}>
-              {isExpired ? 'Expired' : website.verificationStatus === 'verified' ? 'Verified' : 'Unverified'}
+              {isOwnershipVerified ? 'Verified' : 'Unverified'}
             </span>
           </div>
           <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
-            {isExpired ? 'Domain ownership expired.' : isOwnershipVerified ? 'Domain ownership confirmed.' : 'Requires promoter DNS/HTML token.'}
+            {isOwnershipVerified ? renewalDue ? 'Ownership confirmed. An automatic recheck is due.' : 'Domain ownership confirmed.' : 'Requires promoter DNS/HTML token.'}
           </div>
         </div>
 
@@ -365,9 +365,9 @@ export default function AdminWebsiteDetailPage({
           </div>
           <div>
             <span style={{ color: 'var(--text-muted)' }}>Token Expiry:</span>
-            <div style={{ marginTop: '2px', color: isExpired ? 'var(--color-error)' : 'inherit' }}>
-              {website.verificationExpiresAt ? new Date(website.verificationExpiresAt).toLocaleString() : 'No expiry recorded'}
-              {isExpired && ' (EXPIRED)'}
+            <div style={{ marginTop: '2px', color: renewalDue ? 'var(--color-error)' : 'inherit' }}>
+              {website.verificationExpiresAt ? new Date(website.verificationExpiresAt).toLocaleString() : 'No recheck date recorded'}
+              {renewalDue && ' (RECHECK DUE)'}
             </div>
           </div>
         </div>

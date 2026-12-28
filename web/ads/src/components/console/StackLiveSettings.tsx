@@ -1,4 +1,5 @@
 'use client';
+import { ActionFeedback } from '../ui/action-feedback';
 import { useId, useRef, useState } from 'react';
 import { adsApi } from '../../lib/ads-api-client';
 import type { CampaignDetails } from '../../lib/campaign-editor';
@@ -7,7 +8,12 @@ import { ScheduleEditor } from './ScheduleEditor';
 import { LocationTargeting } from './LocationTargeting';
 import { Button, Input } from '../ui';
 
-export function StackLiveSettings({ campaign, stackId, onSaved }: { campaign: CampaignDetails; stackId: string; onSaved:()=>Promise<void> }) {
+export function StackLiveSettings({ campaign, stackId, onSaving, onSaved }: {
+  campaign: CampaignDetails;
+  stackId: string;
+  onSaving: () => void;
+  onSaved: () => Promise<void>;
+}) {
   const stack = campaign.adStacks.find(row=>row.id===stackId)!;
   const id = useId();
   const [name,setName] = useState(stack.name);
@@ -23,7 +29,7 @@ export function StackLiveSettings({ campaign, stackId, onSaved }: { campaign: Ca
     <form style={{display:'grid',gap:12}} onSubmit={async event=>{
       event.preventDefault();
       if(lock.current)return;
-      lock.current=true;setPending(true);setError('');
+      lock.current=true;setPending(true);setError('');onSaving();
       try {
         await adsApi().liveStackSettings(campaign.id,stackId,{
           requestId:crypto.randomUUID(),expectedRevision:campaign.contentRevision??1,expectedUpdatedAt:campaign.updatedAt,
@@ -44,7 +50,7 @@ export function StackLiveSettings({ campaign, stackId, onSaved }: { campaign: Ca
         <option value="inherit">Inherit campaign locations</option><option value="global">All countries</option><option value="targeted">Selected locations</option>
       </select>
       {geo==='targeted' && <LocationTargeting value={locations} onChange={setLocations} disabled={pending} />}
-      {error && <p role="alert">{error}</p>}
+      {error && <ActionFeedback variant="destructive" title="Stack settings could not be saved">{error}</ActionFeedback>}
       <Button disabled={pending} type="submit">{pending?'Saving…':'Save stack settings'}</Button>
     </form>
   </details>;

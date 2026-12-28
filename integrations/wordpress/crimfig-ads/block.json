@@ -1,0 +1,12 @@
+{
+  "apiVersion": 3,
+  "name": "crimfig/ad-slot",
+  "title": "Crimfig Ad Slot",
+  "category": "widgets",
+  "attributes": {
+    "slot": { "type": "string", "default": "" },
+    "paused": { "type": "boolean", "default": false }
+  },
+  "supports": { "html": false },
+  "editorScript": "crimfig-ads-block"
+}

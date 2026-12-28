@@ -24,7 +24,7 @@ test('advertiser rewards rejects the legacy balance contract, retries and shows 
   };
   vm.runInNewContext(ts.transpileModule(source, {
     compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
-  }).outputText, { exports, require: name => dependencies[name] ?? require(name) });
+  }).outputText, { exports, require: name => name === '@/components/ui/action-feedback' ? require('./fixtures/action-feedback.cjs') : dependencies[name] ?? require(name) });
   const root = createRoot(document.getElementById('root'));
   try {
     await React.act(async () => root.render(React.createElement(exports.AdvertiserMilestonesCard)));

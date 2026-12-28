@@ -1,5 +1,6 @@
 'use client';
 
+import { ActionFeedback } from '@/components/ui/action-feedback';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { sessionFetch } from '../../../lib/session';
@@ -378,9 +379,9 @@ function PropertyWorkspace({ websiteId, websiteDomain, initialPreference, onClos
         </div>
       </div>
     </section>
-    {notification && <div role={notification.error ? 'alert' : 'status'} className={styles.notice}>
-      <span>{notification.text}</span><Button variant="ghost" size="sm" onClick={() => setNotification(undefined)}>Dismiss</Button>
-    </div>}
+    {notification && <ActionFeedback variant={notification.error ? 'warning' : 'success'}
+      title={notification.text}
+      action={<Button variant="ghost" size="sm" onClick={() => setNotification(undefined)}>Dismiss</Button>} />}
     <Tabs defaultValue="slots" className={styles.panel}>
       <TabsList aria-label="AdStation views" className={styles.tabs}>
         <TabsTrigger value="slots" disabled={imageBusy}>Ad Slots</TabsTrigger>
@@ -430,7 +431,7 @@ function PropertyWorkspace({ websiteId, websiteDomain, initialPreference, onClos
             <div className={styles.creative}>
               <h3>Ad image</h3>
               {canUpload ? <ImagePreparation key={editing?.id ?? 'new'} uploadPrepared={uploadDirectImage} onUploaded={setImage} onBusyChange={setImageBusy} currentUrl={image?.cdnUrl ?? editing?.imageUrl ?? undefined} currentSpecs={image} /> : <>
-                {termsError && <p role="alert">We couldn’t confirm your acceptance. Check your terms status and try again.</p>}
+                {termsError && <ActionFeedback variant="warning" title="Terms acceptance could not be confirmed">Check your terms status and try again.</ActionFeedback>}
                 {!terms && !termsError && <p role="status">Loading the AdStation Terms of Use…</p>}
                 {terms?.version === directTermsVersion && <><p>Review the AdStation Terms of Use before your first upload. They cover creative rights, destination rules, and your responsibilities to sponsors.</p>
                   <div className={styles.actions}><Link className={styles.link} href={termsPage} target="_blank" rel="noopener">Read the terms (opens in a new tab)</Link>

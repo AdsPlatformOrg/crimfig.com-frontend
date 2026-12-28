@@ -20,8 +20,8 @@ test('website detail retries failed slots, ignores the previous website, and rep
     id, domain: id + '.example.test', url: 'https://' + id + '.example.test',
     verificationToken: id + '-token', verificationMethod: 'dns_txt',
     ownershipChecks:{html_meta:{status:'verified'},dns_txt:{status:'not_verified'}},
-    isVerified: id === 'alpha' || id === 'beta',
-    verificationExpiresAt:id === 'alpha' ? '2000-01-01T00:00:00.000Z' : '2099-01-01T00:00:00.000Z',
+    isVerified: id === 'beta',
+    verificationExpiresAt: id === 'beta' ? '2000-01-01T00:00:00.000Z' : undefined,
   }));
   const element = tag => ({ children, ...props }) => React.createElement(tag, props, children);
   const dependencies = {
@@ -39,6 +39,7 @@ test('website detail retries failed slots, ignores the previous website, and rep
       TableRow: element('tr'), TableHead: element('th'), TableCell: element('td'),
     },
     '@/components/ui/badge': { Badge: element('span') },
+    '@/components/console/WordPressConnection': { WordPressConnection: () => null },
   };
   const file = path.resolve(__dirname, '../src/app/(workspace)/promoter/websites/[websiteId]/page.tsx');
   const { outputText } = ts.transpileModule(fs.readFileSync(file, 'utf8'), {
@@ -47,7 +48,7 @@ test('website detail retries failed slots, ignores the previous website, and rep
   const exports = {};
   vm.runInNewContext(outputText, {
     exports, navigator: { clipboard }, setTimeout, clearTimeout,
-    require: name => dependencies[name] ?? require(name),
+    require: name => name === '@/components/ui/action-feedback' ? require('./fixtures/action-feedback.cjs') : dependencies[name] ?? require(name),
   });
   const container = document.getElementById('root');
   const root = createRoot(container);
@@ -88,6 +89,7 @@ test('website detail retries failed slots, ignores the previous website, and rep
     await reply(1, 500);
     await click(/Retry loading ad slots/);
     await render('beta');
+    assert.match(container.textContent, /Ownership confirmed. An automatic recheck is due/);
     assert.match(requests[3].url, /\/beta\/slots$/);
     await reply(3, 200, []);
     assert.equal(embed().disabled, false);

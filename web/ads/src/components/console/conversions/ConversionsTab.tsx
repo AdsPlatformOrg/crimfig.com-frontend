@@ -16,7 +16,7 @@ export function ConversionsTab() {
             Conversion Tracking
           </h1>
           <p style={{ fontSize: '14px', color: 'var(--text-secondary)', marginTop: '4px', marginBottom: 0 }}>
-            Pixel, S2S postback, and CPA conversion attribution.
+            Track actions people take after interacting with your ads.
           </p>
         </div>
         <Badge variant="secondary" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
@@ -31,7 +31,7 @@ export function ConversionsTab() {
             Conversion Tracking — Coming soon
           </CardTitle>
           <CardDescription style={{ fontSize: '13px' }}>
-            Browser pixels, S2S conversion postbacks, API key issuance, and CPA billing are currently paused while conversion attribution prepares for launch.
+            Conversion tracking is currently unavailable.
           </CardDescription>
         </CardHeader>
         <CardContent style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>

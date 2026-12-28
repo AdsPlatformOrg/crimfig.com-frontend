@@ -1,4 +1,5 @@
 "use client";
+import { ActionFeedback } from '@/components/ui/action-feedback';
 import { useCallback, useEffect, useRef, useState } from "react";
 import { sessionFetch } from "@/lib/session";
 import { Button, Card, CardContent, Input, Badge } from "../ui";
@@ -214,8 +215,8 @@ export function PlatformAccessView() {
           Manage staff access with independent review and an audited history.
         </p>
       </header>
-      {error && <p role="alert">{error}</p>}
-      {message && <p role="status">{message}</p>}
+      {error && <ActionFeedback variant="destructive" title={error} />}
+      {message && <ActionFeedback variant="success" title={message} />}
       <div>
         <Button
           variant="outline"

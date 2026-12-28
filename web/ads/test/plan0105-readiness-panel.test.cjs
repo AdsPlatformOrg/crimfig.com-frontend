@@ -35,7 +35,7 @@ const report = (...gates) => ({ version: 1, evaluatedAt: '2026-11-11T00:00:00Z',
 test('readiness failure and empty results remain explicit', () => {
   const failure = render({ error: 'Readiness is unavailable.', onReload() {} });
   assert.match(failure, /role="alert">Readiness is unavailable/);
-  assert.match(failure, /Refresh readiness/);
+  assert.match(failure, /Check again/);
   assert.doesNotMatch(failure, /passed|<details/);
   assert.match(render({ report: report() }), /No readiness checks/);
 });

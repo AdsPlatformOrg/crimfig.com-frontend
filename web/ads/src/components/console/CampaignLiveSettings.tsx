@@ -1,5 +1,6 @@
 'use client';
 
+import { ActionFeedback } from '@/components/ui/action-feedback';
 import { useId, useRef, useState } from 'react';
 import { adsApi } from '../../lib/ads-api-client';
 import type { CampaignDetails } from '../../lib/campaign-editor';
@@ -15,7 +16,11 @@ function list(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
 }
 
-export function CampaignLiveSettings({ campaign, onSaved }: { campaign: CampaignDetails; onSaved: () => Promise<void> }) {
+export function CampaignLiveSettings({ campaign, onSaving, onSaved }: {
+  campaign: CampaignDetails;
+  onSaving?: () => void;
+  onSaved: () => Promise<void>;
+}) {
   const prefix = useId();
   const [title,setTitle] = useState(campaign.title);
   const [description,setDescription] = useState(campaign.description ?? '');
@@ -38,6 +43,7 @@ export function CampaignLiveSettings({ campaign, onSaved }: { campaign: Campaign
     lock.current = true;
     setPending(true);
     setError('');
+    onSaving?.();
     try {
       await adsApi().liveSettings(campaign.id,{
         requestId:crypto.randomUUID(),expectedRevision:campaign.contentRevision ?? 1,expectedUpdatedAt:campaign.updatedAt,
@@ -74,7 +80,7 @@ export function CampaignLiveSettings({ campaign, onSaved }: { campaign: Campaign
       <fieldset><legend>Devices</legend>{['desktop','mobile','android','ios','tablet'].map(device=><label key={device} style={{display:'inline-flex',gap:8,padding:8}}>
         <input type="checkbox" checked={devices.includes(device)} onChange={event=>setDevices(previous=>event.target.checked?[...previous,device]:previous.filter(item=>item!==device))} />{device}
       </label>)}</fieldset>
-      <fieldset><legend>Supply channels</legend>{['websites','individuals','mobile_apps'].map(channel=><label key={channel} style={{display:'inline-flex',gap:8,padding:8}}>
+      <fieldset><legend>Where your ads can appear</legend>{['websites','individuals','mobile_apps'].map(channel=><label key={channel} style={{display:'inline-flex',gap:8,padding:8}}>
         <input type="checkbox" checked={channels.includes(channel)} onChange={event=>setChannels(previous=>event.target.checked?[...previous,channel]:previous.filter(item=>item!==channel))} />{channel.replaceAll('_',' ')}
       </label>)}</fieldset>
       <label htmlFor={prefix+'geo'}>Locations</label>
@@ -82,7 +88,7 @@ export function CampaignLiveSettings({ campaign, onSaved }: { campaign: Campaign
         <option value="global">All countries</option><option value="targeted">Selected locations</option>
       </select>
       {geo === 'targeted' && <LocationTargeting value={locations} onChange={setLocations} disabled={pending} />}
-      {error && <p role="alert">{error}</p>}
+      {error && <ActionFeedback variant="destructive" title="Settings could not be saved">{error}</ActionFeedback>}
       <Button type="submit" disabled={pending}>{pending?'Saving…':'Save delivery settings'}</Button>
     </form>
   </details>;

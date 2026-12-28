@@ -19,7 +19,7 @@ function loadComponent(file, imports) {
     AbortController,
     setTimeout,
     navigator: global.window.navigator,
-    require: name => imports[name] ?? require(name),
+    require: name => name === '@/components/ui/action-feedback' ? require('./fixtures/action-feedback.cjs') : imports[name] ?? require(name),
   });
   return exports;
 }
@@ -58,7 +58,7 @@ test('slot installation shows and copies only the current format and isolates em
     '../ui/card': loadComponent('ui/card.tsx', { '@/lib/utils': { cn: (...values) => values.filter(Boolean).join(' ') } }),
     '../ui/tabs': loadComponent('ui/tabs.tsx', { '@/lib/utils': { cn: (...values) => values.filter(Boolean).join(' ') } }),
     './adstation/AdStationSlotSwitch': { AdStationSlotSwitch: () => null },
-    './HouseSizeSamples': { HouseSizeSamples: () => null },
+    './HouseSizeSamples': { HouseSizeSamples: () => React.createElement('p', { 'data-size-explorer': true }, 'Explore ad sizes with samples') },
     './ConsequentialConfirmDialog': { ConsequentialConfirmDialog: ({title,description,onOpenChange}) => React.createElement('div',{role:'dialog'},title,description,React.createElement('button',{onClick:()=>onOpenChange(false)},'Cancel')) },
     '../../lib/house-samples': { houseSampleCatalog: require('../src/data/house-samples.json') },
     './WebsiteAdSlots.module.css': {},
@@ -67,7 +67,7 @@ test('slot installation shows and copies only the current format and isolates em
   const site = '00000000-0000-4000-8000-000000000001';
   const ids = [2, 3, 4, 5, 6, 7].map(value => `00000000-0000-4000-8000-00000000000${value}`);
   const slots = ids.map((id, index) => ({
-    id, websiteId: site, name: `Slot ${index}`, slotTagId: `tag-${index}`,
+    id, websiteId: site, name: `Slot ${index}`, slotTagId: `cf-slot-network-tag-${index}`,
     slotType: 'network', lifecycleStatus: 'testing', installationStatus: 'unchecked',
     updatedAt: '2026-11-21T00:00:00.000Z', ...(index === 4 && { retiredAt: '2026-11-21T00:00:00.000Z' }),
   })).slice(0, 5);
@@ -109,6 +109,9 @@ test('slot installation shows and copies only the current format and isolates em
     const markup = '<ins data-ad-slot="tag-1">\n</ins>';
     const jsx = '<CrimFigAdSlot\n  slotTagId="tag-1"\n/>\n';
     await reply(4, { sdkSnippet: sdk, slotSnippet: markup, htmlSnippet: markup + sdk, nextJsSnippet: jsx });
+    const sampleExplorers = document.querySelectorAll('[data-size-explorer]');
+    assert.equal(sampleExplorers.length, 1);
+    assert.ok(sampleExplorers[0].closest('form'));
     const tabList = document.querySelector('[role="tablist"]');
     assert.ok(tabList.className.includes('cf-tabs-list'));
     assert.ok(tab('HTML').className.includes('cf-tabs-trigger'));
@@ -121,14 +124,18 @@ test('slot installation shows and copies only the current format and isolates em
     assert.deepEqual(codes(), [sdk, markup]);
     await React.act(async () => document.querySelector('[aria-label="Copy Slot markup"]').click());
     assert.deepEqual(copied, [markup]);
-    assert.equal(tab('WordPress (Coming soon)').disabled, true);
-    await select(tab('WordPress (Coming soon)'));
-    assert.equal(tab('HTML').getAttribute('aria-selected'), 'true');
+    assert.equal(tab('WordPress').disabled, false);
+    await select(tab('WordPress'));
+    assert.equal(tab('WordPress').getAttribute('aria-selected'), 'true');
+    assert.deepEqual(codes(), ['[crimfig_ad slot="cf-slot-network-tag-1"]']);
+    assert.equal(document.querySelector('[href$="#wordpress-setup"]').getAttribute('href'), '/promoter/websites/' + site + '#wordpress-setup');
+    await React.act(async () => document.querySelector('[aria-label="Copy WordPress shortcode"]').click());
+    assert.deepEqual(copied, [markup, '[crimfig_ad slot="cf-slot-network-tag-1"]']);
     await select(tab('React / Next.js'));
     assert.equal(requests.length, 5);
     assert.deepEqual(codes(), [jsx]);
     await React.act(async () => document.querySelector('[aria-label="Copy React / Next.js snippet"]').click());
-    assert.deepEqual(copied, [markup, jsx]);
+    assert.deepEqual(copied, [markup, '[crimfig_ad slot="cf-slot-network-tag-1"]', jsx]);
     clipboardBlocked = true;
     await React.act(async () => document.querySelector('[aria-label="Copy React / Next.js snippet"]').click());
     assert.match(document.body.textContent, /Select and copy the code manually/);

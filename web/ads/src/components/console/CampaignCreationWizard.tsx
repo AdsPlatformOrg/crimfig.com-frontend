@@ -387,7 +387,7 @@ export function CampaignCreationWizard({
       if(pendingOperation) {
         const result=await adsApi().mutation(id,pendingOperation.requestId);
         if(result.mutation || result.submission?.state==='submitted') {onSuccess(id);return;}
-        setError(result.submission?`Submission status: ${result.submission.state}. Open the saved campaign to reconcile it before retrying.`:'The save has not been confirmed. Your local edits are retained; check again before retrying.');
+        setError(result.submission ? 'Open the saved campaign to check its submission before trying again.' : 'We could not confirm the save. Your edits are still here. Check again before retrying.');
       } else setError('A saved campaign was found. Open it to review its current server revision before making another change.');
     } catch(error) {setError(error instanceof Error?error.message:'Status could not be confirmed. Keep your draft.');}
   }
@@ -1465,9 +1465,7 @@ export function CampaignCreationWizard({
               />
               <span>
                 Fund <strong>100% with Bonus Ad Credit</strong> ($
-                {(availableBonusCreditCents / 100).toFixed(2)} available — serves
-                eligible unsold inventory at $0.50 base CPM, never touching your
-                cash wallet)
+                {(availableBonusCreditCents / 100).toFixed(2)} available. Ads use eligible space left after paid campaigns at a base rate of $0.50 per 1,000 impressions. Your cash wallet is unaffected.)
               </span>
             </label>
           )}

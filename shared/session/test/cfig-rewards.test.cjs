@@ -243,17 +243,17 @@ test("empty policy list is honest and business rates are not prefilled", async (
   assert.ok(inputs.every((n) => n.props.value === ""));
 });
 
-test("ownership verification and suitability approval remain distinct; TESTING/expired cannot earn", () => {
+test("ownership verification and suitability approval remain distinct; testing cannot earn and overdue verified proof stands", () => {
   const at = Date.parse("2026-11-01T00:00Z"),
     site = {
       verificationStatus: "verified",
       verificationExpiresAt: "2026-11-02T00:00Z",
       policyStatus: "testing",
     };
-  assert.match(format.houseRewardEligibility(site, at), /zero \$cfig/);
+  assert.match(format.houseRewardEligibility(site, at), /earns no \$cfig/);
   assert.match(
     format.houseRewardEligibility({ ...site, policyStatus: "approved" }, at),
-    /may qualify/,
+    /eligible promo ad views and clicks can earn/,
   );
   assert.match(
     format.houseRewardEligibility(
@@ -264,14 +264,14 @@ test("ownership verification and suitability approval remain distinct; TESTING/e
       },
       at,
     ),
-    /verification required/,
+    /eligible promo ad views and clicks can earn/,
   );
   assert.match(
     format.houseRewardEligibility(
       { ...site, policyStatus: "pending_approval" },
       at,
     ),
-    /review pending/,
+    /waiting for review/,
   );
 });
 test("House badge progress remains visible when monetary earning is zero and conversion stays disabled", async () => {
