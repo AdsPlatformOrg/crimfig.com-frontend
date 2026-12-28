@@ -26,7 +26,7 @@ function loader(stubs = {}) {
     };
     const { window, document, crypto } = global;
     runInNewContext(outputText.replaceAll('import.meta.url', '""'), {
-      exports, require: requireSource, window, document, crypto, navigator: window?.navigator, console,
+      exports, require: requireSource, window, document, crypto, process, navigator: window?.navigator, console,
       AbortController, URLSearchParams, FormData, URL, File, DOMException, Error, createImageBitmap: global.createImageBitmap,
       fetch: async () => ({ ok: false }), setTimeout, clearTimeout, setInterval, clearInterval, get localStorage() { return window?.localStorage; }, HTMLElement: window?.HTMLElement,
     });

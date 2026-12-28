@@ -5,7 +5,10 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useSessionSnapshot } from '@/components/SessionGate';
 import { aggregateCampaigns, metric, money, ratio, readDailyReport, reportPreset, type DailyReport, type Metrics, type ReportRole } from '@/lib/daily-reports';
@@ -16,6 +19,8 @@ const presets = [['7','Last 7 days'], ['30','Last 30 days'], ['today','Today'], 
   ['month','This month'], ['last-month','Last month'], ['custom','Custom range']];
 const count = (value: string) => BigInt(value).toLocaleString('en-US');
 const percent = (value: number | null) => value === null ? 'Unavailable' : value.toFixed(2) + '%';
+const dateLabel = (value: string) => new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(value + 'T00:00:00Z'));
+const signed = (value: string, positive: boolean) => (positive ? '+' : '') + value.replace('-', '−');
 const cost = (value: number | null) => value === null ? 'Unavailable' : '$' + value.toFixed(4);
 
 export default function ReportsPage() {
@@ -73,17 +78,17 @@ function ReportWorkspace({ role, params }: { role: ReportRole; params: string })
         if (view !== 'overview') next.set('view', view);
         router.push('/reports?' + next.toString());
       }}>
-        <label>Period<select value={preset} onChange={event => {
+        <Field label="Period"><Select value={preset} onChange={event => {
           const next = event.target.value;
           setPreset(next);
           if (next !== 'custom') {
             const [start, end] = reportPreset(next);
             setFrom(start); setTo(end);
           }
-        }}>{presets.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-        <label>From<Input type="date" required value={from} max={to} onChange={event => { setFrom(event.target.value); setPreset('custom'); }} /></label>
-        <label>To<Input type="date" required value={to} min={from} max={reportPreset('today')[1]} onChange={event => { setTo(event.target.value); setPreset('custom'); }} /></label>
-        <label className={styles.compare}><input type="checkbox" checked={compare} onChange={event => setCompare(event.target.checked)} /> Compare previous period</label>
+        }}>{presets.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</Select></Field>
+        <Field label="From"><Input type="date" required value={from} max={to} onChange={event => { setFrom(event.target.value); setPreset('custom'); }} /></Field>
+        <Field label="To"><Input type="date" required value={to} min={from} max={reportPreset('today')[1]} onChange={event => { setTo(event.target.value); setPreset('custom'); }} /></Field>
+        <Checkbox label="Compare previous period" checked={compare} onChange={event => setCompare(event.target.checked)} />
         <Button type="submit">Apply</Button>
       </form>
       <nav className={styles.views} aria-label="Report views">
@@ -97,14 +102,14 @@ function ReportWorkspace({ role, params }: { role: ReportRole; params: string })
       {!state.error && !report && <p role="status">Loading report…</p>}
       {retry > 0 && report && <ActionFeedback variant="success" title="Report updated" />}
       {report && <>
-        <p className={styles.secondary}>{report.from} to {report.to} · {report.timezone} · Updated {new Intl.DateTimeFormat('en-GB', {
+        <p className={styles.secondary}>{dateLabel(report.from)} to {dateLabel(report.to)} · {report.timezone} · Updated {new Intl.DateTimeFormat('en-GB', {
           dateStyle: 'medium', timeStyle: 'short', timeZone: report.timezone,
         }).format(new Date(report.updatedAt))}</p>
         {view === 'overview' && <>
           <Summary report={report} />
           {promoter ? <p className={styles.secondary}>Earnings and withdrawals are tracked separately.{' '}
-            <a href={new URL('/transactions', ecosystemOrigin('billing', process.env.NEXT_PUBLIC_BILLING_WEB_URL)).href}>View wallet transactions</a>
-          </p> : <p className={styles.secondary}><Link href="/billing">View Billing &amp; Wallet</Link></p>}
+            <a className={styles.link} href={new URL('/transactions', ecosystemOrigin('billing', process.env.NEXT_PUBLIC_BILLING_WEB_URL)).href}>View wallet transactions</a>
+          </p> : <p className={styles.secondary}><Link className={styles.link} href="/billing">View Billing &amp; Wallet</Link></p>}
           {report.comparison && <Comparison report={report} />}
           <section className={styles.surface}><h2>{promoter ? 'Earnings trend' : 'Spend trend'}</h2><Trend report={report} /></section>
         </>}
@@ -112,13 +117,13 @@ function ReportWorkspace({ role, params }: { role: ReportRole; params: string })
           <h2 id="daily-report-title">{promoter ? 'Daily activity' : 'Daily performance'}</h2>
           <p className={styles.secondary}>{promoter ? 'Earnings follow the qualifying event date. Recoveries appear on their posting date.' :
             'Event spend follows the qualifying event date. Debits and credits follow their posting date. A debit can include fractional spend carried from an earlier day.'}</p>
-          <ReportTable role={role} label="Date" rows={report.daily.map(row => ({ key: row.date, label: row.date + (row.incomplete ? ' · In progress' : ''), metrics: row }))} />
+          <ReportTable role={role} label="Date" rows={report.daily.map(row => ({ key: row.date, label: dateLabel(row.date) + (row.incomplete ? ' · In progress' : ''), metrics: row }))} />
         </section>}
         {view === 'breakdown' && <section className={styles.surface} aria-labelledby="report-breakdown-title">
           <div className={styles.sectionHeading}><h2 id="report-breakdown-title">Breakdown</h2>
-            <label>Group by <select value={groupBy} onChange={event => { setGroupBy(event.target.value === 'ad' ? 'ad' : 'campaign'); setPage(0); }}>
+            <Field label="Group by"><Select value={groupBy} onChange={event => { setGroupBy(event.target.value === 'ad' ? 'ad' : 'campaign'); setPage(0); }}>
               <option value="campaign">Campaign</option><option value="ad">Ad</option>
-            </select></label>
+            </Select></Field>
           </div>
           {groups.length === 0 ? <p>No recorded activity in this period.</p> : <>
             <ReportTable role={role} label={groupBy === 'campaign' ? 'Campaign' : 'Campaign / Ad'} rows={groups.slice(page * pageSize, (page + 1) * pageSize).map(row => ({
@@ -162,10 +167,11 @@ function Comparison({ report }: { report: DailyReport }) {
   const key = report.role === 'promoter' ? 'confirmed' : 'spend';
   const previous = metric(report.comparison.totals, key);
   const delta = BigInt(metric(report.totals, key)) - BigInt(previous);
+  const change = ratio(delta.toString(), previous, 100);
   return <section className={styles.surface}>
     <h2>Previous period</h2>
-    <p>{report.comparison.from} to {report.comparison.to} · {money(previous)}</p>
-    <p>Change in {key === 'spend' ? 'event spend' : 'confirmed earnings'} {money(delta)} · {percent(ratio(delta.toString(), previous, 100))}</p>
+    <p>{dateLabel(report.comparison.from)} to {dateLabel(report.comparison.to)} · {money(previous)}</p>
+    <p>Change in {key === 'spend' ? 'event spend' : 'confirmed earnings'} {signed(money(delta), delta > 0n)} · {signed(percent(change), change !== null && change > 0)}</p>
   </section>;
 }
 
@@ -174,29 +180,34 @@ function Trend({ report }: { report: DailyReport }) {
   const values = report.daily.map(row => Number(metric(row, key)));
   const max = Math.max(0, ...values);
   if (!max || values.length < 2) return <p className={styles.secondary}>No trend to display for this period.</p>;
-  return <div aria-hidden="true" className={styles.trend}>{values.map((value, index) =>
-    <span key={report.daily[index].date} style={{ height: (value / max * 100) + '%' }}
-      title={report.daily[index].date + ' ' + money(metric(report.daily[index], key))} />)}</div>;
+  const highest = report.daily[values.indexOf(max)];
+  return <>
+    <p className={styles.secondary}>Highest day: {money(metric(highest, key))} on {dateLabel(highest.date)}</p>
+    <div aria-hidden="true" className={styles.trend}>{values.map((value, index) =>
+      <span key={report.daily[index].date} style={{ height: (Math.max(0, value) / max * 100) + '%' }}
+        title={dateLabel(report.daily[index].date) + ' ' + money(metric(report.daily[index], key))} />)}</div>
+    <div aria-hidden="true" className={styles.trendDates}><span>{dateLabel(report.daily[0].date)}</span><span>{dateLabel(report.daily[values.length - 1].date)}</span></div>
+  </>;
 }
 
 function ReportTable({ role, label, rows }: { role: ReportRole; label: string; rows: { key: string; label: string; metrics: Metrics }[] }) {
   const promoter = role === 'promoter';
-  const columns: { key: keyof Metrics; label: string; currency?: boolean }[] = promoter ? [
+  type Column = { key: keyof Metrics; label: string; currency?: boolean };
+  const amounts: Column[] = promoter ? [
     { key: 'confirmed', label: 'Confirmed', currency: true }, { key: 'pending', label: 'Pending', currency: true },
     { key: 'adjustments', label: 'Adjustments', currency: true },
   ] : [
     { key: 'spend', label: 'Event spend', currency: true }, { key: 'posted', label: 'Posted debits', currency: true },
     { key: 'credits', label: 'Posted credits', currency: true },
   ];
-  return <div className={styles.tableRegion} tabIndex={0} role="region" aria-label={label + ' report table'}>
-    <Table aria-label={label + ' report'}>
+  const columns: Column[] = [...amounts, { key: 'billableImpressions', label: 'Billable impressions' }, { key: 'billableClicks', label: 'Billable clicks' }];
+  return <div className={styles.tableRegion}>
+    <Table phoneCards scrollLabel={label + ' report table'} aria-label={label + ' report'}>
       <TableHeader><TableRow><TableHead scope="col">{label}</TableHead>
         {columns.map(column => <TableHead key={column.key} scope="col">{column.label}</TableHead>)}
-        <TableHead scope="col">Billable impressions</TableHead><TableHead scope="col">Billable clicks</TableHead>
       </TableRow></TableHeader>
       <TableBody>{rows.map(row => <TableRow key={row.key}><th scope="row" className={styles.rowLabel}>{row.label}</th>
-        {columns.map(column => <TableCell key={column.key}>{column.currency ? money(metric(row.metrics, column.key)) : count(metric(row.metrics, column.key))}</TableCell>)}
-        <TableCell>{count(metric(row.metrics, 'billableImpressions'))}</TableCell><TableCell>{count(metric(row.metrics, 'billableClicks'))}</TableCell>
+        {columns.map(column => <TableCell key={column.key} data-label={column.label}>{column.currency ? money(metric(row.metrics, column.key)) : count(metric(row.metrics, column.key))}</TableCell>)}
       </TableRow>)}</TableBody>
     </Table>
   </div>;

@@ -6,7 +6,8 @@ Prior historical entries up to 2026-11-03 are archived in `frontend/SERIAL_LOGS_
 - Added shared field, select, checkbox, radio, switch and feedback components, and moved AdStation, Promoter Hub, rewards, campaign, creative and dashboard screens to them. Submitted data, validation, permissions and routes are unchanged.
 - Fixed unreadable dark alerts, split table headers, hidden row actions, dashboard alert links and phone layouts. Campaign lists show as cards on phones.
 - Dashboard section names are plainer in English, French and Spanish. Milestones show spend progress. Dynamic ads hide the size options.
-- Verification: Ads and shared tests, type check, lint and production build. Reports, billing ledger and admin screens are still open.
+- Verification: Ads and shared tests, type check, lint and production build.
+- Reports and the wallet page now use the shared components too, with card tables on phones, readable dates and a retry for failed loads. Admin screens are still open.
 
 ## 2026-11-25 - PLAN-0155 Daily Reports Bonus/Promo Split & Single Super-Admin Reserve Controls
 - Updated `web/ads/src/lib/daily-reports.ts` & `web/ads/src/app/(workspace)/reports/page.tsx` with strict allowlisted `bonusSpend`/`bonusImpressions` (advertiser) and `promoConfirmed`/`promoPending`/`promoImpressions` (promoter) columns separated from cash spend.
