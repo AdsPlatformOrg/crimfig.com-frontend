@@ -1,0 +1,46 @@
+.page {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  padding: 1.25rem;
+}
+
+.details > img {
+  border-radius: 8px;
+}
+
+.text {
+  flex: 1 1 16rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.text > p {
+  margin: 0 0 1rem;
+}
+
+.text dl {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.text dt {
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+}
+
+.text dd {
+  margin: 0 0 0.75rem;
+}
+
+.text dd:first-of-type {
+  text-transform: capitalize;
+}

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { sessionFetch } from '../../../lib/session';
+import { ActionFeedback } from '../../ui/action-feedback';
 import { Button } from '../../ui/button';
 import { ConsequentialConfirmDialog } from '../ConsequentialConfirmDialog';
 
@@ -86,11 +87,11 @@ export function AdStationSlotSwitch({ slot, disabled, onSaved }: {
   }
 
   return <div>
-    <Button ref={trigger} type="button" variant={enabled ? 'outline' : 'default'} disabled={disabled || busy}
+    <Button ref={trigger} type="button" variant={enabled ? 'outline' : 'default'} loading={busy} disabled={disabled || busy}
       aria-label={(enabled ? 'Turn off AdStation for ' : 'Turn on AdStation for ') + slot.name} onClick={choose} style={{ minHeight: '44px' }}>
       {busy && !decision ? 'Checking…' : enabled ? 'Turn off AdStation' : 'Turn on AdStation'}
     </Button>
-    {error && <p role="alert">{error}</p>}
+    {error && <ActionFeedback variant="destructive" title={error} />}
     {decision && <ConsequentialConfirmDialog open
       onOpenChange={open => { if (!open) { setDecision(undefined); setTimeout(() => trigger.current?.focus(), 0); } }}
       title={decision.enabled ? 'Turn on AdStation' : 'Turn off AdStation'}

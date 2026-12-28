@@ -39,6 +39,7 @@ test('website detail retries failed slots, ignores the previous website, and rep
       TableRow: element('tr'), TableHead: element('th'), TableCell: element('td'),
     },
     '@/components/ui/badge': { Badge: element('span') },
+    '@/components/ui/alert': { Alert: ({ variant, ...props }) => element('div')(props) },
     '@/components/console/WordPressConnection': { WordPressConnection: () => null },
   };
   const file = path.resolve(__dirname, '../src/app/(workspace)/promoter/websites/[websiteId]/page.tsx');
@@ -48,7 +49,7 @@ test('website detail retries failed slots, ignores the previous website, and rep
   const exports = {};
   vm.runInNewContext(outputText, {
     exports, navigator: { clipboard }, setTimeout, clearTimeout,
-    require: name => name === '@/components/ui/action-feedback' ? require('./fixtures/action-feedback.cjs') : dependencies[name] ?? require('./fixtures/dates.cjs')(name) ?? require(name),
+    require: name => name === '@/components/ui/action-feedback' ? require('./fixtures/action-feedback.cjs') : /^@\/components\/ui\/(checkbox|field|input|select|textarea)$/.test(name) ? require('./fixtures/ui-components.cjs') : dependencies[name] ?? require('./fixtures/dates.cjs')(name) ?? require(name),
   });
   const container = document.getElementById('root');
   const root = createRoot(container);
@@ -104,6 +105,7 @@ test('website detail retries failed slots, ignores the previous website, and rep
     clipboard.writeText = async () => { throw new Error('Denied'); };
     await click(/Copy HTML Meta Tag/i);
     assert.equal(container.querySelector('textarea').value, 'beta-token');
+    assert.ok(container.querySelector('textarea').closest('[role="alert"]'), 'the manual copy box is announced');
     let finishCopy;
     clipboard.writeText = () => new Promise(resolve => { finishCopy = resolve; });
     await click(/Copy HTML Meta Tag/i);

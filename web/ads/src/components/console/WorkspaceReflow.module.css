@@ -3,6 +3,20 @@
   overflow-wrap: anywhere;
 }
 
+.content th {
+  overflow-wrap: normal;
+}
+
+@media (max-width: 640px) {
+  .content :global(.cf-card-header) {
+    padding: 16px 18px;
+  }
+
+  .content :is(:global(.cf-card-content), :global(.cf-card-footer)) {
+    padding: 0 18px 18px;
+  }
+}
+
 @media (max-width: 520px) {
   .content :global(.cf-button):not(:global(.cf-button--icon)) {
     min-inline-size: 0;

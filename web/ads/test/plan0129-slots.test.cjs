@@ -7,7 +7,7 @@ test('slot pages isolate website data, show failures honestly and create Dynamic
   const requests=[],pushes=[],input={};
   const native=tag=>({children,asChild,variant,...props})=>asChild?children:React.createElement(tag,props,children);
   const table={};for(const [name,tag] of Object.entries({Table:'table',TableBody:'tbody',TableCell:'td',TableHead:'th',TableHeader:'thead',TableRow:'tr'}))table[name]=native(tag);
-  const imports={'next/link':{__esModule:true,default:native('a')},'next/navigation':{useRouter:()=>({push:path=>pushes.push(path)})},'../../lib/session':{dashboardSession:()=>({getProfile:async()=>({userId:'fixture-owner'})}),sessionFetch:(url,init)=>new Promise(resolve=>requests.push({url,init,resolve}))},'../ui/button':{Button:native('button')},'../ui/input':{Input:props=>{if(props.type!=='number')input.current=props;return React.createElement('input',props);}},'../ui/table':table,'./HouseSizeSamples':{HouseSizeSamples:()=>null},'../../lib/house-samples':{houseSampleCatalog:require('../src/data/house-samples.json')},'./WebsiteAdSlots.module.css':{default:{}}};
+  const imports={'next/link':{__esModule:true,default:native('a')},'next/navigation':{useRouter:()=>({push:path=>pushes.push(path)})},'../../lib/session':{dashboardSession:()=>({getProfile:async()=>({userId:'fixture-owner'})}),sessionFetch:(url,init)=>new Promise(resolve=>requests.push({url,init,resolve}))},'../ui/button':{Button:native('button')},'../ui/input':{Input:props=>{if(props.type!=='number')input.current=props;return React.createElement('input',props);}},'../ui/table':table,'./AdSizePolicy':require('./fixtures/ui-components.cjs').loadSource('components/console/AdSizePolicy.tsx', { HouseSizeSamples: { HouseSizeSamples: ()=>null } }),'../../lib/house-samples':{houseSampleCatalog:require('../src/data/house-samples.json')},'./WebsiteAdSlots.module.css':{default:{}}};
   const tabs = require('@radix-ui/react-tabs');
   imports['../ui/tabs'] = {Tabs:tabs.Root,TabsList:tabs.List,TabsTrigger:tabs.Trigger,TabsContent:tabs.Content};
   imports['../ui/badge'] = {Badge:native('span')};
@@ -15,7 +15,7 @@ test('slot pages isolate website data, show failures honestly and create Dynamic
   imports['./ConsequentialConfirmDialog'] = {};
   imports['./adstation/AdStationSlotAds'] = {AdStationSlotAds:()=>null};
   imports['./adstation/AdStationSlotSwitch'] = {AdStationSlotSwitch:()=>null};
-  const exports={};vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(__dirname,'../src/components/console/WebsiteAdSlots.tsx'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true}}).outputText,{exports,localStorage:dom.window.localStorage,crypto:global.crypto,require: name => name === '@/components/ui/action-feedback' ? require('./fixtures/action-feedback.cjs') : imports[name]??require('./fixtures/dates.cjs')(name) ?? require(name)});
+  const exports={};vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(__dirname,'../src/components/console/WebsiteAdSlots.tsx'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true}}).outputText,{exports,localStorage:dom.window.localStorage,crypto:global.crypto,require: name => name === '@/components/ui/action-feedback' ? require('./fixtures/action-feedback.cjs') : /^@\/components\/ui\/(checkbox|field|input|select|textarea)$/.test(name) ? require('./fixtures/ui-components.cjs') : imports[name]??require('./fixtures/dates.cjs')(name) ?? require(name)});
   const root=createRoot(document.getElementById('root')),Component=exports.WebsiteAdSlots;
   const first='00000000-0000-4000-8000-000000000001',second='00000000-0000-4000-8000-000000000002';
   const render=props=>React.act(async()=>root.render(React.createElement(Component,props)));
@@ -40,7 +40,7 @@ test('slot pages isolate website data, show failures honestly and create Dynamic
     await reply(1,403,null);assert.match(document.querySelector('[role="alert"]').textContent,/Access denied/);
     assert.doesNotMatch(document.body.textContent,/No matching/);
     await render({websiteId:first,mode:'new'});await reply(2,200,[]);
-    const dynamic=Array.from(document.querySelectorAll('button')).find(button=>button.textContent==='Dynamic Ad Slot');assert.equal(dynamic.getAttribute('aria-pressed'),'true');
+    const dynamic=Array.from(document.querySelectorAll('input[type="radio"]')).find(input=>input.closest('label').textContent==='Dynamic Ad Slot');assert.equal(dynamic.checked,true);
     assert.doesNotMatch(document.body.textContent,/Inventory mode|AdStation Direct/);
     await React.act(async()=>input.current.onChange({target:{value:'Article slot'}}));
     await React.act(async()=>document.querySelector('form').dispatchEvent(new dom.window.Event('submit',{bubbles:true,cancelable:true})));

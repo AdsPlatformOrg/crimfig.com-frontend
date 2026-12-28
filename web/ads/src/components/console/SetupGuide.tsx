@@ -1,11 +1,13 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AlertCircle, Check, CheckCircle2, Clock, Copy, Loader2, MinusCircle } from 'lucide-react';
+import { AlertCircle, Check, CheckCircle2, Clock, Copy, MinusCircle } from 'lucide-react';
 import { sessionFetch } from '../../lib/session';
 import { Button } from '../ui/button';
 import { ActionFeedback } from '../ui/action-feedback';
+import { Field } from '../ui/field';
 import { Input } from '../ui/input';
+import { Select } from '../ui/select';
 
 type EvidenceStatus = 'pending' | 'confirmed' | 'stale' | 'unavailable';
 interface StateEntry { status: EvidenceStatus; count?: number; measured?: number; viewable?: number; version?: string | null; reason?: string }
@@ -205,10 +207,11 @@ export function SetupGuide({ website, slots }: { website: { id: string; domain: 
           <p style={{ fontSize: 12, color: 'var(--text-secondary)', margin: '4px 0 8px' }}>
             Choose the page where you installed it. Open the verification link in a browser; execution is confirmed by the SDK itself, not by reading your HTML. This verifies this page only.
           </p>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-            <Input aria-label="Page path to verify" value={pagePath} onChange={(e) => setPagePath(e.target.value)} placeholder="/" style={{ maxWidth: 260 }} />
-            <Button type="button" onClick={startCheck} disabled={busy}>
-              {busy ? <Loader2 style={{ width: 14, height: 14, animation: 'spin 1s linear infinite' }} /> : null}
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'flex-end' }}>
+            <Field label="Page path to verify">
+              <Input value={pagePath} onChange={(e) => setPagePath(e.target.value)} placeholder="/" />
+            </Field>
+            <Button type="button" onClick={startCheck} loading={busy}>
               {created ? 'Start a new check' : 'Start verification'}
             </Button>
             {created ? <Button type="button" onClick={() => void refresh(created.id)}>Check again</Button> : null}
@@ -220,7 +223,7 @@ export function SetupGuide({ website, slots }: { website: { id: string; domain: 
                 <Button type="button" onClick={() => copy('verify', verifyUrl)}>
                   {copied === 'verify' ? <Check style={{ width: 14, height: 14 }} /> : <Copy style={{ width: 14, height: 14 }} />} Copy link
                 </Button>
-                <a href={verifyUrl} target="_blank" rel="noopener noreferrer" style={{ fontSize: 13, alignSelf: 'center' }}>Open page</a>
+                <a href={verifyUrl} target="_blank" rel="noopener noreferrer" style={{ fontSize: 13, alignSelf: 'center', color: 'inherit' }}>Open page</a>
               </div>
             </div>
           ) : null}
@@ -234,10 +237,14 @@ export function SetupGuide({ website, slots }: { website: { id: string; domain: 
               <p style={{ fontSize: 12, color: 'var(--text-secondary)', margin: '4px 0 8px' }}>
                 Slot-only code. Repeated copies of one slot share a registration but are measured independently.
               </p>
-              <select aria-label="Slot" value={slotId} onChange={(e) => void loadSlotCode(e.target.value)} style={{ padding: '6px 12px', borderRadius: 6, border: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-surface)', color: 'var(--text-primary)', fontSize: 13 }}>
-                <option value="">Select a slot…</option>
-                {slots.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-              </select>
+              <div style={{ maxWidth: '24rem' }}>
+                <Field label="Slot">
+                  <Select value={slotId} onChange={(e) => void loadSlotCode(e.target.value)}>
+                    <option value="">Select a slot…</option>
+                    {slots.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+                  </Select>
+                </Field>
+              </div>
               {slotCode ? (
                 <div style={{ marginTop: 8 }}>
                   <pre style={codeBox}>{slotCode}</pre>

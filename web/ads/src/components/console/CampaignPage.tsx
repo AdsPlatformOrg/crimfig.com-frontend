@@ -1,6 +1,11 @@
 'use client';
 
 import { ActionFeedback } from '../ui/action-feedback';
+import { Field } from '@/components/ui/field';
+import { reviewStatusLabel } from '@/lib/campaign-list-status';
+import { CampaignStatusBadge, ReviewStatusBadge, approvedAdsLabel } from './StatusBadges';
+import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
 import styles from './CampaignPage.module.css';
 import reflow from './WorkspaceReflow.module.css';
 import { legacySchedule, scheduleText } from '../../lib/daily-schedule';
@@ -57,6 +62,7 @@ export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean 
   const [stackReview, setStackReview] = useState('all');
   const [campaign, setCampaign] = useState<CampaignDetails | null>(null);
   const [error, setError] = useState('');
+  const [actionError, setActionError] = useState('');
   const [settingsSaved, setSettingsSaved] = useState(false);
   const [busy, setBusy] = useState(false);
   const [newStackName,setNewStackName] = useState('');
@@ -92,6 +98,7 @@ export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean 
   async function begin() {
     if (!campaign || busy) return;
     setBusy(true);
+    setActionError('');
     try {
       await adsApi().beginEdit(id, {
         expectedRevision: campaign.contentRevision!,
@@ -102,7 +109,8 @@ export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean 
       setConfirmEdit(false);
       router.push(withCampaignReturnTo(`/campaigns/${id}/edit`, returnTo));
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Editing could not be confirmed. Reload the campaign.');
+      setConfirmEdit(false);
+      setActionError(e instanceof Error ? e.message : 'Editing could not be confirmed. Reload the campaign.');
     } finally {
       setBusy(false);
     }
@@ -111,12 +119,13 @@ export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean 
   async function resumeSubmission() {
     if (!reconcile || busy) return;
     setBusy(true);
+    setActionError('');
     try {
       await adsApi().submit(id, reconcile);
       setReconcile(null);
       await load();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Funding remains unconfirmed.');
+      setActionError(e instanceof Error ? e.message : 'Funding remains unconfirmed.');
     } finally {
       setBusy(false);
     }
@@ -124,13 +133,12 @@ export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean 
 
   if (error && !campaign) {
     return (
-      <div role="alert" style={{ padding: '24px 0' }}>
-        <p style={{ color: 'var(--color-error)' }}>{error}</p>
-        <div style={{ display: 'flex', gap: '8px', marginTop: '12px' }}>
+      <ActionFeedback variant="destructive" title="Campaign could not be loaded" action={
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
           <Button onClick={() => void load()}>Retry</Button>
           <Button variant="outline" onClick={() => router.push(campaignsHref)}>Back to campaigns</Button>
         </div>
-      </div>
+      }>{error}</ActionFeedback>
     );
   }
 
@@ -173,6 +181,7 @@ export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean 
   return (
     <div className={`${styles.detail} ${reflow.content}`} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
       <CampaignBreadcrumbs items={[{ label: campaign.title || 'Campaign' }]} campaignsHref={campaignsHref} />
+      {(actionError || (error && !settingsSaved)) && <ActionFeedback variant="destructive" title={actionError || error} />}
 
 
       {/* Campaign Summary Card */}
@@ -181,36 +190,7 @@ export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean 
           <div style={{ minWidth: 0, maxWidth: '100%' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
               <h1 className="cf-page-title" style={{ minWidth: 0, overflowWrap: 'anywhere' }}>{campaign.title}</h1>
-              <Badge
-                variant={campaign.status === 'active' ? 'secondary' : 'outline'}
-                style={{
-                  backgroundColor: campaign.status === 'active' ? 'var(--color-success-bg)' : undefined,
-                  color: campaign.status === 'active' ? 'var(--color-success)' : undefined,
-                  fontWeight: 600,
-                }}
-              >
-                ● {campaign.status.replace('_', ' ').toUpperCase()}
-              </Badge>
-              <Badge
-                variant="outline"
-                style={{
-                  backgroundColor:
-                    campaign.moderationStatus === 'approved'
-                      ? 'rgba(16, 185, 129, 0.1)'
-                      : campaign.moderationStatus === 'pending_manager_approval'
-                        ? 'rgba(99, 102, 241, 0.1)'
-                        : 'var(--color-warning-bg)',
-                  color:
-                    campaign.moderationStatus === 'approved'
-                      ? 'var(--color-success)'
-                      : campaign.moderationStatus === 'pending_manager_approval'
-                        ? '#4f46e5'
-                        : 'var(--color-warning)',
-                  fontWeight: 600,
-                }}
-              >
-                {campaign.moderationStatus.replace('_', ' ').toUpperCase()}
-              </Badge>
+              <CampaignStatusBadge status={campaign.status} moderationStatus={campaign.moderationStatus} />
             </div>
 
             <p style={{ margin: '8px 0 0 0', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
@@ -219,19 +199,7 @@ export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean 
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-            <Badge
-              variant="outline"
-              style={{
-                fontSize: '0.75rem',
-                padding: '6px 12px',
-                fontWeight: 700,
-                backgroundColor: totalApprovedAds > 0 ? 'rgba(16, 185, 129, 0.1)' : 'rgba(239, 68, 68, 0.1)',
-                color: totalApprovedAds > 0 ? 'var(--color-success)' : 'var(--color-error)',
-                border: totalApprovedAds > 0 ? '1px solid rgba(16, 185, 129, 0.3)' : '1px solid rgba(239, 68, 68, 0.3)',
-              }}
-            >
-              {totalApprovedAds}/{totalAds} Ads Approved
-            </Badge>
+            <Badge variant="secondary">{totalAds ? `${totalApprovedAds} of ${totalAds} ads approved` : 'No ads yet'}</Badge>
 
             {can?.canEdit ? (
               <Button onClick={() => router.push(withCampaignReturnTo(`/campaigns/${id}/edit`, returnTo))}>Continue editing draft</Button>
@@ -312,7 +280,7 @@ export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean 
           </div>
           <div>
             <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: 600 }}>Remaining Budget</span>
-            <div style={{ fontSize: '0.8125rem', fontWeight: 700, color: 'var(--color-crimson)' }}>${(campaign.remainingBudgetUsdCents / 100).toFixed(2)} USD</div>
+            <div style={{ fontSize: '0.8125rem', fontWeight: 700, color: 'var(--text-primary)' }}>${(campaign.remainingBudgetUsdCents / 100).toFixed(2)} USD</div>
           </div>
           <div>
             <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: 600 }}>Pricing</span>
@@ -398,14 +366,14 @@ export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean 
         </Card>}
       {campaign.moderationStatus === 'approved' && ['active','paused'].includes(campaign.status) &&
         <form style={{display:'flex',flexWrap:'wrap',gap:8,alignItems:'end'}} onSubmit={async event=>{
-          event.preventDefault();if(busy)return;setBusy(true);
+          event.preventDefault();if(busy)return;setBusy(true);setActionError('');
           try {
             await adsApi().liveCreateStack(id,newStackName,{requestId:crypto.randomUUID(),expectedRevision:campaign.contentRevision??1,expectedUpdatedAt:campaign.updatedAt});
             setNewStackName('');await load();
-          } catch(failure) {setError(failure instanceof Error?failure.message:'Stack creation could not be confirmed.');}
+          } catch(failure) {setActionError(failure instanceof Error?failure.message:'Stack creation could not be confirmed.');}
           finally {setBusy(false);}
         }}>
-          <label style={{display:'grid',gap:4}}>New stack name<input required maxLength={100} value={newStackName} onChange={event=>setNewStackName(event.target.value)} style={{minHeight:44}} /></label>
+          <Field label="New stack name"><Input required maxLength={100} value={newStackName} onChange={event=>setNewStackName(event.target.value)} /></Field>
           <Button type="submit" disabled={busy}>Add stack for review</Button>
         </form>}
       <CampaignReadiness key={id} campaignId={id} />
@@ -421,27 +389,27 @@ export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean 
           </div>
           <div className={styles.stackFilters}>
             {table.controls('stacks')}
-            <label>Targeting <select value={stackGeo} onChange={event => { setStackGeo(event.target.value); table.resetPage(); }}>
+            <Field label="Targeting"><Select value={stackGeo} onChange={event => { setStackGeo(event.target.value); table.resetPage(); }}>
               <option value="all">All</option>
               <option value="inherit">Inherited</option>
               <option value="global">Global</option>
               <option value="targeted">Targeted</option>
-            </select></label>
-            <label>Review status <select value={stackReview} onChange={event => { setStackReview(event.target.value); table.resetPage(); }}>
+            </Select></Field>
+            <Field label="Review status"><Select value={stackReview} onChange={event => { setStackReview(event.target.value); table.resetPage(); }}>
               <option value="all">All statuses</option>
-              {reviewStatuses.map(status => <option key={status} value={status}>{status.replaceAll('_', ' ')}</option>)}
-            </select></label>
+              {reviewStatuses.map(status => <option key={status} value={status}>{reviewStatusLabel(status)}</option>)}
+            </Select></Field>
           </div>
         </div>
 
-          <ShadTable scrollLabel="Ad stacks" density="compact" style={{ width: '100%', borderCollapse: 'collapse', minWidth: '600px' }}>
+          <ShadTable scrollLabel="Ad stacks" density="compact" pinLast style={{ width: '100%', borderCollapse: 'collapse', minWidth: '600px' }}>
             <TableHeader>
               <TableRow style={{ backgroundColor: 'var(--bg-surface)', borderBottom: '1px solid var(--border-subtle)' }}>
-                <TableHead aria-sort={table.sortDirection('title')} style={{ padding: '12px 16px' }}>{table.sortButton('title', 'Stack Name')}</TableHead>
-                <TableHead aria-sort={table.sortDirection('geo')} style={{ padding: '12px 16px' }}>{table.sortButton('geo', 'Geo Mode')}</TableHead>
-                <TableHead aria-sort={table.sortDirection('approved')} style={{ padding: '12px 16px' }}>{table.sortButton('approved', 'Approved Ads')}</TableHead>
-                <TableHead aria-sort={table.sortDirection('review')} style={{ padding: '12px 16px' }}>{table.sortButton('review', 'Review Status')}</TableHead>
-                <TableHead style={{ padding: '12px 16px', width: '60px', textAlign: 'right' }}>Actions</TableHead>
+                <TableHead aria-sort={table.sortDirection('title')} style={{ padding: '12px var(--cf-table-pad)' }}>{table.sortButton('title', 'Stack Name')}</TableHead>
+                <TableHead aria-sort={table.sortDirection('geo')} style={{ padding: '12px var(--cf-table-pad)' }}>{table.sortButton('geo', 'Geo Mode')}</TableHead>
+                <TableHead aria-sort={table.sortDirection('approved')} style={{ padding: '12px var(--cf-table-pad)' }}>{table.sortButton('approved', 'Approved Ads')}</TableHead>
+                <TableHead aria-sort={table.sortDirection('review')} style={{ padding: '12px var(--cf-table-pad)' }}>{table.sortButton('review', 'Review Status')}</TableHead>
+                <TableHead style={{ padding: '12px var(--cf-table-pad)', width: '60px', textAlign: 'right', textTransform: 'none' }}>Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -455,49 +423,32 @@ export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean 
                 stacks.items.map((stack) => {
                   const stackCount = stackCounts.get(stack.id) ?? { total: 0, approved: 0 };
                   const stackApproved = stackCount.approved;
-                  const isApproved = stack.reviewStatus === 'approved';
 
                   return (
                     <TableRow key={stack.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                      <TableCell style={{ padding: '12px 16px', verticalAlign: 'middle' }}>
+                      <TableCell style={{ padding: '12px var(--cf-table-pad)', verticalAlign: 'middle' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                           <Layers style={{ width: 16, height: 16, color: 'var(--color-crimson)', flexShrink: 0 }} />
                           <Link href={withCampaignReturnTo(`/campaigns/${id}/stacks/${stack.id}`, returnTo)}>{stack.name}</Link>
                         </div>
                       </TableCell>
 
-                      <TableCell style={{ padding: '12px 16px', verticalAlign: 'middle' }}>
+                      <TableCell style={{ padding: '12px var(--cf-table-pad)', verticalAlign: 'middle' }}>
                         <Badge variant="outline" style={{ textTransform: 'capitalize' }}>
                           {stack.geoMode || 'inherit'}
                         </Badge>
                       </TableCell>
 
-                      <TableCell style={{ padding: '12px 16px', verticalAlign: 'middle' }}>
-                        <span
-                          style={{
-                            fontWeight: 700,
-                            color: stackApproved > 0 ? 'var(--color-success)' : 'var(--color-error)',
-                          }}
-                        >
-                          {stackApproved}/{stackCount.total} Ads
-                        </span>
+                      <TableCell style={{ padding: '12px var(--cf-table-pad)', verticalAlign: 'middle' }}>
+                        {approvedAdsLabel(stackApproved, stackCount.total)}
                       </TableCell>
 
-                      <TableCell style={{ padding: '12px 16px', verticalAlign: 'middle' }}>
-                        <Badge
-                          variant={isApproved ? 'secondary' : 'outline'}
-                          style={{
-                            backgroundColor: isApproved ? 'rgba(16, 185, 129, 0.1)' : undefined,
-                            color: isApproved ? 'var(--color-success)' : undefined,
-                            fontWeight: 600,
-                          }}
-                        >
-                          ● {String(stack.reviewStatus || 'PENDING').toUpperCase()}
-                        </Badge>
+                      <TableCell style={{ padding: '12px var(--cf-table-pad)', verticalAlign: 'middle' }}>
+                        <ReviewStatusBadge status={stack.reviewStatus} />
                       </TableCell>
 
                       <TableCell
-                        style={{ padding: '12px 16px', textAlign: 'right', verticalAlign: 'middle' }}
+                        style={{ padding: '12px var(--cf-table-pad)', textAlign: 'right', verticalAlign: 'middle' }}
                       >
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>

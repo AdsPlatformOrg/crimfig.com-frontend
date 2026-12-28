@@ -138,7 +138,7 @@ export function PromoterRewards() {
           <h1>Earn Points &amp; $cfig</h1>
           <p>Track Redeemable Points from eligible paid activity and virtual $cfig from CrimFig Promo Ads.</p>
         </div>
-        <Button variant="outline" disabled={loading} onClick={() => {
+        <Button variant="outline" loading={loading} onClick={() => {
           setAnnouncement("");
           setRefreshResult(undefined);
           setLoading(true);

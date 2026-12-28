@@ -1,0 +1,214 @@
+.root {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+
+.root h1 {
+  margin: 0 0 4px;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.root h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+
+.root p {
+  margin: 0;
+}
+
+.secondary {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 16px;
+}
+
+.root .metric {
+  padding: 20px;
+}
+
+.metricLabel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.metric strong {
+  display: block;
+  margin: 8px 0 4px;
+  font-size: 28px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.root .transactions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 20px;
+}
+
+.transactions > :last-child {
+  justify-self: start;
+}
+
+@media (max-width: 640px) {
+  .transactions > div:has(> table) {
+    border: 0 !important;
+  }
+
+  .transactions tbody {
+    padding: 0;
+  }
+}
+
+/* Reserved campaign funds panel */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: flex-end;
+  background: rgba(23, 27, 42, 0.65);
+  backdrop-filter: blur(6px);
+}
+
+.drawer {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 520px;
+  height: 100%;
+  padding: 32px 24px;
+  overflow-y: auto;
+  border-inline-start: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-xl);
+}
+
+.drawer h2,
+.drawer h3,
+.drawer h4,
+.drawer p,
+.drawer dl,
+.drawer dd {
+  margin: 0;
+}
+
+.drawer h2 {
+  font-size: 18px;
+}
+
+.drawer h3 {
+  margin-block: 24px 12px;
+  font-size: 14px;
+}
+
+.drawer h4 {
+  min-width: 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.drawerHeader,
+.reservationHeader,
+.amounts {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.drawerHeader {
+  margin-bottom: 24px;
+}
+
+.reservationHeader {
+  align-items: flex-start;
+}
+
+.amounts {
+  flex-wrap: wrap;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.amounts strong {
+  color: var(--text-primary);
+}
+
+.totals,
+.reservation,
+.empty {
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  background: var(--bg-page);
+}
+
+.totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  gap: 12px;
+  padding: 16px;
+}
+
+.totals dt {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.totals dd {
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.reservations {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reservation {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+}
+
+.progress {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--border-subtle);
+}
+
+.progress > div {
+  height: 100%;
+  border-radius: 3px;
+  background: var(--color-crimson);
+}
+
+.empty {
+  padding: 40px 20px;
+  border-style: dashed;
+  color: var(--text-secondary);
+  font-size: 13px;
+  text-align: center;
+}

@@ -21,7 +21,7 @@ test('Click Audit exposes missing evidence and preserves campaign scope when fil
   const website = '10b93b92-d6a3-48dd-93ae-4d3e953ecaaa';
   const slot = '3d69daf9-e7f5-4e73-8f0f-42ec87bd67c4';
   const tags = entries => Object.fromEntries(Object.entries(entries).map(([name, tag]) =>
-    [name, ({ variant, size, asChild, ...props }) => asChild ? props.children : React.createElement(tag, props)]));
+    [name, ({ variant, size, asChild, scrollLabel, ...props }) => asChild ? props.children : React.createElement(tag, props)]));
   const deps = {
     'next/link': { default: props => React.createElement('a', props) },
     'next/navigation': { useRouter: () => ({ push: url => navigation.push(url) }),

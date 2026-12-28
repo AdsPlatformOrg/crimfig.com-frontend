@@ -14,9 +14,13 @@ import {
   Plus,
   Trash2,
 } from "lucide-react";
-import { Button } from "../ui/button";
-import { Input } from "../ui/input";
-import { Textarea } from "../ui/textarea";
+import { ActionFeedback } from "@/components/ui/action-feedback";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Field } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 import { MediaPreview } from "../MediaPreview";
 import { LocationTargeting } from "./LocationTargeting";
 import { sessionFetch } from "../../lib/session";
@@ -234,31 +238,20 @@ export function AdStackEditor({
             <Layers size={17} />
           </span>
           <div style={{ flex: 1 }}>
-            <label
-              htmlFor={`stack-name-${stack.key}`}
-              style={{
-                display: "block",
-                fontSize: "11px",
-                fontWeight: 700,
-                textTransform: "uppercase",
-                letterSpacing: "0.05em",
-                color: "var(--text-muted)",
-              }}
-            >
-              Ad Stack #{index + 1}
-            </label>
+            <Field label={`Ad Stack #${index + 1}`}>
             <Input
               id={`stack-name-${stack.key}`}
               value={stack.name}
               maxLength={100}
               onChange={(event) => update({ name: event.target.value })}
               aria-label={`Ad stack ${index + 1} name`}
-              style={{ marginTop: "4px", fontWeight: 600 }}
+              style={{ fontWeight: 600 }}
             />
+            </Field>
           </div>
         </div>
         <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
-          <span style={{ fontSize: "11px", color: "var(--text-muted)" }}>
+          <span style={{ fontSize: "12px", color: "var(--text-muted)" }}>
             {stack.ads.length} ad{stack.ads.length === 1 ? "" : "s"}
           </span>
           {canRemove && (
@@ -336,19 +329,7 @@ export function AdStackEditor({
               >
                 {ad.adType === "text" ? (
                   <>
-                    <div>
-                      <label
-                        htmlFor={`headline-${ad.key}`}
-                        style={{
-                          display: "block",
-                          fontSize: "12px",
-                          fontWeight: 600,
-                          marginBottom: "4px",
-                        }}
-                      >
-                        Headline{" "}
-                        <span style={{ color: "var(--color-crimson)" }}>*</span>
-                      </label>
+                    <Field label="Headline" required hint={`${ad.headline.length}/100`}>
                       <Input
                         id={`headline-${ad.key}`}
                         data-required="text-headline"
@@ -359,12 +340,7 @@ export function AdStackEditor({
                         }
                         placeholder="A clear, honest headline"
                       />
-                      <span
-                        style={{ fontSize: "10px", color: "var(--text-muted)" }}
-                      >
-                        {ad.headline.length}/100
-                      </span>
-                    </div>
+                    </Field>
                     <div
                       style={{
                         display: "grid",
@@ -372,18 +348,7 @@ export function AdStackEditor({
                         gap: "10px",
                       }}
                     >
-                      <div>
-                        <label
-                          htmlFor={`cta-${ad.key}`}
-                          style={{
-                            display: "block",
-                            fontSize: "12px",
-                            fontWeight: 600,
-                            marginBottom: "4px",
-                          }}
-                        >
-                          Call to action
-                        </label>
+                      <Field label="Call to action">
                         <Input
                           id={`cta-${ad.key}`}
                           value={ad.ctaText}
@@ -393,22 +358,8 @@ export function AdStackEditor({
                           }
                           placeholder="Learn More"
                         />
-                      </div>
-                      <div>
-                        <label
-                          htmlFor={`destination-${ad.key}`}
-                          style={{
-                            display: "block",
-                            fontSize: "12px",
-                            fontWeight: 600,
-                            marginBottom: "4px",
-                          }}
-                        >
-                          Destination URL{" "}
-                          <span style={{ color: "var(--color-crimson)" }}>
-                            *
-                          </span>
-                        </label>
+                      </Field>
+                      <Field label="Destination URL" required>
                         <Input
                           id={`destination-${ad.key}`}
                           data-required="destination"
@@ -421,20 +372,9 @@ export function AdStackEditor({
                           }
                           placeholder="https://example.com/landing"
                         />
-                      </div>
+                      </Field>
                     </div>
-                    <div>
-                      <label
-                        htmlFor={`body-${ad.key}`}
-                        style={{
-                          display: "block",
-                          fontSize: "12px",
-                          fontWeight: 600,
-                          marginBottom: "4px",
-                        }}
-                      >
-                        Body / sub-headline
-                      </label>
+                    <Field label="Body / sub-headline">
                       <Textarea
                         id={`body-${ad.key}`}
                         rows={2}
@@ -445,7 +385,7 @@ export function AdStackEditor({
                         }
                         placeholder="Optional supporting copy"
                       />
-                    </div>
+                    </Field>
                   </>
                 ) : (
                   <>
@@ -507,7 +447,7 @@ export function AdStackEditor({
                           <p
                             style={{
                               margin: "0 0 8px",
-                              fontSize: "11px",
+                              fontSize: "12px",
                               color: "var(--text-muted)",
                             }}
                           >
@@ -546,7 +486,7 @@ export function AdStackEditor({
                               <p
                                 style={{
                                   margin: "6px 0 0",
-                                  fontSize: "11px",
+                                  fontSize: "12px",
                                   color: "var(--color-success)",
                                 }}
                               >
@@ -558,19 +498,7 @@ export function AdStackEditor({
                       </>
                     )}
 
-                    <div>
-                      <label
-                        htmlFor={`destination-${ad.key}`}
-                        style={{
-                          display: "block",
-                          fontSize: "12px",
-                          fontWeight: 600,
-                          marginBottom: "4px",
-                        }}
-                      >
-                        Destination URL{" "}
-                        <span style={{ color: "var(--color-crimson)" }}>*</span>
-                      </label>
+                    <Field label="Destination URL" required>
                       <Input
                         id={`destination-${ad.key}`}
                         data-required="destination"
@@ -583,7 +511,7 @@ export function AdStackEditor({
                         }
                         placeholder="https://example.com/product"
                       />
-                    </div>
+                    </Field>
 
                     <div>
                       <Button
@@ -597,7 +525,7 @@ export function AdStackEditor({
                             [ad.key]: !open[ad.key],
                           }))
                         }
-                        style={{ paddingInline: 0 }}
+                        style={{ paddingInline: 0, whiteSpace: "normal", textAlign: "start" }}
                       >
                         {creativeAdvanced[ad.key] ? (
                           <ChevronUp size={14} aria-hidden="true" />
@@ -614,18 +542,7 @@ export function AdStackEditor({
                             marginTop: "10px",
                           }}
                         >
-                          <div>
-                            <label
-                              htmlFor={`headline-${ad.key}`}
-                              style={{
-                                display: "block",
-                                fontSize: "12px",
-                                fontWeight: 600,
-                                marginBottom: "4px",
-                              }}
-                            >
-                              Headline
-                            </label>
+                          <Field label="Headline" hint={`${ad.headline.length}/100`}>
                             <Input
                               id={`headline-${ad.key}`}
                               data-required="text-headline"
@@ -638,27 +555,8 @@ export function AdStackEditor({
                               }
                               placeholder="Optional context or accessibility headline"
                             />
-                            <span
-                              style={{
-                                fontSize: "10px",
-                                color: "var(--text-muted)",
-                              }}
-                            >
-                              {ad.headline.length}/100
-                            </span>
-                          </div>
-                          <div>
-                            <label
-                              htmlFor={`body-${ad.key}`}
-                              style={{
-                                display: "block",
-                                fontSize: "12px",
-                                fontWeight: 600,
-                                marginBottom: "4px",
-                              }}
-                            >
-                              Supporting copy
-                            </label>
+                          </Field>
+                          <Field label="Supporting copy">
                             <Textarea
                               id={`body-${ad.key}`}
                               rows={2}
@@ -671,19 +569,8 @@ export function AdStackEditor({
                               }
                               placeholder="Optional supporting copy"
                             />
-                          </div>
-                          <div>
-                            <label
-                              htmlFor={`cta-${ad.key}`}
-                              style={{
-                                display: "block",
-                                fontSize: "12px",
-                                fontWeight: 600,
-                                marginBottom: "4px",
-                              }}
-                            >
-                              Call to action
-                            </label>
+                          </Field>
+                          <Field label="Call to action">
                             <Input
                               id={`cta-${ad.key}`}
                               value={ad.ctaText}
@@ -695,7 +582,7 @@ export function AdStackEditor({
                               }
                               placeholder="Leave blank to use the image's own call to action"
                             />
-                          </div>
+                          </Field>
                         </div>
                       )}
                     </div>
@@ -713,7 +600,7 @@ export function AdStackEditor({
                 >
                   <span
                     style={{
-                      fontSize: "11px",
+                      fontSize: "12px",
                       fontWeight: 700,
                       textTransform: "uppercase",
                       letterSpacing: "0.05em",
@@ -759,7 +646,7 @@ export function AdStackEditor({
                       {ad.adType === "text" && (
                         <div
                           style={{
-                            fontSize: "10px",
+                            fontSize: "12px",
                             fontWeight: 700,
                             color: "var(--color-crimson)",
                             textTransform: "uppercase",
@@ -801,7 +688,7 @@ export function AdStackEditor({
                             borderRadius: "6px",
                             background: "var(--color-crimson)",
                             color: "#fff",
-                            fontSize: "11px",
+                            fontSize: "12px",
                             fontWeight: 700,
                           }}
                         >
@@ -811,7 +698,7 @@ export function AdStackEditor({
                     </div>
                   </div>
                   <span
-                    style={{ fontSize: "10px", color: "var(--text-muted)" }}
+                    style={{ fontSize: "12px", color: "var(--text-muted)" }}
                   >
                     Card / feed unit. Placement format is chosen by the
                     publisher surface.
@@ -852,16 +739,7 @@ export function AdStackEditor({
       </div>
 
       {error && (
-        <p
-          role="alert"
-          style={{
-            margin: 0,
-            fontSize: "12px",
-            color: "var(--color-error, #B42318)",
-          }}
-        >
-          {error}
-        </p>
+        <ActionFeedback variant="destructive" title={error} />
       )}
 
       {advancedOpen && (
@@ -893,17 +771,8 @@ export function AdStackEditor({
               gap: "14px",
             }}
           >
-            <label
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: "5px",
-                fontSize: "12px",
-                fontWeight: 600,
-              }}
-            >
-              Geography
-              <select
+            <Field label="Geography">
+              <Select
                 value={stack.geoMode}
                 onChange={(event) => {
                   const geoMode = event.target.value as StackDraft["geoMode"];
@@ -911,16 +780,6 @@ export function AdStackEditor({
                     geoMode,
                     ...(geoMode === "targeted" ? {} : { locations: [] }),
                   });
-                }}
-                style={{
-                  minHeight: "44px",
-                  padding: "8px 10px",
-                  borderRadius: "8px",
-                  border: "1px solid var(--border-subtle)",
-                  background: "var(--bg-page)",
-                  color: "var(--text-primary)",
-                  font: "inherit",
-                  fontSize: "13px",
                 }}
               >
                 <option value="inherit">Inherit campaign geography</option>
@@ -934,46 +793,35 @@ export function AdStackEditor({
                     ? " (not available yet)"
                     : ""}
                 </option>}
-              </select>
-            </label>
-            <div
-              style={{ display: "flex", flexDirection: "column", gap: "5px" }}
+              </Select>
+            </Field>
+            <fieldset
+              className="cf-field cf-radio-group"
+              aria-describedby={`stack-devices-${stack.key}`}
             >
-              <span style={{ fontSize: "12px", fontWeight: 600 }}>Devices</span>
-              <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+              <legend className="cf-field-label">Devices</legend>
+              <div style={{ display: "flex", columnGap: "20px", flexWrap: "wrap" }}>
                 {["desktop", "mobile"].map((device) => (
-                  <label
+                  <Checkbox
                     key={device}
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: "6px",
-                      fontSize: "12px",
-                      color: "var(--text-secondary)",
-                      minHeight: "32px",
+                    label={device === "desktop" ? "Desktop" : "Mobile"}
+                    checked={stack.targetDevices.includes(device)}
+                    onChange={(event) => {
+                      update({
+                        targetDevices: event.target.checked
+                          ? [...stack.targetDevices, device]
+                          : stack.targetDevices.filter(
+                              (item) => item !== device,
+                            ),
+                      });
                     }}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={stack.targetDevices.includes(device)}
-                      onChange={(event) => {
-                        update({
-                          targetDevices: event.target.checked
-                            ? [...stack.targetDevices, device]
-                            : stack.targetDevices.filter(
-                                (item) => item !== device,
-                              ),
-                        });
-                      }}
-                    />
-                    {device === "desktop" ? "Desktop" : "Mobile"}
-                  </label>
+                  />
                 ))}
               </div>
-              <span style={{ fontSize: "10px", color: "var(--text-muted)" }}>
+              <p id={`stack-devices-${stack.key}`} className="cf-field-hint">
                 Leave both unchecked to inherit the campaign devices.
-              </span>
-            </div>
+              </p>
+            </fieldset>
             <ScheduleEditor
               value={stack.schedule}
               campaign={

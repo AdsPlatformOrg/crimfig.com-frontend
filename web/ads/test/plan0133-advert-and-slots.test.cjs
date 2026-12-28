@@ -93,6 +93,8 @@ test('Negative-first & Valid: Add an Advert page enforces readiness, disables Co
     },
     '@/components/console/AdSizePolicy': { AdSizePolicy },
     '@/components/console/ImagePreparation': { ImagePreparation },
+    '@/components/ui/action-feedback': require('./fixtures/action-feedback.cjs'),
+    '@/components/ui/field': require('./fixtures/ui-components.cjs'),
     '@/components/ui': {
       Button: native('button'),
       Input: (props) => {
@@ -251,9 +253,13 @@ test('WebsiteAdSlots hides placement limits and omits dimensions when creating o
     '../ui/card': { Card: 'div', CardContent: 'div' },
     './adstation/AdStationSlotAds': { AdStationSlotAds: () => null },
     './adstation/AdStationSlotSwitch': { AdStationSlotSwitch: () => null },
-    './HouseSizeSamples': { HouseSizeSamples: () => null },
+    './AdSizePolicy': require('./fixtures/ui-components.cjs').loadSource('components/console/AdSizePolicy.tsx', { HouseSizeSamples: { HouseSizeSamples: () => null } }),
     './ConsequentialConfirmDialog': { ConsequentialConfirmDialog: ({title,description,onOpenChange}) => React.createElement('div',{role:'dialog'},title,description,React.createElement('button',{onClick:()=>onOpenChange(false)},'Cancel')) },
     '../../lib/house-samples': { houseSampleCatalog: require('../src/data/house-samples.json') },
+    '@/components/ui/action-feedback': require('./fixtures/action-feedback.cjs'),
+    '@/components/ui/checkbox': require('./fixtures/ui-components.cjs'),
+    '@/components/ui/field': require('./fixtures/ui-components.cjs'),
+    '@/components/ui/select': require('./fixtures/ui-components.cjs'),
     './WebsiteAdSlots.module.css': { default: {} },
   };
 

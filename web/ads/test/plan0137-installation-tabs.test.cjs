@@ -19,7 +19,7 @@ function loadComponent(file, imports) {
     AbortController,
     setTimeout,
     navigator: global.window.navigator,
-    require: name => name === '@/components/ui/action-feedback' ? require('./fixtures/action-feedback.cjs') : imports[name] ?? require('./fixtures/dates.cjs')(name) ?? require(name),
+    require: name => name === '@/components/ui/action-feedback' ? require('./fixtures/action-feedback.cjs') : /^@\/components\/ui\/(checkbox|field|input|select|textarea)$/.test(name) ? require('./fixtures/ui-components.cjs') : imports[name] ?? require('./fixtures/dates.cjs')(name) ?? require(name),
   });
   return exports;
 }
@@ -59,7 +59,7 @@ test('slot installation shows and copies only the current format and isolates em
     '../ui/tabs': loadComponent('ui/tabs.tsx', { '@/lib/utils': { cn: (...values) => values.filter(Boolean).join(' ') } }),
     './adstation/AdStationSlotAds': { AdStationSlotAds: () => null },
     './adstation/AdStationSlotSwitch': { AdStationSlotSwitch: () => null },
-    './HouseSizeSamples': { HouseSizeSamples: () => React.createElement('p', { 'data-size-explorer': true }, 'Explore ad sizes with samples') },
+    './AdSizePolicy': require('./fixtures/ui-components.cjs').loadSource('components/console/AdSizePolicy.tsx', { HouseSizeSamples: { HouseSizeSamples: () => React.createElement('p', { 'data-size-explorer': true }, 'Explore ad sizes with samples') } }),
     './ConsequentialConfirmDialog': { ConsequentialConfirmDialog: ({title,description,onOpenChange}) => React.createElement('div',{role:'dialog'},title,description,React.createElement('button',{onClick:()=>onOpenChange(false)},'Cancel')) },
     '../../lib/house-samples': { houseSampleCatalog: require('../src/data/house-samples.json') },
     './WebsiteAdSlots.module.css': {},
@@ -87,8 +87,8 @@ test('slot installation shows and copies only the current format and isolates em
     await reply(0, slots);
     assert.equal(requests.length, 1);
     assert.equal(action('Installation instructions').getAttribute('aria-expanded'), 'false');
-    await React.act(async () => action('Retire slot').click());
-    assert.match(document.querySelector('[role="dialog"]').textContent, /Slot 0.*permanently stop/);
+    await React.act(async () => action('Stop ads permanently').click());
+    assert.match(document.querySelector('[role="dialog"]').textContent, /Slot 0 will stop showing ads permanently/);
     await React.act(async () => action('Cancel').click());
     assert.equal(requests.length, 1);
     await openInstallation();
@@ -103,13 +103,15 @@ test('slot installation shows and copies only the current format and isolates em
     assert.deepEqual(codes(), []);
 
     await reply(3, null, false);
-    assert.equal(document.querySelector('[role="alert"]').textContent, 'Embed denied');
+    assert.equal(document.querySelector('[role="alert"] .cf-alert-title').textContent, 'Embed denied');
     await React.act(async () => [...document.querySelectorAll('button')].find(button => button.textContent === 'Retry installation instructions').click());
     assert.match(requests[4].url, new RegExp(`${ids[1]}/embed$`));
     const sdk = '<script defer src="/embed.js"></script>';
     const markup = '<ins data-ad-slot="tag-1">\n</ins>';
     const jsx = '<CrimFigAdSlot\n  slotTagId="tag-1"\n/>\n';
     await reply(4, { sdkSnippet: sdk, slotSnippet: markup, htmlSnippet: markup + sdk, nextJsSnippet: jsx });
+    assert.equal(document.querySelectorAll('[data-size-explorer]').length, 0, 'Dynamic hides the size explorer');
+    await React.act(async () => [...document.querySelectorAll('input[type="radio"]')].find(input => input.closest('label').textContent === 'Selected Sizes').click());
     const sampleExplorers = document.querySelectorAll('[data-size-explorer]');
     assert.equal(sampleExplorers.length, 1);
     assert.ok(sampleExplorers[0].closest('form'));
@@ -202,7 +204,7 @@ test('slot installation shows and copies only the current format and isolates em
       await render(direct.id);
       await reply(17 + index * 2, [{ ...direct, slotType, manualReviewStatus, reviewReason: 'Unsafe sponsor' }], true, approvedSite);
       assert.doesNotMatch(document.body.textContent, /Ready to submit|Waiting for admin review/);
-      assert.equal(/blocked sponsor ads in this slot. Unsafe sponsor/.test(document.body.textContent), blocked);
+      assert.equal(/blocked sponsor ads in this slot\.\s*Unsafe sponsor/.test(document.body.textContent), blocked);
       assert.equal(/Share for Network ads/.test(document.body.textContent), share);
       assert.equal(!!document.querySelector('a[href="/promoter/adstation?websiteId=' + site + '"]'), share);
     }

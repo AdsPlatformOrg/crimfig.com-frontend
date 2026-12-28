@@ -11,7 +11,6 @@ import {
   XCircle,
   Check,
   ExternalLink,
-  Loader2,
   Sparkles,
   Search,
   Filter,
@@ -25,7 +24,9 @@ import { useDialog } from '../../../lib/use-dialog';
 import { EmptyState } from '../../EmptyState';
 import { TableSkeleton } from '../../LoadingStates';
 import { Button } from '../../ui/button';
+import { Field } from '../../ui/field';
 import { Input } from '../../ui/input';
+import { RadioGroup } from '../../ui/radio-group';
 import { Badge } from '../../ui/badge';
 import {
   Table,
@@ -76,7 +77,6 @@ export function PromoterWebsitesView() {
   const [submittingReview, setSubmittingReview] = useState<string | null>(null);
   const [reviewMessage, setReviewMessage] = useState('');
   const [actionError, setActionError] = useState<string | null>(null);
-
   const [registrationError, setRegistrationError] = useState<string | null>(null);
   const closeRegistration = () => {
     if (isSubmitting) return;
@@ -183,20 +183,6 @@ export function PromoterWebsitesView() {
         <Button
           type="button"
           onClick={event => { event.currentTarget.focus(); setIsAddWebsiteOpen(true); }}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-            padding: '8px 16px',
-            backgroundColor: 'var(--color-crimson)',
-            color: '#FFFFFF',
-            fontSize: '13px',
-            fontWeight: 700,
-            borderRadius: '8px',
-            border: 'none',
-            cursor: 'pointer',
-            boxShadow: 'var(--shadow-crimson)',
-          }}
         >
           <Plus style={{ width: 16, height: 16 }} /> Add Website
         </Button>
@@ -216,18 +202,18 @@ export function PromoterWebsitesView() {
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: '1 1 260px', maxWidth: '420px', position: 'relative' }}>
-          <Search style={{ width: 16, height: 16, color: 'var(--text-muted)', position: 'absolute', left: 12 }} />
+          <Search style={{ width: 16, height: 16, color: 'var(--text-muted)', position: 'absolute', insetInlineStart: 12 }} />
           <Input
             type="search"
             aria-label="Search registered websites"
             placeholder="Search registered domain..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            style={{ paddingLeft: '36px', height: '38px', fontSize: '13px' }}
+            style={{ paddingInlineStart: '36px' }}
           />
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+        <div role="group" aria-label="Status" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
           <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '4px' }}>
             <Filter style={{ width: 14, height: 14 }} /> Status:
           </span>
@@ -242,24 +228,16 @@ export function PromoterWebsitesView() {
           ).map((filter) => {
             const active = statusFilter === filter.id;
             return (
-              <button
+              <Button
                 key={filter.id}
                 type="button"
+                size="sm"
+                variant={active ? 'default' : 'outline'}
+                aria-pressed={active}
                 onClick={() => setStatusFilter(filter.id)}
-                style={{
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  padding: '6px 12px',
-                  borderRadius: '9999px',
-                  border: active ? '1px solid var(--color-crimson)' : '1px solid var(--border-subtle, #E2E8F0)',
-                  backgroundColor: active ? 'var(--color-crimson)' : 'var(--bg-surface, #F8FAFC)',
-                  color: active ? '#FFFFFF' : 'var(--text-secondary)',
-                  cursor: 'pointer',
-                  transition: 'all 0.15s ease',
-                }}
               >
                 {filter.label}
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -383,24 +361,16 @@ export function PromoterWebsitesView() {
                         {policyStatusUpper}
                       </Badge>
                       {site.isVerified && site.policyStatus === 'testing' && (
-                        <button
+                        <Button
                           type="button"
+                          size="sm"
+                          variant="outline"
                           disabled={Boolean(submittingReview)}
+                          loading={submittingReview === site.id}
                           onClick={() => void submitReview(site.id)}
-                          style={{
-                            fontSize: '11px',
-                            fontWeight: 600,
-                            color: 'var(--color-crimson)',
-                            background: 'none',
-                            border: 'none',
-                            padding: 0,
-                            textAlign: 'left',
-                            cursor: 'pointer',
-                            textDecoration: 'underline',
-                          }}
                         >
                           {submittingReview === site.id ? 'Submitting…' : 'Submit for policy review'}
-                        </button>
+                        </Button>
                       )}
                     </div>
                   </TableCell>
@@ -436,46 +406,18 @@ export function PromoterWebsitesView() {
                         <Button
                           type="button"
                           size="sm"
-                          onClick={() => {
-                            router.push('/promoter/websites/'+site.id+'/slots');
-
-                          }}
-                          style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '4px',
-                            fontSize: '11px',
-                            fontWeight: 600,
-                            padding: '6px 12px',
-                            backgroundColor: 'var(--color-fig-dark)',
-                            color: '#FFFFFF',
-                            borderRadius: '6px',
-                            border: 'none',
-                            cursor: 'pointer',
-                          }}
+                          variant="secondary"
+                          onClick={() => router.push('/promoter/websites/'+site.id+'/slots')}
                         >
                           <Code2 style={{ width: 13, height: 13 }} />
                           Embed Code
                         </Button>
                       )}
-                      <Link
-                        href={`/promoter/websites/${site.id}${ownershipCurrent ? '' : '#ownership-verification'}`}
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '3px',
-                          fontSize: '11px',
-                          fontWeight: 600,
-                          padding: '6px 10px',
-                          borderRadius: '6px',
-                          border: '1px solid var(--border-subtle, #E2E8F0)',
-                          backgroundColor: 'var(--bg-surface, #F8FAFC)',
-                          color: 'var(--text-primary)',
-                          textDecoration: 'none',
-                        }}
-                      >
-                        {ownershipCurrent ? 'View' : 'Verification steps'}
-                      </Link>
+                      <Button asChild size="sm" variant="outline">
+                        <Link href={`/promoter/websites/${site.id}${ownershipCurrent ? '' : '#ownership-verification'}`}>
+                          {ownershipCurrent ? 'View' : 'Verification steps'}
+                        </Link>
+                      </Button>
                     </div>
                   </TableCell>
                 </TableRow>
@@ -524,21 +466,23 @@ export function PromoterWebsitesView() {
               </h3>
               <Button
                 type="button"
+                variant="ghost"
+                size="icon"
                 onClick={closeRegistration}
                 disabled={isSubmitting}
                 aria-label="Close website registration"
-                style={{ background: 'none', border: 'none', fontSize: '20px', color: 'var(--text-muted)', cursor: 'pointer' }}
+                style={{ fontSize: '20px' }}
               >
                 ×
               </Button>
             </div>
 
             <form onSubmit={handleAddWebsite} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              {registrationError && <p role="alert" style={{ color: 'var(--text-primary)' }}>{registrationError}</p>}
-              <div>
-                <label htmlFor="promoter-website-domain" style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '6px' }}>
-                  Website Domain or Root URL
-                </label>
+              {registrationError && <ActionFeedback variant="destructive" title={registrationError} />}
+              <Field
+                label="Website Domain or Root URL"
+                hint="Must be an HTTPS website domain without query parameters or sub-paths."
+              >
                 <Input
                   id="promoter-website-domain"
                   type="text"
@@ -547,53 +491,18 @@ export function PromoterWebsitesView() {
                   onChange={(e) => setNewWebDomain(e.target.value)}
                   required
                 />
-                <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
-                  Must be an HTTPS website domain without query parameters or sub-paths.
-                </span>
-              </div>
+              </Field>
 
-              <div>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '6px' }}>
-                  Verification Method
-                </label>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
-                  <button
-                    type="button"
-                    onClick={() => setNewWebMethod('html_file_and_meta_tag')}
-                    style={{
-                      padding: '10px',
-                      borderRadius: '8px',
-                      border: newWebMethod === 'html_file_and_meta_tag' ? '2px solid var(--color-crimson)' : '1px solid var(--border-subtle)',
-                      backgroundColor: newWebMethod === 'html_file_and_meta_tag' ? 'var(--badge-bg)' : 'var(--bg-surface)',
-                      textAlign: 'left',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    <span style={{ display: 'block', fontWeight: 700, fontSize: '12px', color: 'var(--text-primary)' }}>
-                      HTML Meta Tag
-                    </span>
-                    <span style={{ fontSize: '10px', color: 'var(--text-secondary)' }}>Add tag to &lt;head&gt;</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setNewWebMethod('dns_txt')}
-                    style={{
-                      padding: '10px',
-                      borderRadius: '8px',
-                      border: newWebMethod === 'dns_txt' ? '2px solid var(--color-crimson)' : '1px solid var(--border-subtle)',
-                      backgroundColor: newWebMethod === 'dns_txt' ? 'var(--badge-bg)' : 'var(--bg-surface)',
-                      textAlign: 'left',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    <span style={{ display: 'block', fontWeight: 700, fontSize: '12px', color: 'var(--text-primary)' }}>
-                      DNS TXT Record
-                    </span>
-                    <span style={{ fontSize: '10px', color: 'var(--text-secondary)' }}>Add TXT record in DNS</span>
-                  </button>
-                </div>
-              </div>
+              <RadioGroup
+                legend="Verification Method"
+                name="verification-method"
+                value={newWebMethod}
+                onValueChange={(method) => setNewWebMethod(method as typeof newWebMethod)}
+                options={[
+                  { value: 'html_file_and_meta_tag', label: 'HTML Meta Tag', hint: 'Add tag to <head>' },
+                  { value: 'dns_txt', label: 'DNS TXT Record', hint: 'Add TXT record in DNS' },
+                ]}
+              />
 
               <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end', marginTop: '12px' }}>
                 <Button type="button" variant="outline" onClick={closeRegistration} disabled={isSubmitting}>
@@ -601,23 +510,10 @@ export function PromoterWebsitesView() {
                 </Button>
                 <Button
                   type="submit"
+                  loading={isSubmitting}
                   disabled={isSubmitting || !newWebDomain}
-                  style={{
-                    backgroundColor: 'var(--color-crimson)',
-                    color: '#FFFFFF',
-                    fontWeight: 700,
-                    border: 'none',
-                    boxShadow: 'var(--shadow-crimson)',
-                  }}
                 >
-                  {isSubmitting ? (
-                    <>
-                      <Loader2 style={{ width: 14, height: 14, animation: 'spin 1s linear infinite', marginRight: '6px' }} />
-                      Registering...
-                    </>
-                  ) : (
-                    'Register Website'
-                  )}
+                  {isSubmitting ? 'Registering...' : 'Register Website'}
                 </Button>
               </div>
             </form>

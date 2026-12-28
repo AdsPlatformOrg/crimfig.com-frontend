@@ -131,13 +131,9 @@ test('Advertiser ConsoleDashboard renders 3 headline KPI cards with validClicks 
     path.resolve(__dirname, '../src/components/console/ConsoleDashboard.tsx'),
     'utf8',
   );
-  assert.match(dashSource, /Ad Spend/);
-  assert.match(dashSource, /Impressions/);
-  assert.match(dashSource, /Clicks/);
+  for (const key of ['adSpend', 'impressions', 'clicks', 'additionalDetails', 'billedCtr']) assert.ok(dashSource.includes(`copy.${key}`), key);
   assert.match(dashSource, /validClicks/);
-  assert.match(dashSource, /Additional Details/);
   assert.doesNotMatch(dashSource, /AdvertiserMilestonesCard|Hovers, Touches|Observed &amp; Billed Clicks/);
-  assert.match(dashSource, /Billed CTR/);
   assert.equal(/Observed clicks<\/span>/.test(dashSource), false);
 });
 

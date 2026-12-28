@@ -10,6 +10,8 @@
 .checklist { list-style: none; padding: 0; }
 .checklist li { display: flex; flex-wrap: wrap; gap: 6px 12px; padding: 8px 0; border-bottom: 1px solid var(--border-subtle); }
 .checklist li span { flex: 1 0 170px; }
+.amount { width: 100%; max-width: 320px; }
+.page a:not([class]) { color: inherit; }
 .details { padding: 12px 16px; border: 1px solid var(--border-subtle); border-radius: 12px; }
 .page summary { cursor: pointer; padding-block: 6px; }
 .page progress { width: 100%; accent-color: var(--color-crimson); }

@@ -31,7 +31,7 @@ async function fixture(run) {
   const respond = (request, data, ok = true) => React.act(async () => request.resolve({ ok, status: ok ? 200 : 500, json: async () => ({ data }) }));
   const imports = {
     'next/link': { __esModule: true, default: native('a') }, '../../../lib/session': { sessionFetch }, '../../../lib/sponsor-ads': rules,
-    '../../ui/button': { Button: native('button') }, './AdStationWorkspace.module.css': { default: {} },
+    '../../ui/button': { Button: native('button') }, '../../ui/action-feedback': require('./fixtures/action-feedback.cjs'), './AdStationWorkspace.module.css': { default: {} },
   };
   try { await run({ requests, respond, imports, render: element => React.act(async () => root.render(element)), text: () => document.body.textContent }); }
   finally { await React.act(async () => root.unmount()); dom.window.close(); Object.assign(global, prior); }
@@ -85,7 +85,7 @@ test('PLAN0183 the deal form keeps the real slot visible and says why it cannot 
     const { AdStationWorkspace } = load('components/console/adstation/AdStationWorkspace.tsx', {
       ...imports, '@/components/ui/action-feedback': require('./fixtures/action-feedback.cjs'), './direct-terms': { directTermsVersion: '1.0.0' },
       '../ImagePreparation': { ImagePreparation: ({ onUploaded }) => React.createElement('button', { id: 'upload', type: 'button', onClick: () => onUploaded({ assetId: 'new', eligibleSizes: [banner] }) }) },
-      '../../ui/input': { Input: native('input') }, '../../ui/badge': { Badge: native('span') },
+      '../../ui/input': { Input: native('input') }, '../../ui/field': require('./fixtures/ui-components.cjs'), '../../ui/select': require('./fixtures/ui-components.cjs'), '../../ui/badge': { Badge: native('span') },
       '../../ui/table': Object.fromEntries(['Table', 'TableHeader', 'TableBody', 'TableRow', 'TableHead', 'TableCell'].map(name => [name, passthrough])),
       '../../ui/tabs': { Tabs: ({ defaultValue, children }) => { tab = defaultValue; return React.createElement('div', null, children); }, TabsList: passthrough, TabsTrigger: passthrough, TabsContent: passthrough },
     });

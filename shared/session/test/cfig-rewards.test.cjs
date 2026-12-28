@@ -80,7 +80,7 @@ function mount(mode, request, component = "view") {
     createElement: (type, props, ...children) => ({
       type,
       props: props || {},
-      children,
+      children: props && "variant" in props && "title" in props ? [props.title, ...children, props.action] : children,
     }),
     useState(initial) {
       const i = cursor++;

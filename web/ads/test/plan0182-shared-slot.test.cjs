@@ -15,10 +15,13 @@ function load(file, imports, globals) {
   }).outputText, { exports, AbortController, setTimeout, crypto: global.crypto, ...globals, require: name => imports[name] ?? require(name) });
   return exports;
 }
-const native = tag => ({ asChild, variant, size, children, ...props }) => asChild ? children : React.createElement(tag, props, children);
+const native = tag => ({ asChild, variant, size, loading, children, ...props }) => asChild ? children : React.createElement(tag, props, children);
 const Dialog = ({ title, description, consequenceSummary, confirmLabel, isPending, onConfirm, onOpenChange }) => React.createElement('div', { role: 'dialog' },
   title, description, consequenceSummary, React.createElement('button', { disabled: isPending, onClick: onConfirm }, confirmLabel),
   React.createElement('button', { onClick: () => onOpenChange(false) }, 'Cancel'));
+
+const controls = require('./fixtures/ui-components.cjs');
+const feedback = require('./fixtures/action-feedback.cjs');
 
 async function fixture(run) {
   const dom = new JSDOM('<main id="root"></main>', { url: 'https://ads.example.test' });
@@ -31,7 +34,7 @@ async function fixture(run) {
   const button = name => Array.from(document.querySelectorAll('button')).find(item => item.textContent === name);
   const click = name => React.act(async () => button(name).click());
   const switcher = load('components/console/adstation/AdStationSlotSwitch.tsx', {
-    '../../../lib/session': { sessionFetch }, '../../ui/button': { Button: native('button') }, '../ConsequentialConfirmDialog': { ConsequentialConfirmDialog: Dialog },
+    '../../../lib/session': { sessionFetch }, '../../ui/button': { Button: native('button') }, '../../ui/action-feedback': feedback, '../ConsequentialConfirmDialog': { ConsequentialConfirmDialog: Dialog },
   });
   const render = element => React.act(async () => root.render(element));
   try { await run({ requests, respond, button, click, render, switcher, sessionFetch }); }
@@ -91,6 +94,7 @@ test('PLAN0182 Choose a slot offers existing slots and ignores another website\'
     const { default: Page } = load('app/(workspace)/promoter/adstation/setup/page.tsx', {
       'next/link': { __esModule: true, default: native('a') }, 'next/navigation': { useSearchParams: () => new URLSearchParams('websiteId=site-1') },
       '../../../../../lib/session': { sessionFetch }, '../../../../../components/ui/button': { Button: native('button') },
+      '../../../../../components/ui/field': controls, '../../../../../components/ui/select': controls, '../../../../../components/ui/action-feedback': feedback,
       '../../../../../components/console/adstation/AdStationSlotSwitch': switcher,
       '../../../../../components/console/adstation/AdStationWorkspace.module.css': { default: {} },
     });
