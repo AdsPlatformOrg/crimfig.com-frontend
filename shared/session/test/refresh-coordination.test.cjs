@@ -44,6 +44,22 @@ test('untrusted parent cannot acquire a lock or receive grant messages',()=>{
  assert.equal(requested,0);assert.equal(sent,0);cleanup();
 });
 
+test('standalone page script needs only the browser and keeps the same checks',async()=>{
+ const vm=require('node:vm'),script=coordination.refreshLockHostScript(),id='12345678-1234-1234-1234-123456789abc';
+ assert.doesNotMatch(script,/<\/script|<!--/i);
+ const open=(parentOrigin)=>{
+  const sent=[],parent={postMessage(data,target){sent.push([data.type,target]);}};
+  const window={...emitter(),parent,location:{origin:'https://staging-auth.crimfig.com',search:`?parent_origin=${encodeURIComponent(parentOrigin)}&id=${id}`}};
+  vm.runInNewContext(script,{window,navigator:{locks:locks()},URL,URLSearchParams,AbortController});return {sent,parent,window};
+ };
+ const ads='https://staging-ads.crimfig.com',good=open(ads),data={scope:'crimfig-refresh-lock',version:1,id,type:'acquire'};
+ assert.deepEqual(good.sent,[['ready',ads]]);
+ good.window.emit({origin:'https://evil.example',source:good.parent,data});good.window.emit({origin:ads,source:{},data});good.window.emit({origin:ads,source:good.parent,data:{...data,id:'wrong'}});
+ await new Promise(r=>setImmediate(r));assert.equal(good.sent.length,1);
+ good.window.emit({origin:ads,source:good.parent,data});await new Promise(r=>setImmediate(r));assert.deepEqual(good.sent[1],['granted',ads]);
+ assert.deepEqual(open('https://evil.example').sent,[]);assert.deepEqual(open('https://ads.crimfig.com').sent,[]);
+});
+
 test('failed refresh releases the browser lock but never retries the failed work',async()=>{
  const b=browser();let calls=0;await assert.rejects(inBrowser(b,async()=>{calls++;throw Error('ambiguous network');}),/ambiguous network/);
  assert.equal(calls,1);assert.equal(await inBrowser(b,async()=>7),7);
