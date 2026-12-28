@@ -1,120 +1,80 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { Card } from '@/components/ui/card';
+import { useCallback, useEffect, useState } from 'react';
+import { ActionFeedback } from '@/components/ui/action-feedback';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-
-interface TrafficAssessmentRow {
-  id: string;
-  promoter_id: string;
-  website_id: string;
-  visitor_count: number;
-  distinct_ip_count: number;
-  click_count: number;
-  click_to_visit_ratio: number;
-  high_signals: string[];
-  supporting_signals: string[];
-  model_version: string;
-  enforcement_mode: string;
-  disposition: string;
-  would_quarantine_if_enforced: boolean;
-  created_at: string;
-}
+import { Card } from '@/components/ui/card';
+import { apiData, arrayData } from '@/lib/api-data';
+import { reasonLabels, type Hold, type Report } from '@/lib/traffic-quality';
+import { DateTime } from '../../../../../../../shared/ui/datetime/DateTime';
+import { AccountAuditPanel } from './AccountAuditPanel';
+import { HoldReview } from './HoldReview';
+import styles from './traffic-quality.module.css';
 
 export default function AdminTrafficQualityPage() {
-  const [rows, setRows] = useState<TrafficAssessmentRow[]>([]);
+  const [holds, setHolds] = useState<Hold[] | null>(null);
+  const [reports, setReports] = useState<Report[] | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState('');
+  const [done, setDone] = useState('');
 
-  async function load() {
+  const load = useCallback(async () => {
     setLoading(true);
-    setError(null);
+    setError('');
     try {
-      const res = await fetch('/api/v1/admin/ads/traffic-quality/publishers', { credentials: 'include' });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json?.message || 'Failed to load traffic quality assessments');
-      setRows(Array.isArray(json.data) ? json.data : []);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to load traffic quality assessments');
-    } finally {
-      setLoading(false);
-    }
+      const [waiting, recent] = await Promise.all([
+        apiData('/api/v1/admin/ads/traffic-quality/holds', { cache: 'no-store' }),
+        apiData('/api/v1/admin/ads/traffic-quality/publishers', { cache: 'no-store' }),
+      ]);
+      setHolds(arrayData<Hold>(waiting));
+      setReports(arrayData<Report>(recent));
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : 'Traffic checks could not be loaded.');
+    } finally { setLoading(false); }
+  }, []);
+  useEffect(() => { void load(); }, [load]);
+
+  async function refresh() {
+    setDone('');
+    await load();
   }
 
-  useEffect(() => {
-    void load();
-  }, []);
-
-  return (
-    <div style={{ padding: '24px 0', display: 'flex', flexDirection: 'column', gap: '20px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
-        <div>
-          <h1 style={{ fontSize: '20px', fontWeight: 700, margin: 0 }}>Publisher Traffic Quality</h1>
-          <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: '4px 0 0 0' }}>
-            Coordinated click fraud &amp; SIVT cohort observations (report-only baseline before Billing settlement).
-          </p>
-        </div>
-        <Button variant="outline" onClick={() => void load()} disabled={loading}>
-          Refresh
-        </Button>
+  return <div className={styles.root}>
+    <header className={styles.heading}>
+      <div>
+        <h1 className="cf-page-title">Traffic Quality</h1>
+        <p className={styles.muted}>Suspicious clicks are held before anyone is paid. Promoters are not told.</p>
       </div>
+      <Button type="button" variant="outline" onClick={() => void refresh()} disabled={loading}>{loading ? 'Loading…' : 'Refresh'}</Button>
+    </header>
 
-      {error && (
-        <Card style={{ padding: '16px', borderColor: 'var(--color-error)' }}>
-          <p style={{ color: 'var(--color-error)', margin: 0, fontSize: '13px' }}>{error}</p>
-        </Card>
-      )}
+    {error && <ActionFeedback variant="destructive" title="Traffic checks not loaded">{error}</ActionFeedback>}
+    {done && <ActionFeedback variant="success" title={done}>Billing picks this up within about 5 minutes.</ActionFeedback>}
 
-      <Card style={{ padding: '20px' }}>
-        {loading ? (
-          <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: 0 }}>Loading publisher assessments…</p>
-        ) : rows.length === 0 ? (
-          <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: 0 }}>
-            No publisher traffic quality assessments recorded yet.
-          </p>
-        ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            {rows.map((row) => (
-              <div
-                key={row.id}
-                style={{
-                  padding: '12px 14px',
-                  borderRadius: '8px',
-                  border: '1px solid var(--border-subtle)',
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  flexWrap: 'wrap',
-                  gap: '12px',
-                  fontSize: '13px',
-                }}
-              >
-                <div>
-                  <div style={{ fontWeight: 600 }}>
-                    Promoter <code>{row.promoter_id.slice(0, 8)}</code> · Site <code>{row.website_id.slice(0, 8)}</code>
-                  </div>
-                  <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                    {row.visitor_count} visitors · {row.distinct_ip_count} IPs · {row.click_count} clicks ({(row.click_to_visit_ratio * 100).toFixed(1)}% ratio)
-                  </div>
-                  {(row.high_signals?.length > 0 || row.supporting_signals?.length > 0) && (
-                    <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                      Signals: {[...(row.high_signals || []), ...(row.supporting_signals || [])].join(', ')}
-                    </div>
-                  )}
-                </div>
-                <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                  <Badge variant="outline">{row.enforcement_mode}</Badge>
-                  <Badge variant={row.would_quarantine_if_enforced ? 'destructive' : 'secondary'}>
-                    {row.would_quarantine_if_enforced ? 'Flagged' : row.disposition}
-                  </Badge>
-                </div>
-              </div>
-            ))}
+    <Card className={styles.panel}>
+      <h2 className="cf-section-title">Clicks waiting for review</h2>
+      {!holds ? <p role="status">{loading ? 'Loading…' : 'Unavailable.'}</p>
+        : holds.length === 0 ? <p>Nothing is waiting.</p>
+        : <ul className={styles.panel} style={{ padding: 0, listStyle: 'none' }}>{holds.map(hold => <HoldReview key={hold.id} hold={hold} onDecided={decision => {
+          setHolds(current => (current ?? []).filter(item => item.id !== hold.id));
+          setDone(`${hold.event_count} clicks on ${hold.domain} ${decision}`);
+        }} />)}</ul>}
+    </Card>
+
+    <AccountAuditPanel />
+
+    <Card className={styles.panel}>
+      <h2 className="cf-section-title">Recent checks</h2>
+      {!reports ? <p role="status">{loading ? 'Loading…' : 'Unavailable.'}</p>
+        : reports.length === 0 ? <p>No websites have been checked yet.</p>
+        : reports.map(report => <div className={styles.row} key={report.id}>
+          <div className={styles.actions}>
+            <span>{report.visitor_count} visitors · {report.click_count} clicks · <DateTime value={report.created_at} time /></span>
+            <Badge variant={report.would_quarantine_if_enforced ? 'warning' : 'secondary'}>{report.would_quarantine_if_enforced ? 'Suspicious' : 'Normal'}</Badge>
           </div>
-        )}
-      </Card>
-    </div>
-  );
+          <p className={styles.muted}>Website {report.website_id}{reasonLabels(report).length > 0 && ` · ${reasonLabels(report).join(' · ')}`}</p>
+        </div>)}
+    </Card>
+  </div>;
 }
-
