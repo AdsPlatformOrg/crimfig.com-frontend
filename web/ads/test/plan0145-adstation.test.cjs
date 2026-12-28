@@ -48,6 +48,7 @@ test('AdStation scopes data and feedback to the selected website and confirms sa
         void uploadPrepared(body, new AbortController().signal).then(onUploaded);
       },
     }, 'Upload prepared image') },
+    '../../../lib/sponsor-ads': component('../lib/sponsor-ads.ts', {}),
     './direct-terms': { directTermsVersion: '1.0.0' },
     '../../ui/button': { Button },
     '../../ui/input': { Input: ui('input') },

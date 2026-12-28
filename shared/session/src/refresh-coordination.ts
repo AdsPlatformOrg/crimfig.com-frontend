@@ -1,7 +1,6 @@
 /** Lock messages contain no credentials. The actual request stays in its owning app. */
 const scope = 'crimfig-refresh-lock';
 const lockName = 'crimfig-refresh-cookie-v1';
-const idPattern = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const waitMs = 45_000;
 
 export function refreshCoordinatorOrigins(authOrigin: string): string[] {
@@ -14,12 +13,16 @@ export function refreshCoordinatorOrigins(authOrigin: string): string[] {
   return [];
 }
 
-/** Runs only on the public, inert Auth coordinator document. No API access here. */
-export function installRefreshLockHost(win: Window = window, manager: LockManager | undefined = navigator.locks) {
+/** Runs only on the public, inert Auth coordinator document. No API access here.
+ *  Its source text is sent to the browser, so it may use nothing outside its own arguments. */
+function refreshLockHost(
+  win: Window, manager: LockManager | undefined, allowedOrigins: (authOrigin: string) => string[], scope: string, lockName: string,
+) {
+  const idPattern = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
   const params = new URLSearchParams(win.location.search);
   const origin = params.get('parent_origin') || '';
   const id = params.get('id') || '';
-  if (win.parent === win || !idPattern.test(id) || !refreshCoordinatorOrigins(win.location.origin).includes(origin)) return () => {};
+  if (win.parent === win || !idPattern.test(id) || !allowedOrigins(win.location.origin).includes(origin)) return () => {};
   let disposed = false, requested = false;
   let release: (() => void) | undefined;
   const controller = new AbortController();
@@ -50,6 +53,15 @@ export function installRefreshLockHost(win: Window = window, manager: LockManage
   win.addEventListener('message', receive);
   send('ready');
   return cleanup;
+}
+
+export function installRefreshLockHost(win: Window = window, manager: LockManager | undefined = navigator.locks) {
+  return refreshLockHost(win, manager, refreshCoordinatorOrigins, scope, lockName);
+}
+
+/** The same lock host as plain script text, for a page that loads nothing else. */
+export function refreshLockHostScript(): string {
+  return `(${refreshLockHost.toString()})(window,navigator.locks,${refreshCoordinatorOrigins.toString()},${JSON.stringify(scope)},${JSON.stringify(lockName)});`;
 }
 
 interface BrowserEnvironment {

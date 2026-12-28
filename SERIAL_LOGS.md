@@ -164,3 +164,13 @@ Added Platform Access page and scoped navigation for audited database staff assi
 
 - Restored Ads Tailwind utility styling for performance reports and the slot installation, lifecycle and decision panels. Reused the existing table component with labeled keyboard scrolling.
 - Passed the scoped report and Tailwind regression tests, Ads typecheck and local production build. Chrome fixture checks passed at 320px, 375px and 1130px. The authenticated live route has not been verified.
+
+## 2026-12-28 — PLAN-0183 Clearer sponsor ad slots
+
+- The deal form shows whether the image fits the chosen slot and explains why a deal on a slot that is not live cannot be saved. The slot page lists its sponsor ads with an Edit link.
+- Passed three new tests, typecheck and lint. Ads tests 118/121; the three failures are older. Chrome checks with sample data passed at 320px, 375px and 1440px. The signed-in live pages have not been verified.
+
+## 2026-12-28 — PLAN-0184 Lighter session lock page
+
+- `/session-coordinator` is now a bare 1.4 KB page with only the lock script and a hash-based script policy. The allowed apps, message checks and lock name are unchanged.
+- All shared session tests, typecheck, lint and the Auth production build passed. In a browser, a second app waited for the lock and an unlisted site was blocked. Not yet checked on staging.

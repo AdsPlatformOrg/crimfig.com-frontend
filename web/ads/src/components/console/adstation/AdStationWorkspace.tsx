@@ -4,6 +4,7 @@ import { ActionFeedback } from '@/components/ui/action-feedback';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { sessionFetch } from '../../../lib/session';
+import { imageFitsSlot } from '../../../lib/sponsor-ads';
 import { Button } from '../../ui/button';
 import { Input } from '../../ui/input';
 import { Badge } from '../../ui/badge';
@@ -20,6 +21,7 @@ export type AdStationDeliveryMode = typeof deliveryModes[number][0];
 interface Slot {
   id: string; name: string; slotType: string; format: string; slotTagId: string;
   slotDeliveryPreference?: AdStationDeliveryMode | null;
+  allowedPresetIds?: string | null; width?: number | null; height?: number | null;
   retiredAt?: string | null;
   lifecycleStatus?: string; isConsiderationSlot?: boolean; isConsiderationVerified?: boolean;
   adstationReadiness?: {
@@ -39,6 +41,8 @@ interface PerformanceRow { source: 'direct' | 'network'; slotId: string | null; 
 interface SlotEarnings { slotId: string | null; pendingCents: number; clearedCents: number }
 interface Props {
   websiteId?: string; websiteDomain?: string; initialPreference?: AdStationDeliveryMode; onClose?: () => void;
+  /** Opens this deal for editing once it has loaded. */
+  initialDealId?: string;
 }
 
 interface TermsReceipt {
@@ -170,7 +174,7 @@ function AdStationPerformance({ report, slots, deals }: {
   </section>;
 }
 
-function PropertyWorkspace({ websiteId, websiteDomain, initialPreference, onClose }: Props) {
+function PropertyWorkspace({ websiteId, websiteDomain, initialPreference, onClose, initialDealId }: Props) {
   const report = useAdStationPerformance(websiteId);
   const directTotals = report.rows && totals(report.rows.filter(row => row.source === 'direct'));
   const [slots, setSlots] = useState<Slot[]>();
@@ -183,6 +187,7 @@ function PropertyWorkspace({ websiteId, websiteDomain, initialPreference, onClos
   const [pending, setPending] = useState(false);
   const lock = useRef(false);
   const alive = useRef(true);
+  const requestedDeal = useRef(initialDealId);
   const [copied, setCopied] = useState<string>();
   const [showDeal, setShowDeal] = useState(false);
   const [terms, setTerms] = useState<TermsReceipt>();
@@ -302,6 +307,13 @@ function PropertyWorkspace({ websiteId, websiteDomain, initialPreference, onClos
     setShowDeal(true);
   }
 
+  useEffect(() => {
+    const deal = deals?.find(item => item.id === requestedDeal.current && item.status !== 'archived');
+    if (!deals) return;
+    requestedDeal.current = undefined;
+    if (deal) editDeal(deal);
+  }, [deals]);
+
   function setDealStatus(deal: Deal, status: 'active' | 'paused' | 'archived') {
     const { clientName, campaignTitle, destinationUrl, slotId, startsAt, endsAt, targetImpressions, mediaAssetId } = deal;
     void mutate('/api/v1/adstation/direct-campaigns/' + deal.id, {
@@ -314,6 +326,11 @@ function PropertyWorkspace({ websiteId, websiteDomain, initialPreference, onClos
   const direct = slots?.filter(slot => canSell(slot) && !slot.retiredAt) ?? [];
   const liveSlots = direct.filter(slot => slot.adstationReadiness?.displayStatus === 'Live');
   const canTargetSlot = liveSlots.some(slot => !slotId || slot.id === slotId);
+  const assignedSlot = slotId ? slots?.find(slot => slot.id === slotId) : undefined;
+  const assignedSlotOff = Boolean(slotId) && !canTargetSlot;
+  const imageSizes = image ? image.eligibleSizes : editing?.eligibleSizes;
+  const targetSlots = slotId ? liveSlots.filter(slot => slot.id === slotId) : liveSlots;
+  const unfitSlots = imageSizes ? targetSlots.filter(slot => !imageFitsSlot(imageSizes, slot)) : [];
   const canUpload = terms?.version === directTermsVersion && Boolean(terms.acceptedAt);
 
   function acceptTerms() {
@@ -382,7 +399,7 @@ function PropertyWorkspace({ websiteId, websiteDomain, initialPreference, onClos
     {notification && <ActionFeedback variant={notification.error ? 'warning' : 'success'}
       title={notification.text}
       action={<Button variant="ghost" size="sm" onClick={() => setNotification(undefined)}>Dismiss</Button>} />}
-    <Tabs defaultValue="slots" className={styles.panel}>
+    <Tabs defaultValue={initialDealId ? 'deals' : 'slots'} className={styles.panel}>
       <TabsList aria-label="AdStation views" className={styles.tabs}>
         <TabsTrigger value="slots" disabled={imageBusy}>Ad Slots</TabsTrigger>
         <TabsTrigger value="deals">Direct Deals</TabsTrigger>
@@ -426,7 +443,14 @@ function PropertyWorkspace({ websiteId, websiteDomain, initialPreference, onClos
             <label>Ad slot<select value={slotId} onChange={event => setSlotId(event.target.value)}>
               <option value="">All AdStation slots</option>
               {liveSlots.map(slot => <option key={slot.id} value={slot.id}>{slot.name} · {slot.format}</option>)}
+              {assignedSlotOff && <option value={slotId}>{assignedSlot?.name ?? 'Assigned slot'} (not live)</option>}
             </select></label>
+            {!loading && assignedSlotOff && liveSlots.length > 0 && <p role="status">{assignedSlot?.name ?? 'The assigned slot'} is not live, so this deal cannot be saved there. Choose another slot, or make that slot live first.</p>}
+            {imageSizes && targetSlots.length > 0 && <p role="status">{unfitSlots.length === 0
+              ? slotId ? 'This image fits ' + targetSlots[0].name + '.' : 'This image fits every live AdStation slot.'
+              : unfitSlots.length === targetSlots.length
+                ? slotId ? 'This image does not fit ' + targetSlots[0].name + ', so the ad will not show there. Use another image or slot.' : 'This image does not fit any live AdStation slot, so the ad will not show. Use another image.'
+                : 'This image does not fit ' + unfitSlots.map(slot => slot.name).join(', ') + ', so the ad will not show there.'}</p>}
             {!loading && !liveSlots.length && <p>Turn on AdStation for a live slot before creating a deal. <Link className={styles.link} href={setupUrl}>Choose a slot</Link></p>}
             <div className={styles.creative}>
               <h3>Ad image</h3>
