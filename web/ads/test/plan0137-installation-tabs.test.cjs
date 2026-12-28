@@ -57,6 +57,7 @@ test('slot installation shows and copies only the current format and isolates em
     '../ui/badge': loadComponent('ui/badge.tsx', { '@/lib/utils': { cn: (...values) => values.filter(Boolean).join(' ') } }),
     '../ui/card': loadComponent('ui/card.tsx', { '@/lib/utils': { cn: (...values) => values.filter(Boolean).join(' ') } }),
     '../ui/tabs': loadComponent('ui/tabs.tsx', { '@/lib/utils': { cn: (...values) => values.filter(Boolean).join(' ') } }),
+    './adstation/AdStationSlotAds': { AdStationSlotAds: () => null },
     './adstation/AdStationSlotSwitch': { AdStationSlotSwitch: () => null },
     './HouseSizeSamples': { HouseSizeSamples: () => React.createElement('p', { 'data-size-explorer': true }, 'Explore ad sizes with samples') },
     './ConsequentialConfirmDialog': { ConsequentialConfirmDialog: ({title,description,onOpenChange}) => React.createElement('div',{role:'dialog'},title,description,React.createElement('button',{onClick:()=>onOpenChange(false)},'Cancel')) },

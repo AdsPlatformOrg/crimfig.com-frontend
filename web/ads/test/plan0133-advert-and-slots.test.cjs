@@ -249,6 +249,7 @@ test('WebsiteAdSlots hides placement limits and omits dimensions when creating o
     '../ui/tabs': {},
     '../ui/badge': { Badge: 'span' },
     '../ui/card': { Card: 'div', CardContent: 'div' },
+    './adstation/AdStationSlotAds': { AdStationSlotAds: () => null },
     './adstation/AdStationSlotSwitch': { AdStationSlotSwitch: () => null },
     './HouseSizeSamples': { HouseSizeSamples: () => null },
     './ConsequentialConfirmDialog': { ConsequentialConfirmDialog: ({title,description,onOpenChange}) => React.createElement('div',{role:'dialog'},title,description,React.createElement('button',{onClick:()=>onOpenChange(false)},'Cancel')) },

@@ -46,6 +46,7 @@ export interface PreparedImageAsset {
   sha256?: string;
   preparation: any;
   adFormat: "card" | "banner";
+  eligibleSizes?: Array<{ id: string; width: number; height: number }>;
 }
 interface SourceInfo {
   name: string;

@@ -15,10 +15,11 @@ import {Table,TableBody,TableCell,TableHead,TableHeader,TableRow} from '../ui/ta
 import {HouseSizeSamples} from './HouseSizeSamples';
 import {houseSampleCatalog} from '../../lib/house-samples';
 import {AdStationSlotSwitch} from './adstation/AdStationSlotSwitch';
+import {AdStationSlotAds} from './adstation/AdStationSlotAds';
 import styles from './WebsiteAdSlots.module.css';
 
 type Slot={id:string;websiteId:string;name:string;slotTagId:string;slotType:string;lifecycleStatus:string;installationStatus:string;width?:number|null;height?:number|null;
-  allowedPresetIds:string|null;updatedAt:string;format:string;retiredAt?:string|null;allowedAdTypes?:string|null;manualReviewStatus?:string;reviewReason?:string|null;adstationReadiness?:{networkMode?:string};slotDeliveryPreference?:string|null};
+  allowedPresetIds:string|null;updatedAt:string;format:string;retiredAt?:string|null;allowedAdTypes?:string|null;manualReviewStatus?:string;reviewReason?:string|null;adstationReadiness?:{networkMode?:string;displayStatus?:string};slotDeliveryPreference?:string|null};
 type WebsiteStatus = {
   policyStatus: string;
   verificationStatus: string;
@@ -243,6 +244,7 @@ export function WebsiteAdSlots({websiteId,slotId,mode='list'}:{websiteId:string;
           {slot.slotType==='network'?<p>AdStation is off. Turn it on to show your sponsor ads here alongside CrimFig Network ads. You keep the same code.</p>
             :<p>AdStation is on. <Link href={`/promoter/adstation?websiteId=${websiteId}`}>Manage sponsor ads</Link></p>}
           {sponsorAdsBlocked(slot)&&<p role="status"><strong>CrimFig blocked sponsor ads in this slot.</strong> {slot.reviewReason} <a href="mailto:support@crimfig.com">Contact support</a> to request a review.</p>}
+          {canSell(slot.slotType)&&<AdStationSlotAds websiteId={websiteId} slot={slot} />}
           <AdStationSlotSwitch key={slot.id+':'+slot.updatedAt} slot={slot} disabled={locked} onSaved={enabled=>{setNotice(enabled?'AdStation is on for this slot.':'AdStation is off for this slot.');void load();}} />
         </section>}
         <section className={styles.confirm} aria-label="Manage slot">
