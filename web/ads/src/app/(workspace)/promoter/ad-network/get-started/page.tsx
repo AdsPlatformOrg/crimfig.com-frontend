@@ -35,8 +35,8 @@ export default function CrimFigAdNetworkGetStartedPage() {
             <CardContent style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '12px', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
                 <li>Verify domain ownership (DNS / meta tag / file).</li>
-                <li>Create a Network or Consideration Ad Slot and place the script on your site.</li>
-                <li>Active website network integration also unlocks AdStation Direct Ad Slots on that same site.</li>
+                <li>Create an ad slot and place its code on your site.</li>
+                <li>Turn on AdStation to sell the same slot to your own sponsors.</li>
               </ul>
               <Button asChild size="sm">
                 <Link href="/promoter/websites">
