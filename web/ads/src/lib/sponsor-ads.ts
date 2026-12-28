@@ -3,6 +3,13 @@ export interface SponsorAd {
   id: string; campaignTitle: string; clientName: string; status: string; slotId?: string | null;
   startsAt?: string; endsAt?: string | null; targetImpressions: number; deliveredImpressions: number;
   eligibleSizes?: AdSize[];
+  /** Null means every AdStation slot. Missing when the API predates several slots per deal. */
+  slotIds?: string[] | null;
+}
+
+/** The slots a deal was given, or null when it runs in every AdStation slot. */
+export function dealSlotIds(deal: { slotId?: string | null; slotIds?: string[] | null }): string[] | null {
+  return deal.slotIds ?? (deal.slotId ? [deal.slotId] : null);
 }
 interface SlotSizes { allowedPresetIds?: string | null; width?: number | null; height?: number | null }
 

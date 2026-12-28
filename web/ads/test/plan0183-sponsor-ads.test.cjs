@@ -58,14 +58,15 @@ test('PLAN0183 a slot lists its own and shared sponsor ads and explains the ones
     await React.act(async () => document.querySelector('button').click());
     await respond(requests[1], [
       ad({}), ad({ id: 'ad-2', campaignTitle: 'Bank', slotId: 'slot-1' }), ad({ id: 'ad-3', campaignTitle: 'Elsewhere', slotId: 'slot-2' }),
+      ad({ id: 'ad-10', campaignTitle: 'Two places', slotId: 'slot-2', slotIds: ['slot-2', 'slot-1'] }), ad({ id: 'ad-11', campaignTitle: 'Elsewhere too', slotId: 'slot-2', slotIds: ['slot-2', 'slot-3'] }),
       ad({ id: 'ad-4', campaignTitle: 'Archived one', status: 'archived' }), ad({ id: 'ad-5', campaignTitle: 'Tiny', eligibleSizes: [] }),
       ad({ id: 'ad-6', campaignTitle: 'Over', endsAt: '2020-01-01T00:00:00Z' }), ad({ id: 'ad-7', campaignTitle: 'Next year', startsAt: '2999-01-01T00:00:00Z' }),
       ad({ id: 'ad-8', campaignTitle: 'Full target', targetImpressions: 5, deliveredImpressions: 5 }), ad({ id: 'ad-9', campaignTitle: 'Resting', status: 'paused' }),
     ]);
     const rows = Array.from(document.querySelectorAll('li'), item => item.textContent);
-    assert.equal(rows.length, 7);
+    assert.equal(rows.length, 8);
     assert.doesNotMatch(text(), /Elsewhere|Archived one/);
-    for (const expected of [/Coffee.*Active · In all AdStation slots/, /Bank.*Active(?! ·)/, /Tiny.*Image does not fit this slot/, /Over.*Ended/, /Next year.*Scheduled/, /Full target.*Target reached/, /Resting.*Paused/]) {
+    for (const expected of [/Coffee.*Active · In all AdStation slots/, /Bank.*Active(?! ·)/, /Two places.*Active(?! ·)/, /Tiny.*Image does not fit this slot/, /Over.*Ended/, /Next year.*Scheduled/, /Full target.*Target reached/, /Resting.*Paused/]) {
       assert.ok(rows.some(row => expected.test(row)), String(expected));
     }
     assert.match(text(), /take turns/);
@@ -85,7 +86,7 @@ test('PLAN0183 the deal form keeps the real slot visible and says why it cannot 
     const { AdStationWorkspace } = load('components/console/adstation/AdStationWorkspace.tsx', {
       ...imports, '@/components/ui/action-feedback': require('./fixtures/action-feedback.cjs'), './direct-terms': { directTermsVersion: '1.0.0' },
       '../ImagePreparation': { ImagePreparation: ({ onUploaded }) => React.createElement('button', { id: 'upload', type: 'button', onClick: () => onUploaded({ assetId: 'new', eligibleSizes: [banner] }) }) },
-      '../../ui/input': { Input: native('input') }, '../../ui/field': require('./fixtures/ui-components.cjs'), '../../ui/select': require('./fixtures/ui-components.cjs'), '../../ui/badge': { Badge: native('span') },
+      '../../ui/input': { Input: native('input') }, '../../ui/field': require('./fixtures/ui-components.cjs'), '../../ui/select': require('./fixtures/ui-components.cjs'), '../../ui/checkbox': require('./fixtures/ui-components.cjs'), '../../ui/radio-group': require('./fixtures/ui-components.cjs'), '../../ui/badge': { Badge: native('span') },
       '../../ui/table': Object.fromEntries(['Table', 'TableHeader', 'TableBody', 'TableRow', 'TableHead', 'TableCell'].map(name => [name, passthrough])),
       '../../ui/tabs': { Tabs: ({ defaultValue, children }) => { tab = defaultValue; return React.createElement('div', null, children); }, TabsList: passthrough, TabsTrigger: passthrough, TabsContent: passthrough },
     });
@@ -99,21 +100,31 @@ test('PLAN0183 the deal form keeps the real slot visible and says why it cannot 
     ]);
     await respond(find('/direct-campaigns'), [ad({ slotId: 'slot-9', mediaAssetId: 'asset' })]);
     await respond(find('/direct-terms'), { version: '1.0.0', acceptedAt: '2026-12-28T00:00:00Z' });
-    const select = document.querySelector('form.undefined select, form select');
     const save = () => Array.from(document.querySelectorAll('button')).find(item => item.textContent === 'Save deal');
-    assert.equal(select.selectedOptions[0].textContent, 'Paused slot (not live)');
-    assert.match(text(), /Paused slot is not live, so this deal cannot be saved there/);
+    const box = name => Array.from(document.querySelectorAll('form input[type=checkbox]')).find(item => item.closest('label').textContent === name);
+    const click = element => React.act(async () => element.click());
+    const [all, chosen] = document.querySelectorAll('form input[type=radio]');
+    assert.equal(chosen.checked, true);
+    assert.equal(box('Paused slot').checked, true);
+    assert.match(text(), /Not live\. The ad will not show here/);
+    assert.match(text(), /None of the chosen slots is live, so this deal cannot be saved/);
     assert.equal(save().disabled, true);
-    const choose = value => React.act(async () => { select.value = value; select.dispatchEvent(new window.Event('change', { bubbles: true })); });
-    await choose('slot-1');
-    assert.match(text(), /This image fits Header\./);
-    assert.equal(save().disabled, false);
-    assert.doesNotMatch(text(), /\(not live\)/);
-    await choose('slot-2');
-    assert.match(text(), /does not fit Sidebar, so the ad will not show there/);
-    await choose('');
+    await click(box('Header'));
+    assert.equal(save().disabled, false, 'one live slot that fits is enough');
+    await click(box('Paused slot')); await click(box('Header'));
+    assert.match(text(), /Choose at least one slot/);
+    assert.equal(save().disabled, true);
+    await click(box('Sidebar'));
+    assert.match(text(), /does not fit any chosen slot, so this deal cannot be saved/);
+    assert.equal(save().disabled, true);
+    await click(all);
     assert.match(text(), /This image does not fit Sidebar, so the ad will not show there/);
-    await React.act(async () => document.querySelector('#upload').click());
+    assert.equal(save().disabled, false);
+    await click(document.querySelector('#upload'));
     assert.match(text(), /This image fits every live AdStation slot/);
+    await click(chosen); await click(box('Header'));
+    await React.act(async () => document.querySelector('form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true })));
+    const sent = requests.find(item => item.init?.method === 'PATCH');
+    assert.deepEqual(JSON.parse(sent.init.body).slotIds, ['slot-1', 'slot-2']);
   });
 });
