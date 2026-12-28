@@ -9,6 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
+import { MfaResetRequests } from "./MfaResetRequests";
 import { DateTime } from "../../../../../shared/ui/datetime/DateTime";
 type Role = { key: string; label: string; scopes: string[] };
 type Proposal = {
@@ -321,6 +322,7 @@ export function PlatformAccessView() {
               </form>
             </CardContent>
           </Card>
+          <MfaResetRequests actorId={data.actorId} />
           <Card>
             <CardContent className="tw:grid tw:gap-4 tw:p-4">
               <h2>Latest access proposals</h2>

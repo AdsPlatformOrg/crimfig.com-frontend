@@ -150,37 +150,187 @@ export function getForgotPasswordCopy(locale: Locale): ForgotPasswordCopy {
   return FORGOT_PASSWORD_COPY[locale] ?? FORGOT_PASSWORD_COPY.en!;
 }
 
-export type MfaChallengeCopy = {
-  title: string;
-  subtitle: string;
-  codeLabel: string;
-  expiredError: string;
-  verificationFailed: string;
-};
+export type MfaChallengeCopy = Record<'title' | 'subtitle' | 'codeLabel' | 'codeHelp' | 'enterCode' | 'verify' | 'verifying' | 'loading' | 'expiredError' | 'lostAccess' | 'lostHelp' | 'requestReset' | 'resetRequested' | 'backToSignIn', string>;
 
 const MFA_CHALLENGE_COPY: Partial<Record<Locale, MfaChallengeCopy>> = {
   en: {
-    title: 'Two-Factor Verification',
-    subtitle: 'Enter the 6-digit authenticator code or 8-character backup code',
-    codeLabel: 'AUTHENTICATOR / BACKUP CODE',
-    expiredError: 'MFA challenge session expired or invalid. Please sign in again.',
-    verificationFailed: 'Verification failed',
+    title: 'Enter your sign-in code',
+    subtitle: 'Open your authenticator app and enter the code for CrimFig.',
+    codeLabel: 'Sign-in code',
+    codeHelp: 'Use the 6-digit code from your app, or one of your 8-character backup codes.',
+    enterCode: 'Enter a 6-digit code or an 8-character backup code.',
+    verify: 'Continue',
+    verifying: 'Checking…',
+    loading: 'Loading…',
+    expiredError: 'Your sign-in expired. Sign in again.',
+    lostAccess: 'I can’t use my authenticator app',
+    lostHelp: 'Use a backup code if you have one. Otherwise ask for a reset. An administrator will check it is you first. After a reset, you must wait 48 hours before you can approve withdrawals.',
+    requestReset: 'Ask for a reset',
+    resetRequested: 'Your request was sent. An administrator will check it is you before the reset.',
+    backToSignIn: 'Back to sign in',
   },
   fr: {
-    title: 'Vérification à deux facteurs',
-    subtitle: 'Saisissez le code à 6 chiffres ou le code de secours à 8 caractères',
-    codeLabel: 'CODE D’AUTHENTIFICATION / DE SECOURS',
-    expiredError: 'La session de vérification MFA a expiré ou est invalide. Veuillez vous reconnecter.',
-    verificationFailed: 'Échec de la vérification',
+    title: 'Saisissez votre code de connexion',
+    subtitle: 'Ouvrez votre application d’authentification et saisissez le code pour CrimFig.',
+    codeLabel: 'Code de connexion',
+    codeHelp: 'Utilisez le code à 6 chiffres de votre application ou l’un de vos codes de secours à 8 caractères.',
+    enterCode: 'Saisissez un code à 6 chiffres ou un code de secours à 8 caractères.',
+    verify: 'Continuer',
+    verifying: 'Vérification…',
+    loading: 'Chargement…',
+    expiredError: 'Votre connexion a expiré. Connectez-vous à nouveau.',
+    lostAccess: 'Je ne peux pas utiliser mon application',
+    lostHelp: 'Utilisez un code de secours si vous en avez un. Sinon, demandez une réinitialisation. Un administrateur vérifiera d’abord votre identité. Ensuite, vous devrez attendre 48 heures avant de pouvoir approuver des retraits.',
+    requestReset: 'Demander une réinitialisation',
+    resetRequested: 'Votre demande a été envoyée. Un administrateur vérifiera votre identité avant la réinitialisation.',
+    backToSignIn: 'Retour à la connexion',
   },
   es: {
-    title: 'Verificación en dos pasos',
-    subtitle: 'Ingresa el código de 6 dígitos o el código de respaldo de 8 caracteres',
-    codeLabel: 'CÓDIGO DE AUTENTICACIÓN / RESPALDO',
-    expiredError: 'La sesión de verificación MFA expiró o no es válida. Inicia sesión de nuevo.',
-    verificationFailed: 'Error de verificación',
+    title: 'Ingresa tu código de acceso',
+    subtitle: 'Abre tu aplicación de autenticación e ingresa el código de CrimFig.',
+    codeLabel: 'Código de acceso',
+    codeHelp: 'Usa el código de 6 dígitos de tu aplicación o uno de tus códigos de respaldo de 8 caracteres.',
+    enterCode: 'Ingresa un código de 6 dígitos o un código de respaldo de 8 caracteres.',
+    verify: 'Continuar',
+    verifying: 'Comprobando…',
+    loading: 'Cargando…',
+    expiredError: 'Tu inicio de sesión expiró. Inicia sesión de nuevo.',
+    lostAccess: 'No puedo usar mi aplicación de autenticación',
+    lostHelp: 'Usa un código de respaldo si tienes uno. Si no, pide un restablecimiento. Un administrador comprobará primero que eres tú. Después, debes esperar 48 horas para poder aprobar retiros.',
+    requestReset: 'Pedir un restablecimiento',
+    resetRequested: 'Tu solicitud fue enviada. Un administrador comprobará que eres tú antes del restablecimiento.',
+    backToSignIn: 'Volver a iniciar sesión',
   },
 };
+
+export type MfaProblemCopy = Record<'expired' | 'code' | 'password' | 'limited' | 'exists' | 'restart' | 'unavailable', string>;
+
+const MFA_PROBLEM_COPY: Partial<Record<Locale, MfaProblemCopy>> = {
+  en: {
+    expired: 'Your session expired. Sign in again.',
+    code: 'That code was not accepted. Wait for a new code and try again.',
+    password: 'That password was not accepted.',
+    limited: 'Too many attempts. Wait 15 minutes, then try again.',
+    exists: 'Two-step sign-in is already on. Refresh this page.',
+    restart: 'Setup expired. Start again.',
+    unavailable: 'This could not be confirmed. Please try again.',
+  },
+  fr: {
+    expired: 'Votre session a expiré. Connectez-vous à nouveau.',
+    code: 'Ce code n’a pas été accepté. Attendez un nouveau code et réessayez.',
+    password: 'Ce mot de passe n’a pas été accepté.',
+    limited: 'Trop de tentatives. Attendez 15 minutes, puis réessayez.',
+    exists: 'La connexion en deux étapes est déjà activée. Actualisez cette page.',
+    restart: 'La configuration a expiré. Recommencez.',
+    unavailable: 'Impossible de confirmer. Veuillez réessayer.',
+  },
+  es: {
+    expired: 'Tu sesión expiró. Inicia sesión de nuevo.',
+    code: 'Ese código no fue aceptado. Espera un código nuevo e inténtalo otra vez.',
+    password: 'Esa contraseña no fue aceptada.',
+    limited: 'Demasiados intentos. Espera 15 minutos e inténtalo de nuevo.',
+    exists: 'La verificación en dos pasos ya está activada. Actualiza esta página.',
+    restart: 'La configuración expiró. Empieza de nuevo.',
+    unavailable: 'No se pudo confirmar. Inténtalo de nuevo.',
+  },
+};
+
+export type MfaSettingsCopy = Record<'loading' | 'retry' | 'on' | 'off' | 'notAvailable' | 'codesLeft' | 'approvalsFrom' | 'setUp' | 'turnOff' | 'password' | 'next' | 'cancel' | 'working' | 'scan' | 'qrAlt' | 'manual' | 'code' | 'codeHelp' | 'confirm' | 'turnedOn' | 'saveCodes' | 'backupCodes' | 'savedCheck' | 'done' | 'offWarning' | 'offCodeHelp', string>;
+
+const MFA_SETTINGS_COPY: Partial<Record<Locale, MfaSettingsCopy>> = {
+  en: {
+    loading: 'Loading…',
+    retry: 'Try again',
+    on: 'Two-step sign-in is on.',
+    off: 'Two-step sign-in is off.',
+    notAvailable: 'You do not need an authenticator app. Only CrimFig administrators use one.',
+    codesLeft: 'Backup codes left: {count}',
+    approvalsFrom: 'You can approve withdrawals with this app from',
+    setUp: 'Set up',
+    turnOff: 'Turn off',
+    password: 'Your password',
+    next: 'Next',
+    cancel: 'Cancel',
+    working: 'Please wait…',
+    scan: 'Scan this code with your authenticator app.',
+    qrAlt: 'Setup code for your authenticator app',
+    manual: 'Can’t scan it? Enter this key in the app:',
+    code: 'Code from the app',
+    codeHelp: 'Enter the 6-digit code the app shows now.',
+    confirm: 'Turn on',
+    turnedOn: 'Two-step sign-in is on.',
+    saveCodes: 'Save these backup codes now. Each one signs you in once if you lose your app. We will not show them again.',
+    backupCodes: 'Backup codes',
+    savedCheck: 'I saved my backup codes',
+    done: 'Done',
+    offWarning: 'Your account will be protected by your password only, and you will not be able to approve withdrawals.',
+    offCodeHelp: 'Enter a 6-digit code or a backup code.',
+  },
+  fr: {
+    loading: 'Chargement…',
+    retry: 'Réessayer',
+    on: 'La connexion en deux étapes est activée.',
+    off: 'La connexion en deux étapes est désactivée.',
+    notAvailable: 'Vous n’avez pas besoin d’une application d’authentification. Seuls les administrateurs de CrimFig en utilisent une.',
+    codesLeft: 'Codes de secours restants : {count}',
+    approvalsFrom: 'Vous pourrez approuver des retraits avec cette application à partir du',
+    setUp: 'Configurer',
+    turnOff: 'Désactiver',
+    password: 'Votre mot de passe',
+    next: 'Suivant',
+    cancel: 'Annuler',
+    working: 'Veuillez patienter…',
+    scan: 'Scannez ce code avec votre application d’authentification.',
+    qrAlt: 'Code de configuration pour votre application d’authentification',
+    manual: 'Impossible de le scanner ? Saisissez cette clé dans l’application :',
+    code: 'Code de l’application',
+    codeHelp: 'Saisissez le code à 6 chiffres affiché dans l’application.',
+    confirm: 'Activer',
+    turnedOn: 'La connexion en deux étapes est activée.',
+    saveCodes: 'Enregistrez ces codes de secours maintenant. Chacun permet une seule connexion si vous perdez votre application. Ils ne seront plus affichés.',
+    backupCodes: 'Codes de secours',
+    savedCheck: 'J’ai enregistré mes codes de secours',
+    done: 'Terminé',
+    offWarning: 'Votre compte sera protégé uniquement par votre mot de passe et vous ne pourrez plus approuver de retraits.',
+    offCodeHelp: 'Saisissez un code à 6 chiffres ou un code de secours.',
+  },
+  es: {
+    loading: 'Cargando…',
+    retry: 'Reintentar',
+    on: 'La verificación en dos pasos está activada.',
+    off: 'La verificación en dos pasos está desactivada.',
+    notAvailable: 'No necesitas una aplicación de autenticación. Solo la usan los administradores de CrimFig.',
+    codesLeft: 'Códigos de respaldo restantes: {count}',
+    approvalsFrom: 'Podrás aprobar retiros con esta aplicación a partir del',
+    setUp: 'Configurar',
+    turnOff: 'Desactivar',
+    password: 'Tu contraseña',
+    next: 'Siguiente',
+    cancel: 'Cancelar',
+    working: 'Espera…',
+    scan: 'Escanea este código con tu aplicación de autenticación.',
+    qrAlt: 'Código de configuración para tu aplicación de autenticación',
+    manual: '¿No puedes escanearlo? Ingresa esta clave en la aplicación:',
+    code: 'Código de la aplicación',
+    codeHelp: 'Ingresa el código de 6 dígitos que muestra la aplicación.',
+    confirm: 'Activar',
+    turnedOn: 'La verificación en dos pasos está activada.',
+    saveCodes: 'Guarda estos códigos de respaldo ahora. Cada uno permite iniciar sesión una vez si pierdes tu aplicación. No los volveremos a mostrar.',
+    backupCodes: 'Códigos de respaldo',
+    savedCheck: 'Guardé mis códigos de respaldo',
+    done: 'Listo',
+    offWarning: 'Tu cuenta estará protegida solo por tu contraseña y no podrás aprobar retiros.',
+    offCodeHelp: 'Ingresa un código de 6 dígitos o un código de respaldo.',
+  },
+};
+
+export function getMfaProblemCopy(locale: Locale): MfaProblemCopy {
+  return MFA_PROBLEM_COPY[locale] ?? MFA_PROBLEM_COPY.en!;
+}
+
+export function getMfaSettingsCopy(locale: Locale): MfaSettingsCopy {
+  return MFA_SETTINGS_COPY[locale] ?? MFA_SETTINGS_COPY.en!;
+}
 
 export function getMfaChallengeCopy(locale: Locale): MfaChallengeCopy {
   return MFA_CHALLENGE_COPY[locale] ?? MFA_CHALLENGE_COPY.en!;
@@ -539,50 +689,38 @@ export type SecuritySettingsCopy = {
   changePassword: string;
   mfaTitle: string;
   mfaDesc: string;
-  configureMfa: string;
-  comingSoon: string;
-  mfaComingSoonNote: string;
 };
 
 const SECURITY_SETTINGS_COPY: Partial<Record<Locale, SecuritySettingsCopy>> = {
   en: {
     eyebrow: 'Credentials & Access Controls',
-    title: 'Security & Two-Factor Authentication',
-    subtitle: 'Manage your CrimFig password policy and upcoming two-factor authentication controls.',
+    title: 'Security',
+    subtitle: 'Manage your password and two-step sign-in.',
     passwordTitle: 'Account Password',
     passwordDesc: 'Choose a strong, unique password with at least 8 characters, numbers, and symbols.',
     changePassword: 'Change Password',
-    mfaTitle: 'Multi-Factor Authentication (MFA)',
-    mfaDesc: 'Require a verification code from an authenticator app when signing in from an unrecognized device.',
-    configureMfa: 'Configure Authenticator App — Coming soon',
-    comingSoon: 'Coming soon',
-    mfaComingSoonNote: 'Authenticator app enrollment is currently disabled and coming soon.',
+    mfaTitle: 'Two-step sign-in',
+    mfaDesc: 'Administrators enter a code from an authenticator app when they sign in with a password, and to approve withdrawals.',
   },
   fr: {
     eyebrow: 'Identifiants et contrôles d’accès',
-    title: 'Sécurité et authentification à deux facteurs',
-    subtitle: 'Gérez votre mot de passe CrimFig et les prochains contrôles d’authentification à deux facteurs.',
+    title: 'Sécurité',
+    subtitle: 'Gérez votre mot de passe et la connexion en deux étapes.',
     passwordTitle: 'Mot de passe du compte',
     passwordDesc: 'Choisissez un mot de passe fort et unique d’au moins 8 caractères, avec chiffres et symboles.',
     changePassword: 'Changer le mot de passe',
-    mfaTitle: 'Authentification multifacteur (MFA)',
-    mfaDesc: 'Exigez un code de vérification depuis une application d’authentification lors de la connexion depuis un nouvel appareil.',
-    configureMfa: 'Configurer l’application d’authentification — Bientôt disponible',
-    comingSoon: 'Bientôt disponible',
-    mfaComingSoonNote: 'L’inscription à l’application d’authentification est désactivée et sera bientôt disponible.',
+    mfaTitle: 'Connexion en deux étapes',
+    mfaDesc: 'Les administrateurs saisissent un code d’une application d’authentification pour se connecter avec un mot de passe et pour approuver les retraits.',
   },
   es: {
     eyebrow: 'Credenciales y controles de acceso',
-    title: 'Seguridad y autenticación en dos pasos',
-    subtitle: 'Administra tu contraseña de CrimFig y los próximos controles de autenticación en dos pasos.',
+    title: 'Seguridad',
+    subtitle: 'Administra tu contraseña y la verificación en dos pasos.',
     passwordTitle: 'Contraseña de la cuenta',
     passwordDesc: 'Elige una contraseña segura y única con al menos 8 caracteres, números y símbolos.',
     changePassword: 'Cambiar contraseña',
-    mfaTitle: 'Autenticación multifactor (MFA)',
-    mfaDesc: 'Solicita un código de verificación de una aplicación autenticadora al iniciar sesión desde un dispositivo nuevo.',
-    configureMfa: 'Configurar aplicación autenticadora — Próximamente',
-    comingSoon: 'Próximamente',
-    mfaComingSoonNote: 'El registro de la aplicación autenticadora está deshabilitado y llegará próximamente.',
+    mfaTitle: 'Verificación en dos pasos',
+    mfaDesc: 'Los administradores ingresan un código de una aplicación de autenticación al iniciar sesión con contraseña y para aprobar retiros.',
   },
 };
 

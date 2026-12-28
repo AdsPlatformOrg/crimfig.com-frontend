@@ -1,4 +1,5 @@
 import { billingData } from './billing-api';
+import { sessionFetch } from './session';
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 export interface WithdrawalQuote {
@@ -10,9 +11,10 @@ export interface WithdrawalQuote {
 export interface WithdrawalStatus { reference: string; status: string; confirmation?: string; refund?: { grossUsdCents: number; refundUsdCents: number; retainedUsdCents: number; retainedKobo: number } }
 
 export interface FinancialProof {
-  version: 1;
+  version: 2;
   keyId: string;
   purpose: 'owner_authorization' | 'independent_review';
+  method: 'email' | 'totp' | 'device';
   audience: 'financial-executor';
   environment: 'test' | 'live';
   digest: string;
@@ -24,16 +26,39 @@ export interface FinancialProof {
   signature: string;
 }
 
-export interface FinancialChallengeResponse {
-  challengeId: string;
-  purpose: string;
-  binding?: any;
-  expiresAt: number | string;
-  consumed?: boolean;
+/** A refusal with wording we wrote for this step. Anything else stays a general message. */
+export class WithdrawalProblem extends Error { constructor(message: string, readonly status: number) { super(message); } }
+export async function step<T>(path: string, init: RequestInit | undefined, problems: Record<number, string | ((message: string) => string)>): Promise<T> {
+  const res = await sessionFetch(path, init), body: any = await res.json().catch(() => null);
+  if (!res.ok) {
+    const problem = problems[res.status], said = typeof body?.message === 'string' && body.message.length <= 200 ? body.message : '';
+    throw new WithdrawalProblem((typeof problem === 'function' ? problem(said) : problem) || 'This could not be confirmed. Refresh the page and try again.', res.status);
+  }
+  if (body?.status !== 'success' || !body.data) throw new Error('Invalid billing response.');
+  return body.data;
 }
-export async function withdrawalAvailability(): Promise<{ available: boolean; reason: string | null }> {
-  const data = await billingData('/api/v1/withdrawals/availability');
-  if (!data || typeof data.available !== 'boolean' || (data.reason !== null && !['security_setup','security_unavailable'].includes(data.reason))) throw new Error('Withdrawal availability could not be confirmed.');
+const said = (message: string) => message;
+const cents = (value: unknown): value is number => Number.isSafeInteger(value) && Number(value) >= 0;
+
+export const availabilityReasons = ['not_open', 'temporarily_unavailable', 'account_not_active', 'email_not_verified', 'bank_account_needed', 'waiting_period', 'below_minimum', 'contact_support'] as const;
+export interface WithdrawalAvailability {
+  available: boolean; reason: typeof availabilityReasons[number] | null; availableUsdCents: number | null; readyAt: string | null; minimumUsdCents: number; maximumUsdCents: number;
+}
+export async function withdrawalAvailability(): Promise<WithdrawalAvailability> {
+  const data = await billingData<WithdrawalAvailability>('/api/v1/withdrawals/availability');
+  if (!data || typeof data.available !== 'boolean' || data.available !== (data.reason === null) || (data.reason !== null && !availabilityReasons.includes(data.reason))
+    || !(cents(data.availableUsdCents) || (data.availableUsdCents === null && !data.available)) || !cents(data.minimumUsdCents) || !cents(data.maximumUsdCents)
+    || (data.reason === 'waiting_period' && !Number.isFinite(Date.parse(data.readyAt ?? '')))) throw new Error('Withdrawal availability could not be confirmed.');
+  return data;
+}
+const states = ['pending', 'processing', 'completed', 'failed', 'reversed', 'cancelled'];
+export interface WithdrawalRow {
+  reference: string; status: string; amountUsdCents: number; amountNgnKobo: number; amountIsEstimate: boolean; canCancel: boolean; refused: boolean; confirmAgain: boolean; createdAt: string;
+  bankAccount: { id: string; bankName: string; accountNumber: string } | null;
+}
+export async function listWithdrawals(): Promise<WithdrawalRow[]> {
+  const data = await billingData<WithdrawalRow[]>('/api/v1/withdrawals');
+  if (!Array.isArray(data) || data.some(row => !states.includes(row?.status) || !cents(row.amountUsdCents) || !cents(row.amountNgnKobo))) throw new Error('Your withdrawals could not be loaded.');
   return data;
 }
 export function withdrawalRequest(search: string): string | null {
@@ -55,11 +80,11 @@ export function validateWithdrawalQuote(data: WithdrawalQuote, input: { requestI
 }
 const post = (body: unknown): RequestInit => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 export async function quoteWithdrawal(input: { requestId: string; bankAccountId: string; amountUsd: number }) {
-  return validateWithdrawalQuote(await billingData('/api/v1/withdrawals/quote', post(input)), input);
+  return validateWithdrawalQuote(await step('/api/v1/withdrawals/quote', post(input), { 400: said, 409: 'This withdrawal cannot be prepared. Check your bank account, or try a slightly different amount.' }), input);
 }
 function status(data: WithdrawalStatus, reference?: string) {
   if (!data || !/^wd_[a-f0-9]{40}$/.test(data.reference) || (reference && data.reference !== reference) ||
-      !['pending', 'processing', 'completed', 'failed', 'reversed', 'cancelled'].includes(data.status)) throw new Error('Withdrawal status could not be confirmed.');
+      !states.includes(data.status)) throw new Error('Withdrawal status could not be confirmed.');
   if (data.refund && (!['failed', 'reversed'].includes(data.status) ||
       ![data.refund.grossUsdCents, data.refund.refundUsdCents, data.refund.retainedUsdCents, data.refund.retainedKobo].every(n => Number.isSafeInteger(n) && n >= 0 && n <= 2147483647) ||
       data.refund.refundUsdCents + data.refund.retainedUsdCents !== data.refund.grossUsdCents)) throw new Error('Refund breakdown could not be confirmed.');
@@ -67,56 +92,58 @@ function status(data: WithdrawalStatus, reference?: string) {
 }
 export async function prepareWithdrawalAuthorization(quote: WithdrawalQuote): Promise<{ reference: string; digest: string; state: string }> {
   validateWithdrawalQuote(quote, { requestId: quote.requestId, bankAccountId: quote.bankAccountId, amountUsd: quote.amountUsdCents / 100 });
-  const data = await billingData('/api/v1/withdrawals/authorizations', post({
+  const data = await step<any>('/api/v1/withdrawals/authorizations', post({
     requestId: quote.requestId, quoteId: quote.quoteId, bankAccountId: quote.bankAccountId, amountUsd: quote.amountUsdCents / 100,
-  }));
+  }), { 503: 'This withdrawal cannot start right now. New bank accounts can be used after 24 hours.' });
   if (!data || typeof data.reference !== 'string' || !/^wd_[a-f0-9]{40}$/.test(data.reference) || typeof data.digest !== 'string') {
     throw new Error('Withdrawal authorization could not be prepared.');
   }
   return data;
 }
 
-export async function beginWithdrawalChallenge(reference: string): Promise<FinancialChallengeResponse> {
+const codePath = '/api/v1/financial-authorizations/';
+const wrongCode = 'That code is wrong or has expired. Check it and try again.';
+export interface EmailedCode { challengeId: string; sentTo: string; resendAt: number }
+/** Emails a code for this one withdrawal. Asking again cancels the earlier code. */
+export async function emailWithdrawalCode(reference: string): Promise<EmailedCode> {
   if (!/^wd_[a-f0-9]{40}$/.test(reference)) throw new Error('Invalid withdrawal reference.');
-  const data = await billingData<FinancialChallengeResponse>(`/api/v1/financial-authorizations/withdrawals/${encodeURIComponent(reference)}/challenges`, post({}));
-  if (!data || !uuid.test(data.challengeId)) throw new Error('Financial authorization challenge could not be retrieved.');
+  const data = await step<EmailedCode>(`${codePath}withdrawals/${reference}/challenges`, post({}), { 429: said, 503: 'We could not send your code. Wait a minute, then try again.' });
+  if (!uuid.test(data.challengeId) || typeof data.sentTo !== 'string' || !data.sentTo || !Number.isSafeInteger(data.resendAt)) throw new Error('Your code could not be confirmed. Ask for a new one.');
   return data;
 }
-
-export async function confirmWithdrawalChallenge(challengeId: string, code: string): Promise<{ id: string; proof: FinancialProof }> {
-  if (!uuid.test(challengeId)) throw new Error('Invalid challenge ID.');
-  if (!/^\d{6}$/.test(code)) throw new Error('Enter a valid 6-digit authenticator code.');
-  const data = await billingData<{ id: string; proof: FinancialProof }>(`/api/v1/financial-authorizations/challenges/${encodeURIComponent(challengeId)}/confirm`, post({ code }));
-  if (!data || !data.proof || data.proof.version !== 1 || !data.proof.signature) throw new Error('Financial authorization proof could not be confirmed.');
+function financialProof(data: FinancialProof, purpose: FinancialProof['purpose']): FinancialProof {
+  if (!data || data.version !== 2 || data.purpose !== purpose || data.method !== (purpose === 'owner_authorization' ? 'email' : 'totp') || data.audience !== 'financial-executor' || !['test', 'live'].includes(data.environment)
+    || !/^[a-f0-9]{64}$/.test(data.digest) || ![data.keyId, data.actorId, data.personId, data.nonce, data.signature].every(v => typeof v === 'string' && v.length > 0)
+    || !Number.isSafeInteger(data.issuedAt) || !Number.isSafeInteger(data.expiresAt)) throw new Error('Your confirmation could not be read. Start again.');
   return data;
 }
-
-export async function submitReviewAuthorization(reference: string, proof: FinancialProof): Promise<{ reference: string; state: string }> {
-  if (!/^wd_[a-f0-9]{40}$/.test(reference)) throw new Error('Invalid withdrawal reference.');
-  if (!proof || proof.purpose !== 'independent_review' || !proof.signature) throw new Error('Valid reviewer proof required.');
-  const data = await billingData<{ reference: string; state: string }>(`/api/v1/withdrawals/${encodeURIComponent(reference)}/reviews`, post({ proof }));
-  if (!data || data.reference !== reference) throw new Error('Review could not be submitted.');
-  return data;
+/** Confirms one code. If only the reply was lost, the same confirmation is read back; a code is never used twice. */
+export async function confirmFinancialCode(challengeId: string, code: string, purpose: FinancialProof['purpose']): Promise<FinancialProof> {
+  if (!uuid.test(challengeId)) throw new Error('Invalid confirmation.');
+  if (!/^\d{6}$/.test(code)) throw new Error('Enter the 6-digit code.');
+  const path = `${codePath}challenges/${challengeId}`;
+  try { return financialProof(await step<FinancialProof>(`${path}/confirm`, post({ code }), { 403: wrongCode, 429: said }), purpose); }
+  catch (problem) {
+    if (problem instanceof WithdrawalProblem && [403, 429].includes(problem.status)) throw problem;
+    const saved = await billingData<{ challengeId: string; state: string; proof: FinancialProof }>(path).catch(() => null);
+    if (saved?.challengeId !== challengeId || saved.state !== 'confirmed') throw problem;
+    return financialProof(saved.proof, purpose);
+  }
 }
 
-export async function confirmWithdrawal(quote: WithdrawalQuote, ownerProof?: FinancialProof) {
+/** Sets the money aside and waits for an administrator. Safe to repeat with the same quote. */
+export async function requestWithdrawal(quote: WithdrawalQuote, ownerProof: FinancialProof) {
   validateWithdrawalQuote(quote, { requestId: quote.requestId, bankAccountId: quote.bankAccountId, amountUsd: quote.amountUsdCents / 100 });
-  const payload: Record<string, any> = {
-    requestId: quote.requestId,
-    quoteId: quote.quoteId,
-    bankAccountId: quote.bankAccountId,
-    amountUsd: quote.amountUsdCents / 100,
-  };
-  if (ownerProof) payload.ownerProof = ownerProof;
-  return status(await billingData('/api/v1/withdrawals', post(payload)), quote.reference);
+  return status(await billingData('/api/v1/withdrawals', post({ requestId: quote.requestId, quoteId: quote.quoteId, bankAccountId: quote.bankAccountId,
+    amountUsd: quote.amountUsdCents / 100, ownerProof })), quote.reference);
 }
 export async function recoverWithdrawal(requestId: string) {
   if (!uuid.test(requestId)) throw new Error('Invalid withdrawal request.');
-  return status(await billingData(`/api/v1/withdrawals/requests/${requestId}`));
+  return status(await step<WithdrawalStatus>(`/api/v1/withdrawals/requests/${requestId}`, undefined, { 404: 'This request was not made and no money was set aside. You can start again.' }));
 }
 export async function cancelUndispatchedWithdrawal(reference: string) {
   if (!/^wd_[a-f0-9]{40}$/.test(reference)) throw new Error('Invalid withdrawal reference.');
-  const data = await billingData(`/api/v1/withdrawals/${reference}/cancel`, post({}));
+  const data = await step<any>(`/api/v1/withdrawals/${reference}/cancel`, post({}), { 409: 'This can no longer be cancelled. It may already be on its way to your bank.' });
   if (!data || data.status !== 'cancelled' || data.reference !== reference || typeof data.withdrawalId !== 'string') throw new Error('Cancellation could not be confirmed. Check withdrawal status.');
   return { reference, status: 'cancelled', confirmation: 'confirmed' };
 }
