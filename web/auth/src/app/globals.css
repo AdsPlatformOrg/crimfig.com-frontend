@@ -252,10 +252,10 @@ a:hover {
   .cf-tabs-trigger:last-child { grid-column: 1 / -1; }
   .auth-security-demo-card { padding: 18px; }
 }
-[data-theme="dark"] .cf-alert--info { color: #BFDBFE; }
-[data-theme="dark"] .cf-alert--success { color: #BBF7D0; }
-[data-theme="dark"] .cf-alert--warning { color: #FDE68A; }
-[data-theme="dark"] .cf-alert--destructive { color: #FECACA; }
+[data-theme="dark"] .cf-alert--info { background: color-mix(in srgb, var(--color-info) 18%, var(--bg-elevated)); color: #BFDBFE; }
+[data-theme="dark"] .cf-alert--success { background: color-mix(in srgb, var(--color-success) 18%, var(--bg-elevated)); color: #BBF7D0; }
+[data-theme="dark"] .cf-alert--warning { background: color-mix(in srgb, var(--color-warning) 18%, var(--bg-elevated)); color: #FDE68A; }
+[data-theme="dark"] .cf-alert--destructive { background: color-mix(in srgb, var(--color-error) 18%, var(--bg-elevated)); color: #FECACA; }
 @media (prefers-reduced-motion: reduce) {
   .cf-button { transition: none; }
   .cf-button:active:not(:disabled) { transform: none; }

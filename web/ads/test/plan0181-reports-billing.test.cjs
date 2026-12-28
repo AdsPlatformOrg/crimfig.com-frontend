@@ -57,7 +57,7 @@ const stubs = {
   },
 };
 async function open(file, name = 'default') {
-  const loaded = require('./fixtures/ui-components.cjs').loadSource(file, stubs);
+  const loaded = require('./fixtures/ui-components.cjs').loadSource(file, { LocalizationProvider: { useLanguage: () => ({ locale: 'en' }) }, ...stubs });
   await React.act(async () => root.render(h(loaded[name])));
 }
 const openReport = () => open('app/(workspace)/reports/page.tsx');

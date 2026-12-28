@@ -18,6 +18,7 @@ import {AdSizePolicy,type AdSizeMode} from './AdSizePolicy';
 import {AdStationSlotSwitch} from './adstation/AdStationSlotSwitch';
 import {AdStationSlotAds} from './adstation/AdStationSlotAds';
 import styles from './WebsiteAdSlots.module.css';
+import { DateTime } from '../../../../../shared/ui/datetime/DateTime';
 
 type Slot={id:string;websiteId:string;name:string;slotTagId:string;slotType:string;lifecycleStatus:string;installationStatus:string;width?:number|null;height?:number|null;
   allowedPresetIds:string|null;updatedAt:string;format:string;retiredAt?:string|null;allowedAdTypes?:string|null;manualReviewStatus?:string;reviewReason?:string|null;adstationReadiness?:{networkMode?:string;displayStatus?:string};slotDeliveryPreference?:string|null};
@@ -194,7 +195,7 @@ export function WebsiteAdSlots({websiteId,slotId,mode='list'}:{websiteId:string;
         {statusTabs.map(([value])=><TabsContent key={value} value={value} className={styles.statusPanel}>
           {status===value&&<>
             {!loading&&!error&&!filtered.length&&<p>No matching ad slots. Add a slot or change the filters.</p>}
-            {!!filtered.length&&<div className={styles.table}><Table><TableHeader><TableRow><TableHead><button type="button" onClick={()=>setSort('name')}>Slot name</button></TableHead><TableHead>Shows / Ad Sizes</TableHead><TableHead>Lifecycle / next step</TableHead><TableHead><button type="button" onClick={()=>setSort('updatedAt')}>Updated</button></TableHead><TableHead>Action</TableHead></TableRow></TableHeader><TableBody>{filtered.map(item=><TableRow key={item.id}><TableCell><Link href={`${base}/${item.id}`}>{item.name}</Link></TableCell><TableCell>{slotUse(item.slotType)}<br/>{ids(item).length===0?'Dynamic Ad Slot':ids(item).length===1?'1 selected size':`${ids(item).length} selected sizes`}</TableCell><TableCell>{statusLabel(item.retiredAt?'retired':item.lifecycleStatus)}<br/>{slotNextStep(item,websiteStatus)}</TableCell><TableCell>{new Date(item.updatedAt).toLocaleString()}</TableCell><TableCell><Link href={`${base}/${item.id}`}>Open</Link></TableCell></TableRow>)}</TableBody></Table></div>}
+            {!!filtered.length&&<div className={styles.table}><Table><TableHeader><TableRow><TableHead><button type="button" onClick={()=>setSort('name')}>Slot name</button></TableHead><TableHead>Shows / Ad Sizes</TableHead><TableHead>Lifecycle / next step</TableHead><TableHead><button type="button" onClick={()=>setSort('updatedAt')}>Updated</button></TableHead><TableHead>Action</TableHead></TableRow></TableHeader><TableBody>{filtered.map(item=><TableRow key={item.id}><TableCell><Link href={`${base}/${item.id}`}>{item.name}</Link></TableCell><TableCell>{slotUse(item.slotType)}<br/>{ids(item).length===0?'Dynamic Ad Slot':ids(item).length===1?'1 selected size':`${ids(item).length} selected sizes`}</TableCell><TableCell>{statusLabel(item.retiredAt?'retired':item.lifecycleStatus)}<br/>{slotNextStep(item,websiteStatus)}</TableCell><TableCell><DateTime value={item.updatedAt} time /></TableCell><TableCell><Link href={`${base}/${item.id}`}>Open</Link></TableCell></TableRow>)}</TableBody></Table></div>}
           </>}
         </TabsContent>)}
       </Tabs>

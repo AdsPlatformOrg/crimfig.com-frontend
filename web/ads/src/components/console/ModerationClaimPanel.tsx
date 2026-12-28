@@ -4,6 +4,7 @@ import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {adsApi} from '../../lib/ads-api-client';
 import {ApiError} from '@crimfig/api-client';
 import {Button} from '../ui/button';
+import { DateTime } from '../../../../../shared/ui/datetime/DateTime';
 type State=Awaited<ReturnType<ReturnType<typeof adsApi>['moderationClaim']>>;
 type Action='acquire'|'renew'|'release'|'takeover';
 type Body=Parameters<ReturnType<typeof adsApi>['changeModerationClaim']>[3];
@@ -34,7 +35,7 @@ export function ModerationClaimPanel({type,id,submissionId,revision,stage,actorI
   {notice && !error && <ActionFeedback {...notice} />}
   {!state&&!error&&<p role="status">Loading claim status…</p>}
   {state&&!state.enabled&&<p>Advisory claims are not enabled. Normal review remains available.</p>}
-  {state?.enabled&&<><p>{state.claim?`${own?'Claimed by you':`Being reviewed by ${state.claim.claimantId}`} · expires ${state.claim.expiresAt} UTC`:'No active claim.'}</p><p className="cf-mod-meta">Server time: {state.serverTime} · {state.policy.ttlSeconds/60}-minute claims · Manual renewal up to {state.policy.maxLifetimeSeconds/60} minutes per claim. No automatic renewal.</p>
+  {state?.enabled&&<><p>{state.claim?<>{own?'Claimed by you':`Being reviewed by ${state.claim.claimantId}`} · expires <DateTime value={state.claim.expiresAt} time /></>:'No active claim.'}</p><p className="cf-mod-meta">Server time: <DateTime value={state.serverTime} time /> · {state.policy.ttlSeconds/60}-minute claims · Manual renewal up to {state.policy.maxLifetimeSeconds/60} minutes per claim. No automatic renewal.</p>
    <div className="cf-mod-actions"><Button variant="outline" disabled={busy} onClick={()=>void refresh()}>Refresh claim status</Button>
     {!state.claim&&<Button disabled={!canReview||busy||uncertain} onClick={()=>void run('acquire')}>Claim review</Button>}
     {own&&<><Button variant="outline" disabled={!canReview||busy||uncertain} onClick={()=>void run('renew')}>Renew claim</Button><Button variant="outline" disabled={!canReview||busy||uncertain} onClick={()=>void run('release')}>Release claim</Button></>}

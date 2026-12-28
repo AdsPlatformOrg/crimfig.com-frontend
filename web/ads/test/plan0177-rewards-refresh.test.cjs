@@ -42,7 +42,7 @@ test('explicit rewards refresh reports failure, partial success, and unchanged s
   const { outputText } = ts.transpileModule(readFileSync(join(__dirname, '../src/components/console/PromoterRewards.tsx'), 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
   });
-  runInNewContext(outputText, { exports, process: { env: {} }, URL, require: name => dependencies[name] ?? require(name) });
+  runInNewContext(outputText, { exports, process: { env: {} }, URL, require: name => dependencies[name] ?? require('./fixtures/dates.cjs')(name) ?? require(name) });
   const root = createRoot(document.getElementById('root'));
   try {
     await React.act(async () => root.render(React.createElement(exports.PromoterRewards)));

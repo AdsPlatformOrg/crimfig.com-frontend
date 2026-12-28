@@ -7,6 +7,6 @@ export function walletView(data: any) {
   }
   return {
     availableUsd: usd.availableCents / 100, lockedUsd: usd.lockedCents / 100, totalUsd: usd.totalCents / 100,
-    rate: fx.exchangeRate, rateSource: fx.rateSource, lastUpdated: new Date(data.updatedAt).toLocaleTimeString(),
+    rate: fx.exchangeRate, rateSource: fx.rateSource,
   };
 }

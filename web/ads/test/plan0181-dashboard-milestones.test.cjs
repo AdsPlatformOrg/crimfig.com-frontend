@@ -21,7 +21,7 @@ beforeEach(() => {
   data = {
     summary: { financials: { totalBudgetUsd: 12500, totalSpentUsd: 4200, netSettledSpendUsd: 4190.25, remainingBudgetUsd: 8289.6 }, performance: { impressions: 1284500, validClicks: 9210, billedClicks: 9120, ctr: 0.71 } },
     timeseries: [{ date: '2026-12-27', impressions: 400, spendUsd: 1200.5 }, { date: '2026-12-28', impressions: 900, spendUsd: 3 }],
-    channels: [{ channel: 'Websites', impressions: 1284500, clicks: 9210, percentage: 100 }],
+    channels: [{ channel: 'Websites', impressions: 1284500, clicks: 9210, validClicks: 7, percentage: 100 }],
     alerts: [
       { id: 'low', type: 'warning', title: 'Low Campaign Budget: Spring', message: 'Only $4.10 remaining.', actionLabel: 'Manage Budget', actionUrl: '/ads/campaigns/c-1' },
       { id: 'bad', type: 'error', title: 'Creative Asset Rejected', message: 'Too much text.', actionLabel: 'Replace Asset', actionUrl: '/ads/campaigns/c-2?replaceCreative=a-1' },
@@ -134,9 +134,10 @@ test('the period choice stays on screen while loading and after a failure', asyn
 
 test('dashboard money is grouped, and the daily numbers include the spend the chart does not draw', async () => {
   await dashboard();
+  assert.match(page(), /7 clicks/, 'channel clicks count valid clicks only');
   for (const text of ['$4,190.25', '$8,289.60', 'of $12,500.00']) assert.ok(page().includes(text), text);
   assert.doesNotMatch(page(), /Estimated spend/);
-  assert.deepEqual(all('details tbody tr').map(row => [...row.children].map(cell => cell.textContent)), [['Dec 28, 2026', '900', '$3.00'], ['Dec 27, 2026', '400', '$1,200.50']]);
+  assert.deepEqual(all('details tbody tr').map(row => [...row.children].map(cell => cell.textContent)), [['28 Dec 2026', '900', '$3.00'], ['27 Dec 2026', '400', '$1,200.50']]);
 });
 
 test('a period without activity says so instead of drawing a flat chart', async () => {

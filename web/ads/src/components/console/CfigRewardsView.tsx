@@ -16,6 +16,7 @@ import {
   Input,
   Badge,
 } from "../ui";
+import { DateTime } from "../../../../../shared/ui/datetime/DateTime";
 type Mode = "promoter" | "admin" | "policies" | "reserve";
 type Row = Record<string, any>;
 async function read(path: string, options?: RequestInit) {
@@ -774,14 +775,14 @@ function CfigOperations({ mode }: { mode: Mode }) {
               <CardTitle className="text-base">Award history</CardTitle>
               <CardDescription>
                 Recorded House prestige awards remain visible across prospective
-                threshold changes. Dates are the qualifying UTC allocation
+                threshold changes. Dates are the qualifying allocation
                 cutoff, not a cash credit.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-2">
               {badges.achievements.map((a: Row) => (
                 <p key={a.badge_key} className="text-sm">
-                  {a.badge_title} · {new Date(a.achieved_at).toISOString()} · No
+                  {a.badge_title} · <DateTime value={a.achieved_at} time /> · No
                   funded-point bonus
                 </p>
               ))}
@@ -890,7 +891,7 @@ function CfigOperations({ mode }: { mode: Mode }) {
                   className="space-y-1 rounded-lg border p-3 text-sm"
                 >
                   <p>
-                    {r.kind} · {new Date(r.created_at).toLocaleString()}
+                    {r.kind} · <DateTime value={r.created_at} time />
                   </p>
                   <p className="break-all">Reference {r.id}</p>
                   <p>{r.reason}</p>

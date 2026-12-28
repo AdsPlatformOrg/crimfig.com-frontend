@@ -16,7 +16,7 @@ function load(file, dependencies) {
   const exports = {};
   vm.runInNewContext(outputText, {
     exports, URLSearchParams, AbortController,
-    require: name => dependencies[name] ?? require(name),
+    require: name => name === '@/components/ui/action-feedback' ? require('./fixtures/action-feedback.cjs') : dependencies[name] ?? require('./fixtures/dates.cjs')(name) ?? require(name),
   });
   return exports;
 }

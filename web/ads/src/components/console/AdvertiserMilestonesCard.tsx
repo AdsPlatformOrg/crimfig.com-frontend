@@ -9,6 +9,7 @@ import { Button } from '../ui/button';
 import { Card, CardContent } from '../ui/card';
 import { Checkbox } from '../ui/checkbox';
 import styles from './AdvertiserMilestonesCard.module.css';
+import { DateTime } from '../../../../../shared/ui/datetime/DateTime';
 
 interface MilestoneDefinition {
   tier: string;
@@ -335,7 +336,7 @@ export function AdvertiserMilestonesCard() {
                           {rewards.definitions.find(d => d.tier === claim.milestoneId)?.title ?? claim.milestoneId}
                         </h3>
                         <p>
-                          Claimed {new Date(claim.claimedAt).toLocaleDateString()} · Total {usd(claim.creditCents)} · Remaining{' '}
+                          Claimed <DateTime value={claim.claimedAt} /> · Total {usd(claim.creditCents)} · Remaining{' '}
                           {usd(claim.remainingCreditCents)} · Reserved {usd(claim.reservedCreditCents)} · Used{' '}
                           {usd(claim.consumedCreditCents)} · No expiry
                         </p>
@@ -360,7 +361,7 @@ export function AdvertiserMilestonesCard() {
                           {rewards.definitions.find(definition => definition.tier === badge.tier)?.title ??
                             'Advertiser achievement'}
                         </h3>
-                        <p>First earned {new Date(badge.achievedAt).toLocaleDateString()}</p>
+                        <p>First earned <DateTime value={badge.achievedAt} /></p>
                       </div>
                       <Badge variant="outline">
                         {badge.state === 'qualified'
@@ -386,11 +387,11 @@ export function AdvertiserMilestonesCard() {
                       <div className={styles.details}>
                         <h3>{award.badgeTitle}</h3>
                         <p>
-                          {new Date(award.achievedAt).toLocaleDateString()} · Recorded award {usd(award.bonusCreditCents)}
+                          <DateTime value={award.achievedAt} /> · Recorded award {usd(award.bonusCreditCents)}
                         </p>
                         <p>
                           Recorded remaining credit {usd(award.bonusCreditRemainingCents)}
-                          {award.creditExpiresAt ? ' · Expires ' + new Date(award.creditExpiresAt).toLocaleDateString() : ''}
+                          {award.creditExpiresAt ? <> · Expires <DateTime value={award.creditExpiresAt} /></> : ''}
                         </p>
                       </div>
                       <Badge variant="outline">{award.isClawedBack ? 'Reversed · Review required' : 'Under review'}</Badge>
@@ -400,7 +401,7 @@ export function AdvertiserMilestonesCard() {
               </CardContent>
             </Card>
           )}
-          <p>Updated {new Date(rewards.evaluatedAt).toLocaleString()}</p>
+          <p>Updated <DateTime value={rewards.evaluatedAt} time /></p>
         </>
       )}
     </section>

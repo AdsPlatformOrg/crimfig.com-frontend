@@ -50,6 +50,7 @@ import {
   AlertCircle,
   Plus,
 } from 'lucide-react';
+import { DateTime } from '../../../../../shared/ui/datetime/DateTime';
 
 export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean }) {
   const router = useRouter();
@@ -193,7 +194,7 @@ export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean 
             </div>
 
             <p style={{ margin: '8px 0 0 0', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-              Revision {campaign.contentRevision} · Category: {campaign.category || 'General'} · Pricing: {campaign.pricingModel?.toUpperCase()} · Last updated: {campaign.updatedAt ? new Date(campaign.updatedAt).toLocaleString() : 'Time unavailable'}
+              Revision {campaign.contentRevision} · Category: {campaign.category || 'General'} · Pricing: {campaign.pricingModel?.toUpperCase()} · Last updated: {campaign.updatedAt ? <DateTime value={campaign.updatedAt} time /> : 'Time unavailable'}
             </p>
           </div>
 

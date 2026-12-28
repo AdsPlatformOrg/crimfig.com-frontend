@@ -50,6 +50,9 @@ import {
   TableRow,
   type ChartConfig,
 } from '../ui';
+import { DateTime } from '../../../../../shared/ui/datetime/DateTime';
+import { formatDay } from '../../../../../shared/ui/datetime/dates';
+import { useLanguage } from '../../../../../shared/ui/localization/LocalizationProvider';
 
 export interface PlatformMetricsOverview {
   windowDays: number;
@@ -154,16 +157,6 @@ const dialChartConfig = {
   },
 } satisfies ChartConfig;
 
-function formatShortDate(isoDay: string): string {
-  const parsed = new Date(`${isoDay}T00:00:00Z`);
-  if (Number.isNaN(parsed.getTime())) return isoDay;
-  return parsed.toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    timeZone: 'UTC',
-  });
-}
-
 function DialGaugeCard({
   title,
   valuePct,
@@ -266,6 +259,7 @@ function DialGaugeCard({
 }
 
 export function AdminPlatformOverview() {
+  const { locale } = useLanguage();
   const [windowDays, setWindowDays] = useState<number>(30);
   const [data, setData] = useState<PlatformMetricsOverview | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
@@ -339,10 +333,7 @@ export function AdminPlatformOverview() {
             {data && (
               <Badge variant="secondary">
                 Last {data.windowDays} days · Updated{' '}
-                {new Date(data.generatedAt).toLocaleTimeString([], {
-                  hour: '2-digit',
-                  minute: '2-digit',
-                })}
+                <DateTime value={data.generatedAt} time />
               </Badge>
             )}
           </div>
@@ -604,7 +595,7 @@ export function AdminPlatformOverview() {
                     <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" vertical={false} />
                     <XAxis
                       dataKey="date"
-                      tickFormatter={formatShortDate}
+                      tickFormatter={(value) => formatDay(String(value), locale, 'short')}
                       tickLine={false}
                       axisLine={false}
                       minTickGap={24}
@@ -617,7 +608,7 @@ export function AdminPlatformOverview() {
                       width={34}
                       tick={{ fill: 'var(--text-muted)', fontSize: 12 }}
                     />
-                    <ChartTooltip content={<ChartTooltipContent labelFormatter={(v) => formatShortDate(String(v))} />} />
+                    <ChartTooltip content={<ChartTooltipContent labelFormatter={(v) => formatDay(String(v), locale, 'short')} />} />
                     <ChartLegend content={<ChartLegendContent />} />
                     <Area
                       type="monotone"

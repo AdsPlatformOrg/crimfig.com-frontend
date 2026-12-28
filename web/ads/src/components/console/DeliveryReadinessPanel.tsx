@@ -7,6 +7,7 @@ import styles from './DeliveryReadinessPanel.module.css';
 import { sessionFetch } from '../../lib/session';
 import { adsApi } from '../../lib/ads-api-client';
 import { isPassingReadinessStatus } from '../../lib/delivery-readiness-view';
+import { DateTime } from '../../../../../shared/ui/datetime/DateTime';
 
 type Gate = {
   gateCode: string;
@@ -96,7 +97,7 @@ function ReadinessCheck({ gate, canAct, onReload }: {
       <p>{gate.explanation}</p>
       {!canAct && <p className={styles.metadata}>
         {gate.owner} · {gate.source}
-        {gate.observedAt && <> · Observed {new Date(gate.observedAt).toLocaleString()}</>}
+        {gate.observedAt && <> · Observed <DateTime value={gate.observedAt} time /></>}
       </p>}
       {gate.action === 'verify_email' && canAct && <VerifyEmailAction onReload={onReload} />}
       {gate.action === 'review_website' && <a href="#website-suitability-review">Open suitability review</a>}
@@ -134,7 +135,7 @@ export function DeliveryReadinessPanel({ report, error, refreshing = false, onRe
           </div>
         </div>
         {(report || onReload) && <div className={styles.controls}>
-          {report && <span className={styles.metadata}>Checked {new Date(report.evaluatedAt).toLocaleString()}</span>}
+          {report && <span className={styles.metadata}>Checked <DateTime value={report.evaluatedAt} time /></span>}
           {onReload && <Button type="button" variant="outline" size="sm" disabled={loading || refreshing}
             onClick={onReload}>
             <RefreshCw size={15} aria-hidden="true" />
@@ -272,7 +273,7 @@ export function SlotAuctionEvidence({ slotTagId }: { slotTagId: string }) {
                     Gate: {stage.replaceAll('_', ' ').toUpperCase()}
                   </span>
                 </div>
-                <span className="tw:text-[var(--text-muted)]">{new Date(row.createdAt).toLocaleString()}</span>
+                <span className="tw:text-[var(--text-muted)]"><DateTime value={row.createdAt} time /></span>
               </div>
 
               <div className="tw:mt-2 tw:text-xs">
@@ -321,17 +322,12 @@ export function ReadinessOperations({ compact = false }: { compact?: boolean } =
   }, [state]);
   if (compact) {
     const formatCount = (value: number) => Number.isInteger(value) ? value.toLocaleString() : 'Unavailable';
-    const formatDate = (value: string | null) => {
-      if (!value) return 'No timestamp observed';
-      const date = new Date(value);
-      return Number.isFinite(date.getTime()) ? date.toLocaleString('en-GB', { timeZone: 'Africa/Lagos', dateStyle: 'medium', timeStyle: 'short' }) + ' WAT' : 'Unavailable';
-    };
     const metrics = result ? [
       { label: 'Campaigns sampled', value: formatCount(result.campaigns), detail: 'Up to 100 newest active or in-review campaigns' },
       { label: 'Campaigns with inactive advertiser accounts', value: formatCount(result.inactiveAccountCampaigns) },
       { label: 'Distinct unverified advertisers', value: formatCount(result.unverifiedAdvertisers) },
       { label: 'Campaigns awaiting manager approval', value: formatCount(result.managerReviewCampaigns) },
-      { label: 'Oldest submission still in review', value: formatDate(result.oldestPendingSubmissionAt) },
+      { label: 'Oldest submission still in review', value: result.oldestPendingSubmissionAt ? <DateTime value={result.oldestPendingSubmissionAt} time /> : 'No timestamp observed' },
       { label: 'Stale installations', value: `${formatCount(result.staleInstallations)} of ${formatCount(result.slots)}`, detail: 'Recently updated active, previously verified slots. Checks older than 24 hours or missing timestamps count as stale.' },
     ] : [];
     return (
@@ -350,7 +346,7 @@ export function ReadinessOperations({ compact = false }: { compact?: boolean } =
               <dd>{metric.value}{metric.detail && <small>{metric.detail}</small>}</dd>
             </div>)}
           </dl>
-          <p className={styles.operationsChecked}>Snapshot checked {formatDate(result.evaluatedAt)}</p>
+          <p className={styles.operationsChecked}>Snapshot checked <DateTime value={result.evaluatedAt} time /></p>
         </>}
       </Card>
     );
@@ -366,9 +362,9 @@ export function ReadinessOperations({ compact = false }: { compact?: boolean } =
       <dt>Campaigns with inactive advertiser accounts</dt><dd>{result.inactiveAccountCampaigns}</dd>
       <dt>Distinct unverified advertisers in this sample</dt><dd>{result.unverifiedAdvertisers}</dd>
       <dt>Campaigns awaiting manager approval</dt><dd>{result.managerReviewCampaigns}</dd>
-      <dt>Oldest recorded submission still in review</dt><dd>{result.oldestPendingSubmissionAt ? new Date(result.oldestPendingSubmissionAt).toLocaleString() : 'No timestamp observed'}</dd>
+      <dt>Oldest recorded submission still in review</dt><dd>{result.oldestPendingSubmissionAt ? <DateTime value={result.oldestPendingSubmissionAt} time /> : 'No timestamp observed'}</dd>
       <dt>Stale installations</dt><dd>{result.staleInstallations} of {result.slots} recently updated active, previously verified slots sampled. Checks older than 24 hours or missing timestamps count as stale.</dd>
-      <dt>Snapshot checked</dt><dd>{new Date(result.evaluatedAt).toLocaleString()}</dd>
+      <dt>Snapshot checked</dt><dd><DateTime value={result.evaluatedAt} time /></dd>
     </dl>}
   </section>;
 }

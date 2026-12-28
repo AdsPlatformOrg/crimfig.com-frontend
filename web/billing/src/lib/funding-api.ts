@@ -95,6 +95,6 @@ export async function loadTransactions() {
       fundingRequestId:row.type==='wallet_fund'&&row.provider==='paystack'&&validFundingRequestId(row.parsedMetadata?.fundingRequestId)?row.parsedMetadata.fundingRequestId.toLowerCase():null,
       reference: row.reference, amountUsd: row.amountUsdCents / 100,
       amountNgn: row.amountNgnKobo === null ? null : row.amountNgnKobo / 100,
-      createdAt: new Date(row.createdAt).toLocaleString() };
+      createdAt: row.createdAt };
   });
 }

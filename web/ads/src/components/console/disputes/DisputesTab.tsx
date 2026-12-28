@@ -16,6 +16,8 @@ import {
   TableHead,
   TableCell,
 } from '../../ui/table';
+import { formatDayRange } from '../../../../../../shared/ui/datetime/dates';
+import { useLanguage } from '../../../../../../shared/ui/localization/LocalizationProvider';
 
 interface DisputesTabProps {
   role?: 'advertiser' | 'promoter';
@@ -41,6 +43,7 @@ export function DisputesTab({
   const [scope, setScope] = useState<'campaign' | 'placement' | 'general'>(role === 'advertiser' ? 'campaign' : 'placement');
   const [selectedCampaignId, setSelectedCampaignId] = useState(campaigns[0]?.id || '');
   const [selectedPlacementId, setSelectedPlacementId] = useState('');
+  const { locale } = useLanguage();
   const [periodFrom, setPeriodFrom] = useState(new Date(Date.now() - 7 * 86400000).toISOString().split('T')[0]);
   const [periodTo, setPeriodTo] = useState(new Date().toISOString().split('T')[0]);
   const [reason, setReason] = useState(
@@ -247,7 +250,7 @@ export function DisputesTab({
                       </div>
                     </TableCell>
                     <TableCell style={{ color: 'var(--text-secondary)', fontSize: '12px' }}>
-                      {d.periodFrom} → {d.periodTo}
+                      {formatDayRange(d.periodFrom.slice(0, 10), d.periodTo.slice(0, 10), locale)}
                     </TableCell>
                     <TableCell style={{ maxWidth: '300px' }}>
                       <div style={{ fontWeight: 500, color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -572,7 +575,7 @@ export function DisputesTab({
               </div>
               <div>
                 <strong style={{ color: 'var(--text-secondary)' }}>Period:</strong>{' '}
-                {viewingDispute.periodFrom} to {viewingDispute.periodTo}
+                {formatDayRange(viewingDispute.periodFrom.slice(0, 10), viewingDispute.periodTo.slice(0, 10), locale)}
               </div>
               <div>
                 <strong style={{ color: 'var(--text-secondary)' }}>Reason:</strong>{' '}

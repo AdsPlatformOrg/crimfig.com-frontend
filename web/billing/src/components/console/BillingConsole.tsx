@@ -63,6 +63,7 @@ import { Card } from '../ui/card';
 import { Input } from '../ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table';
 import { Menu } from 'lucide-react';
+import { DateTime } from '../../../../../shared/ui/datetime/DateTime';
 
 interface SavedCard {
   id: string;
@@ -161,7 +162,6 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
     totalUsd: 0,
     rate: 0,
     rateSource: 'Not loaded',
-    lastUpdated: new Date().toLocaleTimeString(),
   });
 
   // Rewards State
@@ -827,7 +827,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
                     </div>
                     <div>
                       <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)' }}>{tx.description}</div>
-                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{tx.createdAt} • Ref: {tx.reference}</div>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}><DateTime value={tx.createdAt} time /> • Ref: {tx.reference}</div>
                     </div>
                   </div>
 
@@ -1101,7 +1101,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
                           ${t.amountUsd.toFixed(2)}
                         </TableCell>
                         <TableCell style={{ color: 'var(--text-secondary)' }}>{t.amountNgn === null ? '—' : `₦${t.amountNgn.toLocaleString()}`}</TableCell>
-                        <TableCell style={{ color: 'var(--text-muted)', fontSize: '12px' }}>{t.createdAt}</TableCell>
+                        <TableCell style={{ color: 'var(--text-muted)', fontSize: '12px' }}><DateTime value={t.createdAt} time /></TableCell>
                         <TableCell>
                           <Badge variant={t.status === 'completed' ? 'secondary' : 'outline'}>
                             {t.status}

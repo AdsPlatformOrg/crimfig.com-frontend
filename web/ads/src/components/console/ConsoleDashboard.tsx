@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ChevronRight, DollarSign, Eye, MousePointer, Plus, type LucideIcon } from 'lucide-react';
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import { ActionFeedback } from '@/components/ui/action-feedback';
+import { formatDay } from '../../../../../shared/ui/datetime/dates';
 import { useLanguage } from '../../../../../shared/ui/localization/LocalizationProvider';
 import { getAdsDashboardCopy } from '../../lib/ads-copy';
 import { dashboardData } from '../../lib/analytics-api';
@@ -33,7 +34,7 @@ interface DashboardSummary {
 interface DashboardData {
   summary: DashboardSummary;
   timeseries: { date: string; impressions: number; spendUsd: number }[];
-  channels: { channel: string; impressions: number; clicks: number; percentage: number }[];
+  channels: { channel: string; impressions: number; validClicks?: number; percentage: number }[];
   alerts: { id: string; type: 'warning' | 'error' | 'info'; title: string; message: string; actionLabel?: string; actionUrl?: string }[];
 }
 
@@ -83,8 +84,6 @@ export function ConsoleDashboard() {
 
   const usd = (amount: number) => new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD', currencyDisplay: 'narrowSymbol' }).format(amount);
   const count = (value: number) => value.toLocaleString(locale);
-  const day = (date: string, options: Intl.DateTimeFormatOptions = {}) =>
-    new Date(date).toLocaleDateString(locale, { month: 'short', day: 'numeric', timeZone: 'UTC', ...options });
   const range = periods.find(({ value }) => value === period)?.range;
   const hasViews = data?.timeseries.some(({ impressions }) => impressions > 0);
   const hasActivity = hasViews || data?.timeseries.some(({ spendUsd }) => spendUsd > 0);
@@ -203,7 +202,7 @@ export function ConsoleDashboard() {
                         <CartesianGrid stroke="var(--border-subtle)" vertical={false} />
                         <XAxis
                           dataKey="date"
-                          tickFormatter={value => day(value)}
+                          tickFormatter={value => formatDay(String(value), locale, 'short')}
                           tickLine={false}
                           axisLine={false}
                           minTickGap={32}
@@ -217,7 +216,7 @@ export function ConsoleDashboard() {
                           width={44}
                           tick={{ fill: 'var(--text-secondary)', fontSize: 12 }}
                         />
-                        <ChartTooltip content={<ChartTooltipContent labelFormatter={value => day(String(value))} />} />
+                        <ChartTooltip content={<ChartTooltipContent labelFormatter={value => formatDay(String(value), locale)} />} />
                         <Area
                           type="linear"
                           dataKey="impressions"
@@ -247,7 +246,7 @@ export function ConsoleDashboard() {
                           <TableBody>
                             {[...data.timeseries].reverse().map(point => (
                               <TableRow key={point.date}>
-                                <TableCell>{day(point.date, { year: 'numeric' })}</TableCell>
+                                <TableCell>{formatDay(point.date, locale)}</TableCell>
                                 <TableCell>{count(point.impressions)}</TableCell>
                                 <TableCell>{usd(point.spendUsd)}</TableCell>
                               </TableRow>
@@ -267,13 +266,13 @@ export function ConsoleDashboard() {
                 </CardHeader>
                 <CardContent>
                   <ul className={styles.channels} role="list">
-                    {data.channels.map(({ channel, impressions, clicks, percentage }) => (
+                    {data.channels.map(({ channel, impressions, validClicks, percentage }) => (
                       <li key={channel}>
                         <div className={styles.channelRow}><strong>{channel}</strong><strong>{percentage}%</strong></div>
                         <div className={styles.track} aria-hidden="true"><span style={{ width: `${percentage}%` }} /></div>
                         <div className={styles.channelRow}>
                           <span>{count(impressions)} {copy.views}</span>
-                          <span>{count(clicks)} {copy.clicks.toLowerCase()}</span>
+                          <span>{count(validClicks ?? 0)} {copy.clicks.toLowerCase()}</span>
                         </div>
                       </li>
                     ))}

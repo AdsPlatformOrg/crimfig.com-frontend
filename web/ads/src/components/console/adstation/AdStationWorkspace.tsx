@@ -15,6 +15,9 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '../../ui/tabs';
 import { ImagePreparation, type PreparedImageAsset } from '../ImagePreparation';
 import { directTermsVersion } from './direct-terms';
 import styles from './AdStationWorkspace.module.css';
+import { DateTime } from '../../../../../../shared/ui/datetime/DateTime';
+import { formatDay } from '../../../../../../shared/ui/datetime/dates';
+import { useLanguage } from '../../../../../../shared/ui/localization/LocalizationProvider';
 
 const deliveryModes = [
   ['off', 'Off'], ['low', 'Low'], ['medium', 'Medium'], ['high', 'High'], ['full', 'Full'],
@@ -124,6 +127,7 @@ function totals(items: PerformanceRow[]) {
 function AdStationPerformance({ report, slots, deals }: {
   report: ReturnType<typeof useAdStationPerformance>; slots: Slot[]; deals: Deal[];
 }) {
+  const { locale } = useLanguage();
   const [dealId, setDealId] = useState('');
   const { rows, earnings, failed } = report;
   const slotName = (id: string | null) => slots.find(slot => slot.id === id)?.name ?? 'Slot unavailable';
@@ -166,7 +170,7 @@ function AdStationPerformance({ report, slots, deals }: {
             {grouped.size === 0 ? <p>No activity in this period.</p> : <div className={styles.table}><Table>
               <TableHeader><TableRow><TableHead>Day (UTC)</TableHead><TableHead>Slot</TableHead><TableHead>Viewable impressions</TableHead><TableHead>Clicks</TableHead><TableHead>CTR</TableHead></TableRow></TableHeader>
               <TableBody>{[...grouped.values()].map(row => <TableRow key={row.day + '/' + row.slotId}>
-                <TableCell>{row.day}</TableCell><TableCell>{slotName(row.slotId)}</TableCell><TableCell>{row.views.toLocaleString()}</TableCell>
+                <TableCell>{formatDay(row.day, locale)}</TableCell><TableCell>{slotName(row.slotId)}</TableCell><TableCell>{row.views.toLocaleString()}</TableCell>
                 <TableCell>{row.clicks.toLocaleString()}</TableCell><TableCell>{rate(row.views, row.clicks)}</TableCell>
               </TableRow>)}</TableBody>
             </Table></div>}
@@ -482,7 +486,7 @@ function PropertyWorkspace({ websiteId, websiteDomain, initialPreference, onClos
               <p>{deal.slotId ? direct.find(slot => slot.id === deal.slotId)?.name ?? 'Assigned slot' : 'All AdStation slots'}</p>
               <details><summary>Creative and flight</summary><p>{deal.width && deal.height ? `Image · ${deal.width} × ${deal.height} px` : 'Image dimensions unavailable'}</p>
                 {deal.eligibleSizes?.length ? <p>Eligible creative sizes {deal.eligibleSizes.map(size => `${size.width} × ${size.height}`).join(', ')}</p> : null}
-                <p>{deal.destinationUrl}</p><p>{deal.startsAt?.slice(0, 16).replace('T', ' ')} – {deal.endsAt?.slice(0, 16).replace('T', ' ') || 'No end date'} (UTC)</p></details>
+                <p>{deal.destinationUrl}</p><p><DateTime value={deal.startsAt} time /> – {deal.endsAt? <DateTime value={deal.endsAt} time /> : 'No end date'}</p></details>
             </TableCell><TableCell>{deal.clientName}</TableCell>
             <TableCell>{deal.deliveredImpressions.toLocaleString()}{deal.targetImpressions > 0 && ' / ' + deal.targetImpressions.toLocaleString()}</TableCell>
             <TableCell>{deal.deliveredClicks.toLocaleString()}</TableCell><TableCell>{deal.status}

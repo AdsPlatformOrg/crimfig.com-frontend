@@ -47,6 +47,7 @@ import {
   TableHead,
   TableCell,
 } from '@/components/ui/table';
+import { DateTime } from '../../../../../../../../shared/ui/datetime/DateTime';
 
 const successBadge = { color: 'var(--color-success)', backgroundColor: 'var(--color-success-bg)' };
 
@@ -343,7 +344,7 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
           </div>
           <p style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '8px', margin: 0 }}>
             {isOwnershipVerified
-              ? renewalDue ? 'Ownership confirmed. An automatic recheck is due.' : website.verificationExpiresAt ? 'Recheck by ' + new Date(website.verificationExpiresAt).toLocaleDateString() : 'Website ownership confirmed.'
+              ? renewalDue ? 'Ownership confirmed. An automatic recheck is due.' : website.verificationExpiresAt ? <>Recheck by <DateTime value={website.verificationExpiresAt} /></> : 'Website ownership confirmed.'
               : 'Verify that you own this website.'}
           </p>
         </div>

@@ -59,6 +59,7 @@ async function open(page) {
     return { ok, json: async () => ({ status: ok ? 'success' : 'error', data: responses(path) }) };
   };
   const { default: Page } = require('./fixtures/ui-components.cjs').loadSource(page, {
+    LocalizationProvider: { useLanguage: () => ({ locale: 'en' }) },
     'next/link': { __esModule: true, default: ({ children, ...props }) => h('a', props, children) },
     'next/navigation': { useRouter: () => ({ push: route => routes.push(route) }), useSearchParams: () => new URLSearchParams('websiteId=site-1') },
     'lib/session': { sessionFetch },

@@ -12,7 +12,7 @@ function load(file, imports = {}) {
   const exports = {};
   vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(__dirname, '../src', file), 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true, target: ts.ScriptTarget.ES2022 },
-  }).outputText, { exports, AbortController, URLSearchParams, navigator: {}, require: name => imports[name] ?? require(name) });
+  }).outputText, { exports, AbortController, URLSearchParams, navigator: {}, require: name => imports[name] ?? require('./fixtures/dates.cjs')(name) ?? require(name) });
   return exports;
 }
 const native = tag => ({ asChild, variant, size, children, ...props }) => asChild ? children : React.createElement(tag, props, children);

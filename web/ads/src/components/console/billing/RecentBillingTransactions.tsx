@@ -5,6 +5,7 @@ import { apiData } from '../../../lib/api-data';
 import { Badge, type BadgeProps } from '../../ui/badge';
 import { Button } from '../../ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../ui/table';
+import { DateTime } from '../../../../../../shared/ui/datetime/DateTime';
 import { formatUsd, sentenceCase } from './format';
 
 interface RecentTransaction {
@@ -66,7 +67,7 @@ export function RecentBillingTransactions() {
         )}
         {rows?.map(row => (
         <TableRow key={row.id}>
-          <TableCell data-label="Date"><time dateTime={row.createdAt}>{new Date(row.createdAt).toLocaleDateString(undefined, { dateStyle: 'medium' })}</time></TableCell>
+          <TableCell data-label="Date"><DateTime value={row.createdAt} /></TableCell>
           <TableCell data-label="Transaction">{typeLabels[row.type] ?? sentenceCase(row.type)}</TableCell>
           <TableCell data-label="Amount" className="cf-numeric">{formatUsd(row.amountUsdCents / 100)}</TableCell>
           <TableCell data-label="Status"><Badge variant={statusVariants[row.status] ?? 'secondary'}>{sentenceCase(row.status)}</Badge></TableCell>

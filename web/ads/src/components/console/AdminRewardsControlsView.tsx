@@ -13,6 +13,7 @@ import {
   CardTitle,
   Input,
 } from '../ui';
+import { DateTime } from '../../../../../shared/ui/datetime/DateTime';
 
 interface SwitchRow {
   key: string;
@@ -607,7 +608,7 @@ export function AdminRewardsControlsView() {
                   <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 6 }}>
                     {data.transfers.slice(0, 10).map(t => (
                       <li key={t.id} style={{ fontSize: 13, padding: '8px 10px', border: '1px solid var(--border-subtle)', borderRadius: 8 }}>
-                        <strong>{usd(t.amountCents)}</strong> · {reserveLabel(t.fromReserve)} → {reserveLabel(t.toReserve)} · {t.reason} ({new Date(t.createdAt).toLocaleString()})
+                        <strong>{usd(t.amountCents)}</strong> · {reserveLabel(t.fromReserve)} → {reserveLabel(t.toReserve)} · {t.reason} (<DateTime value={t.createdAt} time />)
                       </li>
                     ))}
                   </ul>
@@ -646,7 +647,7 @@ export function AdminRewardsControlsView() {
                   >
                     <div style={{ fontSize: 13 }}>
                       <strong>[{alert.category}]</strong> {alert.summary}{' '}
-                      <span style={{ color: 'var(--text-secondary)' }}>({new Date(alert.createdAt).toLocaleString()})</span>
+                      <span style={{ color: 'var(--text-secondary)' }}>(<DateTime value={alert.createdAt} time />)</span>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <Badge variant="outline">{alert.status}</Badge>

@@ -10,6 +10,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { useSessionSnapshot } from '@/components/SessionGate';
 import { apiData } from '@/lib/api-data';
 import styles from './click-audit.module.css';
+import { DateTime } from '../../../../../../../shared/ui/datetime/DateTime';
+import { formatDayRange } from '../../../../../../../shared/ui/datetime/dates';
+import { useLanguage } from '../../../../../../../shared/ui/localization/LocalizationProvider';
 
 const outcomes = [
   ['all', 'Observed clicks'], ['redirects', 'Redirects'], ['valid', 'Valid clicks'],
@@ -31,10 +34,7 @@ type Result = {
   counts: Record<Outcome, number>; total: number; page: number; pageSize: number;
   items: Row[]; from: string; to: string; timezone: string;
 };
-const dateTime = new Intl.DateTimeFormat('en-GB', {
-  timeZone: 'Africa/Lagos', dateStyle: 'medium', timeStyle: 'medium',
-});
-const stamp = (value: string | null) => value ? dateTime.format(new Date(value)) : 'Unavailable';
+const stamp = (value: string | null) => value ? <DateTime value={value} time /> : 'Unavailable';
 const outcomeLabel = (row: Row) => row.valid === true ? 'Valid' : row.valid === false ? 'Rejected' : 'Click event missing';
 const reasonLabels: Record<string, string> = {
   IP_BINDING_MISMATCH: 'Client IP did not match the issued ad',
@@ -75,6 +75,7 @@ export default function ClickAuditPage() {
 }
 
 function AuditWorkspace({ query }: { query: string }) {
+  const { locale } = useLanguage();
   const router = useRouter();
   const [data, setData] = useState<Result | null>(null);
   const [error, setError] = useState('');
@@ -139,7 +140,7 @@ function AuditWorkspace({ query }: { query: string }) {
     </div>}
     {!data && !error && <div className={styles.loading} role="status" aria-label="Loading click audit" />}
     {data && <>
-      <p className={styles.muted}>{data.from} to {data.to} · Africa/Lagos</p>
+      <p className={styles.muted}>{formatDayRange(data.from, data.to, locale)} · Africa/Lagos</p>
       <div className={styles.counts} aria-label="Click outcome filters">
         {outcomes.map(([key, label]) => <button type="button" className={styles.count}
           aria-pressed={active === key} key={key} onClick={() => changeFilter('outcome', key)}>
