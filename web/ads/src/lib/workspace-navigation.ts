@@ -177,11 +177,11 @@ export function workspaceNavigation(
       ],
     },
     {
-      title: "Discovery & Quality",
+      title: "Discovery & Account",
       items: [
         {
           id: "quality",
-          label: "Quality & Trust Score",
+          label: "Account Status",
           icon: ShieldCheck,
           href: "/promoter/quality",
         },
@@ -396,6 +396,13 @@ export function workspaceNavigation(
               href: "/admin/ad-slots",
             },
           ],
+        },
+        {
+          roles: ["super_admin", "ads_admin", "ads_finance"],
+          id: "admin_traffic_quality",
+          label: "Traffic Quality",
+          icon: ShieldCheck,
+          href: "/admin/traffic-quality",
         },
         {
           roles: ["super_admin", "ads_admin", "ads_finance"],

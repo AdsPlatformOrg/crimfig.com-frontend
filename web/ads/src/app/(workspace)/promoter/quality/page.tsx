@@ -6,7 +6,7 @@ export default function PromoterQualityPage() {
   return (
     <>
       <>
-        <PromoterQualityCard apiBase="" />
+        <PromoterQualityCard />
       </>
     </>
   );

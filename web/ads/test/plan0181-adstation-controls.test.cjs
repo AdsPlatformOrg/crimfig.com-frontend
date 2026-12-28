@@ -113,7 +113,7 @@ test('editing a deal sends the same values and does not shift UTC times', async 
     path: '/api/v1/adstation/direct-campaigns/deal-1', method: 'PATCH',
     body: {
       websiteId: 'site-1', clientName: 'New sponsor', campaignTitle: 'Spring', destinationUrl: 'https://sponsor.example.test/',
-      targetImpressions: 500, slotId: 'slot-1', mediaAssetId: 'asset-1', startsAt: '2026-12-31T23:30Z', endsAt: '2027-01-01T00:15Z', status: 'paused',
+      targetImpressions: 500, slotIds: ['slot-1'], mediaAssetId: 'asset-1', startsAt: '2026-12-31T23:30Z', endsAt: '2027-01-01T00:15Z', status: 'paused',
     },
   });
 });
