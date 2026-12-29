@@ -130,7 +130,7 @@ test('confirming ownership says the website is waiting and that the ad code can 
   const scrolled = [];
   window.location.hash = 'ownership-verification';
   window.HTMLElement.prototype.scrollIntoView = function () { scrolled.push(this.id); };
-  await ui.open('app/(workspace)/promoter/websites/[websiteId]/page.tsx', 'default', { params: Promise.resolve({ websiteId: siteId }) }, {
+  await ui.open('app/(workspace)/publisher/websites/[websiteId]/page.tsx', 'default', { params: Promise.resolve({ websiteId: siteId }) }, {
     ...stubs(), 'lib/session': { sessionFetch: async () => ({ ok: true, json: async () => ({ data: [] }) }) }, 'lib/api-data': { apiData: async () => [] },
     'lib/campaigns-api': { loadWebsites: async () => [site], verifyWebsite: async () => { site = { ...site, isVerified: true, verificationStatus: 'verified', policyStatus: 'pending_approval' }; return { site, isVerified: true, error: null }; } },
     CrimFigAdSlot: { generateCrimFigVerifyMetaTag: token => token }, WordPressConnection: { WordPressConnection: () => null },

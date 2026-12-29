@@ -53,7 +53,7 @@ export default function CrimFigAdNetworkDashboardPage() {
               </Link>
             </Button>
             <Button asChild size="sm">
-              <Link href="/promoter/ad-network/get-started">
+              <Link href="/publisher/ad-network/get-started">
                 Get Started <ArrowRight size={14} />
               </Link>
             </Button>
@@ -70,7 +70,7 @@ export default function CrimFigAdNetworkDashboardPage() {
                 </span>
               </div>
               <Button asChild size="sm" variant="outline">
-                <Link href="/promoter/websites">Manage Websites &amp; Slots</Link>
+                <Link href="/publisher/websites">Manage Websites &amp; Slots</Link>
               </Button>
             </CardContent>
           </Card>
@@ -156,7 +156,7 @@ export default function CrimFigAdNetworkDashboardPage() {
             </CardHeader>
             <CardContent>
               <Button asChild variant="outline" size="sm">
-                <Link href="/promoter/websites">Open Websites &amp; Slots</Link>
+                <Link href="/publisher/websites">Open Websites &amp; Slots</Link>
               </Button>
             </CardContent>
           </Card>
@@ -170,7 +170,7 @@ export default function CrimFigAdNetworkDashboardPage() {
             </CardHeader>
             <CardContent>
               <Button asChild variant="outline" size="sm">
-                <Link href="/promoter/mobile-apps">Open Mobile Apps</Link>
+                <Link href="/publisher/mobile-apps">Open Mobile Apps</Link>
               </Button>
             </CardContent>
           </Card>
@@ -184,7 +184,7 @@ export default function CrimFigAdNetworkDashboardPage() {
             </CardHeader>
             <CardContent>
               <Button asChild variant="outline" size="sm">
-                <Link href="/promoter/individuals">Open Affiliate Links</Link>
+                <Link href="/publisher/individuals">Open Affiliate Links</Link>
               </Button>
             </CardContent>
           </Card>

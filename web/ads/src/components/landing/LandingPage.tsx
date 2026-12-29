@@ -78,13 +78,13 @@ export function LandingPage({ onLaunchConsole }: LandingPageProps) {
         <section id="partners" className="cf-marketing-section">
           <div className="cf-marketing-frame" data-ads-reveal>
             <div className="cf-marketing-copy">
-              <h2>{copy('Join the promoter network.')}</h2>
+              <h2>{copy('Join the publisher network.')}</h2>
               <p>{copy('Place ads on your site or share tracked links with your audience.')}</p>
               <div className="cf-marketing-actions">
-                <Button variant="outline" onClick={() => onLaunchConsole('promoter')}>{copy('Open Promoter Hub')}</Button>
+                <Button variant="outline" onClick={() => onLaunchConsole('promoter')}>{copy('Open Publisher Hub')}</Button>
               </div>
             </div>
-            <DashboardPreview title={copy('Promoter performance')} metrics={promoterMetrics} trend="M0 142 L100 124 L200 92 L300 101 L400 63 L500 71 L600 35" />
+            <DashboardPreview title={copy('Publisher performance')} metrics={promoterMetrics} trend="M0 142 L100 124 L200 92 L300 101 L400 63 L500 71 L600 35" />
           </div>
         </section>
 

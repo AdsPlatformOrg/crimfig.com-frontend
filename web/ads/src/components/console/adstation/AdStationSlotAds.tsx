@@ -49,7 +49,7 @@ export function AdStationSlotAds({ websiteId, slot }: Props) {
           : ready > 1 && <p>Active sponsor ads take turns. Ads behind schedule go first.</p>}
         <ul className={styles.slotChoices}>{here.map(({ ad, state }) => <li key={ad.id}>
           <div><strong>{ad.campaignTitle}</strong><p>{ad.clientName} · {state.label}{!ad.slotId && ' · In all AdStation slots'}</p></div>
-          <Link href={'/promoter/adstation?websiteId=' + encodeURIComponent(websiteId) + '&dealId=' + encodeURIComponent(ad.id)} aria-label={'Edit ' + ad.campaignTitle}>Edit</Link>
+          <Link href={'/publisher/adstation?websiteId=' + encodeURIComponent(websiteId) + '&dealId=' + encodeURIComponent(ad.id)} aria-label={'Edit ' + ad.campaignTitle}>Edit</Link>
         </li>)}</ul>
       </>}
   </div>;

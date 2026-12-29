@@ -7,7 +7,7 @@ export default function IndividualsRedirectPage() {
   const router = useRouter();
 
   useEffect(() => {
-    router.replace('/promoter/individuals');
+    router.replace('/publisher/individuals');
   }, [router]);
 
   return null;

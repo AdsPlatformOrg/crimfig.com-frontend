@@ -76,7 +76,7 @@ function slotNextStep(slot: Slot, website?: WebsiteStatus) {
 
 function ids(slot?:Slot):string[]{try{const value=JSON.parse(slot?.allowedPresetIds??'[]');return Array.isArray(value)?value:[];}catch{return [];}}
 export function WebsiteAdSlots({websiteId,slotId,mode='list'}:{websiteId:string;slotId?:string;mode?:'list'|'new'|'detail'}){
-  const router=useRouter(),base=`/promoter/websites/${websiteId}/slots`;
+  const router=useRouter(),base=`/publisher/websites/${websiteId}/slots`;
   const [snapshot,setSnapshot]=useState<Snapshot|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[query,setQuery]=useState(''),[status,setStatus]=useState('all'),[sort,setSort]=useState<'name'|'updatedAt'>('updatedAt');
   const [notice,setNotice]=useState(''),[busy,setBusy]=useState(false), [decision,setDecision]=useState<"pause"|"resume"|"duplicate"|"retire"|null>(null);
   const [installationOpen,setInstallationOpen]=useState(false);
@@ -167,7 +167,7 @@ export function WebsiteAdSlots({websiteId,slotId,mode='list'}:{websiteId:string;
     return mutate('update',{lifecycleStatus:decision==='resume'?'active':'paused'});
   }
   return <section className={styles.page}>
-    <nav aria-label="Breadcrumb"><Link href={`/promoter/websites/${websiteId}`}>Website</Link> / <Link href={base}>Ad Slots</Link></nav>
+    <nav aria-label="Breadcrumb"><Link href={`/publisher/websites/${websiteId}`}>Website</Link> / <Link href={base}>Ad Slots</Link></nav>
     <header className={styles.header}>
       <div>
         <h1>{mode==='new'?'Create ad slot':mode==='detail'?slot?.name??'Ad slot':'Ad Slots'}</h1>
@@ -213,7 +213,7 @@ export function WebsiteAdSlots({websiteId,slotId,mode='list'}:{websiteId:string;
             <div><dt>Slot status</dt><dd><Badge variant="secondary">{statusLabel(slot.retiredAt?'retired':slot.lifecycleStatus)}</Badge></dd></div>
             <div><dt>Installation</dt><dd><Badge variant="secondary">{installationLabel(slot)}</Badge></dd></div>
           </dl>
-          {!slot.retiredAt&&websiteStep&&<p><strong>{websiteStep}.</strong> <Link href={`/promoter/websites/${websiteId}`}>View website status</Link></p>}
+          {!slot.retiredAt&&websiteStep&&<p><strong>{websiteStep}.</strong> <Link href={`/publisher/websites/${websiteId}`}>View website status</Link></p>}
           {!slot.retiredAt&&!installationResult&&slot.installationStatus!=='verified'&&
             <p>{slot.installationStatus==='missing'?'We haven’t detected an ad displaying yet. Load the page with the ad, then check again.':'Install the ad tag and load the page with the ad, then check installation.'}</p>}
           {installationResult&&<ActionFeedback variant={installationResult.variant} title={installationResult.title}>{installationResult.detail}</ActionFeedback>}
@@ -246,7 +246,7 @@ export function WebsiteAdSlots({websiteId,slotId,mode='list'}:{websiteId:string;
         {slot.slotType!=='consideration'&&<section className={styles.confirm} aria-labelledby={installationId+'-sponsors'}>
           <h2 id={installationId+'-sponsors'}>Sell this space to your own sponsors</h2>
           {slot.slotType==='network'?<p>AdStation is off. Turn it on to show your sponsor ads here alongside CrimFig Network ads. You keep the same code.</p>
-            :<p>AdStation is on. <Link href={`/promoter/adstation?websiteId=${websiteId}`}>Manage sponsor ads</Link></p>}
+            :<p>AdStation is on. <Link href={`/publisher/adstation?websiteId=${websiteId}`}>Manage sponsor ads</Link></p>}
           {sponsorAdsBlocked(slot)&&<ActionFeedback variant="warning" title="CrimFig blocked sponsor ads in this slot.">{slot.reviewReason} <a href="mailto:support@crimfig.com">Contact support</a> to request a review.</ActionFeedback>}
           {canSell(slot.slotType)&&<AdStationSlotAds websiteId={websiteId} slot={slot} />}
           <AdStationSlotSwitch key={slot.id+':'+slot.updatedAt} slot={slot} disabled={locked} onSaved={enabled=>{setNotice(enabled?'AdStation is on for this slot.':'AdStation is off for this slot.');void load();}} />
@@ -276,7 +276,7 @@ export function WebsiteAdSlots({websiteId,slotId,mode='list'}:{websiteId:string;
 function OwnerSlotInstallation({slotId, slotTagId, websiteId}: {slotId: string; slotTagId: string; websiteId: string}) {
   const {embed, error, retry} = useSlotEmbed(`/api/v1/publisher/slots/${slotId}/embed`);
   return <SlotInstallation embed={embed} error={error} onRetry={retry} slotTagId={slotTagId}
-    wordPressSetup={<>Connect the Crimfig Ads plugin in <Link href={`/promoter/websites/${encodeURIComponent(websiteId)}#wordpress-setup`}>WordPress setup for this website</Link>.</>} />;
+    wordPressSetup={<>Connect the Crimfig Ads plugin in <Link href={`/publisher/websites/${encodeURIComponent(websiteId)}#wordpress-setup`}>WordPress setup for this website</Link>.</>} />;
 }
 
 function SlotForm({slot,busy,onSave}:{slot?:Slot;busy:boolean;onSave:(value:Record<string,unknown>)=>void}){

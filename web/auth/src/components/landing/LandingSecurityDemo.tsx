@@ -318,7 +318,7 @@ export function LandingSecurityDemo() {
                   { role: 'Owner', desc: 'Full root privileges, billing control, organization deletion', color: 'var(--color-crimson)' },
                   { role: 'Admin', desc: 'Member management, API credentials, campaign approvals', color: '#2563EB' },
                   { role: 'Manager', desc: 'Campaign creation, creative publishing, budget monitoring', color: '#D97706' },
-                  { role: 'Member', desc: 'Read-only analytics, promoter metrics, team viewer', color: '#16A34A' },
+                  { role: 'Member', desc: 'Read-only analytics, publisher metrics, team viewer', color: '#16A34A' },
                 ].map((item, idx) => (
                   <div
                     key={idx}

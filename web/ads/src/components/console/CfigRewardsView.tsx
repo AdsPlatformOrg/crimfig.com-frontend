@@ -294,7 +294,7 @@ function CfigOperations({ mode }: { mode: Mode }) {
                 <p>Approved daily: {policy.dailyCapApprovedCfig} $cfig</p>
                 <p>TESTING: zero $cfig</p>
                 <p>
-                  Monthly per promoter: {policy.monthlyCapPerPromoterCfig} $cfig
+                  Monthly per publisher: {policy.monthlyCapPerPromoterCfig} $cfig
                 </p>
                 <p>
                   Platform monthly planning budget:{" "}
