@@ -82,7 +82,7 @@ export default function AdminCampaignReadinessDetailPage({
                 textDecoration: 'none',
               }}
             >
-              <span>View Campaign Stacks</span>
+              <span>View Campaign Ad Groups</span>
             </Link>
           </div>
         </div>

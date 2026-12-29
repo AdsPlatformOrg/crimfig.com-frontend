@@ -12,7 +12,7 @@ import { adsApi } from '@/lib/ads-api-client';
 import { AdLiveContent } from '@/components/console/AdLiveContent';
 import { ReplaceCreativeModal } from '@/components/console/ReplaceCreativeModal';
 import { ReviewStatusBadge } from '@/components/console/StatusBadges';
-import { rejectionReasonText } from '@/lib/campaign-next-step';
+import { reviewReason } from '@/lib/campaign-next-step';
 import { creativeToReplace, isLiveCampaign, newVersionOf, type CampaignDetails } from '@/lib/campaign-editor';
 import styles from './page.module.css';
 
@@ -58,15 +58,17 @@ export default function CampaignAdDetails() {
   const ad = campaign?.creatives.find(item => item.id === adId && item.adStackId === stackId);
   const stackHref = withCampaignReturnTo(`/campaigns/${id}/stacks/${stackId}`, returnTo);
   if (!campaign || !stack || !ad) return (
-    <ActionFeedback variant="destructive" title="Ad not found in this stack"
-      action={<Button asChild variant="outline"><Link href={stackHref}>Back to stack</Link></Button>} />
+    <ActionFeedback variant="destructive" title="Ad not found in this ad group"
+      action={<Button asChild variant="outline"><Link href={stackHref}>Back to ad group</Link></Button>} />
   );
 
   const title = ad.headline || 'Image ad';
   const replacement = creativeToReplace(campaign, ad);
   const replaceButton = replacement && <Button variant="outline" onClick={() => setReplacing(true)}>Replace creative</Button>;
   const rejected = ad.reviewStatus === 'rejected';
+  const reason = reviewReason(campaign, ad);
   const newVersion = newVersionOf(campaign, ad);
+  const newVersionReason = newVersion && reviewReason(campaign, newVersion);
   const editable = isLiveCampaign(campaign) && ad.reviewStatus === 'approved';
   const withdraw = async () => {
     if (!newVersion || withdrawing) return;
@@ -91,8 +93,8 @@ export default function CampaignAdDetails() {
         { label: title },
       ]} campaignsHref={returnTo} />
       <h1 className="cf-page-title">{title}</h1>
-      {rejected && (
-        <ActionFeedback variant="destructive" title="This ad was rejected" action={replaceButton}>{rejectionReasonText(ad.rejectionReason)}</ActionFeedback>
+      {reason && (
+        <ActionFeedback variant={rejected ? 'destructive' : 'warning'} title={rejected ? 'This ad was rejected' : 'Fix this ad before you submit again'} action={rejected ? replaceButton : undefined}>{reason}</ActionFeedback>
       )}
       {ad.replacesCreativeId && (
         <ActionFeedback variant="info" title="This is a new version of another ad"
@@ -108,7 +110,7 @@ export default function CampaignAdDetails() {
           <dl>
             <dt>Ad type</dt><dd>{ad.adType}</dd>
             <dt>Review status</dt>
-            <dd>{ad.reviewStatus ? <ReviewStatusBadge status={ad.reviewStatus} /> : 'Unavailable'}</dd>
+            <dd>{ad.reviewStatus ? <ReviewStatusBadge status={ad.reviewStatus} draft={campaign.moderationStatus === 'draft'} /> : 'Unavailable'}</dd>
             <dt>Destination</dt><dd>{ad.destinationUrl || 'Unavailable'}</dd>
           </dl>
           {!rejected && replaceButton}
@@ -130,7 +132,7 @@ export default function CampaignAdDetails() {
               : 'Your current ad stays until this version is approved.'}</p>
             <dl>
               <dt>Review status</dt><dd><ReviewStatusBadge status={newVersion.reviewStatus} /></dd>
-              {newVersion.rejectionReason && <><dt>Reason</dt><dd>{rejectionReasonText(newVersion.rejectionReason)}</dd></>}
+              {newVersionReason && <><dt>Reason</dt><dd>{newVersionReason}</dd></>}
               <dt>Destination</dt><dd>{newVersion.destinationUrl}</dd>
             </dl>
             {withdrawError && <ActionFeedback variant="destructive" title={withdrawError} />}

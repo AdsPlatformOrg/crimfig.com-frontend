@@ -16,10 +16,10 @@ function loader(stubs = {}) {
       compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true, target: ts.ScriptTarget.ES2022 },
     });
     const requireSource = id => {
-      const stub = Object.keys(stubs).find(name => id === name || id.endsWith('/' + name));
+      const base = id.startsWith('@/') ? join(src, id.slice(2)) : id.startsWith('.') ? join(dirname(file), id) : null;
+      const stub = Object.keys(stubs).find(name => id === name || id.endsWith('/' + name) || base === join(src, name));
       if (stub) return stubs[stub];
       if (id.endsWith('.module.css')) return { __esModule: true, default: new Proxy({}, { get: (_, key) => key }) };
-      const base = id.startsWith('@/') ? join(src, id.slice(2)) : id.startsWith('.') ? join(dirname(file), id) : null;
       if (id.endsWith('.json')) return require(base);
       const match = base && [base + '.tsx', base + '.ts', join(base, 'index.ts')].find(existsSync);
       return match ? load(match) : require(id);
