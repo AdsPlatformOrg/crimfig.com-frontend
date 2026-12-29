@@ -373,7 +373,7 @@ export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean 
             setSettingsOpen(false);
             setSettingsSaved(true);
           }}>
-            <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: 12 }}>
+            <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: 12, display: 'grid', gap: 12, justifyItems: 'start' }}>
               <p className="cf-field-hint">To change anything else, restart the full review. All your ads stop until the campaign is approved again.</p>
               <Button variant="outline" disabled={!can?.canBeginEdit || busy} onClick={() => setConfirmEdit(true)}>Restart full review</Button>
             </div>

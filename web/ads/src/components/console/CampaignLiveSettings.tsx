@@ -67,7 +67,7 @@ export function CampaignLiveSettings({ campaign, open, onOpenChange, onSaving, o
     }
   }
 
-  return <details id="live-settings" open={open} onToggle={event=>onOpenChange?.(event.currentTarget.open)}>
+  return <details id="live-settings" style={{scrollMarginTop:96}} open={open} onToggle={event=>onOpenChange?.(event.currentTarget.open)}>
     <summary style={{minHeight:44,cursor:'pointer'}}>Edit campaign settings</summary>
     <p className="cf-field-hint">These changes go live when saved. Your ads keep running.</p>
     <form onSubmit={save} style={{display:'grid',gap:12,paddingBlock:12}}>

@@ -259,7 +259,7 @@ export default function AdStackDetailPage() {
                         <ReviewStatusBadge status={ad.reviewStatus} />
                         {newVersion && (
                           <div style={{ marginTop: '6px', fontSize: '12px', color: 'var(--text-muted)' }}>
-                            <Link href={withCampaignReturnTo(`/campaigns/${id}/stacks/${stackId}/ads/${ad.id}`, returnTo)}>New version</Link>{' '}
+                            <Link style={{ color: 'var(--text-primary)', textDecoration: 'underline' }} href={withCampaignReturnTo(`/campaigns/${id}/stacks/${stackId}/ads/${ad.id}`, returnTo)}>New version</Link>{' '}
                             <ReviewStatusBadge status={newVersion.reviewStatus} />
                           </div>
                         )}
