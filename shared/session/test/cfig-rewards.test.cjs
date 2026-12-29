@@ -271,7 +271,7 @@ test("ownership verification and suitability approval remain distinct; testing c
       { ...site, policyStatus: "pending_approval" },
       at,
     ),
-    /waiting for review/,
+    /waiting for approval/,
   );
 });
 test("House badge progress remains visible when monetary earning is zero and conversion stays disabled", async () => {

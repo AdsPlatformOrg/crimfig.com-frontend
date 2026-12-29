@@ -29,6 +29,7 @@ import {
 import { loadWebsites, verifyWebsite, type WebsiteProofMethod } from '@/lib/campaigns-api';
 import { sessionFetch } from '@/lib/session';
 import { apiData } from '@/lib/api-data';
+import { websiteApproval } from '@/lib/website-approval';
 import { houseRewardEligibility } from '@/lib/cfig-format';
 import {
   generateCrimFigVerifyMetaTag,
@@ -175,6 +176,12 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // The browser looks for the link's target before the website has loaded.
+  const loaded = !!website;
+  useEffect(() => {
+    if (loaded && window.location.hash === '#ownership-verification') document.getElementById('ownership-verification')?.scrollIntoView();
+  }, [loaded]);
+
   const handleCopy = async (text: string, id: string) => {
     const request = ++copyRequest.current;
     clearTimeout(copyTimer.current);
@@ -199,13 +206,15 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
       const outcome = await verifyWebsite(website.id, method);
       const isOk = outcome.isVerified === true;
       const msg = isOk
-        ? `Domain ownership for "${website.domain}" was verified successfully!`
+        ? outcome.site.policyStatus === 'pending_approval'
+          ? `You own ${website.domain}. Waiting for approval. You can add your ad code now.`
+          : `You own ${website.domain}.`
         : outcome.error || 'Verification check failed. Ensure the DNS TXT record or HTML meta tag is correctly published and publicly accessible.';
 
       setVerificationResultDialog({
         open: true,
         isVerified: isOk,
-        message: `${methodLabel}: ${msg}`,
+        message: isOk ? msg : `${methodLabel}: ${msg}`,
       });
 
       await loadData();
@@ -227,10 +236,10 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
     setReviewSuccessMessage(null);
     try {
       await apiData(`/api/v1/promoters/websites/${website.id}/submit-review`, { method: 'POST' });
-      setReviewSuccessMessage('Website sent for review.');
+      setReviewSuccessMessage('Website sent for approval.');
       await loadData();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to submit website for review.');
+      setError(err instanceof Error ? err.message : 'The website could not be sent for approval.');
     } finally {
       setSubmittingReview(false);
     }
@@ -259,6 +268,7 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
   const renewalDue = Boolean(website.verificationExpiresAt && Date.parse(website.verificationExpiresAt) <= Date.now());
   const isOwnershipVerified = website.isVerified;
   const wasRejected = website.policyStatus === 'rejected';
+  const approval = websiteApproval(website);
   const canRequestApproval = isOwnershipVerified && (website.policyStatus === 'testing' || wasRejected) && !website.isSuspended && website.isActive !== false;
   const htmlStatus=(website.ownershipChecks?.html_meta?.status??(isOwnershipVerified&&website.verificationMethod==='html_file_and_meta_tag'?'verified':'not_verified'));
   const dnsStatus=(website.ownershipChecks?.dns_txt?.status??(isOwnershipVerified&&website.verificationMethod==='dns_txt'?'verified':'not_verified'));
@@ -354,21 +364,16 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
 
         <div className="theme-card" style={{ padding: '20px', borderRadius: '12px' }}>
           <span style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-muted)', letterSpacing: '0.05em' }}>
-            Paid ad approval
+            Website approval
           </span>
           <div style={{ marginTop: '8px' }}>
-            <Badge
-              variant={website.policyStatus === 'suspended' || website.policyStatus === 'rejected' ? 'destructive' : 'secondary'}
-              style={website.policyStatus === 'approved' ? successBadge : undefined}
-            >
-              {{ approved: 'Approved', pending_approval: 'Waiting for review', testing: 'Testing only', rejected: 'Not approved', suspended: 'Suspended' }[website.policyStatus ?? ''] ?? 'Approval needed'}
-            </Badge>
+            <Badge variant={approval.variant}>{approval.label}</Badge>
           </div>
           <p style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '8px', margin: 0 }}>
             {website.policyStatus === 'approved'
               ? 'This website is approved for paid ads.'
               : website.policyStatus === 'pending_approval'
-              ? 'Waiting for review.'
+              ? 'We are checking your website. You can add your ad code now.'
               : website.policyStatus === 'rejected'
               ? 'This website was not approved for paid ads.'
               : 'This website needs approval to show paid ads.'}
@@ -387,7 +392,7 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
           {!isOwnershipVerified
             ? <a href="#ownership-verification" style={{ color: 'var(--text-primary)', textDecoration: 'underline' }}>Verify ownership</a>
             : canRequestApproval
-              ? <a href="#paid-ad-approval" style={{ color: 'var(--text-primary)', textDecoration: 'underline' }}>Request paid ad approval</a>
+              ? <a href="#paid-ad-approval" style={{ color: 'var(--text-primary)', textDecoration: 'underline' }}>Ask for approval</a>
               : <a href="/publisher/rewards" style={{ color: 'var(--text-primary)', textDecoration: 'underline' }}>View rewards</a>}
         </div>
 
@@ -410,7 +415,7 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
       </div>
 
       {/* Domain Ownership Verification Proof Instructions */}
-      <div id="ownership-verification" className="theme-card" style={{ padding: '24px', borderRadius: '12px' }}>
+      <div id="ownership-verification" className="theme-card" style={{ padding: '24px', borderRadius: '12px', scrollMarginTop: 80 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 'var(--space-2)', marginBottom: '16px' }}>
           <div>
             <h2 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>
@@ -749,7 +754,7 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
             loading={submittingReview}
             onClick={handleSubmitForReview}
           >
-            {submittingReview ? 'Submitting…' : wasRejected ? 'Request approval again' : 'Request paid ad approval'}
+            {submittingReview ? 'Sending…' : wasRejected ? 'Ask for approval again' : 'Ask for approval'}
           </Button>
         </div>
       )}

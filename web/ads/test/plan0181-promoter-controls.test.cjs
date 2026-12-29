@@ -24,7 +24,7 @@ const slot = {
 };
 const confirmed = Object.fromEntries(['script_present', 'sdk_executed', 'slot_request_received', 'creative_rendered', 'measurement_received', 'setup_complete']
   .map(key => [key, { status: 'confirmed' }]));
-let dom, root, previous, requests, registered, failing, checkResult;
+let dom, root, previous, requests, registered, opened, failing, checkResult;
 
 beforeEach(() => {
   dom = new JSDOM('<div id="root"></div>', { url: 'https://ads.example.test/publisher', pretendToBeVisual: true });
@@ -37,7 +37,7 @@ beforeEach(() => {
   };
   previous = Object.fromEntries(Object.keys(values).map(name => [name, global[name]]));
   Object.assign(global, values);
-  requests = []; registered = []; failing = () => false;
+  requests = []; registered = []; opened = []; failing = () => false;
   root = require('react-dom/client').createRoot(document.getElementById('root'));
 });
 afterEach(async () => {
@@ -70,12 +70,12 @@ async function open(file, name, props) {
   };
   const Page = require('./fixtures/ui-components.cjs').loadSource(file, {
     'next/link': { __esModule: true, default: ({ children, ...rest }) => h('a', rest, children) },
-    'next/navigation': { useRouter: () => ({ push() {} }) },
+    'next/navigation': { useRouter: () => ({ push: path => opened.push(path) }) },
     'lib/session': { sessionFetch, dashboardSession: () => ({ getProfile: async () => ({ userId: 'owner' }) }) },
     'lib/api-data': { apiData },
     'lib/campaigns-api': {
       loadWebsites: () => apiData('/api/v1/promoters/websites'),
-      registerWebsite: async (...args) => { registered.push(args); if (failing('register')) throw new Error('Domain refused'); },
+      registerWebsite: async (...args) => { registered.push(args); if (failing('register')) throw new Error('Domain refused'); return { id: siteId }; },
     },
     CrimfigAdSlot: { generateCrimfigVerifyMetaTag: token => token },
     WordPressConnection: { WordPressConnection: () => null },
@@ -119,19 +119,19 @@ test('website search and status filters narrow the same list', async () => {
   assert.deepEqual([has('one.example.test'), has('two.example.test')], [true, false]);
 });
 
-test('registering a website sends the domain and method, and a refusal keeps the entry', async () => {
+test('adding a website asks only for the domain and opens its page, and a refusal keeps the entry', async () => {
   await open(files.websites, 'PromoterWebsitesView');
   await choose('Add Website');
-  assert.equal(button('Register Website').disabled, true);
+  assert.equal(button('Add website').disabled, true);
   await set(named('Website Domain or Root URL'), 'new.example.test');
   failing = path => path === 'register';
   await submit(named('Website Domain or Root URL').form);
   assert.match(alertText(), /refused|could not be confirmed/);
   assert.equal(named('Website Domain or Root URL').value, 'new.example.test');
   failing = () => false;
-  await choose('DNS TXT Record');
   await submit(named('Website Domain or Root URL').form);
-  assert.deepEqual(registered, [['new.example.test', 'html_file_and_meta_tag'], ['new.example.test', 'dns_txt']]);
+  assert.deepEqual(registered, [['new.example.test'], ['new.example.test']]);
+  assert.deepEqual(opened, [`/publisher/websites/${siteId}#ownership-verification`]);
   assert.equal(document.querySelector('[role="dialog"]'), null);
 });
 
@@ -217,8 +217,6 @@ test('failures use the shared message, and choices expose their state', async ()
   await open(files.websites, 'PromoterWebsitesView');
   await choose('Unverified');
   assert.deepEqual([...document.querySelectorAll('[aria-label="Status"] [aria-pressed="true"]')].map(item => item.textContent), ['Unverified (1)']);
-  await choose('Add Website');
-  assert.equal(document.querySelector('[role="radiogroup"] input:checked').value, 'html_file_and_meta_tag');
 });
 
 test('these screens have no hand-built form controls', () => {

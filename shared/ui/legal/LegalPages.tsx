@@ -84,7 +84,7 @@ export const CRIMFIG_ENTITY_NAME = 'CRIMFIG';
 export const CRIMFIG_LEGAL_EMAIL = 'support@crimfig.com';
 export const CRIMFIG_EFFECTIVE_DATE = 'November 23, 2026';
 /** Terms, Ad Policy and Refund Policy: the day Promoters became Publishers. */
-export const CRIMFIG_PUBLISHER_TERMS_DATE = 'December 29, 2026';
+export const CRIMFIG_PUBLISHER_TERMS_DATE = 'December 30, 2026';
 
 export const LEGAL_FOOTER_LINKS = [
   { href: '/terms', label: 'Terms of Use' },
