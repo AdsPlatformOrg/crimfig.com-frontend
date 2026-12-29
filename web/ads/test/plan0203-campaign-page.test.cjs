@@ -26,7 +26,7 @@ const stubs = {
   LocalizationProvider: { useLanguage: () => ({ locale: 'en' }) },
   DeliveryReadinessPanel: { CampaignReadiness: () => h('i', { 'data-checks': '' }) },
   CampaignLiveSettings: { CampaignLiveSettings: () => null },
-  CampaignCreationWizard: { CampaignCreationWizard: () => null },
+  CampaignCreationWizard: { CampaignCreationWizard: ({ notice }) => h('i', { 'data-editor': '' }, notice) },
   ConsequentialConfirmDialog: { ConsequentialConfirmDialog: ({ open, title, description, consequenceSummary, confirmLabel, onConfirm }) => open
     ? h('div', { role: 'dialog' }, title, description, consequenceSummary, h('button', { onClick: onConfirm }, confirmLabel)) : null },
 };
@@ -46,10 +46,10 @@ afterEach(async () => {
   for (const [name, value] of Object.entries(previous)) if (value === undefined) delete global[name]; else global[name] = value;
 });
 
-async function open(value) {
+async function open(value, props) {
   campaign = value;
   const { CampaignPage } = loadSource('components/console/CampaignPage.tsx', stubs);
-  await React.act(async () => root.render(h(CampaignPage, { id: 'c1', key: Math.random() })));
+  await React.act(async () => root.render(h(CampaignPage, { id: 'c1', key: Math.random(), ...props })));
 }
 const page = () => document.body.textContent;
 const button = name => [...document.querySelectorAll('button')].find(element => element.textContent.trim() === name);
@@ -97,7 +97,7 @@ test('leaving a review is a secondary action, and nothing changes until it is co
   assert.equal(begun, 1);
 });
 
-test('a rejected campaign lists plain reasons and warns that they will be cleared', async () => {
+test('a rejected campaign lists plain reasons and says they stay until the next submit', async () => {
   await open(make({
     status: 'rejected', moderationStatus: 'rejected', adStacks: [stack('s1', { reviewStatus: 'rejected', rejectionReason: 'POLICY_VIOLATION' })],
     creatives: [ad({ reviewStatus: 'rejected', rejectionReason: 'BROKEN_URL' }), ad({ id: 'a2', headline: 'Second', reviewStatus: 'rejected', rejectionReason: 'Use a larger logo.' }), ad({ id: 'a3', headline: 'Old', status: 'archived', reviewStatus: 'rejected' })],
@@ -107,7 +107,34 @@ test('a rejected campaign lists plain reasons and warns that they will be cleare
   assert.doesNotMatch(page(), /BROKEN_URL|POLICY_VIOLATION/);
   assert.ok(document.querySelector('a[href^="/campaigns/c1/stacks/s1/ads/a1"]'));
   await click(button('Fix and resubmit'));
-  assert.match(document.querySelector('[role="dialog"]').textContent, /will be cleared/);
+  assert.match(document.querySelector('[role="dialog"]').textContent, /stay on screen until you submit again/);
+});
+
+const feedback = (targetType, targetId, extra) => ({ targetType, targetId, reasonCode: null, advertiserNote: null, decidedAt: '2026-12-29T13:00:00Z', ...extra });
+
+test('the reviewer’s note is shown with the reason, including for the whole campaign', async () => {
+  await open(make({ status: 'rejected', moderationStatus: 'rejected', creatives: [ad({ reviewStatus: 'rejected', rejectionReason: 'LOW_QUALITY' })], reviewFeedback: [
+    feedback('campaign', 'c1', { advertiserNote: 'The landing page is down.' }), feedback('creative', 'a1', { reasonCode: 'LOW_QUALITY', advertiserNote: 'Use a sharper picture.' }),
+    feedback('stack', 's1', { reasonCode: 'INTERNAL_ONLY' }),
+  ] }));
+  assert.match(page(), /3 items were not approved/);
+  assert.match(page(), /Whole campaign: The landing page is down\./);
+  assert.match(page(), /Ad group: Stack s1: No reason was given\./);
+  assert.match(page(), /Health check: The ad is incomplete or its quality is too low\. Reviewer’s note: Use a sharper picture\./);
+  assert.doesNotMatch(page(), /INTERNAL_ONLY|LOW_QUALITY/);
+});
+
+test('reasons stay on the draft and above the editor while the owner fixes them', async () => {
+  const fixing = make({ status: 'draft', moderationStatus: 'draft', currentSubmissionId: null, capabilities: { canEdit: true }, reviewFeedback: [feedback('creative', 'a1', { reasonCode: 'BROKEN_URL' })] });
+  await open(fixing);
+  assert.equal([...document.querySelectorAll('td .cf-badge')].at(-1).textContent, 'Not submitted');
+  assert.match(page(), /Finish your campaign.*Fix this before you submit again.*problem with the link people open/);
+  await open(fixing, { edit: true });
+  assert.ok(document.querySelector('[data-editor]'));
+  assert.match(page(), /Fix this before you submit again.*problem with the link people open/);
+  assert.equal(document.querySelector('a'), null, 'the editor offers no link that would leave unsaved changes');
+  await open(make({ ...fixing, reviewFeedback: [] }), { edit: true });
+  assert.equal(page(), '');
 });
 
 test('a rejected new version is named as one, and the running ad still counts as on', async () => {
@@ -125,12 +152,15 @@ test('a finished campaign offers no edit button or checks', async () => {
   assert.equal(document.querySelector('[data-checks]'), null);
 });
 
-test('stack search and filters appear only when there are many stacks', async () => {
+test('ad group search and filters appear only when there are many ad groups', async () => {
   await open(make());
   assert.equal(document.querySelector('input[type="search"]'), null);
   assert.equal([...document.querySelectorAll('[role="menuitem"]')].some(item => /Editor/.test(item.textContent)), false);
   await open(make({ adStacks: ['1', '2', '3', '4', '5', '6'].map(id => stack(id)) }));
   assert.ok(document.querySelector('input[type="search"]'));
+  await open(make({ adStacks: ['1', '2', '3', '4', '5', '6'].map(id => stack(id, { reviewStatus: id === '1' ? 'pending_manager_approval' : 'pending' })) }));
+  assert.equal([...document.querySelectorAll('option')].filter(option => option.textContent === 'In review').length, 1, 'both reviews are one choice');
+  assert.doesNotMatch(page(), /\bstacks?\b/);
 });
 
 test('checks caused only by waiting are not counted, but real problems are', () => {

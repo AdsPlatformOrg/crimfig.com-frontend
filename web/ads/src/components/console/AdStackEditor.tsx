@@ -82,7 +82,7 @@ export function createAdDraft(): AdDraft {
 export function createStackDraft(position: number): StackDraft {
   return {
     key: draftKey("stack"),
-    name: `Ad Stack #${position}`,
+    name: `Ad group #${position}`,
     geoMode: "inherit",
     locations: [],
     targetDevices: [],
@@ -141,7 +141,7 @@ export function AdStackEditor({
   function removeAd(key: string) {
     if (stack.ads.length <= 1) {
       setError(
-        "A stack needs at least one ad. Remove the stack instead, or replace this ad.",
+        "An ad group needs at least one ad. Remove the ad group instead, or replace this ad.",
       );
       return;
     }
@@ -238,13 +238,13 @@ export function AdStackEditor({
             <Layers size={17} />
           </span>
           <div style={{ flex: 1 }}>
-            <Field label={`Ad Stack #${index + 1}`}>
+            <Field label={`Ad group #${index + 1}`}>
             <Input
               id={`stack-name-${stack.key}`}
               value={stack.name}
               maxLength={100}
               onChange={(event) => update({ name: event.target.value })}
-              aria-label={`Ad stack ${index + 1} name`}
+              aria-label={`Ad group ${index + 1} name`}
               style={{ fontWeight: 600 }}
             />
             </Field>
@@ -262,7 +262,7 @@ export function AdStackEditor({
               onClick={onRemove}
               aria-label={`Remove ${stack.name}`}
             >
-              <Trash2 size={14} aria-hidden="true" /> Remove stack
+              <Trash2 size={14} aria-hidden="true" /> Remove ad group
             </Button>
           )}
         </div>
@@ -720,7 +720,7 @@ export function AdStackEditor({
         }}
       >
         <Button type="button" variant="outline" size="sm" onClick={addAd}>
-          <Plus size={14} aria-hidden="true" /> Add ad to this stack
+          <Plus size={14} aria-hidden="true" /> Add ad to this group
         </Button>
         <Button
           type="button"
@@ -783,12 +783,12 @@ export function AdStackEditor({
                 }}
               >
                 <option value="inherit">Inherit campaign geography</option>
-                <option value="global">Global for this stack</option>
+                <option value="global">Global for this ad group</option>
                 {(capabilities?.geoTargetingEnabled || stack.geoMode === "targeted") && <option
                   value="targeted"
                   disabled={!capabilities?.geoTargetingEnabled}
                 >
-                  Target this stack
+                  Target this ad group
                   {!capabilities?.geoTargetingEnabled
                     ? " (not available yet)"
                     : ""}
@@ -846,7 +846,7 @@ export function AdStackEditor({
                   marginBottom: "6px",
                 }}
               >
-                Stack locations
+                Ad group locations
               </span>
               <LocationTargeting
                 value={stack.locations}

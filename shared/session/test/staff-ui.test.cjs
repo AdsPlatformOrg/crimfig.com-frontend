@@ -78,7 +78,7 @@ for(const roles of [[],['ads_finance'],['ads_support'],['ads_reviewer'],['ads_ma
  if(!read){assert.equal(calls.some(c=>c[0]==='queue'),false);assert.equal(button(app,'View details'),undefined);app.unmount();return;}
  for(const stage of ['reviewer','manager']) {
   button(app,stage==='reviewer'?'Review 1 (Primary)':'Review 2 (Manager Approval)').props.onClick();await ready(app);
-  for(const label of ['Ads','Ad Stacks','Campaigns']) {
+  for(const label of ['Ads','Ad groups','Campaigns']) {
    button(app,label).props.onClick();await ready(app);
    assert.ok(button(app,'View details'));
    const action=button(app,stage==='reviewer'?'Review 1':'Review 2');assert.ok(action);
@@ -191,7 +191,6 @@ test('ActionHelp opens on hover/focus/click and CampaignsManager disables unappr
         { id: 'draft-1', title: 'Draft One', headline: 'H1', format: 'card', status: 'draft', moderationStatus: 'draft', budgetUsd: 10, spentUsd: 0, metricsLoaded: false, impressions: 0, clicks: 0, capabilities: { canEdit: true, canBeginEdit: false, canSubmit: true, canActivate: false, canPause: false, canTrash: true, blocker: 'Choose Edit and restart review to change this submission.' } },
         { id: 'rev-1', title: 'Review One', headline: 'H2', format: 'card', status: 'paused', moderationStatus: 'pending_primary_review', budgetUsd: 15, spentUsd: 0, metricsLoaded: false, impressions: 0, clicks: 0, capabilities: { canEdit: false, canBeginEdit: true, canSubmit: false, canActivate: false, canPause: false, canTrash: true, blocker: 'Choose Edit and restart review to change this submission.' } },
       ]}),
-      loadCampaignDetails: async () => ({}),
       setCampaignStatus: async () => { toggled++; return { status: 'active' }; },
     },
   });
@@ -202,7 +201,7 @@ test('ActionHelp opens on hover/focus/click and CampaignsManager disables unappr
   const helps = manager.nodes().filter(n => typeof n.props?.action === 'string' && n.props.action.startsWith('Resume'));
   assert.equal(helps.length, 1);
   assert.match(helps[0].props.reason,/restart review/);
-  const underReviewTab = manager.nodes().find(n => typeof n.props?.onClick === 'function' && text(n).includes('Under Review'));
+  const underReviewTab = manager.nodes().find(n => typeof n.props?.onClick === 'function' && text(n).includes('In Review'));
   assert.ok(underReviewTab);
   assert.equal(text(underReviewTab).includes('1'), true);
 });
@@ -297,5 +296,5 @@ test('PLAN0077 confirmed decision remains confirmed when follow-up queue read fa
 });
 
 test('PLAN0078 same-context refresh retains read-only rows while context changes remove obsolete rows',async()=>{
- const {app,base,queue}=moderation(['ads_admin']);await ready(app);let resolve;base.queue=()=>new Promise(done=>resolve=done);await button(app,'Refresh').props.onClick();await ready(app);assert.ok(button(app,'Creative title'));assert.equal(button(app,'View details').props.disabled,true);button(app,'Ad Stacks').props.onClick();await ready(app);assert.equal(button(app,'Creative title'),undefined);resolve(queue);await ready(app);app.unmount();
+ const {app,base,queue}=moderation(['ads_admin']);await ready(app);let resolve;base.queue=()=>new Promise(done=>resolve=done);await button(app,'Refresh').props.onClick();await ready(app);assert.ok(button(app,'Creative title'));assert.equal(button(app,'View details').props.disabled,true);button(app,'Ad groups').props.onClick();await ready(app);assert.equal(button(app,'Creative title'),undefined);resolve(queue);await ready(app);app.unmount();
 });
