@@ -4,6 +4,7 @@ import { Suspense, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { SubmissionQueue } from '../../../../components/console/SubmissionQueue';
 import { SubmissionReview } from '../../../../components/console/SubmissionReview';
+import { StaffCategoryChanges } from '../../../../components/console/StaffCategoryChanges';
 import { useSessionSnapshot } from '../../../../components/SessionGate';
 
 const uuid = /^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
@@ -15,7 +16,7 @@ function Moderation() {
   useEffect(() => { if (item) router.replace(`/admin/moderation/items?${query}`); }, [item, query, router]);
   if (item) return <p role="status">Opening the item…</p>;
   return uuid.test(submission) ? <SubmissionReview key={`${identityVersion}:${submission}`} submissionId={submission} />
-    : <SubmissionQueue key={identityVersion} reviewed={params.get('done')} />;
+    : <><StaffCategoryChanges /><SubmissionQueue key={identityVersion} reviewed={params.get('done')} /></>;
 }
 
 export default function AdsAdminModerationPage() {

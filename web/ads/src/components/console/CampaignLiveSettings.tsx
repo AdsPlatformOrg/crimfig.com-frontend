@@ -24,7 +24,7 @@ const liveFields: LiveField[] = [
   ['Campaign name', campaign => campaign.title], ['Internal description', campaign => campaign.description], ['Daily budget', campaign => campaign.dailyBudgetUsdCents],
   ['Views per visitor per day', campaign => campaign.frequencyCapPerDay], ['Bid', campaign => [campaign.costPerClickUsdCents, campaign.costPerImpressionUsdCents]],
   ['End date', campaign => campaign.endsAt], ['Schedule', campaign => campaign.schedule], ['Devices', campaign => list(campaign.targetDevices)],
-  ['Where your ads can appear', campaign => list(campaign.channels)], ['Locations', campaign => [campaign.geoMode, (campaign.geoLocations ?? []).map(place => place.id)]],
+  ['Locations', campaign => [campaign.geoMode, (campaign.geoLocations ?? []).map(place => place.id)]],
 ];
 
 export function CampaignLiveSettings({ campaign, open, onOpenChange, onSaving, onSaved, children }: {
@@ -43,7 +43,6 @@ export function CampaignLiveSettings({ campaign, open, onOpenChange, onSaving, o
   const [bid,setBid] = useState(campaign.pricingModel === 'cpc' ? campaign.costPerClickUsdCents ?? 10 : campaign.costPerImpressionUsdCents ?? 50);
   const [schedule,setSchedule] = useState(campaign.schedule ?? legacySchedule(campaign.targetHours));
   const [devices,setDevices] = useState<string[]>(list(campaign.targetDevices));
-  const [channels,setChannels] = useState<string[]>(list(campaign.channels));
   const [geo,setGeo] = useState<'global'|'targeted'>(campaign.geoMode === 'targeted' ? 'targeted' : 'global');
   const [locations,setLocations] = useState((campaign.geoLocations ?? []).flatMap(location => typeof location.id === 'string' ? [location.id] : []));
   const [endsAt,setEndsAt] = useState('');
@@ -66,7 +65,7 @@ export function CampaignLiveSettings({ campaign, open, onOpenChange, onSaving, o
         requestId:crypto.randomUUID(),expectedRevision:base.contentRevision ?? 1,expectedUpdatedAt:base.updatedAt,
         title,description,dailyBudgetUsd:daily === '' ? null : Number(daily),frequencyCapPerDay:frequency,
         ...(campaign.pricingModel === 'cpc' ? {costPerClickCents:bid} : {costPerImpressionCents:bid}),
-        schedule,targetDevices:devices,channels:channels.filter((channel): channel is 'websites'|'individuals'|'mobile_apps' => ['websites','individuals','mobile_apps'].includes(channel)),geoMode:geo,locations:geo === 'targeted' ? locations : [],
+        schedule,targetDevices:devices,geoMode:geo,locations:geo === 'targeted' ? locations : [],
         ...(endsAt ? {endsAt:new Date(endsAt).toISOString()} : {}),
       });
       await onSaved();
@@ -105,9 +104,6 @@ export function CampaignLiveSettings({ campaign, open, onOpenChange, onSaving, o
       <ScheduleEditor value={schedule} onChange={setSchedule} disabled={pending} />
       <fieldset className="cf-field cf-radio-group"><legend className="cf-field-label">Devices</legend><div style={{display:'flex',flexWrap:'wrap',columnGap:20}}>{['desktop','mobile','android','ios','tablet'].map(device=>
         <Checkbox key={device} label={device} checked={devices.includes(device)} onChange={event=>setDevices(previous=>event.target.checked?[...previous,device]:previous.filter(item=>item!==device))} />
-      )}</div></fieldset>
-      <fieldset className="cf-field cf-radio-group"><legend className="cf-field-label">Where your ads can appear</legend><div style={{display:'flex',flexWrap:'wrap',columnGap:20}}>{['websites','individuals','mobile_apps'].map(channel=>
-        <Checkbox key={channel} label={channel.replaceAll('_',' ')} checked={channels.includes(channel)} onChange={event=>setChannels(previous=>event.target.checked?[...previous,channel]:previous.filter(item=>item!==channel))} />
       )}</div></fieldset>
       <Field label="Locations">
         <Select value={geo} onChange={event=>setGeo(event.target.value as 'global'|'targeted')}>

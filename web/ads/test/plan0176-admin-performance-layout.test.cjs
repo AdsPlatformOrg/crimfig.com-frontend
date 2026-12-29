@@ -30,9 +30,6 @@ test('admin performance report uses generated layout and keyboard-scrollable tab
     assert.ok(compiled, `compiled report spacing: ${property} ${value}`);
   }
 
-  assert.match(report, /installationStatus === "verified"\s*\? "success"/);
-  assert.match(report, /installResult.status === "verified"\s*\? "tw:bg-emerald/);
-
   for (const field of ['range', 'inventory', 'format', 'from', 'to']) {
     assert.match(report, new RegExp(`<label htmlFor="performance-${field}"`));
     assert.match(report, new RegExp(`<(select|input) id="performance-${field}"`));

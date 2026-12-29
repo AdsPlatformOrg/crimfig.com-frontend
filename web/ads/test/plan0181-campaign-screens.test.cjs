@@ -56,6 +56,7 @@ const stubs = {
     liveCreateStack: async (...args) => { calls.push(['stack', args[0], args[1]]); throw new Error('Stack refused.'); },
   }) },
   CampaignReadiness: { CampaignReadiness: () => null },
+  CampaignCategoryChange: { CampaignCategoryChange: () => null },
   CampaignLiveSettings: { CampaignLiveSettings: () => null },
   CampaignCreationWizard: { CampaignCreationWizard: () => null },
   StackLiveSettings: { StackLiveSettings: () => h('div', { 'data-settings': '' }) },

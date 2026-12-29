@@ -31,6 +31,11 @@ export function createAdsOperations(client: ReturnType<typeof createAdsClient>) 
     async liveCreativeContent(id: string, creativeId: string, body: components['schemas']['LiveCreativeContentDto']) { return dataOf(await client.PATCH('/api/v1/campaigns/{id}/creatives/{creativeId}/live-content', {params:{path:{id,creativeId}},body})); },
     async approvedAds(id: string) { return dataOf(await client.GET('/api/v1/admin/ads/moderation/campaigns/{id}/approved-ads', {cache:'no-store',params:{path:{id}}})); },
     async stopApprovedAd(id: string, body: components['schemas']['StopAdDto']) { return dataOf(await client.POST('/api/v1/admin/ads/moderation/creatives/{id}/stop', {params:{path:{id}},body})); },
+    async categoryChange(id: string) { return dataOf(await client.GET('/api/v1/campaigns/{id}/category-change', {cache:'no-store',params:{path:{id}}})); },
+    async requestCategoryChange(id: string, body: components['schemas']['CategoryChangeDto']) { return dataOf(await client.POST('/api/v1/campaigns/{id}/category-change', {params:{path:{id}},body})); },
+    async withdrawCategoryChange(id: string, body: MutationControl) { return dataOf(await client.POST('/api/v1/campaigns/{id}/category-change/withdraw', {params:{path:{id}},body})); },
+    async categoryChanges() { return dataOf(await client.GET('/api/v1/admin/ads/moderation/category-changes', {cache:'no-store'})); },
+    async reviewCategoryChange(id: string, body: components['schemas']['CategoryReviewDto']) { return dataOf(await client.POST('/api/v1/admin/ads/moderation/category-changes/{id}/review', {params:{path:{id}},body})); },
     async liveCreativeStatus(id: string, creativeId: string, body: components['schemas']['LiveCreativeStatusDto']) { return dataOf(await client.PATCH('/api/v1/campaigns/{id}/creatives/{creativeId}/status', {params:{path:{id,creativeId}},body})); },
     async deliveryReadiness(id: string, staff = false) {
       const params = { path: { id } };
