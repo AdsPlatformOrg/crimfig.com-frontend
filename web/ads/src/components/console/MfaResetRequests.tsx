@@ -4,6 +4,7 @@ import { ActionFeedback } from "@/components/ui/action-feedback";
 import { sessionFetch } from "@/lib/session";
 import { Button, Card, CardContent, Input } from "../ui";
 import { DateTime } from "../../../../../shared/ui/datetime/DateTime";
+import styles from "./PlatformAccess.module.css";
 
 type ResetRequest = { id: string; user_id: string; email: string; requested_at: string; expires_at: string };
 const endpoint = "/api/v1/auth/platform-access/mfa-resets";
@@ -37,7 +38,7 @@ export function MfaResetRequests({ actorId, onCount }: { actorId: string; onCoun
   }
   return (
     <Card>
-      <CardContent className="tw:grid tw:gap-4 tw:p-4">
+      <CardContent className={styles.card}>
         <h2>Lost authenticator requests</h2>
         <p>Check who the person is outside CrimFig, for example by video call, before you approve.</p>
         {error && <ActionFeedback variant="destructive" title={error} />}
@@ -47,7 +48,7 @@ export function MfaResetRequests({ actorId, onCount }: { actorId: string; onCoun
         {requests?.map((request) => {
           const ready = /^\d{6}$/.test(codes[request.id] ?? "") && (reasons[request.id] ?? "").trim().length >= 3;
           return (
-            <article key={request.id} className="tw:grid tw:gap-2 tw:border-b tw:pb-4">
+            <article key={request.id} className={styles.item}>
               <h3 className="tw:break-all">{request.email}</h3>
               <p>Asked <DateTime value={request.requested_at} time />. Expires <DateTime value={request.expires_at} time />.</p>
               {request.user_id === actorId ? <p>A different Platform Admin must decide your request.</p> : <>

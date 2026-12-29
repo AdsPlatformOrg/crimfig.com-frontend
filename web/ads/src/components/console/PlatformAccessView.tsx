@@ -29,6 +29,7 @@ import {
 } from "../ui";
 import { MfaResetRequests } from "./MfaResetRequests";
 import { DateTime } from "../../../../../shared/ui/datetime/DateTime";
+import styles from "./PlatformAccess.module.css";
 type Role = { key: string; label: string; scopes: string[] };
 type Account = {
   id: string;
@@ -77,6 +78,10 @@ type Overview = {
   }[];
 };
 const endpoint = "/api/v1/auth/platform-access";
+type Authenticator = {
+  authenticator?: "ready" | "waiting" | "missing" | "not_allowed";
+  readyFrom?: string | null;
+};
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const SERVICES: Record<string, string> = {
   ads: "Ads",
@@ -130,6 +135,7 @@ export function PlatformAccessView() {
     [reason, setReason] = useState(""),
     [code, setCode] = useState(""),
     [reviewCodes, setReviewCodes] = useState<Record<string, string>>({});
+  const [mine, setMine] = useState<Authenticator>();
   const accounts = useMemo(
     () => new Map((data?.accounts ?? []).map((item) => [item.id, item])),
     [data],
@@ -179,12 +185,25 @@ export function PlatformAccessView() {
     }
     return true;
   }, []);
+  // Only explains why codes are refused. The server decides, so a failed read changes nothing.
+  const loadMine = useCallback(async () => {
+    try {
+      const res = await sessionFetch(endpoint + "/action-confirmations/status", {
+        cache: "no-store",
+      });
+      const body = await res.json();
+      setMine(res.ok ? body.data : undefined);
+    } catch {
+      setMine(undefined);
+    }
+  }, []);
   useEffect(() => {
     void load();
+    void loadMine();
     return () => {
       generation.current++;
     };
-  }, [load]);
+  }, [load, loadMine]);
   async function send(path: string, body: unknown) {
     const res = await sessionFetch(path, {
       method: "POST",
@@ -195,7 +214,9 @@ export function PlatformAccessView() {
     if (!res.ok || result.status !== "success")
       throw Error(
         typeof result.message === "string"
-          ? result.message
+          ? /eligible authenticator code/.test(result.message)
+            ? "That code was not accepted. It may be wrong, expired or already used. Wait for the next code in your app and type it in."
+            : result.message
           : "Request was not confirmed. Refresh to check its status before retrying.",
       );
     return result.data;
@@ -206,6 +227,7 @@ export function PlatformAccessView() {
     setBusy(true);
     setError("");
     setMessage("");
+    void loadMine();
     if (await load()) setMessage("Platform access is up to date.");
     busyRef.current = false;
     setBusy(false);
@@ -299,6 +321,27 @@ export function PlatformAccessView() {
       (item) => requestState(item) !== "pending",
     ),
     waiting = open.length + resets,
+    blocked =
+      mine?.authenticator === "waiting" ||
+      mine?.authenticator === "missing" ||
+      mine?.authenticator === "not_allowed",
+    blockedNotice = blocked && (
+      <ActionFeedback
+        variant="warning"
+        title={
+          mine?.authenticator === "waiting"
+            ? "Your authenticator is too new to approve or ask for changes"
+            : "Set up an authenticator app before you change access"
+        }
+      >
+        {mine?.authenticator === "waiting" && (
+          <>
+            A new or reset authenticator works here 48 hours after setup. Yours
+            is ready <DateTime value={mine.readyFrom} time />.
+          </>
+        )}
+      </ActionFeedback>
+    ),
     viewed = staff.find(([id]) => id === viewing),
     chosenAccount = chosen ? accounts.get(chosen) : undefined;
   function startChange(grant?: Grant) {
@@ -350,6 +393,7 @@ export function PlatformAccessView() {
       </header>
       {error && <ActionFeedback variant="destructive" title={error} />}
       {message && <ActionFeedback variant="success" title={message} />}
+      {data && blockedNotice}
       {!data && !error && <p role="status">Loading platform access…</p>}
       {data && (
         <Tabs value={tab} onValueChange={setTab}>
@@ -380,7 +424,7 @@ export function PlatformAccessView() {
                     const current = grants.filter(live);
                     return (
                       <TableRow key={id}>
-                        <TableCell>
+                        <TableCell className={styles.person}>
                           <Person account={accounts.get(id)} />
                         </TableCell>
                         <TableCell>
@@ -427,7 +471,7 @@ export function PlatformAccessView() {
           <TabsContent value="reviews" forceMount hidden={tab !== "reviews"}>
             <div className="tw:grid tw:gap-5">
               <Card>
-                <CardContent className="tw:grid tw:gap-4 tw:p-4">
+                <CardContent className={styles.card}>
                   <h2>Access changes</h2>
                   {!open.length && <p>No access changes need review.</p>}
                   {open.map((proposal) => {
@@ -437,7 +481,7 @@ export function PlatformAccessView() {
                     return (
                       <article
                         key={proposal.id}
-                        className="tw:grid tw:gap-3 tw:border-b tw:pb-4"
+                        className={styles.item}
                       >
                         <Person account={accounts.get(proposal.target_user_id)} />
                         <h3>
@@ -463,10 +507,10 @@ export function PlatformAccessView() {
                             )}
                             <Field label="Your authenticator code">
                               <Input
-                                type="password"
+                                className={styles.code}
                                 inputMode="numeric"
                                 maxLength={6}
-                                autoComplete="off"
+                                autoComplete="one-time-code"
                                 value={reviewCodes[proposal.id] ?? ""}
                                 onChange={(e) =>
                                   setReviewCodes((values) => ({
@@ -478,14 +522,14 @@ export function PlatformAccessView() {
                             </Field>
                             <div className="tw:flex tw:flex-wrap tw:gap-2">
                               <Button
-                                disabled={busy || !ready}
+                                disabled={busy || blocked || !ready}
                                 onClick={() => void decide(proposal, "approve")}
                               >
                                 Approve
                               </Button>
                               <Button
                                 variant="outline"
-                                disabled={busy || !ready}
+                                disabled={busy || blocked || !ready}
                                 onClick={() => void decide(proposal, "reject")}
                               >
                                 Reject
@@ -604,14 +648,18 @@ export function PlatformAccessView() {
         <DialogPortal>
           <DialogOverlay className="cf-report-overlay" />
           {viewed && (
-            <DialogPanel className="cf-report-dialog cf-admin-ui">
-              <div className="tw:grid tw:gap-4">
-                <DialogTitle className="cf-section-title tw:wrap-anywhere">
-                  {who(viewed[0])}
-                </DialogTitle>
-                <DialogDescription className="cf-muted tw:wrap-anywhere">
-                  {accounts.get(viewed[0])?.email ?? "Email not available"}
-                </DialogDescription>
+            <DialogPanel
+            className={"cf-report-dialog cf-admin-ui " + styles.dialog}
+          >
+              <div className={styles.form}>
+                <div className={styles.heading}>
+                  <DialogTitle className="cf-section-title tw:wrap-anywhere">
+                    {who(viewed[0])}
+                  </DialogTitle>
+                  <DialogDescription className="cf-muted tw:wrap-anywhere">
+                    {accounts.get(viewed[0])?.email ?? "Email not available"}
+                  </DialogDescription>
+                </div>
                 <p>
                   Account {words(viewed[1][0].account_status).toLowerCase()}.
                   Two-step sign-in {viewed[1][0].mfa_enabled ? "on" : "off"}.
@@ -619,7 +667,7 @@ export function PlatformAccessView() {
                 {viewed[1].map((grant) => (
                   <div
                     key={grant.id}
-                    className="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-3 tw:border-b tw:pb-3"
+                    className={styles.summary + " " + styles.row}
                   >
                     <div>
                       <strong>
@@ -652,7 +700,7 @@ export function PlatformAccessView() {
                   <span className="cf-muted">Account ID</span>
                   <p className="cf-report-id">{viewed[0]}</p>
                 </div>
-                <div className="cf-report-actions">
+                <div className={styles.actions}>
                   <Button variant="outline" onClick={() => setViewing("")}>
                     Close
                   </Button>
@@ -673,85 +721,99 @@ export function PlatformAccessView() {
       >
         <DialogPortal>
           <DialogOverlay className="cf-report-overlay" />
-          <DialogPanel className="cf-report-dialog cf-admin-ui">
-            <DialogTitle className="cf-section-title">
-              {action === "grant" ? "Give access" : "Remove access"}
-            </DialogTitle>
-            <DialogDescription className="cf-muted">
-              Nothing changes until another admin approves. You both need
-              two-step sign-in. A new or reset authenticator has a waiting
-              period first.
-            </DialogDescription>
+          <DialogPanel
+            className={"cf-report-dialog cf-admin-ui " + styles.dialog}
+          >
+            <div className={styles.heading}>
+              <DialogTitle className="cf-section-title">
+                {action === "grant" ? "Give access" : "Remove access"}
+              </DialogTitle>
+              <DialogDescription className="cf-muted">
+                Another admin must approve this within 15 minutes. You both
+                need two-step sign-in.
+              </DialogDescription>
+            </div>
             <form
               onSubmit={propose}
-              className="cf-report-form"
+              className={styles.form}
               aria-busy={busy}
             >
+              {blockedNotice}
               {formError && (
                 <ActionFeedback variant="destructive" title={formError} />
               )}
-              <Field
-                label="Account email"
-                hint={
-                  chosenAccount
-                    ? [chosenAccount.name, words(chosenAccount.status)]
-                        .filter(Boolean)
-                        .join(" · ")
-                    : "Start typing to find an account."
-                }
-              >
-                <Input
-                  required
-                  list="platform-access-accounts"
-                  value={target}
-                  onChange={(e) => setTarget(e.target.value)}
-                  autoComplete="off"
-                />
-              </Field>
-              <datalist id="platform-access-accounts">
-                {data?.accounts?.map((item) => (
-                  <option key={item.id} value={item.email}>
-                    {item.name ?? ""}
-                  </option>
-                ))}
-              </datalist>
-              <Field label="Change">
-                <Select
-                  value={action}
-                  onChange={(e) => setAction(e.target.value)}
-                >
-                  <option value="grant">Give access</option>
-                  <option value="revoke">Remove access</option>
-                </Select>
-              </Field>
-              <Field label="Role">
-                <Select
-                  value={role}
-                  onChange={(e) => {
-                    const next = roles.find(
-                      (item) => item.key === e.target.value,
-                    );
-                    setRole(e.target.value);
-                    if (next && !next.scopes.includes(scope))
-                      setScope(next.scopes[0]);
-                  }}
-                >
-                  {roles.map((item) => (
-                    <option key={item.key} value={item.key}>
-                      {item.label}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
-              <Field label="Service">
-                <Select value={scope} onChange={(e) => setScope(e.target.value)}>
-                  {(selected?.scopes ?? []).map((value) => (
-                    <option key={value} value={value}>
-                      {service(value)}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
+              {action === "revoke" ? (
+                <div className={styles.summary}>
+                  <Person account={chosenAccount} />
+                  {!chosenAccount && (
+                    <span className="cf-report-id">{target}</span>
+                  )}
+                  <span>
+                    {roleName(role)} · {service(scope)}
+                  </span>
+                </div>
+              ) : (
+                <>
+                  <Field
+                    label="Account email"
+                    hint={
+                      chosenAccount
+                        ? [chosenAccount.name, words(chosenAccount.status)]
+                            .filter(Boolean)
+                            .join(" · ")
+                        : "Start typing to find an account."
+                    }
+                  >
+                    <Input
+                      required
+                      list="platform-access-accounts"
+                      type="text"
+                      inputMode="email"
+                      name="staff-account"
+                      value={target}
+                      onChange={(e) => setTarget(e.target.value)}
+                      autoComplete="off"
+                    />
+                  </Field>
+                  <datalist id="platform-access-accounts">
+                    {data?.accounts?.map((item) => (
+                      <option key={item.id} value={item.email}>
+                        {item.name ?? ""}
+                      </option>
+                    ))}
+                  </datalist>
+                  <div className={styles.pair}>
+                    <Field label="Role">
+                      <Select
+                        value={role}
+                        onChange={(e) => {
+                          const next = roles.find(
+                            (item) => item.key === e.target.value,
+                          );
+                          setRole(e.target.value);
+                          if (next && !next.scopes.includes(scope))
+                            setScope(next.scopes[0]);
+                        }}
+                      >
+                        {roles.map((item) => (
+                          <option key={item.key} value={item.key}>
+                            {item.label}
+                          </option>
+                        ))}
+                      </Select>
+                    </Field>
+                    <Field label="Service">
+                      <Select value={scope} onChange={(e) => setScope(e.target.value)}>
+                        {(selected?.scopes ?? []).map((value) => (
+                          <option key={value} value={value}>
+                            {service(value)}
+                          </option>
+                        ))}
+                      </Select>
+                    </Field>
+                  </div>
+                </>
+              )}
               <Field label="Reason">
                 <Input
                   required
@@ -761,22 +823,22 @@ export function PlatformAccessView() {
                   onChange={(e) => setReason(e.target.value)}
                 />
               </Field>
-              <Field label="Your authenticator code">
+              <Field
+                label="Your authenticator code"
+                hint="The 6 digits showing in your app now. Each code works once."
+              >
                 <Input
                   required
-                  type="password"
+                  className={styles.code}
                   inputMode="numeric"
                   pattern="[0-9]{6}"
                   maxLength={6}
-                  autoComplete="off"
+                  autoComplete="one-time-code"
                   value={code}
                   onChange={(e) => setCode(e.target.value)}
                 />
               </Field>
-              <div className="cf-report-actions">
-                <Button disabled={busy || !roles.length} type="submit">
-                  {busy ? "Sending…" : "Ask for approval"}
-                </Button>
+              <div className={styles.actions}>
                 <Button
                   type="button"
                   variant="outline"
@@ -787,6 +849,12 @@ export function PlatformAccessView() {
                   }}
                 >
                   Cancel
+                </Button>
+                <Button
+                  disabled={busy || blocked || !roles.length}
+                  type="submit"
+                >
+                  {busy ? "Sending…" : "Ask for approval"}
                 </Button>
               </div>
             </form>
