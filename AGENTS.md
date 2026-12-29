@@ -2,6 +2,16 @@
 
 Follow the existing [central operational guide](../.agents/AGENTS.md), including authorization, security, test isolation and release boundaries. This file supplements that guide for frontend work. No feature implementation is approved by adding these instructions.
 
+## Tests
+
+**If GitHub runs a test or check, let GitHub run it. Do not run it on your own computer first, not even for the files you changed.** (JED, 2026-12-29)
+
+1. Push the change and open a pull request to `dev`.
+2. Read GitHub's result and fix what it reports.
+3. On your own computer, run only what GitHub skips, such as tests that need a real database.
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) shows what GitHub runs.
+
 ## Mandatory frontend UI and typography rules
 
 Before designing, generating, editing or reviewing **any frontend UI**, the agent MUST:
@@ -13,7 +23,7 @@ Before designing, generating, editing or reviewing **any frontend UI**, the agen
 5. Avoid tiny metadata (below 12px), oversized Admin Console titles, raw JSON for ordinary users, clipping, hover-only actions, inconsistent dialogs or page-wide reflows during data refresh.
 6. Use a relevant approved UI/UX design skill if actually installed and available. Do not claim to have used a skill without executing it.
 7. Keep changes scoped and preserve authorization, data privacy, immutable submission/revision identity, idempotency, monetary side-effect restrictions and audit trails.
-8. Validate changes using the central workflow: code, focused units, applicable non-visual integration/API/contract tests, failure-driven fixes and affected reruns. Clearly distinguish tests actually executed from deferred browser/visual or manual inspection; never claim a visual pass from code-only tests.
+8. Validate changes using the central workflow: code, then the tests GitHub runs, read from GitHub, and on this computer only the applicable tests GitHub skips. Clearly distinguish tests actually executed from deferred browser/visual or manual inspection; never claim a visual pass from code-only tests.
 
 **Typography authority:** When UI typography is ambiguous, consult `TYPOGRAPHY.md` first, respecting its adoption status; where it conflicts with a higher-priority existing product policy or component contract, document the conflict and seek a policy decision rather than silently overriding security or application behavior.
 
