@@ -66,7 +66,7 @@ export function LandingPartners() {
             Account security
           </h2>
           <p style={{ fontSize: '15px', color: 'var(--text-secondary)', lineHeight: 1.6, margin: 0 }}>
-            Review checkout details and account activity from your authenticated dashboard. Bank withdrawals are currently unavailable.
+            Review checkout details and account activity from your authenticated dashboard. Our team approves every bank withdrawal.
           </p>
         </div>
 
