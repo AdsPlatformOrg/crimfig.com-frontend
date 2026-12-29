@@ -12,7 +12,21 @@ const DialogTrigger = DialogPrimitive.Trigger;
 const DialogPortal = DialogPrimitive.Portal;
 
 const DialogClose = DialogPrimitive.Close;
-const DialogPanel = DialogPrimitive.Content;
+const DialogPanel = React.forwardRef<
+  React.ElementRef<typeof DialogPrimitive.Content>,
+  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
+>(({ onEscapeKeyDown, ...props }, ref) => (
+  <DialogPrimitive.Content
+    ref={ref}
+    onEscapeKeyDown={(event) => {
+      // Escape closes an open list inside the dialog first.
+      if ((event.target as HTMLElement | null)?.matches?.('[role="combobox"][aria-expanded="true"]')) event.preventDefault();
+      onEscapeKeyDown?.(event);
+    }}
+    {...props}
+  />
+));
+DialogPanel.displayName = DialogPrimitive.Content.displayName;
 
 const DialogOverlay = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Overlay>,

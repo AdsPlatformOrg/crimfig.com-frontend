@@ -10,13 +10,18 @@ async function mount(fetcher,run){
  const TabsContent=({value,forceMount,children,...props})=>React.useContext(part).value===value||forceMount?React.createElement('div',props,children):null;
  const Dialog=({open,children})=>open?React.createElement('div',{role:'dialog'},children):null,Bare=({children})=>children??null;
  const Field=({label,hint,children})=>React.createElement('label',null,label,children,hint);
- const ui={Tabs,TabsTrigger,TabsContent,TabsList:native('div'),Dialog,DialogPortal:Bare,DialogOverlay:Bare,DialogPanel:native('div'),DialogTitle:native('h2'),DialogDescription:native('p'),Field,Input:native('input'),Select:native('select'),Button:native('button'),Badge:native('span'),Card:native('div'),CardContent:native('div'),Table:native('table'),TableHeader:native('thead'),TableBody:native('tbody'),TableRow:native('tr'),TableHead:native('th'),TableCell:native('td')};
+ const {SearchSelect}=require('./fixtures/ui-components.cjs').loadSource('components/ui/search-select.tsx');
+ const ui={SearchSelect,Tabs,TabsTrigger,TabsContent,TabsList:native('div'),Dialog,DialogPortal:Bare,DialogOverlay:Bare,DialogPanel:native('div'),DialogTitle:native('h2'),DialogDescription:native('p'),Field,Input:native('input'),Select:native('select'),Button:native('button'),Badge:native('span'),Card:native('div'),CardContent:native('div'),Table:native('table'),TableHeader:native('thead'),TableBody:native('tbody'),TableRow:native('tr'),TableHead:native('th'),TableCell:native('td')};
  const dependencies={'./PlatformAccess.module.css':{default:{}},'./MfaResetRequests':{MfaResetRequests:()=>null},'@/lib/session':{sessionFetch:fetcher},'../ui':ui};
- const exports={};vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(__dirname,'../src/components/console/PlatformAccessView.tsx'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText,{exports,require: name => name === '@/components/ui/action-feedback' ? require('./fixtures/action-feedback.cjs') : dependencies[name]?? require('./fixtures/dates.cjs')(name) ?? require(name),crypto:require('node:crypto').webcrypto});
+ const exports={};vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(__dirname,'../src/components/console/PlatformAccessView.tsx'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText,{exports,URLSearchParams,require: name => name === '@/components/ui/action-feedback' ? require('./fixtures/action-feedback.cjs') : dependencies[name]?? require('./fixtures/dates.cjs')(name) ?? require(name),crypto:require('node:crypto').webcrypto});
  const root=createRoot(document.getElementById('root'));try{await React.act(async()=>root.render(React.createElement(exports.PlatformAccessView)));await run(dom);}finally{await React.act(async()=>root.unmount());Object.assign(global,prior);dom.window.close();}
 }
 const result=data=>({ok:true,json:async()=>({status:'success',data})});
 const change=async(element,value)=>{const props=element[Object.keys(element).find(key=>key.startsWith('__reactProps'))];await React.act(async()=>props.onChange({target:{value}}));};
+const older={id:'00000000-0000-4000-8000-000000000009',email:'old@example.test',status:'ACTIVE',name:'Older Person'};
+const search=url=>{const text=new URL(url,'https://x.test').searchParams.get('search').toLowerCase();return result([...accounts,older].filter(item=>[item.id,item.email,item.name??''].some(value=>value.toLowerCase().includes(text))));};
+const settle=ms=>React.act(async()=>new Promise(done=>setTimeout(done,ms)));
+const choose=async text=>{await React.act(async()=>document.querySelector('[role=combobox]').click());await change(document.querySelector('[role=combobox]'),text);await settle(320);await React.act(async()=>document.querySelector('[role=option]').click());};
 const click=text=>React.act(async()=>[...document.querySelectorAll('button')].find(button=>button.textContent===text).click());
 test('authority failure shows an honest error and no role-management form',async()=>{
  await mount(async()=>({ok:false}),async()=>{assert.match(document.body.textContent,/unavailable|permission/);assert.equal(document.querySelector('form'),null);});
@@ -30,8 +35,8 @@ test('requester cannot approve own proposal; a different reviewer needs a six-di
  });
 });
 test('ambiguous proposal retries retain business identity and clear the MFA field',async()=>{
- const posts=[];await mount(async(url,options)=>{if(options?.method==='POST'){posts.push(JSON.parse(options.body));throw Error('Lost acknowledgement');}return result(overview());},async dom=>{
-  await click('Give access');const inputs=document.querySelectorAll('form input');await change(inputs[0],'ADA@example.test');await change(inputs[1],'Access for support lead');await change(inputs[2],'123456');
+ const posts=[];await mount(async(url,options)=>{if(options?.method==='POST'){posts.push(JSON.parse(options.body));throw Error('Lost acknowledgement');}return url.includes('/accounts?')?search(url):result(overview());},async dom=>{
+  await click('Give access');await choose('ADA@example');const inputs=document.querySelectorAll('form input:not([name=staff-account])');await change(inputs[1],'Access for support lead');await change(inputs[2],'123456');
   await React.act(async()=>document.querySelector('form').dispatchEvent(new dom.window.Event('submit',{bubbles:true,cancelable:true})));assert.equal(inputs[2].value,'');
   await change(inputs[2],'654321');await React.act(async()=>document.querySelector('form').dispatchEvent(new dom.window.Event('submit',{bubbles:true,cancelable:true})));
   assert.equal(posts.length,2);assert.equal(posts[0].requestId,posts[1].requestId);assert.equal(posts[0].targetUserId,other);assert.match(document.body.textContent,/request was not confirmed|Lost acknowledgement/);
@@ -49,11 +54,17 @@ test('staff, reviews and history show names and emails; the account ID is only i
   await click('Remove access');const form=document.querySelector('form');assert.match(form.textContent,/Ada Obiada@example.test.*Platform Admin · Ads/);assert.equal(form.querySelector('select'),null);
  });
 });
-test('an email that matches no account sends nothing',async()=>{
- const posts=[];await mount(async(url,options)=>{if(options?.method==='POST')posts.push(url);return result(overview());},async dom=>{
-  await click('Give access');await change(document.querySelector('form input'),'nobody@example.test');
+test('access can be given to an account outside the loaded list, found by name',async()=>{
+ const posts=[];await mount(async(url,options)=>{if(options?.method==='POST'){posts.push(JSON.parse(options.body));return result({});}return url.includes('/accounts?')?search(url):result(overview());},async dom=>{
+  await click('Give access');await choose('older');assert.equal(document.querySelector('[role=combobox]').value,'Older Person');assert.match(document.querySelector('form').textContent,/old@example.test/);assert.doesNotMatch(document.querySelector('form').textContent,/00000000-/);
+  await React.act(async()=>document.querySelector('form').dispatchEvent(new dom.window.Event('submit',{bubbles:true,cancelable:true})));assert.equal(posts[0].targetUserId,older.id);
+ });
+});
+test('typed text that is not a chosen account sends nothing',async()=>{
+ const posts=[];await mount(async(url,options)=>{if(options?.method==='POST')posts.push(url);return url.includes('/accounts?')?search(url):result(overview());},async dom=>{
+  await click('Give access');await change(document.querySelector('[role=combobox]'),'nobody@example.test');await settle(320);assert.match(document.body.textContent,/No account matches/);
   await React.act(async()=>document.querySelector('form').dispatchEvent(new dom.window.Event('submit',{bubbles:true,cancelable:true})));
-  assert.equal(posts.length,0);assert.match(document.body.textContent,/No account matches/);
+  assert.equal(posts.length,0);assert.match(document.body.textContent,/Choose an account from the list/);
  });
 });
 test('an authenticator still in its waiting period says so and sends nothing',async()=>{
