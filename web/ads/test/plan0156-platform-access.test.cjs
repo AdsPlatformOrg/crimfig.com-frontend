@@ -11,7 +11,7 @@ async function mount(fetcher,run){
  const Dialog=({open,children})=>open?React.createElement('div',{role:'dialog'},children):null,Bare=({children})=>children??null;
  const Field=({label,hint,children})=>React.createElement('label',null,label,children,hint);
  const ui={Tabs,TabsTrigger,TabsContent,TabsList:native('div'),Dialog,DialogPortal:Bare,DialogOverlay:Bare,DialogPanel:native('div'),DialogTitle:native('h2'),DialogDescription:native('p'),Field,Input:native('input'),Select:native('select'),Button:native('button'),Badge:native('span'),Card:native('div'),CardContent:native('div'),Table:native('table'),TableHeader:native('thead'),TableBody:native('tbody'),TableRow:native('tr'),TableHead:native('th'),TableCell:native('td')};
- const dependencies={'./MfaResetRequests':{MfaResetRequests:()=>null},'@/lib/session':{sessionFetch:fetcher},'../ui':ui};
+ const dependencies={'./PlatformAccess.module.css':{default:{}},'./MfaResetRequests':{MfaResetRequests:()=>null},'@/lib/session':{sessionFetch:fetcher},'../ui':ui};
  const exports={};vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(__dirname,'../src/components/console/PlatformAccessView.tsx'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText,{exports,require: name => name === '@/components/ui/action-feedback' ? require('./fixtures/action-feedback.cjs') : dependencies[name]?? require('./fixtures/dates.cjs')(name) ?? require(name),crypto:require('node:crypto').webcrypto});
  const root=createRoot(document.getElementById('root'));try{await React.act(async()=>root.render(React.createElement(exports.PlatformAccessView)));await run(dom);}finally{await React.act(async()=>root.unmount());Object.assign(global,prior);dom.window.close();}
 }
@@ -25,7 +25,7 @@ test('requester cannot approve own proposal; a different reviewer needs a six-di
  const requests=[{id:'own',target_user_id:other,role_key:'super_admin',scope:'auth',action:'grant',reason:'Owner proposal',requested_by:id,state:'pending',expires_at:'2099-01-01T00:00:00Z'},{id:'other',target_user_id:other,role_key:'super_admin',scope:'auth',action:'grant',reason:'Independent proposal',requested_by:other,state:'pending',expires_at:'2099-01-01T00:00:00Z'}];
  const calls=[];await mount(async(url,options)=>{calls.push({url,options});return result(overview(requests));},async()=>{
   assert.match(document.body.textContent,/different Platform Admin must review your request/);const approve=[...document.querySelectorAll('button')].filter(button=>button.textContent==='Approve');assert.equal(approve.length,1);assert.equal(approve[0].disabled,true);
-  const input=document.querySelector('article input');assert.equal(input.type,'password');await change(input,'123456');assert.equal(approve[0].disabled,false);
+  const input=document.querySelector('article input');assert.equal(input.autocomplete,'one-time-code');await change(input,'123456');assert.equal(approve[0].disabled,false);
   await React.act(async()=>approve[0].click());const sent=calls.find(call=>call.options?.method==='POST');assert.match(sent.url,/other\/decision$/);assert.deepEqual(JSON.parse(sent.options.body),{decision:'approve',code:'123456'});assert.equal(document.querySelector('article input').value,'');
  });
 });
@@ -46,7 +46,7 @@ test('staff, reviews and history show names and emails; the account ID is only i
   assert.doesNotMatch(document.body.textContent,/00000000-/);
   await click('History');assert.match(document.body.textContent,/Ada Obi/);assert.match(document.body.textContent,/me@example.test/);assert.doesNotMatch(document.body.textContent,/00000000-/);
   await click('Staff');await click('View details');assert.match(document.querySelector('[role=dialog]').textContent,new RegExp(other));
-  await click('Remove access');const form=document.querySelector('form');assert.equal(form.querySelector('input').value,'ada@example.test');assert.deepEqual([...form.querySelectorAll('select')].map(select=>select.value),['revoke','super_admin','ads']);
+  await click('Remove access');const form=document.querySelector('form');assert.match(form.textContent,/Ada Obiada@example.test.*Platform Admin · Ads/);assert.equal(form.querySelector('select'),null);
  });
 });
 test('an email that matches no account sends nothing',async()=>{
@@ -54,5 +54,11 @@ test('an email that matches no account sends nothing',async()=>{
   await click('Give access');await change(document.querySelector('form input'),'nobody@example.test');
   await React.act(async()=>document.querySelector('form').dispatchEvent(new dom.window.Event('submit',{bubbles:true,cancelable:true})));
   assert.equal(posts.length,0);assert.match(document.body.textContent,/No account matches/);
+ });
+});
+test('an authenticator still in its waiting period says so and sends nothing',async()=>{
+ await mount(async url=>result(url.endsWith('/action-confirmations/status')?{authenticator:'waiting',readyFrom:'2099-01-01T00:00:00Z'}:overview()),async()=>{
+  assert.match(document.body.textContent,/too new/);assert.match(document.body.textContent,/2099/);
+  await click('Give access');assert.equal(document.querySelector('form button[type=submit]').disabled,true);
  });
 });
