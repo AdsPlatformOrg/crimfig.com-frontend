@@ -48,6 +48,7 @@ function renderAuctionTrace(decision) {
     '@/components/ui/badge': { Badge: tag('span') },
     '@/components/ui/button': { Button: tag('button') },
     '@/components/ui/card': { Card: tag('div') },
+    '@/components/console/PaidAdsStatus': { PaidAdsAnswer: ({ status }) => status.reasons.map(reason => reason.message).join(' ') },
     '@/components/admin/delivery-evaluation': { DeliveryEvaluation: () => null },
     'lucide-react': new Proxy({}, { get: (_t, prop) => icon(String(prop)) }),
   };
@@ -174,3 +175,16 @@ test('Auction trace preserves standard Hourly allowance label for fixed pacing r
   }
 });
 
+test('PLAN-0205 the trace says in plain words why paid ads were stopped and whether they can run now', async () => {
+  const harness = renderAuctionTrace({
+    requestId: '22222222-2222-4222-8222-222222222222', createdAt: '2026-12-29T10:00:00.000Z', inventoryClass: 'house',
+    slotTagId: 'cf-slot-test', evaluatedCandidates: [], excludedCandidates: [{ stage: 'supply_admission', reasonCode: 'PAID_ADS_OFF' }],
+    paidAds: { ready: false, reasons: [{ code: 'BILLING_UNREACHABLE', message: 'Billing could not be checked.' }], checkedAt: '2026-12-29T10:00:00.000Z' },
+  });
+  try {
+    const text = await harness.mount();
+    assert.match(text, /Paid ads were switched off\./);
+    assert.match(text, /Can paid ads run now\?Billing could not be checked\./);
+    assert.doesNotMatch(text, /ADS_PAID_|INTERNAL_ECOSYSTEM_KEY|ADS_EVIDENCE/);
+  } finally { await harness.cleanup(); }
+});
