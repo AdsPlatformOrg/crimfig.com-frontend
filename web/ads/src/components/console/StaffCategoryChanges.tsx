@@ -60,7 +60,7 @@ export function StaffCategoryChanges() {
     {error && <ActionFeedback variant="destructive" title="Category requests could not be loaded"
       action={<Button variant="outline" onClick={() => setAttempt(value => value + 1)}>Retry</Button>}>{error}</ActionFeedback>}
     {queue?.items.map(item => <Card key={item.id} style={{ padding: 16, display: 'grid', gap: 8, justifyItems: 'start', overflowWrap: 'anywhere' }}>
-      <Link href={`/admin/campaigns/readiness/${item.campaignId}`}><strong>{item.campaignTitle}</strong></Link>
+      <Link className="underline" style={{ color: 'inherit' }} href={`/admin/campaigns/readiness/${item.campaignId}`}><strong>{item.campaignTitle}</strong></Link>
       <span>{item.currentCategory || 'No category'} → <strong>{item.toCategory}</strong></span>
       <span className="cf-field-hint">{item.status === 'pending' ? 'Review 1 of 2' : 'Review 2 of 2, by a manager'}</span>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
