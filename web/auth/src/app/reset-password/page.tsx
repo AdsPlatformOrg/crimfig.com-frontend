@@ -4,7 +4,8 @@ import { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { getApiUrl } from '@/lib/config';
-import { getResetPasswordCopy } from '@/lib/auth-copy';
+import { getAuthEntryCopy, getResetPasswordCopy } from '@/lib/auth-copy';
+import { missingPasswordRequirements } from '@/lib/auth-entry';
 import { useLanguage } from '../../../../../shared/ui/localization/LocalizationProvider';
 import { LanguagePicker } from '../../../../../shared/ui/localization/LanguagePicker';
 import { AuthBrandHeader } from '@/components/AuthBrandHeader';
@@ -16,6 +17,7 @@ import { Input } from '@/components/ui/input';
 function ResetPasswordContent() {
   const { locale } = useLanguage();
   const copy = getResetPasswordCopy(locale);
+  const rules = getAuthEntryCopy(locale);
   const searchParams = useSearchParams();
   const token = searchParams.get('token') || '';
 
@@ -29,6 +31,13 @@ function ResetPasswordContent() {
     e.preventDefault();
     setLoading(true);
     setError('');
+
+    const missing = missingPasswordRequirements(newPassword);
+    if (missing.length) {
+      setError(rules.passwordNeeds.replace('{list}', missing.map(item => rules.passwordRequirements[item]).join('; ')));
+      setLoading(false);
+      return;
+    }
 
     if (newPassword !== confirmPassword) {
       setError(copy.mismatchError);
@@ -94,12 +103,13 @@ function ResetPasswordContent() {
               id="new-password"
               type="password"
               className="input-field"
-              placeholder="Min 8 characters"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               required
-              minLength={8}
+              autoComplete="new-password"
+              aria-describedby="new-password-help"
             />
+            <p id="new-password-help" className="auth-entry-help">{rules.passwordGuidance}</p>
           </div>
 
           <div>
@@ -114,7 +124,7 @@ function ResetPasswordContent() {
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               required
-              minLength={8}
+              autoComplete="new-password"
             />
           </div>
 
