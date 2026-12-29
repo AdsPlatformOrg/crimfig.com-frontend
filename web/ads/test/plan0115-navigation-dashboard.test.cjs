@@ -172,3 +172,13 @@ test('PromoterDashboard, Affiliate gating, and AdStation gating UI enforce hones
   assert.match(adstation, /Go Live/);
 });
 
+test('Billing admin is in the Admin Console menu for Platform Admins only', () => {
+  const { workspaceNavigation, resolveWorkspaceContext } = loadWorkspaceNavigation();
+  const find = (role, grants) => workspaceNavigation(role, grants, 'https://billing.example.test')
+    .flatMap((group) => group.items).find((item) => item.id === 'billing_admin');
+  for (const [role, grants] of [['admin', []], ['admin', ['ads_admin', 'ads_finance', 'ads_support']], ['advertiser', ['super_admin']], ['promoter', ['super_admin']]]) {
+    assert.equal(find(role, grants), undefined, role + ' ' + grants);
+  }
+  assert.equal(find('admin', ['super_admin']).href, 'https://billing.example.test/admin');
+  assert.deepEqual(Array.from(resolveWorkspaceContext('/admin/access')), ['admin', 'platform_access']);
+});
