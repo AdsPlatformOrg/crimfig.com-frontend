@@ -171,6 +171,9 @@ test('the confirm box cancels once, confirms once, and locks while it works', as
     await React.act(async () => close());
     assert.deepEqual(calls.splice(0), ['cancel', false]);
   }
+  await show(h(ConsequentialConfirmDialog, { ...props, confirmDisabled: true }, h('select', { 'aria-label': 'Reason' })));
+  assert.ok(button('Stop delivery').disabled && !button('Keep current submission').disabled);
+  assert.ok(panel().querySelector('fieldset select'), 'fields sit in the body, which scrolls and locks');
   await show(h(ConsequentialConfirmDialog, { ...props, isPending: true }));
   assert.ok(button('Processing…').disabled && button('Keep current submission').disabled && button('Close').disabled);
   await React.act(async () => button('Processing…').click());

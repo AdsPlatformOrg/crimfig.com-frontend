@@ -14,7 +14,9 @@ export interface ConsequentialConfirmDialogProps {
   cancelLabel?: string;
   confirmVariant?: 'default' | 'destructive' | 'outline' | 'secondary' | 'ghost' | 'link';
   isPending?: boolean;
-  /** Set while a required choice in the description is missing. */
+  /** Fields that go with the question. They scroll, and lock while it works. */
+  children?: React.ReactNode;
+  /** Set while a required field is empty. */
   confirmDisabled?: boolean;
   onConfirm: () => void | Promise<void>;
   onCancel?: () => void;
@@ -31,6 +33,7 @@ export function ConsequentialConfirmDialog({
   confirmVariant = 'default',
   isPending = false,
   confirmDisabled = false,
+  children,
   onConfirm,
   onCancel,
 }: ConsequentialConfirmDialogProps) {
@@ -76,6 +79,7 @@ export function ConsequentialConfirmDialog({
           {consequenceSummary}
         </div>
       )}
+      {children}
     </MessageBox>
   );
 }

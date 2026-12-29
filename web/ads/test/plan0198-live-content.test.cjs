@@ -46,8 +46,8 @@ const load = file => require('./fixtures/ui-components.cjs').loadSource(file, {
   AdSizePolicy: { AdSizePolicy: ({ onChange }) => h('button', { type: 'button', onClick: () => onChange('selected', ['300x250']) }, 'Pick size') },
   ScheduleEditor: { ScheduleEditor: () => null },
   LocationTargeting: { LocationTargeting: () => null },
-  ConsequentialConfirmDialog: { ConsequentialConfirmDialog: ({ open, description, confirmLabel, confirmDisabled, onConfirm }) => open
-    ? h('div', { role: 'dialog' }, description, h('button', { type: 'button', disabled: confirmDisabled, onClick: onConfirm }, 'Confirm ' + confirmLabel)) : null },
+  ConsequentialConfirmDialog: { ConsequentialConfirmDialog: ({ open, description, children, confirmLabel, confirmDisabled, onConfirm }) => open
+    ? h('div', { role: 'dialog' }, description, children, h('button', { type: 'button', disabled: confirmDisabled, onClick: onConfirm }, 'Confirm ' + confirmLabel)) : null },
 });
 const button = name => [...document.querySelectorAll('button')].find(element => element.textContent.trim().startsWith(name));
 const click = element => React.act(async () => element.click());
