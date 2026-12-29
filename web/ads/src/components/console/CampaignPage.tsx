@@ -380,8 +380,8 @@ export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean 
           } catch(failure) {setActionError(failure instanceof Error?failure.message:'Ad group creation could not be confirmed.');}
           finally {setBusy(false);}
         }}>
-          <Field label="New ad group name"><Input required maxLength={100} value={newStackName} onChange={event=>setNewStackName(event.target.value)} /></Field>
-          <Button type="submit" disabled={busy}>Add ad group for review</Button>
+          <Field label="New ad group name" hint="It goes live when added. Only the ads you put in it are reviewed."><Input required maxLength={100} value={newStackName} onChange={event=>setNewStackName(event.target.value)} /></Field>
+          <Button type="submit" disabled={busy}>Add ad group</Button>
         </form>}
       {!finished && <CampaignReadiness key={id} campaignId={id} />}
 

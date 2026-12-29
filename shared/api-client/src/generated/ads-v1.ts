@@ -31,6 +31,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/ads/moderation/campaigns/{id}/approved-ads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Moderation_approvedAds"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/ads/moderation/campaigns/{id}/change-audit": {
         parameters: {
             query?: never;
@@ -185,6 +201,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["Moderation_primaryReviewCreative"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ads/moderation/creatives/{id}/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Moderation_stopApprovedAd"];
         delete?: never;
         options?: never;
         head?: never;
@@ -973,6 +1005,22 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/campaigns/{id}/creatives/{creativeId}/live-content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["Campaigns_liveCreativeContent"];
         trace?: never;
     };
     "/api/v1/campaigns/{id}/creatives/{creativeId}/status": {
@@ -4385,6 +4433,18 @@ export interface components {
             /** Format: uuid */
             submissionId: string;
         };
+        LiveCreativeContentDto: {
+            allowedPresetIds?: string[] | null;
+            bodyText?: string | null;
+            ctaText?: string | null;
+            expectedRevision: number;
+            expectedUpdatedAt?: string | null;
+            headline?: string | null;
+            /** Format: uuid */
+            requestId: string;
+            /** @enum {string|null} */
+            sizePolicy?: "legacy" | "dynamic" | "single" | "selected" | null;
+        };
         LiveCreativeStatusDto: {
             /** Format: uuid */
             adStackId?: string | null;
@@ -4473,6 +4533,40 @@ export interface components {
                     [key: string]: unknown;
                 };
                 serverTime: string;
+            } & {
+                [key: string]: unknown;
+            };
+            /** @enum {string} */
+            status: "success";
+        };
+        Moderation_approvedAdsResponse: {
+            data: {
+                ads: ({
+                    bodyText: string | null;
+                    ctaText: string | null;
+                    destinationUrl: string;
+                    headline: string | null;
+                    id: string;
+                    imageUrl: string | null;
+                    lastWordingChange: ({
+                        bodyText: string | null;
+                        changedAt: string;
+                        ctaText: string | null;
+                        headline: string | null;
+                    } & {
+                        [key: string]: unknown;
+                    }) | null;
+                    status: string;
+                } & {
+                    [key: string]: unknown;
+                })[];
+                contentRevision: number;
+                reasons: ({
+                    code: string;
+                    label: string;
+                } & {
+                    [key: string]: unknown;
+                })[];
             } & {
                 [key: string]: unknown;
             };
@@ -6536,6 +6630,68 @@ export interface components {
             /** @enum {string} */
             status: "success";
         };
+        Moderation_stopApprovedAdResponse: {
+            data: {
+                creative: {
+                    /** @enum {string} */
+                    adFormat?: "banner" | "card" | "video" | "interstitial";
+                    adStackId?: string | null;
+                    /** @enum {string} */
+                    adType?: "text" | "image" | "video";
+                    allowedPresetIds?: string | null;
+                    bodyText?: string | null;
+                    campaignId: string;
+                    ctaText?: string | null;
+                    destinationUrl: string;
+                    headline?: string | null;
+                    id: string;
+                    imageSpecs?: ({
+                        bytes?: number;
+                        height?: number | null;
+                        mimeType?: string;
+                        preparation?: {
+                            [key: string]: unknown;
+                        } | null;
+                        renditions?: {
+                            [key: string]: unknown;
+                        }[];
+                        sha256?: string | null;
+                        width?: number | null;
+                    } & {
+                        [key: string]: unknown;
+                    }) | null;
+                    imageUrl?: string | null;
+                    mediaAssetId?: string | null;
+                    /** @enum {string|null} */
+                    mediaFormat?: "image" | "gif" | "video" | null;
+                    posterUrl?: string | null;
+                    rejectionReason?: string | null;
+                    replacesCreativeId?: string | null;
+                    /** @enum {string} */
+                    reviewStatus?: "pending" | "pending_manager_approval" | "approved" | "rejected";
+                    /** @enum {string} */
+                    sizePolicy?: "legacy" | "dynamic" | "single" | "selected";
+                    status?: string;
+                    videoUrl?: string | null;
+                } & {
+                    [key: string]: unknown;
+                };
+                decision: {
+                    decision: string;
+                    id: string;
+                    reviewerId: string;
+                    targetId: string;
+                    /** @enum {string} */
+                    targetType: "campaign" | "creative" | "stack";
+                } & {
+                    [key: string]: unknown;
+                };
+            } & {
+                [key: string]: unknown;
+            };
+            /** @enum {string} */
+            status: "success";
+        };
         Moderation_submissionDetailResponse: {
             data: {
                 campaign: {
@@ -7555,6 +7711,14 @@ export interface components {
             title?: string | null;
             useBonusCredit?: boolean | null;
         };
+        StopAdDto: {
+            expectedRevision: number;
+            expectedUpdatedAt?: string | null;
+            internalNote?: string | null;
+            reasonCode: string;
+            /** Format: uuid */
+            requestId: string;
+        };
         SuspendPromoterDto: {
             reason?: string | null;
             suspend: boolean;
@@ -7814,6 +7978,117 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdsOperations_getAuctionDecisionResponse"];
+                };
+            };
+            /** @description Sanitized API error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdsApiError"];
+                };
+            };
+            /** @description Sanitized API error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdsApiError"];
+                };
+            };
+            /** @description Sanitized API error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdsApiError"];
+                };
+            };
+            /** @description Sanitized API error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdsApiError"];
+                };
+            };
+            /** @description Sanitized API error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdsApiError"];
+                };
+            };
+            /** @description Sanitized API error */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdsApiError"];
+                };
+            };
+            /** @description Sanitized API error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdsApiError"];
+                };
+            };
+            /** @description Sanitized API error */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdsApiError"];
+                };
+            };
+            /** @description Sanitized API error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdsApiError"];
+                };
+            };
+            /** @description Sanitized API error */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdsApiError"];
+                };
+            };
+        };
+    };
+    Moderation_approvedAds: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Moderation_approvedAdsResponse"];
                 };
             };
             /** @description Sanitized API error */
@@ -8955,6 +9230,121 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Moderation_primaryReviewCreativeResponse"];
+                };
+            };
+            /** @description Sanitized API error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdsApiError"];
+                };
+            };
+            /** @description Sanitized API error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdsApiError"];
+                };
+            };
+            /** @description Sanitized API error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdsApiError"];
+                };
+            };
+            /** @description Sanitized API error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdsApiError"];
+                };
+            };
+            /** @description Sanitized API error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdsApiError"];
+                };
+            };
+            /** @description Sanitized API error */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdsApiError"];
+                };
+            };
+            /** @description Sanitized API error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdsApiError"];
+                };
+            };
+            /** @description Sanitized API error */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdsApiError"];
+                };
+            };
+            /** @description Sanitized API error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdsApiError"];
+                };
+            };
+            /** @description Sanitized API error */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdsApiError"];
+                };
+            };
+        };
+    };
+    Moderation_stopApprovedAd: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StopAdDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Moderation_stopApprovedAdResponse"];
                 };
             };
             /** @description Sanitized API error */
@@ -14970,6 +15360,122 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Campaigns_deleteCreativeResponse"];
+                };
+            };
+            /** @description Sanitized API error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdsApiError"];
+                };
+            };
+            /** @description Sanitized API error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdsApiError"];
+                };
+            };
+            /** @description Sanitized API error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdsApiError"];
+                };
+            };
+            /** @description Sanitized API error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdsApiError"];
+                };
+            };
+            /** @description Sanitized API error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdsApiError"];
+                };
+            };
+            /** @description Sanitized API error */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdsApiError"];
+                };
+            };
+            /** @description Sanitized API error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdsApiError"];
+                };
+            };
+            /** @description Sanitized API error */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdsApiError"];
+                };
+            };
+            /** @description Sanitized API error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdsApiError"];
+                };
+            };
+            /** @description Sanitized API error */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdsApiError"];
+                };
+            };
+        };
+    };
+    Campaigns_liveCreativeContent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                creativeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LiveCreativeContentDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Campaigns_liveCreativeAdditionResponse"];
                 };
             };
             /** @description Sanitized API error */
