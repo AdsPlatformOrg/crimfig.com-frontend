@@ -135,6 +135,15 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
   const [activeTab, setActiveTab] = useState<'overview' | 'cards' | 'subscriptions' | 'bank_accounts' | 'transactions' | 'rewards' | 'support'>(initialTab);
   useEffect(() => { setActiveTab(initialTab); setIsMobileNavOpen(false); }, [initialTab]);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  // Only decides whether the menu link shows. The admin page and its API check access themselves.
+  const [isBillingStaff, setIsBillingStaff] = useState(false);
+  useEffect(() => {
+    let active = true;
+    billingData<{ isStaff: boolean }>('/api/v1/ecosystem/staff-status')
+      .then(status => { if (active) setIsBillingStaff(status?.isStaff === true); })
+      .catch(() => { /* The link stays hidden. */ });
+    return () => { active = false; };
+  }, []);
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const authBase = ecosystemOrigin('auth', process.env.NEXT_PUBLIC_AUTH_WEB_URL);
   const adsBase = ecosystemOrigin('ads', process.env.NEXT_PUBLIC_ADS_WEB_URL, authBase);
@@ -587,7 +596,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
       <div style={{ display: 'flex', flex: 1, minHeight: 'calc(100vh - 65px)', position: 'relative' }}>
         <DashboardSidebar
           app="billing"
-          groups={[{title:'',items:[{id:'back_to_ads_dashboard',label:'Back to Ads Dashboard',icon:ArrowLeft,href:`${adsBase}/dashboard`}]},{title:navCopy.workspaces,items:[{id:'workspace_wallet',label:navCopy.wallet,icon:Wallet,href:'/dashboard'},{id:'workspace_payouts',label:navCopy.payouts,icon:Building2,href:'/payouts'},{id:'workspace_rewards',label:navCopy.rewards,icon:Gift,href:'/rewards'}]}, ...currentBillingNavGroups, ...(showAdsReturn ? [{
+          groups={[{title:'',items:[{id:'back_to_ads_dashboard',label:'Back to Ads Dashboard',icon:ArrowLeft,href:`${adsBase}/dashboard`}]},{title:navCopy.workspaces,items:[{id:'workspace_wallet',label:navCopy.wallet,icon:Wallet,href:'/dashboard'},{id:'workspace_payouts',label:navCopy.payouts,icon:Building2,href:'/payouts'},{id:'workspace_rewards',label:navCopy.rewards,icon:Gift,href:'/rewards'}]}, ...(isBillingStaff ? [{title:'Administration',items:[{id:'billing_admin',label:'Billing admin',icon:ShieldCheck,href:'/admin'}]}] : []), ...currentBillingNavGroups, ...(showAdsReturn ? [{
             title: '',
             items: [{ id: 'back_to_ads_billing', label: 'Back to Ads Billing & Wallet', icon: ArrowLeft, href: adsBillingUrl }],
           }] : [])]}

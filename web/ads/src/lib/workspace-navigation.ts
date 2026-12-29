@@ -33,6 +33,7 @@ export type WorkspaceRole = "advertiser" | "promoter" | "admin";
 export function workspaceNavigation(
   role: WorkspaceRole,
   grants?: string[],
+  billingOrigin?: string,
 ): NavGroup[] {
   // Advertiser Nav Groups
   const advertiserNavGroups: NavGroup[] = [
@@ -248,6 +249,18 @@ export function workspaceNavigation(
           icon: UserCheck,
           href: "/admin/env-keys",
         },
+        // Another app. Billing checks access again when the page opens.
+        ...(billingOrigin
+          ? [
+              {
+                roles: ["super_admin"],
+                id: "billing_admin",
+                label: "Billing admin",
+                icon: CreditCard,
+                href: `${billingOrigin}/admin`,
+              },
+            ]
+          : []),
       ],
     },
     {
