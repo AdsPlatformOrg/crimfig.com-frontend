@@ -2,7 +2,7 @@
   "service": "ads",
   "contractVersion": 1,
   "dialect": "3.0",
-  "sha256": "6ac6cac4f16db90a0de398454e740539fec7653f30ae61abaea07a3fe6234924",
+  "sha256": "952d112f6cb3967b7f742d2cc5e54a1834ac24b83cd95083f1ba283fbd309823",
   "operations": [
     "DELETE /api/v1/campaigns/{id}/ad-stacks/{stackId}",
     "DELETE /api/v1/campaigns/{id}/ad-stacks/{stackId}/live",
@@ -11,6 +11,7 @@
     "DELETE /api/v1/uploads/{assetId}",
     "GET /api/v1/admin/ads/auction-decisions",
     "GET /api/v1/admin/ads/auction-decisions/{requestId}",
+    "GET /api/v1/admin/ads/moderation/campaigns/{id}/approved-ads",
     "GET /api/v1/admin/ads/moderation/campaigns/{id}/change-audit",
     "GET /api/v1/admin/ads/moderation/campaigns/{id}/review-requests/{requestId}",
     "GET /api/v1/admin/ads/moderation/campaigns/{id}/submission",
@@ -19,6 +20,7 @@
     "GET /api/v1/admin/ads/moderation/operations-summary",
     "GET /api/v1/admin/ads/moderation/queue",
     "GET /api/v1/admin/ads/paid-ads-status",
+    "GET /api/v1/admin/ads/slots/{id}/embed",
     "GET /api/v1/admin/ads/websites",
     "GET /api/v1/admin/ads/websites/{websiteId}",
     "GET /api/v1/adstation/admin/auction-decisions",
@@ -47,6 +49,7 @@
     "PATCH /api/v1/campaigns/{id}",
     "PATCH /api/v1/campaigns/{id}/ad-stacks/{stackId}",
     "PATCH /api/v1/campaigns/{id}/ad-stacks/{stackId}/live-settings",
+    "PATCH /api/v1/campaigns/{id}/creatives/{creativeId}/live-content",
     "PATCH /api/v1/campaigns/{id}/creatives/{creativeId}/status",
     "PATCH /api/v1/campaigns/{id}/live-settings",
     "PATCH /api/v1/publisher/slots/{slotId}",
@@ -58,6 +61,7 @@
     "POST /api/v1/admin/ads/moderation/creatives/{id}/decision",
     "POST /api/v1/admin/ads/moderation/creatives/{id}/manager-approval",
     "POST /api/v1/admin/ads/moderation/creatives/{id}/primary-review",
+    "POST /api/v1/admin/ads/moderation/creatives/{id}/stop",
     "POST /api/v1/admin/ads/moderation/items/{targetType}/{id}/claim",
     "POST /api/v1/admin/ads/moderation/items/{targetType}/{id}/claim/release",
     "POST /api/v1/admin/ads/moderation/items/{targetType}/{id}/claim/renew",
@@ -98,6 +102,6 @@
     "PUT /api/v1/campaigns/{id}/creatives/{creativeId}/submit-replacement",
     "PUT /api/v1/campaigns/{id}/status"
   ],
-  "sourceSha256": "0811d3b4f7e18a677498f0985b0ad6e5dc8cc969906bac883f330b154daf57f0",
+  "sourceSha256": "4adc9a8926dc8f781574a6b1980eba6fe24f90ed84b71f28939650d7a69269de",
   "generator": "openapi-typescript@7.13.0"
 }

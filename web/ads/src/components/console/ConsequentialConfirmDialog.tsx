@@ -15,6 +15,8 @@ export interface ConsequentialConfirmDialogProps {
   cancelLabel?: string;
   confirmVariant?: 'default' | 'destructive' | 'outline' | 'secondary' | 'ghost' | 'link';
   isPending?: boolean;
+  /** Set while a required choice in the description is missing. */
+  confirmDisabled?: boolean;
   onConfirm: () => void | Promise<void>;
   onCancel?: () => void;
 }
@@ -29,6 +31,7 @@ export function ConsequentialConfirmDialog({
   cancelLabel = 'Cancel',
   confirmVariant = 'default',
   isPending = false,
+  confirmDisabled = false,
   onConfirm,
   onCancel,
 }: ConsequentialConfirmDialogProps) {
@@ -142,7 +145,7 @@ export function ConsequentialConfirmDialog({
             </Button>
             <Button
               variant={confirmVariant}
-              disabled={isPending}
+              disabled={isPending || confirmDisabled}
               onClick={handleConfirm}
               style={{ minWidth: '100px' }}
             >

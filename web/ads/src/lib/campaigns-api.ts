@@ -144,10 +144,6 @@ export async function loadCreationCapabilities(): Promise<CreationCapabilities> 
   };
 }
 
-export async function loadCampaignDetails(campaignId: string) {
-  return adsApi().details(campaignId);
-}
-
 export class CampaignWorkflowError extends Error {
   constructor(
     public readonly campaignId: string,

@@ -24,7 +24,7 @@ const slot = {
 };
 const confirmed = Object.fromEntries(['script_present', 'sdk_executed', 'slot_request_received', 'creative_rendered', 'measurement_received', 'setup_complete']
   .map(key => [key, { status: 'confirmed' }]));
-let dom, root, previous, requests, registered, failing;
+let dom, root, previous, requests, registered, failing, checkResult;
 
 beforeEach(() => {
   dom = new JSDOM('<div id="root"></div>', { url: 'https://ads.example.test/promoter', pretendToBeVisual: true });
@@ -52,6 +52,7 @@ const responses = path => {
   if (path.endsWith('/setup-checks')) return { id: 'check-1', challenge: 'abc', sdkUrl: 'https://ads.example.test/sdk.js', expiresAt: '2027-01-01T00:00:00Z' };
   if (path.includes('/setup-checks/')) return { id: 'check-1', slotCodeUnlocked: true, expired: false, states: confirmed, instances: [], coverage: '' };
   if (path.endsWith('/embed')) return { htmlSnippet: '<div data-slot="header"></div>\n<script src="sdk.js"></script>' };
+  if (path.endsWith('/check-installation')) return checkResult;
   if (path.endsWith('/managed')) return { id: slotId };
   if (path.endsWith('/placements')) return [{ id: 'link-1', shareLink: 'https://ads.example.test/r/1', campaign: { title: 'Spring' } }];
   return [];
@@ -172,6 +173,20 @@ test('saving a slot sends only what changed, and clearing delivery sends null', 
   await submit(named('Slot name').form);
   const { requestId, ...body } = requests.find(request => request.method === 'PATCH').body;
   assert.deepEqual(body, { name: 'Header', slotDeliveryPreference: null, expectedUpdatedAt: slot.updatedAt });
+});
+
+test('an installation check says whether anything changed', async () => {
+  for (const [result, shown] of [
+    [{ isInstalled: false, changed: false, serveCount: 0 }, 'No ad views in the last 24 hours.'],
+    [{ isInstalled: false, changed: false, serveCount: 2 }, 'Your website asked for an ad, but no ad view was recorded.'],
+    [{ isInstalled: false, changed: true, serveCount: 0 }, 'We haven’t detected an ad request yet.'],
+  ]) {
+    checkResult = result;
+    await open(files.adSlots, 'WebsiteAdSlots', { websiteId: siteId, slotId, mode: 'detail' });
+    await click(button('Check installation'));
+    assert.ok(has(shown), shown);
+    assert.equal(has('Nothing was changed.'), !result.changed);
+  }
 });
 
 test('failed links and apps can be retried', async () => {

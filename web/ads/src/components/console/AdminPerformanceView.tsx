@@ -5,7 +5,6 @@ import {
   Button,
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
   Badge,
@@ -28,13 +27,10 @@ import {
   CheckCircle2,
   Clock,
   Filter,
-  CheckCheck,
-  AlertCircle,
 } from "lucide-react";
 import { sessionFetch } from "@/lib/session";
 import reflow from "./WorkspaceReflow.module.css";
-import { DeliveryReadinessPanel, ReadinessOperations, SlotAuctionEvidence, StaffCampaignLookup, type Readiness } from "./DeliveryReadinessPanel";
-import { SlotLifecycleManagement } from "./SlotLifecycleManagement";
+import { DeliveryReadinessPanel, ReadinessOperations, StaffCampaignLookup, type Readiness } from "./DeliveryReadinessPanel";
 import { DateTime } from "../../../../../shared/ui/datetime/DateTime";
 import { formatDay } from "../../../../../shared/ui/datetime/dates";
 import { useLanguage } from "../../../../../shared/ui/localization/LocalizationProvider";
@@ -45,7 +41,6 @@ type Kind =
   | "websites"
   | "website"
   | "slots"
-  | "slot"
   | "promoter";
 
 type Row = {
@@ -91,7 +86,6 @@ const titles: Record<Kind, string> = {
   websites: "Website Delivery Performance",
   website: "Website Performance by Slot",
   slots: "Ad Slot Performance",
-  slot: "Slot Performance by House Creative",
   promoter: "Promoter Website Performance",
 };
 
@@ -102,7 +96,6 @@ export function reportEndpoint(kind: Kind, id?: string) {
     websites: "websites/analytics",
     website: `websites/${id}/analytics`,
     slots: "slots/analytics",
-    slot: `slots/${id}/analytics`,
     promoter: `promoters/${id}/analytics`,
   };
   return `/api/v1/admin/ads/${suffix[kind]}`;
@@ -159,37 +152,6 @@ export function AdminPerformanceView({
     })();
   }, [ready, kind, id, query, refresh]);
 
-  const [checkingInstall, setCheckingInstall] = useState(false);
-  const [installResult, setInstallResult] = useState<{
-    status: string;
-    diagnostic?: string;
-    serveCount?: number;
-    renderBeaconCount?: number;
-    lastServedAt?: string | null;
-  } | null>(null);
-  const [installError, setInstallError] = useState<string | null>(null);
-
-  async function handleStaffCheckInstallation(slotId: string) {
-    setCheckingInstall(true);
-    setInstallResult(null);
-    setInstallError(null);
-    try {
-      const res = await sessionFetch(`/api/v1/admin/ads/slots/${slotId}/check-installation`, {
-        method: "POST",
-      });
-      const json = await res.json();
-      if (!res.ok) {
-        throw new Error(json.message || `Check failed with HTTP ${res.status}`);
-      }
-      setInstallResult(json.data);
-      setRefresh((v) => v + 1);
-    } catch (err) {
-      setInstallError(err instanceof Error ? err.message : "Failed to verify slot installation");
-    } finally {
-      setCheckingInstall(false);
-    }
-  }
-
   const qs = new URLSearchParams(query);
   function filter(name: string, value: string) {
     const next = new URLSearchParams(query);
@@ -210,6 +172,13 @@ export function AdminPerformanceView({
     if (creativeId) p.set("creativeId", creativeId);
     const q = p.toString();
     return q ? `${path}?${q}` : path;
+  }
+
+  /** The slot page has its own filters, so it takes only the dates from here. */
+  function slotLink(slotId: string) {
+    const dates = new URLSearchParams();
+    for (const key of ["range", "from", "to"]) if (qs.get(key)) dates.set(key, qs.get(key)!);
+    return `/admin/ad-slots/${slotId}${dates.size ? `?${dates}` : ""}`;
   }
 
   const showRowActions = kind === "house" || kind === "websites" ||
@@ -262,7 +231,7 @@ export function AdminPerformanceView({
           { label: "House Ads", path: "/admin/house-ads", active: kind === "creative" },
           { label: "Performance", path: "/admin/house-ads/performance", active: kind === "house" },
           { label: "Websites", path: "/admin/websites", active: kind === "websites" || kind === "website" || kind === "promoter" },
-          { label: "Ad Slots", path: "/admin/ad-slots", active: kind === "slots" || kind === "slot" },
+          { label: "Ad Slots", path: "/admin/ad-slots", active: kind === "slots" },
         ].map(({ label, path, active }) => (
           <Link
             key={path}
@@ -443,93 +412,10 @@ export function AdminPerformanceView({
             <p><Link href={`/admin/websites/review/${id}`}>Approve, reject or suspend this website</Link></p>
           )}
 
-          {data.readiness && !loading && !error && <DeliveryReadinessPanel report={data.readiness} />}
-
-          {kind === "slot" && id && (
-            <Card className="tw:border-[var(--border-subtle)] tw:bg-[var(--bg-surface)]">
-              <CardHeader className="tw:p-4 tw:pb-2 tw:border-b tw:border-[var(--border-subtle)]">
-                <CardTitle className="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2">
-                  <span>Slot Installation & Delivery Status</span>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={checkingInstall}
-                    onClick={() => handleStaffCheckInstallation(id)}
-                    className="tw:flex tw:items-center tw:gap-1.5"
-                  >
-                    <RefreshCw size={14} className={checkingInstall ? "tw:animate-spin" : ""} />
-                    <span>{checkingInstall ? "Verifying..." : "Check Installation Evidence"}</span>
-                  </Button>
-                </CardTitle>
-                <CardDescription className="tw:text-xs tw:text-[var(--text-secondary)]">
-                  Inspects actual server-recorded telemetry (ad serves and render beacons) to certify slot embed on publisher site.
-                </CardDescription>
-              </CardHeader>
-              <CardContent style={{ padding: "1rem" }} className="tw:grid tw:gap-[0.75rem]">
-                <div className="tw:flex tw:flex-wrap tw:items-center tw:gap-2 tw:text-xs">
-                  <span className="tw:text-[var(--text-secondary)]">Installation status:</span>
-                  <Badge
-                    variant={
-                      data.subject?.slotId?.installationStatus === "verified"
-                        ? "success"
-                        : "outline"
-                    }
-                    className="tw:font-medium tw:uppercase tw:tracking-wider"
-                  >
-                    {String(data.subject?.slotId?.installationStatus || "UNCHECKED")}
-                  </Badge>
-                  {Boolean(data.subject?.slotId?.installationCheckedAt) && (
-                    <span className="tw:text-[var(--text-secondary)]">
-                      · Last evaluated <DateTime value={String(data.subject?.slotId?.installationCheckedAt)} time />
-                    </span>
-                  )}
-                </div>
-
-                {installResult && (
-                  <div
-                    className={`tw:p-[0.75rem] tw:rounded-md tw:text-xs tw:border ${
-                      installResult.status === "verified"
-                        ? "tw:bg-emerald-50/50 tw:border-emerald-200 tw:text-emerald-900 tw:[[data-theme=dark]_&]:bg-emerald-950/20 tw:[[data-theme=dark]_&]:border-emerald-800 tw:[[data-theme=dark]_&]:text-emerald-300"
-                        : "tw:bg-amber-50/50 tw:border-amber-200 tw:text-amber-900 tw:[[data-theme=dark]_&]:bg-amber-950/20 tw:[[data-theme=dark]_&]:border-amber-800 tw:[[data-theme=dark]_&]:text-amber-300"
-                    }`}
-                  >
-                    <div className="tw:flex tw:items-center tw:gap-1.5 tw:font-semibold tw:mb-[0.375rem]">
-                      {installResult.status === "verified" ? (
-                        <CheckCheck size={14} />
-                      ) : (
-                        <AlertCircle size={14} />
-                      )}
-                      <span>Result: {installResult.status.toUpperCase()}</span>
-                    </div>
-                    <p className="tw:mt-0.5">{installResult.diagnostic}</p>
-                    <div className="tw:mt-2 tw:text-xs tw:opacity-80">
-                      Serves (24h): {installResult.serveCount ?? 0} · Render/Impression beacons (24h):{" "}
-                      {installResult.renderBeaconCount ?? 0}
-                    </div>
-                  </div>
-                )}
-
-                {installError && (
-                  <div className="tw:p-[0.75rem] tw:bg-red-50/50 tw:border tw:border-red-200 tw:text-red-800 tw:[[data-theme=dark]_&]:bg-red-950/20 tw:[[data-theme=dark]_&]:border-red-800 tw:[[data-theme=dark]_&]:text-red-300 tw:rounded-md tw:text-xs">
-                    <p className="tw:font-semibold">Check Failed</p>
-                    <p className="tw:mt-0.5">{installError}</p>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          )}
+          {data.readiness && !loading && !error && <DeliveryReadinessPanel report={data.readiness} canAct={false}
+            reviewHref={id && kind === "website" ? `/admin/websites/review/${id}` : undefined} />}
 
           {kind === "websites" && <><StaffCampaignLookup /><ReadinessOperations /></>}
-          {kind === "slot" && id && (
-            <SlotLifecycleManagement
-              slotId={id}
-              currentLifecycle={String(data.subject?.slotId?.lifecycleStatus || "testing")}
-              installationStatus={String(data.subject?.slotId?.installationStatus || "unchecked")}
-              websitePolicy={String(data.subject?.websiteId?.policyStatus || data.readiness?.gates?.find((g: any) => g.gateCode === "WEBSITE_SUITABILITY")?.status === "eligible" ? "approved" : "testing")}
-              onUpdated={() => setRefresh(v => v + 1)}
-            />
-          )}
-
           {/* KPI Summary Cards */}
           <div className="tw:grid tw:grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] tw:gap-3">
             {[
@@ -573,9 +459,6 @@ export function AdminPerformanceView({
             <p className="tw:text-[var(--text-secondary)]">{data.definitions.coverage}</p>
           </div>
 
-          {kind === "slot" && typeof data.subject?.slotId?.slotTagId === "string" &&
-            <SlotAuctionEvidence key={data.subject.slotId.slotTagId} slotTagId={data.subject.slotId.slotTagId} />}
-
           {/* Main Breakdown Table */}
           <Card className="tw:border-[var(--border-subtle)] tw:overflow-hidden">
             <CardHeader className="tw:p-4 tw:pb-2 tw:border-b tw:border-[var(--border-subtle)]">
@@ -584,8 +467,6 @@ export function AdminPerformanceView({
                   ? "House Creatives Breakdown"
                   : kind === "website" || kind === "slots"
                   ? "Ad Slots Breakdown"
-                  : kind === "slot"
-                  ? "House Creatives on Slot"
                   : "Performance Breakdown"}
               </CardTitle>
             </CardHeader>
@@ -608,7 +489,9 @@ export function AdminPerformanceView({
                   <TableRow key={row.id || row.label}>
                     <TableCell className="tw:font-medium tw:wrap-anywhere">
                       <div>
-                        <span>{row.label || row.id}</span>
+                        {(kind === "slots" || kind === "website") && row.id
+                          ? <Link href={slotLink(row.id)}>{row.label || row.id}</Link>
+                          : <span>{row.label || row.id}</span>}
                         {row.lastRenderAt && (
                           <p className="tw:text-xs tw:text-[var(--text-secondary)]">
                             Last render: <DateTime value={row.lastRenderAt} time />
