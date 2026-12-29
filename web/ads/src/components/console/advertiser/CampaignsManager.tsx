@@ -35,6 +35,7 @@ import { ConsequentialConfirmDialog } from '../ConsequentialConfirmDialog';
 import { ActionHelp } from '../../ActionHelp';
 import { withCampaignReturnTo } from '../../../lib/campaign-navigation';
 import { CampaignStatusBadge, approvedAdsLabel } from '../StatusBadges';
+import { rejectionReasonText } from '@/lib/campaign-next-step';
 import { billedCampaignCtr, campaignSortOptions, parseCampaignSort, campaignColumnSort } from '../../../lib/campaign-list-sort';
 import {
   Card,
@@ -340,7 +341,7 @@ export function CampaignsManager() {
                           {camp.headline && camp.headline !== camp.title && <div style={{ color: 'var(--text-muted)' }}>{camp.headline}</div>}
                           {camp.rejectionReason && (
                             <div className="cf-field-error">
-                              Reason: {camp.rejectionReason}
+                              Reason: {rejectionReasonText(camp.rejectionReason)}
                             </div>
                           )}
                         </TableCell>

@@ -48,6 +48,7 @@ const load = file => require('./fixtures/ui-components.cjs').loadSource(file, {
       details = { ...details, creatives: details.creatives.slice(0, 1) };
     },
   }) },
+  LocalizationProvider: { useLanguage: () => ({ locale: 'en' }) },
   CampaignReadiness: { CampaignReadiness: () => null },
   CampaignLiveSettings: { CampaignLiveSettings: ({ open, children }) => h('section', { id: 'live-settings', 'data-open': String(open) }, h('summary', { tabIndex: 0 }), children) },
   CampaignCreationWizard: { CampaignCreationWizard: () => null },

@@ -23,6 +23,7 @@ const { DeliveryReadinessPanel } = load('components/console/DeliveryReadinessPan
   '../../lib/session': {},
   '../../lib/ads-api-client': {},
   '../../lib/delivery-readiness-view': load('lib/delivery-readiness-view.ts'),
+  '../../lib/advertiser-readiness': load('lib/advertiser-readiness.ts', { './delivery-readiness-view': load('lib/delivery-readiness-view.ts') }),
   './DeliveryReadinessPanel.module.css': { default: {} },
 });
 const gate = (status, owner = 'Advertiser') => ({

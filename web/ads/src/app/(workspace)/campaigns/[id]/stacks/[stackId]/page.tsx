@@ -5,6 +5,7 @@ import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { adsApi } from '@/lib/ads-api-client';
 import { creativeToReplace, currentAds, isLiveCampaign, newVersionOf, type CampaignDetails } from '@/lib/campaign-editor';
+import { rejectionReasonText } from '@/lib/campaign-next-step';
 import { ReviewStatusBadge } from '@/components/console/StatusBadges';
 import { useCampaignTable } from '@/components/console/useCampaignTable';
 import { CampaignBreadcrumbs } from '@/components/console/CampaignBreadcrumbs';
@@ -93,7 +94,7 @@ export default function AdStackDetailPage() {
   if (isLoading) {
     return (
       <div style={{ padding: '32px 0', textAlign: 'center', color: 'var(--text-muted)' }}>
-        <p>Loading stack and creatives...</p>
+        <p>Loading ads…</p>
       </div>
     );
   }
@@ -139,8 +140,8 @@ export default function AdStackDetailPage() {
               <h1 style={{ fontSize: '20px', fontWeight: 700, margin: 0 }}>{stack?.name || 'Ad Stack'}</h1>
               <ReviewStatusBadge status={stack?.reviewStatus} />
             </div>
-            <p style={{ margin: '8px 0 0 0', fontSize: '13px', color: 'var(--text-muted)' }}>
-              Campaign: <strong>{campaign.title}</strong> · Geo Mode: <strong>{stack?.geoMode || 'inherit'}</strong> · Position: <strong>{stack?.position ?? 0}</strong>
+            <p style={{ margin: '8px 0 0 0', fontSize: '13px', color: 'var(--text-secondary)' }}>
+              Campaign: <strong>{campaign.title}</strong> · Locations: <strong>{stack?.geoMode === 'targeted' ? 'Selected locations' : stack?.geoMode === 'global' ? 'All countries' : 'Same as campaign'}</strong>
             </p>
           </div>
 
@@ -166,8 +167,8 @@ export default function AdStackDetailPage() {
         <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-subtle)', display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'end' }}>
           <div style={{ flex: '1 1 260px' }}>
             <h2 style={{ fontSize: '15px', fontWeight: 700, margin: 0 }}>Ads</h2>
-            <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '4px 0 0 0' }}>
-              Each ad is reviewed independently. Only approved creatives deliver when the campaign is active.
+            <p style={{ fontSize: '12px', color: 'var(--text-secondary)', margin: '4px 0 0 0' }}>
+              We review each ad separately. Only approved ads show, and only while the campaign is on.
             </p>
           </div>
           {table.controls('ads')}
@@ -197,7 +198,7 @@ export default function AdStackDetailPage() {
               {visibleCreatives.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={6} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
-                    {creatives.length ? 'No ads match these filters.' : 'No creatives found in this stack.'}
+                    {creatives.length ? 'No ads match these filters.' : 'No ads in this stack yet.'}
                   </TableCell>
                 </TableRow>
               ) : (
@@ -242,7 +243,7 @@ export default function AdStackDetailPage() {
                         )}
                         {ad.rejectionReason && (
                           <div className="cf-field-error">
-                            Rejection: {ad.rejectionReason}
+                            Not approved: {rejectionReasonText(ad.rejectionReason)}
                           </div>
                         )}
                       </TableCell>
