@@ -1,0 +1,9 @@
+.installation { min-width:0; display:grid; gap:1rem; }
+.installation p { margin:.5rem 0; color:var(--text-secondary); line-height:1.5; font-size:.875rem; overflow-wrap:anywhere; }
+.installation h3 { font-size:1rem; }
+.installationTabs[role="tablist"] { height:auto; max-width:100%; flex-wrap:wrap; justify-content:flex-start; }
+.installationTabs [role="tab"] { min-height:44px; white-space:normal; }
+.snippet { display:grid; gap:.5rem; margin-top:.75rem; min-width:0; }
+.snippetHeader { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.5rem; }
+.snippetHeader h3 { margin:0; }
+.code { max-width:100%; overflow:auto; padding:1rem; background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:var(--radius-md,8px); font-size:.8125rem; margin:0; }
