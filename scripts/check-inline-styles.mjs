@@ -1,9 +1,9 @@
 // Stops new inline styles in Ads, Billing, Auth and shared/ui (PLAN-0209).
-// Counts style={...} in every .tsx file and compares it with inline-styles.json.
-// A new file must have none, and an old file may only go down.
-//   node scripts/check-inline-styles.mjs            check
-//   node scripts/check-inline-styles.mjs --update   save lower counts
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+// Counts style={...} in each changed .tsx file and compares it with the same file before the change.
+// A new file must have none, and an old file may not gain any. Renamed files keep their count.
+//   node scripts/check-inline-styles.mjs [commit to compare with]
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import ts from 'typescript';
@@ -41,50 +41,40 @@ export function countInlineStyles(source) {
   return count;
 }
 
-/** Files that have more inline styles than the saved list allows. */
-export function findIncreases(saved, current) {
-  return Object.entries(current)
-    .filter(([file, count]) => count > (saved[file] ?? 0))
-    .map(([file, count]) => ({ file, count, limit: saved[file] ?? 0 }));
+/** Reads `git diff --name-status -z -M`: the files that still exist, with the name each had before. */
+export function readChanges(output) {
+  const parts = output.split('\0');
+  const changes = [];
+  for (let index = 0; parts[index];) {
+    const status = parts[index++][0];
+    const before = parts[index++];
+    const after = status === 'R' || status === 'C' ? parts[index++] : before;
+    if (status !== 'D') changes.push({ file: after, before: status === 'A' || status === 'C' ? null : before });
+  }
+  return changes.filter(({ file }) => file.endsWith('.tsx') && FOLDERS.some(folder => file.startsWith(`${folder}/`)));
 }
 
-function scan(root) {
-  const counts = {};
-  for (const folder of FOLDERS) {
-    for (const entry of readdirSync(path.join(root, folder), { recursive: true })) {
-      const name = String(entry);
-      if (!name.endsWith('.tsx') || name.split(path.sep).includes('node_modules')) continue;
-      const count = countInlineStyles(readFileSync(path.join(root, folder, name), 'utf8'));
-      if (count) counts[`${folder}/${name.split(path.sep).join('/')}`] = count;
-    }
-  }
-  return Object.fromEntries(Object.entries(counts).sort(([a], [b]) => (a < b ? -1 : 1)));
+/** Changed files with more inline styles than before. A new or copied file must have none. */
+export function findIncreases(changes, readBefore, readAfter) {
+  return changes
+    .map(({ file, before }) => ({ file, count: countInlineStyles(readAfter(file)), limit: before ? countInlineStyles(readBefore(before)) : 0 }))
+    .filter(({ count, limit }) => count > limit);
 }
 
 function main() {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-  const listPath = path.join(root, 'scripts', 'inline-styles.json');
-  const current = scan(root);
-  const total = Object.values(current).reduce((sum, count) => sum + count, 0);
-  const update = process.argv.includes('--update');
-  if (!existsSync(listPath)) {
-    if (!update) throw new Error('scripts/inline-styles.json is missing.');
-    writeFileSync(listPath, `${JSON.stringify(current, null, 2)}\n`);
-    console.log(`Saved ${total} inline styles.`);
-    return;
-  }
-  const saved = JSON.parse(readFileSync(listPath, 'utf8'));
-  const increases = findIncreases(saved, current);
+  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 1e8 });
+  // By default, compare with the point where this branch left dev. GitHub passes the exact commit.
+  const base = process.argv[2] ?? git('merge-base', 'origin/dev', 'HEAD').trim();
+  // Files not yet added to git count as new.
+  const untracked = git('ls-files', '--others', '--exclude-standard', '-z').split('\0').filter(Boolean).map(file => `A\0${file}\0`).join('');
+  const changes = readChanges(git('diff', '--name-status', '-z', '-M', base, '--') + untracked);
+  const increases = findIncreases(changes, file => git('show', `${base}:${file}`), file => readFileSync(path.join(root, file), 'utf8'));
+  for (const { file, count, limit } of increases) console.error(`${file}: ${count} inline styles, limit ${limit}`);
   if (increases.length) {
-    for (const { file, count, limit } of increases) console.error(`${file}: ${count} inline styles, limit ${limit}`);
     console.error('\nDo not add inline styles. Use shared components, tokens or tw: classes. See STYLING.md.');
     process.exitCode = 1;
-    return;
-  }
-  if (update) writeFileSync(listPath, `${JSON.stringify(current, null, 2)}\n`);
-  const before = Object.values(saved).reduce((sum, count) => sum + count, 0);
-  console.log(`${total} inline styles, limit ${before}.`);
-  if (total < before && !update) console.log('Some were removed. Save the lower limit: node scripts/check-inline-styles.mjs --update');
+  } else console.log(`No new inline styles in ${changes.length} changed screen files.`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) main();

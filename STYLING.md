@@ -9,7 +9,7 @@ Read [TYPOGRAPHY.md](./TYPOGRAPHY.md), [frontend AGENTS.md](./AGENTS.md) and the
 These come first where older text below differs. The full plan is [PLAN-0209](../.agents/plans/PLAN-0209-new-look-menus-and-one-styling-system.md).
 
 1. **No new inline styles.** Do not write `style={{ ... }}`. The only exception is a CSS variable whose value is known only while the page runs, such as `style={{ '--value': percent }}`.
-   GitHub checks this. A new file must have none and an old file may only go down. After removing some, run `node scripts/check-inline-styles.mjs --update` and commit the lower list.
+   GitHub checks this. A new file must have none, and an old file may not gain any. To check here: `node scripts/check-inline-styles.mjs`.
 2. **When you change a screen, leave it with fewer inline styles than before.** Do not convert screens your task does not touch.
 3. **One home for shared components.** If two apps need a component, put it in `shared/ui`. Do not copy it into another app's `components/ui`.
 4. **One home for tokens:** [`shared/ui/styles/tokens.css`](./shared/ui/styles/tokens.css). Do not define or change them in an app. Never use text smaller than 12px.
