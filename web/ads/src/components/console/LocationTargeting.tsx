@@ -77,44 +77,22 @@ export function LocationTargeting({ value, onChange, disabled = false, compact =
     setSelected((current) => current.filter((item) => item.id !== id));
   }
 
-  async function browse(parentId?: string) {
-    return (await loadHierarchy(parentId)).filter((place) => BROWSE_SCOPES.includes(place.scope));
+  function togglePlace(place: GeoPlace) {
+    if (value.includes(place.id)) removePlace(place.id);
+    else addPlace(place);
   }
 
-  async function openBrowse() {
-    setBrowseOpen(true);
+  /** Shows what is inside the last place in `path`, or the continents when it is empty. */
+  async function browse(path: GeoPlace[]) {
+    setBrowsePath(path);
     setError('');
-    setBrowsePath([]);
     setBrowseLoading(true);
     try {
-      setBrowseOptions(await browse());
+      const places = await loadHierarchy(path[path.length - 1]?.id);
+      setBrowseOptions(places.filter((place) => BROWSE_SCOPES.includes(place.scope)));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'The list of continents is unavailable.');
-    } finally {
-      setBrowseLoading(false);
-    }
-  }
-
-  async function chooseBrowse(place: GeoPlace) {
-    setBrowsePath((current) => [...current, place]);
-    setBrowseLoading(true);
-    try {
-      setBrowseOptions(await browse(place.id));
-    } catch {
       setBrowseOptions([]);
-    } finally {
-      setBrowseLoading(false);
-    }
-  }
-
-  async function browseBack(index: number) {
-    const nextPath = browsePath.slice(0, index);
-    setBrowsePath(nextPath);
-    setBrowseLoading(true);
-    try {
-      setBrowseOptions(await browse(nextPath[nextPath.length - 1]?.id));
-    } catch {
-      setBrowseOptions([]);
+      setError(err instanceof Error ? err.message : 'This list of locations is unavailable.');
     } finally {
       setBrowseLoading(false);
     }
@@ -156,7 +134,7 @@ export function LocationTargeting({ value, onChange, disabled = false, compact =
       </div>
 
       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-        <Button type="button" variant="outline" size="sm" onClick={() => void openBrowse()} disabled={disabled || browseLoading}>
+        <Button type="button" variant="outline" size="sm" onClick={() => { setBrowseOpen(true); void browse([]); }} disabled={disabled || browseLoading}>
           <Globe2 size={14} aria-hidden="true" /> Browse by continent
         </Button>
         {value.length > 0 && (
@@ -181,11 +159,12 @@ export function LocationTargeting({ value, onChange, disabled = false, compact =
                 <Button
                   type="button"
                   variant="ghost"
-                  onClick={() => { addPlace(place); setQuery(''); }}
-                  disabled={disabled || added}
+                  onClick={() => { togglePlace(place); setQuery(''); }}
+                  disabled={disabled}
+                  aria-pressed={added}
                   style={{ width: '100%', textAlign: 'start', whiteSpace: 'normal', justifyContent: 'space-between', borderRadius: 0, color: 'var(--text-primary)' }}
                 >
-                  {place.name}{added && ' (added)'}
+                  {place.name}
                   {added ? <Check size={14} aria-hidden="true" /> : <Plus size={14} aria-hidden="true" />}
                 </Button>
               </li>
@@ -203,11 +182,11 @@ export function LocationTargeting({ value, onChange, disabled = false, compact =
             </Button>
           </div>
           <nav aria-label="Continent and region" style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', alignItems: 'center' }}>
-            <Button type="button" variant="ghost" size="sm" onClick={() => void browseBack(0)}>World</Button>
+            <Button type="button" variant="ghost" size="sm" onClick={() => void browse([])}>World</Button>
             {browsePath.map((place, index) => (
               <span key={place.id} style={{ display: 'inline-flex', alignItems: 'center', gap: '2px', fontSize: '11px', color: 'var(--text-secondary)' }}>
                 <ChevronRight size={10} aria-hidden="true" />
-                <Button type="button" variant="ghost" size="sm" onClick={() => void browseBack(index + 1)}>{place.name}</Button>
+                <Button type="button" variant="ghost" size="sm" onClick={() => void browse(browsePath.slice(0, index + 1))}>{place.name}</Button>
               </span>
             ))}
           </nav>
@@ -215,18 +194,37 @@ export function LocationTargeting({ value, onChange, disabled = false, compact =
             <p role="status" style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)' }}>Loading locations…</p>
           ) : browseOptions.length > 0 ? (
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-              {browseOptions.map((place) => (
-                <Button key={place.id} type="button" variant="outline" size="sm" onClick={() => void chooseBrowse(place)}>
-                  {place.name}
-                </Button>
-              ))}
+              {browseOptions.map((place) => {
+                // A country has nothing inside it to open, so tapping it adds or removes it.
+                if (place.scope !== 'country') {
+                  return (
+                    <Button key={place.id} type="button" variant="outline" size="sm" onClick={() => void browse([...browsePath, place])}>
+                      {place.name} <ChevronRight size={14} aria-hidden="true" />
+                    </Button>
+                  );
+                }
+                const added = value.includes(place.id);
+                return (
+                  <Button key={place.id} type="button" variant={added ? 'secondary' : 'outline'} size="sm" onClick={() => togglePlace(place)} disabled={disabled} aria-pressed={added} style={added ? { borderColor: 'var(--text-secondary)' } : undefined}>
+                    {added ? <Check size={14} aria-hidden="true" /> : <Plus size={14} aria-hidden="true" />} {place.name}
+                  </Button>
+                );
+              })}
             </div>
-          ) : (
-            <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)' }}>There is nothing more to choose here.</p>
+          ) : !error && (
+            <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)' }}>No countries are listed here.</p>
           )}
           {currentBrowse && (
-            <Button type="button" size="sm" onClick={() => addPlace(currentBrowse)} disabled={disabled || value.includes(currentBrowse.id)}>
-              <Check size={14} aria-hidden="true" /> Add {currentBrowse.name}
+            <Button
+              type="button"
+              variant={value.includes(currentBrowse.id) ? 'secondary' : 'default'}
+              size="sm"
+              onClick={() => togglePlace(currentBrowse)}
+              disabled={disabled}
+              aria-label={value.includes(currentBrowse.id) ? `Added all of ${currentBrowse.name}. Remove it` : undefined}
+              style={{ alignSelf: 'flex-start', whiteSpace: 'normal', textAlign: 'start', ...(value.includes(currentBrowse.id) && { borderColor: 'var(--text-secondary)' }) }}
+            >
+              {value.includes(currentBrowse.id) ? <><Check size={14} aria-hidden="true" /> Added</> : <><Plus size={14} aria-hidden="true" /> Add all of {currentBrowse.name}</>}
             </Button>
           )}
         </div>
