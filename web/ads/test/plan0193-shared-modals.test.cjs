@@ -221,5 +221,6 @@ test('new modals use the shared ones', () => {
     .map(path => relative(repo, path).replaceAll('\\', '/'))
     .filter(path => !path.startsWith('shared/ui/modal/') && !DRAWERS.includes(path));
   assert.deepEqual(found.filter(path => !NOT_MOVED_YET.includes(path)), [], 'Use shared/ui/modal instead of a new one-off modal');
-  assert.deepEqual(NOT_MOVED_YET.filter(path => !found.includes(path)), [], 'Moved: remove these from NOT_MOVED_YET');
+  // A deleted screen needs no entry, so its removal can merge before or after this list changes.
+  assert.deepEqual(NOT_MOVED_YET.filter(path => existsSync(join(repo, path)) && !found.includes(path)), [], 'Moved: remove these from NOT_MOVED_YET');
 });
