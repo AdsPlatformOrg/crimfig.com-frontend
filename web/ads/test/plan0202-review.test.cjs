@@ -127,12 +127,16 @@ test('the waiting list shows one row for each campaign and reports a failed load
 
 test('confirming ownership says the website is waiting and that the ad code can be added now', async () => {
   let site = { id: siteId, domain: 'one.example.test', url: 'https://one.example.test', verificationToken: 't', verificationMethod: 'html_file_and_meta_tag', isVerified: false, policyStatus: 'unverified' };
+  const scrolled = [];
+  window.location.hash = 'ownership-verification';
+  window.HTMLElement.prototype.scrollIntoView = function () { scrolled.push(this.id); };
   await ui.open('app/(workspace)/promoter/websites/[websiteId]/page.tsx', 'default', { params: Promise.resolve({ websiteId: siteId }) }, {
     ...stubs(), 'lib/session': { sessionFetch: async () => ({ ok: true, json: async () => ({ data: [] }) }) }, 'lib/api-data': { apiData: async () => [] },
     'lib/campaigns-api': { loadWebsites: async () => [site], verifyWebsite: async () => { site = { ...site, isVerified: true, verificationStatus: 'verified', policyStatus: 'pending_approval' }; return { site, isVerified: true, error: null }; } },
     CrimFigAdSlot: { generateCrimFigVerifyMetaTag: token => token }, WordPressConnection: { WordPressConnection: () => null },
   });
   await ui.settle();
+  assert.deepEqual(scrolled, ['ownership-verification']);
   assert.match(ui.text(), /Not sent for approval/);
   await ui.click(ui.button('Verify Ownership via HTML'));
   await ui.settle();

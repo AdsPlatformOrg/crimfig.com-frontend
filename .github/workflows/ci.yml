@@ -46,7 +46,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: AdsPlatformOrg/crimfig.com-backend
-          ref: 5d46e746ba029849cb147c18420556508aed8ee5
+          ref: 614ff9ed45c95e46a21e5e5c0de4c09772916e69
           path: backend
 
       - name: Setup Node.js 20

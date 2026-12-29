@@ -176,6 +176,12 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // The browser looks for the link's target before the website has loaded.
+  const loaded = !!website;
+  useEffect(() => {
+    if (loaded && window.location.hash === '#ownership-verification') document.getElementById('ownership-verification')?.scrollIntoView();
+  }, [loaded]);
+
   const handleCopy = async (text: string, id: string) => {
     const request = ++copyRequest.current;
     clearTimeout(copyTimer.current);
@@ -409,7 +415,7 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
       </div>
 
       {/* Domain Ownership Verification Proof Instructions */}
-      <div id="ownership-verification" className="theme-card" style={{ padding: '24px', borderRadius: '12px' }}>
+      <div id="ownership-verification" className="theme-card" style={{ padding: '24px', borderRadius: '12px', scrollMarginTop: 80 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 'var(--space-2)', marginBottom: '16px' }}>
           <div>
             <h2 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>

@@ -18,7 +18,7 @@ import styles from './SubmissionReview.module.css';
 type Api = ReturnType<typeof adsApi>;
 type Detail = Awaited<ReturnType<Api['submissionReview']>>;
 type Body = Parameters<Api['reviewSubmission']>[1];
-type Ad = Omit<Detail['ads'][number], 'replaces'>;
+type Ad = NonNullable<Detail['ads'][number]['replaces']>;
 
 function safeLink(value: string) {
   try { const url = new URL(value); return /^https?:$/.test(url.protocol) && !url.username && !url.password ? url.href : null; } catch { return null; }
