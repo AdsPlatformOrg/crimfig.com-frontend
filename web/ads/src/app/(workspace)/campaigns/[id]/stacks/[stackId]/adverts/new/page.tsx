@@ -69,10 +69,10 @@ export default function NewAdvertPage() {
   }
 
   return <section className="cf-section" style={{ maxWidth: 900, marginInline: 'auto' }}>
-    <Link href={back} style={{ color: 'inherit' }}>Back to stack</Link>
+    <Link href={back} style={{ color: 'inherit' }}>Back to ad group</Link>
     <h1 className="cf-page-title">Add an Advert</h1>
     {!campaign && !error && <p role="status">Loading campaign…</p>}
-    {campaign && !ready && <p role="status">This stack is unavailable for new adverts.</p>}
+    {campaign && !ready && <p role="status">This ad group is unavailable for new adverts.</p>}
     {ready && <form onSubmit={submit} className="cf-section cf-surface" style={{ padding: 16 }}>
       <fieldset className="cf-section" style={{ border: 0, padding: 0, margin: 0 }}>
         <legend className="cf-field-label">Advert type</legend>
@@ -89,7 +89,7 @@ export default function NewAdvertPage() {
         <Field label="Destination URL">
           <Input type="url" value={destinationUrl} onChange={event => setDestinationUrl(event.target.value)} required />
         </Field>
-        <p className="cf-muted">New adverts need Review 1 and Review 2 before they can serve.</p>
+        <p className="cf-muted">We review new adverts before they can show.</p>
         <Button type="submit" loading={saving} disabled={saving || uploading || !asset || (policy !== 'dynamic' && presets.length === 0)} style={{ alignSelf: 'flex-start' }}>
           {saving ? 'Submitting…' : 'Submit new Advert for review'}
         </Button>

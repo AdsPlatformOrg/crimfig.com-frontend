@@ -52,19 +52,19 @@ export const ADVERTISER_GUIDE_STEPS: readonly GuideStep[] = [
   },
   {
     stepNumber: 2,
-    title: 'Create Your Ad Campaign & Ad Stacks',
+    title: 'Create Your Ad Campaign & Ad Groups',
     summary:
-      'Use the 5-step wizard (Details, Ad stacks, Targeting, Budget, Review) to set CPM/CPC pricing and budget.',
+      'Use the 5-step wizard (Details, Ad groups, Targeting, Budget, Review) to set CPM/CPC pricing and budget.',
     checklist: [
-      'Fill in Details and build your Ad stacks.',
+      'Fill in Details and build your Ad groups.',
       'Set Targeting, CPM/CPC model, and Budget ($5.00+ USD).',
       'Save Draft or Submit for review.',
     ],
     screenshotSrc: '/guides/advertiser/02-create-campaign.png',
     clipSrc: '/guides/advertiser/02-create-campaign.webp',
     imageAlt:
-      'CrimFig Ads 5-step Create campaign wizard showing Details, Ad stacks, Targeting, Budget, and Review steps with CPM and CPC cards',
-    caption: 'Step 2 — Configure campaign Details, Ad stacks, and Budget.',
+      'CrimFig Ads 5-step Create campaign wizard showing Details, Ad groups, Targeting, Budget, and Review steps with CPM and CPC cards',
+    caption: 'Step 2 — Configure campaign Details, Ad groups, and Budget.',
     actionLabel: 'Create Campaign',
     actionHref: '/campaigns/new',
   },
@@ -72,11 +72,11 @@ export const ADVERTISER_GUIDE_STEPS: readonly GuideStep[] = [
     stepNumber: 3,
     title: 'Add an Advert & Submit for Review',
     summary:
-      'Open Add an Advert, upload your image creative, pick Dynamic Ad sizing, and submit for Review 1 and Review 2.',
+      'Open Add an Advert, upload your image creative, pick Dynamic Ad sizing, and submit it for review.',
     checklist: [
       'Select Image Ads — Available.',
       'Upload creative, choose Dynamic Ad, and set Destination URL.',
-      'Click Submit new Advert for review (Review 1 and Review 2).',
+      'Click Submit new Advert for review.',
     ],
     screenshotSrc: '/guides/advertiser/03-creatives-preview.png',
     clipSrc: '/guides/advertiser/03-creatives-preview.webp',

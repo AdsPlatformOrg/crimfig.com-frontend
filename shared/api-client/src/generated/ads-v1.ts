@@ -1880,6 +1880,16 @@ export interface components {
                 rejectionReason?: string | null;
                 remainingBudgetUsd?: number;
                 remainingBudgetUsdCents?: number;
+                reviewFeedback?: ({
+                    advertiserNote: string | null;
+                    decidedAt: string;
+                    reasonCode: string | null;
+                    targetId: string;
+                    /** @enum {string} */
+                    targetType: "campaign" | "creative" | "stack";
+                } & {
+                    [key: string]: unknown;
+                })[];
                 schedule?: (({
                     /** @enum {string} */
                     mode: "inherit";
@@ -2169,6 +2179,16 @@ export interface components {
                     rejectionReason?: string | null;
                     remainingBudgetUsd?: number;
                     remainingBudgetUsdCents: number;
+                    reviewFeedback?: ({
+                        advertiserNote: string | null;
+                        decidedAt: string;
+                        reasonCode: string | null;
+                        targetId: string;
+                        /** @enum {string} */
+                        targetType: "campaign" | "creative" | "stack";
+                    } & {
+                        [key: string]: unknown;
+                    })[];
                     schedule?: (({
                         /** @enum {string} */
                         mode: "inherit";
@@ -2460,6 +2480,16 @@ export interface components {
                 rejectionReason?: string | null;
                 remainingBudgetUsd?: number;
                 remainingBudgetUsdCents: number;
+                reviewFeedback?: ({
+                    advertiserNote: string | null;
+                    decidedAt: string;
+                    reasonCode: string | null;
+                    targetId: string;
+                    /** @enum {string} */
+                    targetType: "campaign" | "creative" | "stack";
+                } & {
+                    [key: string]: unknown;
+                })[];
                 schedule?: (({
                     /** @enum {string} */
                     mode: "inherit";
@@ -2766,6 +2796,16 @@ export interface components {
                 rejectionReason?: string | null;
                 remainingBudgetUsd?: number;
                 remainingBudgetUsdCents: number;
+                reviewFeedback?: ({
+                    advertiserNote: string | null;
+                    decidedAt: string;
+                    reasonCode: string | null;
+                    targetId: string;
+                    /** @enum {string} */
+                    targetType: "campaign" | "creative" | "stack";
+                } & {
+                    [key: string]: unknown;
+                })[];
                 schedule?: (({
                     /** @enum {string} */
                     mode: "inherit";
@@ -3051,6 +3091,16 @@ export interface components {
                 rejectionReason?: string | null;
                 remainingBudgetUsd?: number;
                 remainingBudgetUsdCents: number;
+                reviewFeedback?: ({
+                    advertiserNote: string | null;
+                    decidedAt: string;
+                    reasonCode: string | null;
+                    targetId: string;
+                    /** @enum {string} */
+                    targetType: "campaign" | "creative" | "stack";
+                } & {
+                    [key: string]: unknown;
+                })[];
                 schedule?: (({
                     /** @enum {string} */
                     mode: "inherit";
@@ -3336,6 +3386,16 @@ export interface components {
                 rejectionReason?: string | null;
                 remainingBudgetUsd?: number;
                 remainingBudgetUsdCents: number;
+                reviewFeedback?: ({
+                    advertiserNote: string | null;
+                    decidedAt: string;
+                    reasonCode: string | null;
+                    targetId: string;
+                    /** @enum {string} */
+                    targetType: "campaign" | "creative" | "stack";
+                } & {
+                    [key: string]: unknown;
+                })[];
                 schedule?: (({
                     /** @enum {string} */
                     mode: "inherit";
@@ -3708,6 +3768,16 @@ export interface components {
                 rejectionReason?: string | null;
                 remainingBudgetUsd?: number;
                 remainingBudgetUsdCents?: number;
+                reviewFeedback?: ({
+                    advertiserNote: string | null;
+                    decidedAt: string;
+                    reasonCode: string | null;
+                    targetId: string;
+                    /** @enum {string} */
+                    targetType: "campaign" | "creative" | "stack";
+                } & {
+                    [key: string]: unknown;
+                })[];
                 schedule?: (({
                     /** @enum {string} */
                     mode: "inherit";
@@ -4161,6 +4231,16 @@ export interface components {
                 rejectionReason?: string | null;
                 remainingBudgetUsd?: number;
                 remainingBudgetUsdCents?: number;
+                reviewFeedback?: ({
+                    advertiserNote: string | null;
+                    decidedAt: string;
+                    reasonCode: string | null;
+                    targetId: string;
+                    /** @enum {string} */
+                    targetType: "campaign" | "creative" | "stack";
+                } & {
+                    [key: string]: unknown;
+                })[];
                 schedule?: (({
                     /** @enum {string} */
                     mode: "inherit";
@@ -4904,6 +4984,16 @@ export interface components {
                     rejectionReason?: string | null;
                     remainingBudgetUsd?: number;
                     remainingBudgetUsdCents: number;
+                    reviewFeedback?: ({
+                        advertiserNote: string | null;
+                        decidedAt: string;
+                        reasonCode: string | null;
+                        targetId: string;
+                        /** @enum {string} */
+                        targetType: "campaign" | "creative" | "stack";
+                    } & {
+                        [key: string]: unknown;
+                    })[];
                     schedule?: (({
                         /** @enum {string} */
                         mode: "inherit";
@@ -5270,6 +5360,16 @@ export interface components {
                     rejectionReason?: string | null;
                     remainingBudgetUsd?: number;
                     remainingBudgetUsdCents: number;
+                    reviewFeedback?: ({
+                        advertiserNote: string | null;
+                        decidedAt: string;
+                        reasonCode: string | null;
+                        targetId: string;
+                        /** @enum {string} */
+                        targetType: "campaign" | "creative" | "stack";
+                    } & {
+                        [key: string]: unknown;
+                    })[];
                     schedule?: (({
                         /** @enum {string} */
                         mode: "inherit";
@@ -5573,6 +5673,16 @@ export interface components {
                     rejectionReason?: string | null;
                     remainingBudgetUsd?: number;
                     remainingBudgetUsdCents: number;
+                    reviewFeedback?: ({
+                        advertiserNote: string | null;
+                        decidedAt: string;
+                        reasonCode: string | null;
+                        targetId: string;
+                        /** @enum {string} */
+                        targetType: "campaign" | "creative" | "stack";
+                    } & {
+                        [key: string]: unknown;
+                    })[];
                     schedule?: (({
                         /** @enum {string} */
                         mode: "inherit";
@@ -5921,6 +6031,16 @@ export interface components {
                     rejectionReason?: string | null;
                     remainingBudgetUsd?: number;
                     remainingBudgetUsdCents: number;
+                    reviewFeedback?: ({
+                        advertiserNote: string | null;
+                        decidedAt: string;
+                        reasonCode: string | null;
+                        targetId: string;
+                        /** @enum {string} */
+                        targetType: "campaign" | "creative" | "stack";
+                    } & {
+                        [key: string]: unknown;
+                    })[];
                     schedule?: (({
                         /** @enum {string} */
                         mode: "inherit";
@@ -6435,6 +6555,16 @@ export interface components {
                         rejectionReason?: string | null;
                         remainingBudgetUsd?: number;
                         remainingBudgetUsdCents: number;
+                        reviewFeedback?: ({
+                            advertiserNote: string | null;
+                            decidedAt: string;
+                            reasonCode: string | null;
+                            targetId: string;
+                            /** @enum {string} */
+                            targetType: "campaign" | "creative" | "stack";
+                        } & {
+                            [key: string]: unknown;
+                        })[];
                         schedule?: (({
                             /** @enum {string} */
                             mode: "inherit";
@@ -6804,6 +6934,16 @@ export interface components {
                     rejectionReason?: string | null;
                     remainingBudgetUsd?: number;
                     remainingBudgetUsdCents: number;
+                    reviewFeedback?: ({
+                        advertiserNote: string | null;
+                        decidedAt: string;
+                        reasonCode: string | null;
+                        targetId: string;
+                        /** @enum {string} */
+                        targetType: "campaign" | "creative" | "stack";
+                    } & {
+                        [key: string]: unknown;
+                    })[];
                     schedule?: (({
                         /** @enum {string} */
                         mode: "inherit";
@@ -7087,6 +7227,16 @@ export interface components {
                         rejectionReason?: string | null;
                         remainingBudgetUsd?: number;
                         remainingBudgetUsdCents: number;
+                        reviewFeedback?: ({
+                            advertiserNote: string | null;
+                            decidedAt: string;
+                            reasonCode: string | null;
+                            targetId: string;
+                            /** @enum {string} */
+                            targetType: "campaign" | "creative" | "stack";
+                        } & {
+                            [key: string]: unknown;
+                        })[];
                         schedule?: (({
                             /** @enum {string} */
                             mode: "inherit";
