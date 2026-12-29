@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowRightLeft, Bell, Power, ShieldCheck } from 'lucide-react';
+import { ActionFeedback } from '@/components/ui/action-feedback';
 import { sessionFetch } from '@/lib/session';
+import { ActionError, MoneyActionConfirm, postAction, type MoneyAction } from './MoneyActionConfirm';
 import {
   Badge,
   Button,
@@ -29,7 +31,9 @@ interface Overview {
     canManualSeedCommitment: boolean;
     canTransferReserves?: boolean;
     canRecordOperatingProceeds?: boolean;
+    canTurnSwitchesOn?: boolean;
   };
+  limits?: { perActionCents: number; perDayCents: number; confirmationRequired: boolean };
   switches: SwitchRow[];
   switchAudit: {
     id: string;
@@ -102,12 +106,27 @@ const reserveLabel = (key: string) =>
     ? 'Owner Seed Commitment (Manual)'
     : RESERVE_OPTIONS.find(o => o.value === key)?.label ?? key;
 
+/** A change that waits for confirmation. */
+interface PendingAction {
+  at: string;
+  url: string;
+  body: Record<string, unknown>;
+  fallback: string;
+  success: string;
+  /** Clears the form after success. */
+  reset: () => void;
+  /** Gives the next try a new request ID. */
+  renew: () => void;
+}
+
 export function AdminRewardsControlsView() {
   const [data, setData] = useState<Overview | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const [statusMsg, setStatusMsg] = useState('');
+  const [loadError, setLoadError] = useState('');
+  /** One result at a time, shown beside the control that caused it. */
+  const [notice, setNotice] = useState<{ at: string; variant: 'success' | 'destructive' | 'warning'; title: string } | null>(null);
+  const [pending, setPending] = useState<(PendingAction & { action: MoneyAction }) | null>(null);
   const [switchReasons, setSwitchReasons] = useState<Record<string, string>>({});
 
   const [fromReserve, setFromReserve] = useState<string>('platform_operating_reserve');
@@ -129,7 +148,6 @@ export function AdminRewardsControlsView() {
 
   const load = useCallback(async () => {
     setLoading(true);
-    setError('');
     try {
       const res = await sessionFetch('/api/v1/admin/rewards/controls');
       const body = await res.json().catch(() => null);
@@ -137,8 +155,9 @@ export function AdminRewardsControlsView() {
         throw new Error(body?.message || `Failed to load controls (${res.status})`);
       }
       setData(body.data);
+      setLoadError('');
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Unable to load controls');
+      setLoadError(e instanceof Error ? e.message : 'Unable to load controls');
     } finally {
       setLoading(false);
     }
@@ -148,193 +167,196 @@ export function AdminRewardsControlsView() {
     void load();
   }, [load]);
 
-  async function handleToggle(sw: SwitchRow) {
-    const reason = (switchReasons[sw.key] || '').trim() || `Platform Admin toggled ${sw.key} to ${!sw.enabled ? 'ON' : 'OFF'}`;
-    if (reason.length < 3) {
-      setError('Enter a short reason (at least 3 characters) before toggling.');
-      return;
-    }
+  const refuse = (at: string, title: string) => setNotice({ at, variant: 'destructive', title });
+
+  async function run(change: PendingAction) {
+    await postAction(change.url, change.body, change.fallback);
+    change.reset();
+    change.renew();
+    setPending(null);
+    setNotice({ at: change.at, variant: 'success', title: change.success });
+    await load();
+  }
+
+  async function runNow(change: PendingAction) {
     setBusy(true);
-    setError('');
-    setStatusMsg('');
+    setNotice(null);
     try {
-      const res = await sessionFetch(`/api/v1/admin/rewards/controls/switches/${encodeURIComponent(sw.key)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          enabled: !sw.enabled,
-          reason,
-          requestId: crypto.randomUUID(),
-        }),
-      });
-      const body = await res.json().catch(() => null);
-      if (!res.ok || body?.status !== 'success') {
-        throw new Error(body?.message || `Toggle failed (${res.status})`);
-      }
-      setStatusMsg(`${sw.label} is now ${!sw.enabled ? 'ON' : 'OFF'}.`);
-      setSwitchReasons(prev => ({ ...prev, [sw.key]: '' }));
-      await load();
+      await run(change);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Unable to toggle switch');
+      const known = e instanceof ActionError && e.status;
+      setNotice({ at: change.at, variant: known ? 'destructive' : 'warning', title: e instanceof Error ? e.message : change.fallback });
     } finally {
       setBusy(false);
     }
   }
 
-  async function handleTransfer(e: React.FormEvent) {
-    e.preventDefault();
-    const amountCents = Math.round(Number(transferAmountUsd) * 100);
+  function begin(change: PendingAction, action: MoneyAction) {
+    // An API without the code check does not list its limits.
+    if (!data?.limits?.confirmationRequired) return void runNow(change);
+    setNotice(null);
+    setPending({ ...change, action });
+  }
+
+  function cancel(stale: boolean) {
+    if (stale) {
+      pending?.renew();
+      void load();
+    }
+    setPending(null);
+  }
+
+  /** Whole cents, or null after telling the administrator what to fix. */
+  function readAmount(at: string, value: string, limited = true): number | null {
+    const amountCents = Math.round(Number(value) * 100);
     if (!Number.isSafeInteger(amountCents) || amountCents <= 0) {
-      setError('Enter a positive USD amount to transfer.');
-      return;
+      refuse(at, 'Enter a positive USD amount.');
+      return null;
     }
-    if (fromReserve === toReserve) {
-      setError('Source and destination reserves must be different.');
-      return;
+    if (limited && data?.limits && amountCents > data.limits.perActionCents) {
+      refuse(at, `One entry can be at most ${usd(data.limits.perActionCents)}.`);
+      return null;
     }
-    if (transferReason.trim().length < 3) {
-      setError('Provide a transfer reason (minimum 3 characters).');
-      return;
-    }
-    setBusy(true);
-    setError('');
-    setStatusMsg('');
+    return amountCents;
+  }
+
+  function handleToggle(sw: SwitchRow) {
+    const at = `switch:${sw.key}`;
+    const next = sw.enabled ? 'OFF' : 'ON';
+    const reason = (switchReasons[sw.key] || '').trim() || `Platform Admin toggled ${sw.key} to ${next}`;
+    if (reason.length < 3) return refuse(at, 'Enter a reason of at least 3 characters.');
+    const requestId = crypto.randomUUID();
+    const change: PendingAction = {
+      at,
+      url: `/api/v1/admin/rewards/controls/switches/${encodeURIComponent(sw.key)}`,
+      body: { enabled: !sw.enabled, reason, requestId },
+      fallback: 'The change was not confirmed. Refresh to check the switch.',
+      success: `${sw.label} is now ${next}.`,
+      reset: () => setSwitchReasons(prev => ({ ...prev, [sw.key]: '' })),
+      renew: () => undefined,
+    };
+    if (sw.enabled) return void runNow(change);
+    begin(change, {
+      kind: 'switch_on',
+      title: `Turn on ${sw.label}`,
+      rows: [['Reason', reason]],
+      details: { key: sw.key, reason },
+      requestId,
+    });
+  }
+
+  function handleTransfer(e: React.FormEvent) {
+    e.preventDefault();
+    const at = 'transfer';
+    const amountCents = readAmount(at, transferAmountUsd);
+    if (amountCents === null) return;
+    if (fromReserve === toReserve) return refuse(at, 'Source and destination reserves must be different.');
+    const reason = transferReason.trim();
+    if (reason.length < 3) return refuse(at, 'Provide a transfer reason (minimum 3 characters).');
     const requestId = pendingTransferId.current ?? (pendingTransferId.current = crypto.randomUUID());
-    try {
-      const res = await sessionFetch('/api/v1/admin/rewards/controls/reserves/transfer', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          fromReserve,
-          toReserve,
-          amountCents,
-          reason: transferReason.trim(),
-          requestId,
-        }),
-      });
-      const body = await res.json().catch(() => null);
-      if (!res.ok || body?.status !== 'success') {
-        throw new Error(body?.message || `Transfer failed (${res.status})`);
-      }
-      pendingTransferId.current = null;
-      setTransferAmountUsd('');
-      setTransferReason('');
-      setStatusMsg(`Transferred ${usd(amountCents)} from ${fromReserve} to ${toReserve}.`);
-      await load();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Transfer failed');
-    } finally {
-      setBusy(false);
-    }
+    const details = { fromReserve, toReserve, amountCents, reason };
+    begin(
+      {
+        at,
+        url: '/api/v1/admin/rewards/controls/reserves/transfer',
+        body: { ...details, requestId },
+        fallback: 'The transfer was not confirmed. Try again. The same transfer never moves money twice.',
+        success: `Transferred ${usd(amountCents)} from ${reserveLabel(fromReserve)} to ${reserveLabel(toReserve)}.`,
+        reset: () => { setTransferAmountUsd(''); setTransferReason(''); },
+        renew: () => { pendingTransferId.current = null; },
+      },
+      {
+        kind: 'reserve_transfer',
+        title: 'Confirm transfer',
+        rows: [['Amount', usd(amountCents)], ['From', reserveLabel(fromReserve)], ['To', reserveLabel(toReserve)], ['Reason', reason]],
+        details,
+        requestId,
+      },
+    );
   }
 
-  async function handleManualCommitment(e: React.FormEvent) {
+  function handleManualCommitment(e: React.FormEvent) {
     e.preventDefault();
-    const amountCents = Math.round(Number(seedAmountUsd) * 100);
-    if (!Number.isSafeInteger(amountCents) || amountCents <= 0) {
-      setError('Enter a positive USD amount to stake into the pool.');
-      return;
-    }
-    if (seedRef.trim().length < 3 || seedReason.trim().length < 3) {
-      setError('Commitment reference and reason require at least 3 characters.');
-      return;
-    }
-    setBusy(true);
-    setError('');
-    setStatusMsg('');
+    const at = 'seed';
+    const amountCents = readAmount(at, seedAmountUsd);
+    if (amountCents === null) return;
+    const commitmentRef = seedRef.trim(), reason = seedReason.trim();
+    if (commitmentRef.length < 3 || reason.length < 3) return refuse(at, 'Commitment reference and reason require at least 3 characters.');
     const requestId = pendingSeedId.current ?? (pendingSeedId.current = crypto.randomUUID());
-    try {
-      const res = await sessionFetch('/api/v1/admin/rewards/controls/reserves/manual-commitment', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          targetPool: seedPool,
-          amountCents,
-          commitmentRef: seedRef.trim(),
-          reason: seedReason.trim(),
-          requestId,
-        }),
-      });
-      const body = await res.json().catch(() => null);
-      if (!res.ok || body?.status !== 'success') {
-        throw new Error(body?.message || `Manual commitment failed (${res.status})`);
-      }
-      pendingSeedId.current = null;
-      setSeedRef('');
-      setSeedReason('');
-      setStatusMsg(`Recorded ${usd(amountCents)} Owner Seed Commitment into ${reserveLabel(seedPool)}.`);
-      await load();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Unable to record manual pool commitment');
-    } finally {
-      setBusy(false);
-    }
+    const details = { targetPool: seedPool, amountCents, commitmentRef, reason };
+    begin(
+      {
+        at,
+        url: '/api/v1/admin/rewards/controls/reserves/manual-commitment',
+        body: { ...details, requestId },
+        fallback: 'The seed entry was not confirmed. Try again. The same entry is never recorded twice.',
+        success: `Recorded ${usd(amountCents)} Owner Seed Commitment into ${reserveLabel(seedPool)}.`,
+        reset: () => { setSeedRef(''); setSeedReason(''); },
+        renew: () => { pendingSeedId.current = null; },
+      },
+      {
+        kind: 'seed_commitment',
+        title: 'Confirm seed entry',
+        rows: [['Amount', usd(amountCents)], ['To', reserveLabel(seedPool)], ['Reference', commitmentRef], ['Reason', reason]],
+        details,
+        requestId,
+      },
+    );
   }
 
-  async function handleOperatingProceeds(e: React.FormEvent) {
+  function handleOperatingProceeds(e: React.FormEvent) {
     e.preventDefault();
-    const amountCents = Math.round(Number(proceedsAmountUsd) * 100);
-    if (!Number.isSafeInteger(amountCents) || amountCents <= 0) {
-      setError('Enter a positive USD proceeds amount.');
-      return;
-    }
-    if (proceedsSourceRef.trim().length < 3 || proceedsReason.trim().length < 3) {
-      setError('Source reference and reason require at least 3 characters.');
-      return;
-    }
-    setBusy(true);
-    setError('');
-    setStatusMsg('');
+    const at = 'proceeds';
+    const amountCents = readAmount(at, proceedsAmountUsd, false);
+    if (amountCents === null) return;
+    const sourceRef = proceedsSourceRef.trim(), reason = proceedsReason.trim();
+    if (sourceRef.length < 3 || reason.length < 3) return refuse(at, 'Source reference and reason require at least 3 characters.');
     const requestId = pendingProceedsId.current ?? (pendingProceedsId.current = crypto.randomUUID());
-    try {
-      const res = await sessionFetch('/api/v1/admin/rewards/controls/reserves/operating-proceeds', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          amountCents,
-          sourceRef: proceedsSourceRef.trim(),
-          reason: proceedsReason.trim(),
-          requestId,
-        }),
-      });
-      const body = await res.json().catch(() => null);
-      if (!res.ok || body?.status !== 'success') {
-        throw new Error(body?.message || `Operating proceeds failed (${res.status})`);
-      }
-      pendingProceedsId.current = null;
-      setProceedsAmountUsd('');
-      setProceedsSourceRef('');
-      setProceedsReason('');
-      setStatusMsg(`Recorded ${usd(amountCents)} into Platform Operating Reserve.`);
-      await load();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Unable to record proceeds');
-    } finally {
-      setBusy(false);
-    }
+    const details = { amountCents, sourceRef, reason };
+    begin(
+      {
+        at,
+        url: '/api/v1/admin/rewards/controls/reserves/operating-proceeds',
+        body: { ...details, requestId },
+        fallback: 'The proceeds entry was not confirmed. Try again. The same entry is never recorded twice.',
+        success: `Recorded ${usd(amountCents)} into Platform Operating Reserve.`,
+        reset: () => { setProceedsAmountUsd(''); setProceedsSourceRef(''); setProceedsReason(''); },
+        renew: () => { pendingProceedsId.current = null; },
+      },
+      {
+        kind: 'operating_proceeds',
+        title: 'Confirm platform proceeds',
+        rows: [['Amount', usd(amountCents)], ['Settlement batch', sourceRef], ['Reason', reason]],
+        details,
+        requestId,
+      },
+    );
   }
 
   async function handleAckAlert(id: string) {
     setBusy(true);
-    setError('');
+    setNotice(null);
     try {
-      const res = await sessionFetch(`/api/v1/admin/rewards/controls/alerts/${id}/acknowledge`, {
-        method: 'POST',
-      });
-      const body = await res.json().catch(() => null);
-      if (!res.ok || body?.status !== 'success') {
-        throw new Error(body?.message || 'Acknowledge failed');
-      }
+      await postAction(`/api/v1/admin/rewards/controls/alerts/${id}/acknowledge`, {}, 'Unable to acknowledge alert');
+      setNotice({ at: 'alerts', variant: 'success', title: 'Notice acknowledged.' });
       await load();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Unable to acknowledge alert');
+      refuse('alerts', e instanceof Error ? e.message : 'Unable to acknowledge alert');
     } finally {
       setBusy(false);
     }
   }
 
+  const feedback = (at: string) => notice?.at === at && <ActionFeedback variant={notice.variant} title={notice.title} />;
+  const confirmation = (at: string) => pending?.at === at && (
+    <MoneyActionConfirm key={pending.action.requestId} action={pending.action} run={() => run(pending)} onCancel={cancel} />
+  );
+  /** The other forms wait while one action is being confirmed. */
+  const locked = busy || !!pending;
+  const limitText = data?.limits && `Up to ${usd(data.limits.perActionCents)} per entry and ${usd(data.limits.perDayCents)} in 24 hours, for all transfers and seed entries together.`;
+
   return (
-    <div style={{ display: 'grid', gap: 20, maxWidth: 1100 }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 20, maxWidth: 1100 }}>
       <div>
         <h1 style={{ fontSize: '1.5rem', margin: 0 }}>Program Switches &amp; Reserves</h1>
         <p style={{ color: 'var(--text-secondary)', marginTop: 4, fontSize: '0.875rem' }}>
@@ -342,16 +364,7 @@ export function AdminRewardsControlsView() {
         </p>
       </div>
 
-      {error && (
-        <div role="alert" style={{ padding: 12, borderRadius: 8, border: '1px solid var(--color-crimson, #D4143A)', color: 'var(--color-crimson, #D4143A)' }}>
-          {error}
-        </div>
-      )}
-      {statusMsg && (
-        <div role="status" style={{ padding: 12, borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
-          {statusMsg}
-        </div>
-      )}
+      {loadError && <ActionFeedback variant="destructive" title={loadError} action={<Button variant="outline" disabled={loading} onClick={() => void load()}>{loading ? 'Loading…' : 'Try again'}</Button>} />}
       {loading && !data && <p>Loading program switches &amp; reserves…</p>}
 
       {data && (
@@ -363,7 +376,7 @@ export function AdminRewardsControlsView() {
                 <Power size={18} aria-hidden="true" /> Program Feature Switches
               </CardTitle>
               <CardDescription>
-                Toggle features ON or OFF immediately with audited history (zero environment variable changes needed).
+                Toggle features ON or OFF immediately with audited history (zero environment variable changes needed). Turning a feature ON needs a code from your authenticator app.
               </CardDescription>
             </CardHeader>
             <CardContent style={{ display: 'grid', gap: 12 }}>
@@ -387,9 +400,15 @@ export function AdminRewardsControlsView() {
                       {sw.isLockedOff ? 'Locked OFF' : sw.enabled ? 'ON' : 'OFF'}
                     </Badge>
                   </div>
-                  {!sw.isLockedOff && (
+                  {feedback(`switch:${sw.key}`)}
+                  {confirmation(`switch:${sw.key}`)}
+                  {!sw.isLockedOff && !sw.enabled && data.actorCapabilities?.canTurnSwitchesOn === false && (
+                    <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>Only a super admin can turn this on.</div>
+                  )}
+                  {!sw.isLockedOff && (sw.enabled || data.actorCapabilities?.canTurnSwitchesOn !== false) && pending?.at !== `switch:${sw.key}` && (
                     <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
                       <Input
+                        aria-label={`Reason for changing ${sw.label}`}
                         placeholder="Optional audit note (min 3 chars)"
                         value={switchReasons[sw.key] || ''}
                         onChange={e => setSwitchReasons(prev => ({ ...prev, [sw.key]: e.target.value }))}
@@ -397,7 +416,7 @@ export function AdminRewardsControlsView() {
                       />
                       <Button
                         variant={sw.enabled ? 'outline' : 'default'}
-                        disabled={busy}
+                        disabled={locked}
                         onClick={() => void handleToggle(sw)}
                       >
                         {sw.enabled ? 'Turn OFF' : 'Turn ON'}
@@ -419,7 +438,7 @@ export function AdminRewardsControlsView() {
                 View Promotional Ad Reserve, Rewards Fund cash backing, and Platform Operating Reserve balances side-by-side.
               </CardDescription>
             </CardHeader>
-            <CardContent style={{ display: 'grid', gap: 16 }}>
+            <CardContent style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16 }}>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: 12 }}>
                 <div style={{ padding: 14, borderRadius: 10, border: '1px solid var(--border-subtle)' }}>
                   <div style={{ fontWeight: 600 }}>Rewards Fund (Redeemable Points)</div>
@@ -472,7 +491,9 @@ export function AdminRewardsControlsView() {
               </div>
 
               {data.actorCapabilities?.canManualSeedCommitment !== false ? (
-                <form onSubmit={handleManualCommitment} style={{ display: 'grid', gap: 10, padding: 14, borderRadius: 10, border: '1px solid var(--border-subtle)' }}>
+                <>
+                {confirmation('seed')}
+                <form onSubmit={handleManualCommitment} style={{ display: pending?.at === 'seed' ? 'none' : 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 10, padding: 14, borderRadius: 10, border: '1px solid var(--border-subtle)' }}>
                   <div style={{ fontWeight: 600 }}>Manual Pool Commitment (Super Admin Owner Seed — No Paystack Checkout)</div>
                   <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
                     Records an explicit owner seed commitment into the selected pool. Rewards Fund enforces a $100.00 safety floor (commit e.g. $200.00 to leave $100.00 usable above floor); $20.00 fits the remaining pools cleanly.
@@ -486,7 +507,7 @@ export function AdminRewardsControlsView() {
                         setSeedPool(val);
                         setSeedAmountUsd(val === 'rewards_fund_available' ? '200.00' : '20.00');
                       }}
-                      style={{ minHeight: 40, padding: '0 10px', borderRadius: 8, border: '1px solid var(--border-subtle)' }}
+                      style={{ minHeight: 40, maxWidth: '100%', padding: '0 10px', borderRadius: 8, border: '1px solid var(--border-subtle)' }}
                     >
                       {RESERVE_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
                     </select>
@@ -500,10 +521,10 @@ export function AdminRewardsControlsView() {
                       onChange={e => setSeedAmountUsd(e.target.value)}
                       style={{ maxWidth: 130 }}
                     />
-                    <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => setSeedAmountUsd('20.00')}>
+                    <Button type="button" size="sm" variant="outline" disabled={locked} onClick={() => setSeedAmountUsd('20.00')}>
                       $20
                     </Button>
-                    <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => setSeedAmountUsd('200.00')}>
+                    <Button type="button" size="sm" variant="outline" disabled={locked} onClick={() => setSeedAmountUsd('200.00')}>
                       $200
                     </Button>
                     <Input
@@ -520,9 +541,12 @@ export function AdminRewardsControlsView() {
                       onChange={e => setSeedReason(e.target.value)}
                       style={{ maxWidth: 240 }}
                     />
-                    <Button type="submit" disabled={busy}>Commit Seed Funds</Button>
+                    <Button type="submit" disabled={locked}>Commit Seed Funds</Button>
                   </div>
+                  {limitText && <p style={{ margin: 0, fontSize: 12, color: 'var(--text-secondary)' }}>{limitText}</p>}
+                  {feedback('seed')}
                 </form>
+                </>
               ) : (
                 <div style={{ fontSize: 12, color: 'var(--text-secondary)', padding: 12, borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
                   Manual owner seed commitments require a single <code>super_admin</code> role.
@@ -530,35 +554,42 @@ export function AdminRewardsControlsView() {
               )}
 
               {data.actorCapabilities?.canTransferReserves !== false && data.actorCapabilities?.canManualSeedCommitment !== false ? (
-                <form onSubmit={handleTransfer} style={{ display: 'grid', gap: 10, padding: 14, borderRadius: 10, border: '1px solid var(--border-subtle)' }}>
+                <>
+                {confirmation('transfer')}
+                <form onSubmit={handleTransfer} style={{ display: pending?.at === 'transfer' ? 'none' : 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 10, padding: 14, borderRadius: 10, border: '1px solid var(--border-subtle)' }}>
                   <div style={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}>
                     <ArrowRightLeft size={16} aria-hidden="true" /> Move Funds Between Reserves (Super Admin)
                   </div>
                   <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-                    <select value={fromReserve} onChange={e => setFromReserve(e.target.value)} style={{ minHeight: 40, padding: '0 10px', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
+                    <select aria-label="From reserve" value={fromReserve} onChange={e => setFromReserve(e.target.value)} style={{ minHeight: 40, maxWidth: '100%', padding: '0 10px', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
                       {RESERVE_OPTIONS.map(o => <option key={o.value} value={o.value}>From: {o.label}</option>)}
                     </select>
-                    <select value={toReserve} onChange={e => setToReserve(e.target.value)} style={{ minHeight: 40, padding: '0 10px', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
+                    <select aria-label="To reserve" value={toReserve} onChange={e => setToReserve(e.target.value)} style={{ minHeight: 40, maxWidth: '100%', padding: '0 10px', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
                       {RESERVE_OPTIONS.map(o => <option key={o.value} value={o.value}>To: {o.label}</option>)}
                     </select>
                     <Input
                       type="number"
                       step="0.01"
                       min="0.01"
+                      aria-label="Transfer amount USD"
                       placeholder="Amount USD"
                       value={transferAmountUsd}
                       onChange={e => setTransferAmountUsd(e.target.value)}
                       style={{ maxWidth: 140 }}
                     />
                     <Input
+                      aria-label="Transfer reason"
                       placeholder="Transfer reason (e.g. Fund promo reserve)"
                       value={transferReason}
                       onChange={e => setTransferReason(e.target.value)}
                       style={{ maxWidth: 320 }}
                     />
-                    <Button type="submit" disabled={busy}>Transfer</Button>
+                    <Button type="submit" disabled={locked}>Transfer</Button>
                   </div>
+                  {limitText && <p style={{ margin: 0, fontSize: 12, color: 'var(--text-secondary)' }}>{limitText}</p>}
+                  {feedback('transfer')}
                 </form>
+                </>
               ) : (
                 <div style={{ fontSize: 12, color: 'var(--text-secondary)', padding: 12, borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
                   Inter-pool reserve transfers require a single <code>super_admin</code> role.
@@ -566,7 +597,9 @@ export function AdminRewardsControlsView() {
               )}
 
               {data.actorCapabilities?.canRecordOperatingProceeds !== false && data.actorCapabilities?.canManualSeedCommitment !== false ? (
-                <form onSubmit={handleOperatingProceeds} style={{ display: 'grid', gap: 10, padding: 14, borderRadius: 10, border: '1px solid var(--border-subtle)' }}>
+                <>
+                {confirmation('proceeds')}
+                <form onSubmit={handleOperatingProceeds} style={{ display: pending?.at === 'proceeds' ? 'none' : 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 10, padding: 14, borderRadius: 10, border: '1px solid var(--border-subtle)' }}>
                   <div style={{ fontWeight: 600 }}>Record Verified Platform Proceeds to Operating Reserve (Super Admin)</div>
                   <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
                     Requires a completed settlement batch UUID or batch number with unallocated retained platform revenue.
@@ -576,26 +609,31 @@ export function AdminRewardsControlsView() {
                       type="number"
                       step="0.01"
                       min="0.01"
+                      aria-label="Proceeds amount USD"
                       placeholder="Amount USD"
                       value={proceedsAmountUsd}
                       onChange={e => setProceedsAmountUsd(e.target.value)}
                       style={{ maxWidth: 140 }}
                     />
                     <Input
+                      aria-label="Completed settlement batch"
                       placeholder="Completed batch ID or batch number"
                       value={proceedsSourceRef}
                       onChange={e => setProceedsSourceRef(e.target.value)}
                       style={{ maxWidth: 260 }}
                     />
                     <Input
+                      aria-label="Proceeds reason"
                       placeholder="Reason"
                       value={proceedsReason}
                       onChange={e => setProceedsReason(e.target.value)}
                       style={{ maxWidth: 260 }}
                     />
-                    <Button type="submit" variant="outline" disabled={busy}>Record Proceeds</Button>
+                    <Button type="submit" variant="outline" disabled={locked}>Record Proceeds</Button>
                   </div>
+                  {feedback('proceeds')}
                 </form>
+                </>
               ) : (
                 <div style={{ fontSize: 12, color: 'var(--text-secondary)', padding: 12, borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
                   Recording realized platform proceeds requires a single <code>super_admin</code> role.
@@ -628,6 +666,7 @@ export function AdminRewardsControlsView() {
               </CardDescription>
             </CardHeader>
             <CardContent style={{ display: 'grid', gap: 8 }}>
+              {feedback('alerts')}
               {data.alerts.length === 0 ? (
                 <p style={{ fontSize: 13, color: 'var(--text-secondary)' }}>No silent safety notices recorded yet.</p>
               ) : (
@@ -652,7 +691,7 @@ export function AdminRewardsControlsView() {
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <Badge variant="outline">{alert.status}</Badge>
                       {alert.status === 'open' && (
-                        <Button size="sm" variant="outline" disabled={busy} onClick={() => void handleAckAlert(alert.id)}>
+                        <Button size="sm" variant="outline" disabled={locked} onClick={() => void handleAckAlert(alert.id)}>
                           Acknowledge
                         </Button>
                       )}

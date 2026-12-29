@@ -22,6 +22,11 @@ function loadDailyReports(replyFn) {
   return exportsForTest;
 }
 
+/** The real screen with its real parts. Only the session and language are replaced. */
+const loadControls = (deps) => require('./fixtures/load-source.cjs').loadSource('components/console/AdminRewardsControlsView.tsx', {
+  'lib/session': deps['@/lib/session'], LocalizationProvider: { useLanguage: () => ({ locale: 'en' }) },
+});
+
 function loadTsx(relPath, deps = {}) {
   const full = path.join(__dirname, '..', relPath);
   const exports = {};
@@ -188,7 +193,7 @@ test('PLAN-0155 AdminRewardsControlsView gates reserve transfers & proceeds to s
     const old = { window: global.window, document: global.document, IS_REACT_ACT_ENVIRONMENT: global.IS_REACT_ACT_ENVIRONMENT };
     Object.assign(global, { window: dom.window, document: dom.window.document, IS_REACT_ACT_ENVIRONMENT: true });
 
-    const { AdminRewardsControlsView } = loadTsx('src/components/console/AdminRewardsControlsView.tsx', {
+    const { AdminRewardsControlsView } = loadControls({
       '@/lib/session': {
         sessionFetch: async (url, init) => {
           if (url === '/api/v1/admin/rewards/controls/reserves/transfer' && init?.method === 'POST') {

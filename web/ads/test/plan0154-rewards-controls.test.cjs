@@ -8,6 +8,11 @@ const React = require('react');
 const { JSDOM } = require('jsdom');
 const { createRoot } = require('react-dom/client');
 
+/** The real screen with its real parts. Only the session and language are replaced. */
+const loadControls = (deps) => require('./fixtures/load-source.cjs').loadSource('components/console/AdminRewardsControlsView.tsx', {
+  'lib/session': deps['@/lib/session'], LocalizationProvider: { useLanguage: () => ({ locale: 'en' }) },
+});
+
 function loadTsx(relPath, deps = {}) {
   const full = path.join(__dirname, '..', relPath);
   const exports = {};
@@ -198,7 +203,7 @@ test('PLAN-0154 AdminRewardsControlsView locks $CFIG->Points conversion OFF, exp
     },
   };
 
-  const { AdminRewardsControlsView } = loadTsx('src/components/console/AdminRewardsControlsView.tsx', {
+  const { AdminRewardsControlsView } = loadControls({
     '@/lib/session': {
       sessionFetch: async () => ({ ok: true, status: 200, json: async () => overviewData }),
     },
@@ -232,7 +237,7 @@ test('PLAN-0168 Manual Pool Commitment enforces super_admin capability, rejects 
     const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', { url: 'https://ads.crimfig.com/admin/rewards/controls' });
     const old = { window: global.window, document: global.document, IS_REACT_ACT_ENVIRONMENT: global.IS_REACT_ACT_ENVIRONMENT };
     Object.assign(global, { window: dom.window, document: dom.window.document, IS_REACT_ACT_ENVIRONMENT: true });
-    const { AdminRewardsControlsView } = loadTsx('src/components/console/AdminRewardsControlsView.tsx', {
+    const { AdminRewardsControlsView } = loadControls({
       '@/lib/session': {
         sessionFetch: async (url, init) => {
           if (url === '/api/v1/admin/rewards/controls/reserves/manual-commitment' && init?.method === 'POST') {
