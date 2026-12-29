@@ -637,6 +637,102 @@ body {
   color-scheme: dark;
 }
 
+/* Search field that opens a list of matches. */
+.cf-search-select {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+}
+.cf-search-select > .cf-input {
+  padding-inline-end: 44px;
+  text-overflow: ellipsis;
+}
+.cf-search-select-button {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+}
+span.cf-search-select-button {
+  pointer-events: none;
+}
+button.cf-search-select-button,
+.cf-search-select-retry {
+  cursor: pointer;
+}
+button.cf-search-select-button:focus-visible,
+.cf-search-select-retry:focus-visible {
+  outline: 2px solid var(--color-crimson);
+  outline-offset: -4px;
+  border-radius: var(--radius-md);
+}
+.cf-search-select-panel {
+  position: absolute;
+  z-index: 20;
+  inset-inline: 0;
+  margin-top: 4px;
+  max-height: 264px;
+  overflow-y: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-lg, 0 12px 28px rgb(15 23 42 / 0.16));
+  font: 400 14px/1.4 var(--font-primary);
+}
+[data-theme="dark"] .cf-search-select-panel {
+  border-color: var(--text-muted);
+}
+.cf-search-select-panel ul {
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+}
+.cf-search-select-panel li {
+  display: grid;
+  align-content: center;
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.cf-search-select-panel li:hover,
+.cf-search-select-panel li[data-active] {
+  background: var(--bg-surface);
+}
+.cf-search-select-panel li[data-active] {
+  box-shadow: inset 3px 0 var(--color-crimson);
+}
+.cf-search-select-panel li[aria-selected="true"] span {
+  font-weight: 600;
+}
+.cf-search-select-panel small {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.cf-search-select-panel p {
+  margin: 0;
+  padding: 12px;
+  color: var(--text-secondary);
+}
+.cf-search-select-retry {
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
 /* Field label, hint and error, shared by every form control. */
 :root {
   --cf-field-error-text: var(--color-error);

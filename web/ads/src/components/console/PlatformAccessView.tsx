@@ -15,6 +15,7 @@ import {
   DialogTitle,
   Field,
   Input,
+  SearchSelect,
   Select,
   Table,
   TableBody,
@@ -82,7 +83,6 @@ type Authenticator = {
   authenticator?: "ready" | "waiting" | "missing" | "not_allowed";
   readyFrom?: string | null;
 };
-const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const SERVICES: Record<string, string> = {
   ads: "Ads",
   auth: "Accounts",
@@ -128,7 +128,9 @@ export function PlatformAccessView() {
     [formOpen, setFormOpen] = useState(false),
     [viewing, setViewing] = useState(""),
     [resets, setResets] = useState(0);
+  // The account ID. `found` keeps the details of a searched account that is not in the loaded list.
   const [target, setTarget] = useState(""),
+    [found, setFound] = useState<Account>(),
     [role, setRole] = useState("super_admin"),
     [scope, setScope] = useState("auth"),
     [action, setAction] = useState("grant"),
@@ -152,11 +154,6 @@ export function PlatformAccessView() {
         label(a).localeCompare(label(b)),
     );
   }, [data, accounts]);
-  const typed = target.trim(),
-    chosen =
-      data?.accounts?.find(
-        (item) => item.email.toLowerCase() === typed.toLowerCase(),
-      )?.id ?? (uuid.test(typed) ? typed : undefined);
   const generation = useRef(0),
     pending = useRef<{ id: string; fingerprint: string } | undefined>(
       undefined,
@@ -232,13 +229,31 @@ export function PlatformAccessView() {
     busyRef.current = false;
     setBusy(false);
   }
+  const results = useRef(new Map<string, Account>());
+  async function findAccounts(search: string, signal: AbortSignal) {
+    const res = await sessionFetch(
+      endpoint + "/accounts?" + new URLSearchParams({ search }),
+      { cache: "no-store", signal },
+    );
+    const body = await res.json();
+    if (!res.ok || body.status !== "success" || !Array.isArray(body.data))
+      throw Error("Accounts could not be searched.");
+    return (body.data as Account[]).map((item) => {
+      results.current.set(item.id, item);
+      return {
+        value: item.id,
+        label: item.name || item.email,
+        detail: [item.name && item.email, words(item.status)]
+          .filter(Boolean)
+          .join(" · "),
+      };
+    });
+  }
   async function propose(e: React.FormEvent) {
     e.preventDefault();
     if (busyRef.current) return;
-    if (!chosen) {
-      setFormError(
-        "No account matches. Check the email, or paste the account ID for an older account.",
-      );
+    if (!target) {
+      setFormError("Choose an account from the list.");
       return;
     }
     busyRef.current = true;
@@ -246,7 +261,7 @@ export function PlatformAccessView() {
     setFormError("");
     setMessage("");
     const details = {
-        targetUserId: chosen,
+        targetUserId: target,
         roleKey: role,
         scope,
         action,
@@ -343,10 +358,11 @@ export function PlatformAccessView() {
       </ActionFeedback>
     ),
     viewed = staff.find(([id]) => id === viewing),
-    chosenAccount = chosen ? accounts.get(chosen) : undefined;
+    chosenAccount =
+      accounts.get(target) ?? (found?.id === target ? found : undefined);
   function startChange(grant?: Grant) {
     if (grant) {
-      setTarget(accounts.get(grant.user_id)?.email ?? grant.user_id);
+      setTarget(grant.user_id);
       setRole(grant.role_key);
       setScope(grant.scope);
       setAction("revoke");
@@ -755,33 +771,28 @@ export function PlatformAccessView() {
               ) : (
                 <>
                   <Field
-                    label="Account email"
+                    label="Account"
                     hint={
                       chosenAccount
-                        ? [chosenAccount.name, words(chosenAccount.status)]
+                        ? [chosenAccount.email, words(chosenAccount.status)]
                             .filter(Boolean)
                             .join(" · ")
-                        : "Start typing to find an account."
+                        : "Search by name or email."
                     }
                   >
-                    <Input
+                    <SearchSelect
                       required
-                      list="platform-access-accounts"
-                      type="text"
-                      inputMode="email"
                       name="staff-account"
+                      placeholder="Search accounts"
+                      emptyText="No account matches. Check the spelling."
                       value={target}
-                      onChange={(e) => setTarget(e.target.value)}
-                      autoComplete="off"
+                      onSearch={findAccounts}
+                      onValueChange={(id) => {
+                        setTarget(id);
+                        setFound(results.current.get(id));
+                      }}
                     />
                   </Field>
-                  <datalist id="platform-access-accounts">
-                    {data?.accounts?.map((item) => (
-                      <option key={item.id} value={item.email}>
-                        {item.name ?? ""}
-                      </option>
-                    ))}
-                  </datalist>
                   <div className={styles.pair}>
                     <Field label="Role">
                       <Select

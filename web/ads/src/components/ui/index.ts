@@ -5,6 +5,7 @@ export * from './input';
 export * from './textarea';
 export { Field, type FieldProps } from './field';
 export * from './select';
+export * from './search-select';
 export * from './checkbox';
 export * from './radio-group';
 export * from './switch';

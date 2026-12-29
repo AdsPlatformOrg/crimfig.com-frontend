@@ -5,6 +5,8 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Field } from '@/components/ui/field';
+import { SearchSelect, type SearchOption } from '@/components/ui/search-select';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useSessionSnapshot } from '@/components/SessionGate';
@@ -43,29 +45,43 @@ const reasonLabels: Record<string, string> = {
 };
 const reasonText = (reason: string | null) => reason ? reasonLabels[reason] ?? reason : 'Unknown';
 
-function RecordFilter({ name, label, initial, options }: {
-  name: 'campaign' | 'website' | 'slot';
-  label: string;
-  initial: string;
-  options: Map<string, string>;
-}) {
-  const [value, setValue] = useState(initial);
-  const exactId = value && !options.has(value) ? value : '';
-  return <div className={styles.recordFilter}>
-    <label>{label}
-      <select name={name} value={value} onChange={event => setValue(event.target.value)}>
-        <option value="">Any {label.toLowerCase()}</option>
-        {exactId && <option value={exactId}>Selected by ID: {exactId}</option>}
-        {Array.from(options, ([id, text]) => <option value={id} key={id}>{text}</option>)}
-      </select>
-    </label>
-    <details>
-      <summary>Enter {label.toLowerCase()} ID</summary>
-      <label>Exact {label.toLowerCase()} UUID
-        <Input value={exactId || value} onChange={event => setValue(event.target.value.trim())} />
-      </label>
-    </details>
-  </div>;
+const find = <T,>(path: string, query: Record<string, string>, signal: AbortSignal) =>
+  apiData<T>(path + '?' + new URLSearchParams(query), { signal, cache: 'no-store' });
+const joined = (...parts: (string | null | undefined)[]) => parts.filter(Boolean).join(' · ') || undefined;
+
+async function findCampaigns(search: string, signal: AbortSignal): Promise<SearchOption[]> {
+  const { items } = await find<{ items: { id: string; title: string; advertiserEmail: string | null }[] }>(
+    '/api/v1/campaigns/admin/list', { pageSize: '20', search }, signal);
+  return items.map(item => ({ value: item.id, label: item.title, detail: joined(item.advertiserEmail) }));
+}
+async function findWebsites(search: string, signal: AbortSignal): Promise<SearchOption[]> {
+  const { items } = await find<{ items: { id: string; domain: string; promoterEmail: string | null }[] }>(
+    '/api/v1/admin/ads/websites', { pageSize: '20', search }, signal);
+  return items.map(item => ({ value: item.id, label: item.domain, detail: joined(item.promoterEmail) }));
+}
+const findSlots = (website: string) => async (search: string, signal: AbortSignal): Promise<SearchOption[]> => {
+  const items = await find<{ id: string; name: string; domain: string }[]>(
+    '/api/v1/admin/ads/click-audit/slots', { search, ...(website ? { website } : {}) }, signal);
+  return items.map(item => ({ value: item.id, label: item.name, detail: joined(item.domain) }));
+};
+
+/** Search by name. Pasting an exact ID also works. */
+function RecordFilters({ params }: { params: URLSearchParams }) {
+  const [campaign, setCampaign] = useState(params.get('campaign') ?? '');
+  const [website, setWebsite] = useState(params.get('website') ?? '');
+  const [slot, setSlot] = useState(params.get('slot') ?? '');
+  return <>
+    <Field label="Campaign" className={styles.recordFilter}>
+      <SearchSelect name="campaign" placeholder="Any campaign" value={campaign} onValueChange={setCampaign} onSearch={findCampaigns} />
+    </Field>
+    <Field label="Website" className={styles.recordFilter}>
+      <SearchSelect name="website" placeholder="Any website" value={website} onSearch={findWebsites}
+        onValueChange={value => { setWebsite(value); setSlot(''); }} />
+    </Field>
+    <Field label="Slot" className={styles.recordFilter}>
+      <SearchSelect key={website} name="slot" placeholder="Any slot" value={slot} onValueChange={setSlot} onSearch={findSlots(website)} />
+    </Field>
+  </>;
 }
 
 export default function ClickAuditPage() {
@@ -83,14 +99,6 @@ function AuditWorkspace({ query }: { query: string }) {
   const [expanded, setExpanded] = useState<string | null>(null);
   const params = new URLSearchParams(query);
   const active = params.get('outcome') || 'all';
-  const campaigns = new Map<string, string>();
-  const websites = new Map<string, string>();
-  const slots = new Map<string, string>();
-  for (const row of data?.items ?? []) {
-    if (row.campaign_id) campaigns.set(row.campaign_id, row.campaign);
-    if (row.website_id && row.domain) websites.set(row.website_id, row.domain);
-    if (row.slot_id && row.slot) slots.set(row.slot_id, row.domain ? `${row.slot} · ${row.domain}` : row.slot);
-  }
   useEffect(() => {
     const controller = new AbortController();
     apiData<Result>('/api/v1/admin/ads/click-audit?' + query, { signal: controller.signal, cache: 'no-store' })
@@ -123,10 +131,7 @@ function AuditWorkspace({ query }: { query: string }) {
       }
       navigate(next);
     }}>
-      <p className={styles.filterHint}>Choose from the current results or enter an exact ID to look up another record.</p>
-      <RecordFilter label="Campaign" name="campaign" initial={params.get('campaign') ?? ''} options={campaigns} />
-      <RecordFilter label="Website" name="website" initial={params.get('website') ?? ''} options={websites} />
-      <RecordFilter label="Slot" name="slot" initial={params.get('slot') ?? ''} options={slots} />
+      <RecordFilters params={params} />
       <label>From<Input name="from" type="date" defaultValue={params.get('from') ?? ''} /></label>
       <label>To<Input name="to" type="date" defaultValue={params.get('to') ?? ''} /></label>
       <label>Outcome<select name="outcome" defaultValue={active}>

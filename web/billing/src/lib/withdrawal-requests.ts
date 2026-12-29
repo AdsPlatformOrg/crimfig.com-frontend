@@ -35,6 +35,13 @@ export async function loadWaitingWithdrawals(): Promise<WithdrawalQueue> {
     throw new Error('Withdrawal requests could not be loaded. Nothing is being assumed.');
   return data;
 }
+/** This admin's registered computers, and whether their account can approve at all. */
+export interface ApprovalComputers { keyIds: string[]; canReview: boolean }
+export async function loadApprovalComputers(): Promise<ApprovalComputers> {
+  const data = await billingData<ApprovalComputers>('/api/v1/admin/withdrawals/computers');
+  if (typeof data?.canReview !== 'boolean' || !Array.isArray(data.keyIds) || data.keyIds.some(id => typeof id !== 'string')) throw new Error('This computer could not be checked. Refresh to try again.');
+  return { keyIds: data.keyIds, canReview: data.canReview };
+}
 export const canSelect = (item: WaitingWithdrawal) => item.blocked === null && !item.reviewedByYou && !item.approved;
 
 /** Asks which of the chosen withdrawals this admin can approve now. Only what is on screen can be covered by the code. */

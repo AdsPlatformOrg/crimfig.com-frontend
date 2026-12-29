@@ -2,8 +2,9 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createReviewerDevice, reviewerDevice, type ReviewerDevice } from '../../lib/reviewer-device';
-import { APPROVAL_LIMIT, approveWithdrawals, canSelect, type LeftOut, loadWaitingWithdrawals, refuseWithdrawal, staffReason, startApproval, type StartedApproval, type WaitingWithdrawal, type WithdrawalQueue } from '../../lib/withdrawal-requests';
+import { type ApprovalComputers, APPROVAL_LIMIT, approveWithdrawals, canSelect, type LeftOut, loadApprovalComputers, loadWaitingWithdrawals, refuseWithdrawal, staffReason, startApproval, type StartedApproval, type WaitingWithdrawal, type WithdrawalQueue } from '../../lib/withdrawal-requests';
 import { DateTime } from '../../../../../shared/ui/datetime/DateTime';
+import { ApprovalComputer } from './ApprovalComputer';
 import { Alert, AlertDescription } from '../ui/alert';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
@@ -21,12 +22,16 @@ const quiet = { margin: 0, fontSize: 13, color: 'var(--text-secondary)' } as con
 /** Administrators approve or refuse every withdrawal here. One authenticator code can approve several. */
 export function WithdrawalRequests() {
   const [device, setDevice] = useState<ReviewerDevice | null>(null), [queue, setQueue] = useState<WithdrawalQueue | null>(null);
+  const [computers, setComputers] = useState<ApprovalComputers | null>(null), [checked, setChecked] = useState(false);
   const [chosen, setChosen] = useState<string[]>([]), [started, setStarted] = useState<StartedApproval | null>(null), [code, setCode] = useState('');
   const [refusing, setRefusing] = useState<string | null>(null), [reason, setReason] = useState('');
   const [error, setError] = useState<string | null>(null), [done, setDone] = useState<string | null>(null), [skipped, setSkipped] = useState<(LeftOut & { name: string })[]>([]), [busy, setBusy] = useState(false);
   const flight = useRef(false), mounted = useRef(false);
 
   const load = useCallback(async () => {
+    // The list is closed to someone who cannot approve yet. They still need to see how to set up this computer.
+    const status = await loadApprovalComputers().catch(() => null); if (!mounted.current) return;
+    setComputers(status); if (status && !status.canReview) { setQueue(null); setChosen([]); return; }
     const next = await loadWaitingWithdrawals(); if (!mounted.current) return;
     setQueue(next); setChosen(all => all.filter(reference => next.items.some(item => item.reference === reference && canSelect(item))));
   }, []);
@@ -38,13 +43,21 @@ export function WithdrawalRequests() {
   }, []);
   useEffect(() => {
     mounted.current = true;
-    void run(async () => { await load(); const found = await reviewerDevice(); if (mounted.current) setDevice(found); });
+    void run(async () => {
+      // A private window can block saved keys. The list must still load.
+      let blocked: unknown;
+      try { const found = await reviewerDevice(); if (mounted.current) setDevice(found); } catch (reason) { blocked = reason; }
+      if (mounted.current) setChecked(true);
+      await load();
+      if (blocked) throw blocked;
+    });
     return () => { mounted.current = false; };
   }, [load, run]);
 
   const named = (items: LeftOut[]) => items.map(item => { const shown = queue?.items.find(i => i.reference === item.reference); return { ...item, name: shown ? `${usd(shown.amountUsdCents)} for ${shown.details?.ownerEmail ?? 'this request'}` : item.reference }; });
   const clear = () => { setDone(null); setSkipped([]); setStarted(null); setRefusing(null); setReason(''); };
   const toggle = (reference: string) => { clear(); setError(null); setChosen(all => all.includes(reference) ? all.filter(r => r !== reference) : [...all, reference]); };
+  const canApprove = !!device && (!computers || computers.keyIds.includes(device.keyId));
   const picked = queue?.items.filter(item => chosen.includes(item.reference)) ?? [];
   const refresh = () => run(async () => { clear(); await load(); });
   const begin = () => run(async () => {
@@ -74,7 +87,10 @@ export function WithdrawalRequests() {
       {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
       {done && <Alert variant="success"><AlertDescription>{done}</AlertDescription></Alert>}
       {skipped.length > 0 && <Alert variant="warning"><div><strong>Not included:</strong><ul style={{ margin: 0, paddingInlineStart: 20 }}>{skipped.map(item => <li key={item.reference} style={{ overflowWrap: 'anywhere' }}>{item.name}. {staffReason(item.reason)}</li>)}</ul></div></Alert>}
-      {!queue && !error && <p role="status" style={quiet}>Loading requests…</p>}
+      {checked && (computers || !busy) && <ApprovalComputer device={device} computers={computers} busy={busy}
+        onSetUp={() => void run(async () => { const made = await createReviewerDevice(); if (mounted.current) setDevice(made); })} />}
+      {computers && !computers.canReview && <p style={{ margin: 0 }}>Withdrawal requests appear here when your account can approve them.</p>}
+      {!queue && !error && computers?.canReview !== false && <p role="status" style={quiet}>Loading requests…</p>}
       {queue && !queue.items.length && <p style={{ margin: 0 }}>No withdrawals are waiting.</p>}
       {queue && queue.total > queue.items.length && <p style={quiet}>Showing the {queue.items.length} oldest of {queue.total}.</p>}
 
@@ -105,13 +121,8 @@ export function WithdrawalRequests() {
         </li>)}
       </ul>}
 
-      {queue && !device && !busy && <div style={stack}><p style={{ margin: 0 }}>Set up this computer before you approve. Approvals work only from registered computers.</p>
-        <div><Button type="button" variant="outline" onClick={() => void run(async () => { const made = await createReviewerDevice(); if (mounted.current) setDevice(made); })}>Set up this computer</Button></div></div>}
-      {device && <details><summary style={{ minHeight: 44, cursor: 'pointer' }}>This computer’s key</summary>
-        <p>A computer must be registered once before it can approve. Send both lines to the person who registers it, then confirm the key ID by phone.</p>
-        <p style={{ overflowWrap: 'anywhere' }}>Key ID: <code>{device.keyId}</code></p><p style={{ overflowWrap: 'anywhere' }}>Public key: <code>{device.publicKey}</code></p></details>}
-
-      {device && picked.length > 0 && !started && <div><Button type="button" loading={busy} disabled={busy} onClick={() => void begin()}>Approve {many(picked.length)}, {total(picked)}</Button></div>}
+      {picked.length > 0 && !canApprove && <p style={{ margin: 0 }}>This computer must be registered before you can approve.</p>}
+      {canApprove && picked.length > 0 && !started && <div><Button type="button" loading={busy} disabled={busy} onClick={() => void begin()}>Approve {many(picked.length)}, {total(picked)}</Button></div>}
       {started && <form onSubmit={approve} style={{ ...stack, maxWidth: 480 }}>
         <p style={{ margin: 0 }}><strong>You are approving {many(started.items.length)}, {total(started.items)} in total.</strong></p>
         <ul style={{ margin: 0, paddingInlineStart: 20 }}>{started.items.map(item => <li key={item.reference} style={{ overflowWrap: 'anywhere' }}>{usd(item.amountUsdCents)} to {item.details!.accountName}, {item.details!.bankName} {item.details!.accountEnding}</li>)}</ul>
