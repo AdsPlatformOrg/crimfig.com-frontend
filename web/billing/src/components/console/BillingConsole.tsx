@@ -1000,7 +1000,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
               <EmptyState
                 icon={Building2}
                 title="No Bank Accounts Connected"
-                description="Link your Nigerian commercial bank account to receive automated withdrawals and creator earnings."
+                description="Link your Nigerian commercial bank account to receive your withdrawals."
                 actionLabel="Link Bank Account"
                 onAction={() => setIsAddBankOpen(true)}
               />
@@ -1257,7 +1257,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
 
             <h3 style={{ fontSize: '20px', fontWeight: 700, color: 'var(--text-primary)' }}>Withdraw to Bank Account</h3>
             <p style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '20px' }}>
-              Review the fees and net payout before confirming your withdrawal.
+              Ask to withdraw to your bank. We check every request before we send it.
             </p>
 
             <WithdrawalForm banks={bankAccounts} availableUsd={walletStatus === 'ready' ? balance.availableUsd : null} onRefresh={refreshAccountData} />

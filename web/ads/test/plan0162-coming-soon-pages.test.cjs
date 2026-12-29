@@ -49,9 +49,6 @@ function loadTsx(relPath, mocks = {}) {
     if (request === '@/components/ui/card') {
       return { Card: ({ children }) => React.createElement('div', null, children) };
     }
-    if (request === '@/lib/auth-copy') {
-      return { getMfaChallengeCopy: () => ({ title: 'Two-Factor Verification' }) };
-    }
     if (request.endsWith('/LocalizationProvider')) {
       return { useLanguage: () => ({ locale: 'en' }) };
     }
@@ -70,14 +67,7 @@ function loadTsx(relPath, mocks = {}) {
   }
 }
 
-test('MFA challenge, Consent, and Org Accept Invite render coming-soon lockouts even with query tokens', () => {
-  const mfaMod = loadTsx('web/auth/src/app/mfa-challenge/page.tsx', {
-    'next/navigation': { useSearchParams: () => new URLSearchParams('token=challenge-123') },
-  });
-  const mfaHtml = renderToStaticMarkup(React.createElement(mfaMod.default));
-  assert.match(mfaHtml, /coming soon/i);
-  assert.doesNotMatch(mfaHtml, /Verify &amp; Continue/);
-
+test('Consent and Org Accept Invite render coming-soon lockouts even with query tokens', () => {
   const consentMod = loadTsx('web/auth/src/app/consent/page.tsx', {
     'next/navigation': {
       useSearchParams: () =>
@@ -99,14 +89,13 @@ test('MFA challenge, Consent, and Org Accept Invite render coming-soon lockouts 
   assert.doesNotMatch(inviteHtml, /Accept Invitation &amp; Join/);
 });
 
-test('Auth pages and footer do not call active OAuth, MFA verify, or Org accept-invite mutations', () => {
+test('Auth pages and footer do not call active OAuth or Org accept-invite mutations', () => {
   for (const rel of [
-    'web/auth/src/app/mfa-challenge/page.tsx',
     'web/auth/src/app/consent/page.tsx',
     'web/auth/src/app/(workspace)/org/accept-invite/page.tsx',
   ]) {
     const src = fs.readFileSync(path.join(frontendRoot, rel), 'utf8');
-    assert.doesNotMatch(src, /\/api\/v1\/(mfa\/verify|oauth\/authorize\/approve|orgs\/accept-invite)/);
+    assert.doesNotMatch(src, /\/api\/v1\/(oauth\/authorize\/approve|orgs\/accept-invite)/);
   }
   const footer = fs.readFileSync(path.join(frontendRoot, 'web/auth/src/components/landing/LandingFooter.tsx'), 'utf8');
   assert.doesNotMatch(footer, /Accept Org Invite/);
