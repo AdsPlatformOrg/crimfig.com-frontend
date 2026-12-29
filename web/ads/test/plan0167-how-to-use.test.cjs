@@ -50,7 +50,7 @@ async function withDom(url, run) {
   }
 }
 
-test('Negative & Positive: HowToUseGuide rejects broken/missing local guide assets and renders both Advertiser & Promoter steps cleanly', async () => {
+test('Negative & Positive: HowToUseGuide rejects broken/missing local guide assets and renders both Advertiser & Publisher steps cleanly', async () => {
   const publicDir = path.resolve(__dirname, '../public');
   const guideSource = path.resolve(__dirname, '../src/app/how-to-use/HowToUseGuide.tsx');
 
@@ -110,7 +110,7 @@ test('Negative & Positive: HowToUseGuide rejects broken/missing local guide asse
     await React.act(async () => root.render(React.createElement(HowToUseGuide)));
 
     assert.match(el.textContent, /How to Use CrimFig Ads/);
-    assert.match(el.textContent, /Advertisers pay; Promoters earn/);
+    assert.match(el.textContent, /Advertisers pay; Publishers earn/);
     assert.match(el.textContent, /Fund Your Advertising Wallet/);
     assert.match(el.textContent, /Fund Wallet/);
     assert.match(el.textContent, /Add an Advert/);
@@ -125,7 +125,7 @@ test('Negative & Positive: HowToUseGuide rejects broken/missing local guide asse
   });
 });
 
-test('Ads workspace navigation links to /how-to-use in both Advertiser and Promoter hubs', () => {
+test('Ads workspace navigation links to /how-to-use in both Advertiser and Publisher hubs', () => {
   const nav = fs.readFileSync(path.resolve(__dirname, '../src/lib/workspace-navigation.ts'), 'utf8');
   const matches = nav.match(/id:\s*"how_to_use",\s*label:\s*"How to Use",\s*icon:\s*BookOpen,\s*href:\s*"\/how-to-use"/g);
   assert.equal(matches?.length, 2);

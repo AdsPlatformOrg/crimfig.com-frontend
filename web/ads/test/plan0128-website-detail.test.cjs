@@ -42,7 +42,7 @@ test('website detail retries failed slots, ignores the previous website, and rep
     '@/components/ui/alert': { Alert: ({ variant, ...props }) => element('div')(props) },
     '@/components/console/WordPressConnection': { WordPressConnection: () => null },
   };
-  const file = path.resolve(__dirname, '../src/app/(workspace)/promoter/websites/[websiteId]/page.tsx');
+  const file = path.resolve(__dirname, '../src/app/(workspace)/publisher/websites/[websiteId]/page.tsx');
   const { outputText } = ts.transpileModule(fs.readFileSync(file, 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022 },
   });
@@ -97,7 +97,7 @@ test('website detail retries failed slots, ignores the previous website, and rep
     assert.equal(buttonNamed('Setup Ad Space').disabled, false);
     assert.equal(buttonNamed('Get Embed Snippet').disabled, false);
     await click(/Get Embed Code/);
-    assert.deepEqual(navigation, ['/promoter/websites/beta/slots']);
+    assert.deepEqual(navigation, ['/publisher/websites/beta/slots']);
     await reply(2, 500);
     assert.match(container.textContent, /No ad slots configured/);
     assert.doesNotMatch(container.textContent, /Ad slots could not be loaded|alpha\.example\.test/);
@@ -123,7 +123,7 @@ test('website detail retries failed slots, ignores the previous website, and rep
     await reply(5, 200, [{ id: 'slot-one', name: 'Test slot', slotType: 'network' }]);
     assert.equal(buttonNamed('Embed Code').disabled, true);
     await click(/^\s*Embed Code\s*$/);
-    assert.deepEqual(navigation, ['/promoter/websites/beta/slots']);
+    assert.deepEqual(navigation, ['/publisher/websites/beta/slots']);
   } finally {
     await React.act(async () => root.unmount());
     dom.window.close();

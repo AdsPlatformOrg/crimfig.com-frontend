@@ -131,7 +131,7 @@ test('slot installation shows and copies only the current format and isolates em
     await select(tab('WordPress'));
     assert.equal(tab('WordPress').getAttribute('aria-selected'), 'true');
     assert.deepEqual(codes(), ['[crimfig_ad slot="cf-slot-network-tag-1"]']);
-    assert.equal(document.querySelector('[href$="#wordpress-setup"]').getAttribute('href'), '/promoter/websites/' + site + '#wordpress-setup');
+    assert.equal(document.querySelector('[href$="#wordpress-setup"]').getAttribute('href'), '/publisher/websites/' + site + '#wordpress-setup');
     await React.act(async () => document.querySelector('[aria-label="Copy WordPress shortcode"]').click());
     assert.deepEqual(copied, [markup, '[crimfig_ad slot="cf-slot-network-tag-1"]']);
     await select(tab('React / Next.js'));
@@ -206,7 +206,7 @@ test('slot installation shows and copies only the current format and isolates em
       assert.doesNotMatch(document.body.textContent, /Ready to submit|Waiting for admin review/);
       assert.equal(/blocked sponsor ads in this slot\.\s*Unsafe sponsor/.test(document.body.textContent), blocked);
       assert.equal(/Share for Network ads/.test(document.body.textContent), share);
-      assert.equal(!!document.querySelector('a[href="/promoter/adstation?websiteId=' + site + '"]'), share);
+      assert.equal(!!document.querySelector('a[href="/publisher/adstation?websiteId=' + site + '"]'), share);
     }
   } finally {
     await React.act(async () => root.unmount());

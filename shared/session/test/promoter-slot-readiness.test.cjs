@@ -66,13 +66,13 @@ function mount(reply,clipboard=async()=>{},readiness,instructions={},createSlot)
   if(url.endsWith('/embed'))return{ok:true,json:async()=>({data:{...instructions,deliveryReadiness:readiness,htmlSnippet:'<ins>canonical HTML</ins>',nextJsSnippet:'<CrimFigAdSlot slotTagId="cf-slot-test" publisherKey="site" />'}})};
   return{ok:true,json:async()=>({data:url.endsWith('/promoters/websites')?[{id:'site',domain:'example.com',verificationStatus:'verified'}]:[{id:'slot',websiteId:'site',slotTagId:'cf-slot-test',name:'Pilot',format:'banner',lifecycleStatus:'testing'}]})};
  };
- const source=fs.readFileSync(path.resolve(__dirname,'../../../web/ads/src/app/(workspace)/promoter/slots/page.tsx'),'utf8');
+ const source=fs.readFileSync(path.resolve(__dirname,'../../../web/ads/src/app/(workspace)/publisher/slots/page.tsx'),'utf8');
  vm.runInNewContext(ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.React,esModuleInterop:true}}).outputText,{exports,navigator:{clipboard:{writeText:clipboard}},setTimeout:()=>0,require:name=>name==='next/navigation'?{useRouter:()=>({push:url=>history.push(url),replace:url=>history.push(url)})}:name.includes('cfig-format')?cfigHelpers:name==='react'?react:name==='../../../../lib/session'?{sessionFetch}:new Proxy({},{get:(_,k)=>String(k)})});
  const api={history,render(){cursor=0;tree=exports.default();while(effects.length)effects.shift()();return tree;},async settle(){await new Promise(setImmediate);this.render();},nodes(){const all=[];function visit(n){if(!n||typeof n!=='object')return;if(Array.isArray(n))return n.forEach(visit);all.push(n);n.children?.forEach(visit);}visit(tree);return all;},button(label){return this.nodes().find(n=>['Button','DropdownMenuItem'].includes(n.type)&&text(n).trim()===(label==='Get Embed Code'?'Code':label));},text(){return text(tree);}};
  api.render();return api;
 }
 async function loaded(reply,clipboard,readiness,instructions){const m=mount(reply,clipboard,readiness,instructions);for(let i=0;i<4;i++)await m.settle();return m;}
-test('legacy slot creation opens the canonical website-scoped form without posting a stale payload',async()=>{const m=await loaded({});m.button('Create CrimFig Ad Slot').props.onClick();assert.deepEqual(m.history,['/promoter/websites/site/slots/new']);});
+test('legacy slot creation opens the canonical website-scoped form without posting a stale payload',async()=>{const m=await loaded({});m.button('Create CrimFig Ad Slot').props.onClick();assert.deepEqual(m.history,['/publisher/websites/site/slots/new']);});
 
 test('failed installation check shows its error without a verified badge',async()=>{
  const m=await loaded({ok:false,json:async()=>({message:'Evidence temporarily unavailable'})});

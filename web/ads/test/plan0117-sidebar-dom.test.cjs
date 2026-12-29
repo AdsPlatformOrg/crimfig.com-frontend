@@ -66,7 +66,7 @@ test('Ads mobile navigation closes, releases its modal lock, and can reopen afte
     await click(trigger);
     assert.equal(dialog().querySelector('[aria-label="Collapse sidebar"]'), null);
     assert.equal(dialog().querySelector('a[href="/dashboard"]').getAttribute('aria-current'), 'page');
-    assert.ok(dialog().querySelector('a[href="/promoter"]'));
+    assert.ok(dialog().querySelector('a[href="/publisher"]'));
     assert.equal(dialog().querySelector('a[href="/admin/overview"]'), null);
     await React.act(async () => window.document.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
     await settle();
@@ -93,7 +93,7 @@ test('Ads mobile navigation closes, releases its modal lock, and can reopen afte
     assert.notEqual(window.document.body.style.pointerEvents, 'none');
 
     await click(trigger);
-    const promoterLink = dialog().querySelector('a[href="/promoter"]');
+    const promoterLink = dialog().querySelector('a[href="/publisher"]');
     promoterLink.addEventListener('click', event => event.preventDefault(), { once: true });
     await click(promoterLink);
     assert.equal(dialog(), null);

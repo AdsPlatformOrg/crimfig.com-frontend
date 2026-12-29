@@ -38,13 +38,13 @@ export function AccountAuditPanel() {
 
   return <Card className={styles.panel}>
     <h2 className="cf-section-title">Check an account</h2>
-    <p className={styles.muted}>Use this to answer a Help &amp; Support ticket. Promoters cannot see any of it.</p>
+    <p className={styles.muted}>Use this to answer a Help &amp; Support ticket. Publishers cannot see any of it.</p>
     <form className={styles.search} onSubmit={event => { event.preventDefault(); void find(); }}>
       <Field label="Email, website or account ID"><Input value={search} maxLength={200} onChange={event => setSearch(event.target.value)} /></Field>
       <Button type="submit" disabled={busy || search.trim().length < 3}>{busy ? 'Loading…' : 'Find account'}</Button>
     </form>
     {error && <ActionFeedback variant="destructive" title="Account not loaded">{error}</ActionFeedback>}
-    {matches && !audit && (matches.length === 0 ? <p role="status">No promoter account matches.</p> : <ul className={styles.panel} style={{ padding: 0, listStyle: 'none' }}>
+    {matches && !audit && (matches.length === 0 ? <p role="status">No publisher account matches.</p> : <ul className={styles.panel} style={{ padding: 0, listStyle: 'none' }}>
       {matches.map(account => <li className={styles.row} key={account.id}>
         <strong>{account.display_name || account.email}</strong>
         <p>{account.email}{account.domains.length > 0 && ` · ${account.domains.join(', ')}`}</p>

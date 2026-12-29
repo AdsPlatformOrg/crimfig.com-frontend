@@ -83,6 +83,8 @@ const DocIcons = {
 export const CRIMFIG_ENTITY_NAME = 'CRIMFIG';
 export const CRIMFIG_LEGAL_EMAIL = 'support@crimfig.com';
 export const CRIMFIG_EFFECTIVE_DATE = 'November 23, 2026';
+/** Terms, Ad Policy and Refund Policy: the day Promoters became Publishers. */
+export const CRIMFIG_PUBLISHER_TERMS_DATE = 'December 29, 2026';
 
 export const LEGAL_FOOTER_LINKS = [
   { href: '/terms', label: 'Terms of Use' },
@@ -119,7 +121,7 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
     case 'terms':
       return {
         title: 'Terms of Use',
-        subtitle: `Effective Date: ${CRIMFIG_EFFECTIVE_DATE} • Last Updated: ${CRIMFIG_EFFECTIVE_DATE} • Applies across ${appName} & CRIMFIG Ecosystem`,
+        subtitle: `Effective Date: ${CRIMFIG_PUBLISHER_TERMS_DATE} • Last Updated: ${CRIMFIG_PUBLISHER_TERMS_DATE} • Applies across ${appName} & CRIMFIG Ecosystem`,
         icon: DocIcons.terms,
         sections: [
           {
@@ -131,7 +133,7 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
           {
             heading: '2. Eligibility & Age Requirements',
             paragraphs: [
-              `You must be at least 18 years old to create an account or use paid advertising, promoter monetization, and Billing features on ${CRIMFIG_ENTITY_NAME}. Individuals under 18 may only access or use services with explicit parental or legal guardian permission and active supervision.`,
+              `You must be at least 18 years old to create an account or use paid advertising, publisher monetization, and Billing features on ${CRIMFIG_ENTITY_NAME}. Individuals under 18 may only access or use services with explicit parental or legal guardian permission and active supervision.`,
             ],
           },
           {
@@ -148,15 +150,16 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
             ],
           },
           {
-            heading: '5. Promoters, Ad Embeds & Invalid Traffic',
+            heading: '5. Publishers, Ad Embeds & Invalid Traffic',
             paragraphs: [
-              'Promoters integrating CrimFig slots on verified websites must maintain legitimate human audiences. Automated bots, self-clicking, coordinated click groups, and traffic manipulation are strictly prohibited and subject to 72-hour GIVT/SIVT clearance checks, earnings forfeiture, or suspension.',
+              'A Publisher is any person or business that shows CrimFig ads on a website or app, or earns by sharing CrimFig links. Publishers were previously called Promoters. Any earlier mention of a Promoter in our terms, policies, messages or records means a Publisher. The change of name does not affect your account, earnings, rights or duties.',
+              'Publishers integrating CrimFig slots on verified websites must maintain legitimate human audiences. Automated bots, self-clicking, coordinated click groups, and traffic manipulation are strictly prohibited and subject to 72-hour GIVT/SIVT clearance checks, earnings forfeiture, or suspension.',
             ],
           },
           {
             heading: '6. Rewards, Points & Virtual $cfig',
             paragraphs: [
-              'Promoter Points, milestones, and virtual $cfig accruals operate strictly under published program controls. Virtual balances have no guaranteed cash or redeemable value unless explicitly funded, eligible, and converted under active authorized terms.',
+              'Publisher Points, milestones, and virtual $cfig accruals operate strictly under published program controls. Virtual balances have no guaranteed cash or redeemable value unless explicitly funded, eligible, and converted under active authorized terms.',
             ],
           },
           {
@@ -249,7 +252,7 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
     case 'ad-policy':
       return {
         title: 'Ad Content & Traffic Policy',
-        subtitle: `Effective Date: ${CRIMFIG_EFFECTIVE_DATE} • Rules for Advertisers & Promoters`,
+        subtitle: `Effective Date: ${CRIMFIG_PUBLISHER_TERMS_DATE} • Rules for Advertisers & Publishers`,
         icon: DocIcons.adPolicy,
         sections: [
           {
@@ -266,7 +269,7 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
           {
             heading: '2. Website Ownership & Placement Quality',
             paragraphs: [
-              'Promoters must verify domain ownership (via DNS TXT, HTML file, or meta tag) and pass content review before paid delivery.',
+              'Publishers (previously called Promoters) must verify domain ownership (via DNS TXT, HTML file, or meta tag) and pass content review before paid delivery.',
             ],
           },
           {
@@ -292,7 +295,7 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
     case 'refund-policy':
       return {
         title: 'Refund, Escrow & Payout Policy',
-        subtitle: `Effective Date: ${CRIMFIG_EFFECTIVE_DATE} • Wallets, Withdrawals & Chargebacks`,
+        subtitle: `Effective Date: ${CRIMFIG_PUBLISHER_TERMS_DATE} • Wallets, Withdrawals & Chargebacks`,
         icon: DocIcons.refund,
         sections: [
           {
@@ -316,7 +319,7 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
           {
             heading: '4. Chargebacks & Payment Reversals',
             paragraphs: [
-              'If a funding payment or deposit is reversed or charged back after advertisements have already been delivered, the exact amount already spent on served ads will be recovered from the account, resulting in a negative account balance charge or deduction. Future deposits or promoter earnings automatically offset any negative deficit before funds become usable.',
+              'If a funding payment or deposit is reversed or charged back after advertisements have already been delivered, the exact amount already spent on served ads will be recovered from the account, resulting in a negative account balance charge or deduction. Future deposits or publisher earnings automatically offset any negative deficit before funds become usable.',
             ],
           },
         ],

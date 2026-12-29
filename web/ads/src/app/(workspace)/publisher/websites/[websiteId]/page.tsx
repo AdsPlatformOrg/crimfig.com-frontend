@@ -248,7 +248,7 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
   if (error || !website) {
     return (
       <div style={{ padding: '24px 0', display: 'flex', flexDirection: 'column', gap: '16px' }}>
-        <Button variant="ghost" size="sm" onClick={() => router.push('/promoter/websites')} style={{ width: 'fit-content', paddingLeft: 0 }}>
+        <Button variant="ghost" size="sm" onClick={() => router.push('/publisher/websites')} style={{ width: 'fit-content', paddingLeft: 0 }}>
           <ArrowLeft style={{ width: 16, height: 16, marginRight: 6 }} /> Back to Registered Websites
         </Button>
         <ActionFeedback variant="destructive" title={error || 'Website not found.'} />
@@ -277,7 +277,7 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => router.push('/promoter/websites')}
+          onClick={() => router.push('/publisher/websites')}
           style={{ paddingLeft: 0, marginBottom: '8px', color: 'var(--text-secondary)' }}
         >
           <ArrowLeft style={{ width: 15, height: 15, marginRight: 6 }} /> Back to Registered Websites
@@ -388,7 +388,7 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
             ? <a href="#ownership-verification" style={{ color: 'var(--text-primary)', textDecoration: 'underline' }}>Verify ownership</a>
             : canRequestApproval
               ? <a href="#paid-ad-approval" style={{ color: 'var(--text-primary)', textDecoration: 'underline' }}>Request paid ad approval</a>
-              : <a href="/promoter/rewards" style={{ color: 'var(--text-primary)', textDecoration: 'underline' }}>View rewards</a>}
+              : <a href="/publisher/rewards" style={{ color: 'var(--text-primary)', textDecoration: 'underline' }}>View rewards</a>}
         </div>
 
         <div className="theme-card" style={{ padding: '20px', borderRadius: '12px' }}>
@@ -580,7 +580,7 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
           </Button>
           <Button type="button" variant="secondary" disabled={!isOwnershipVerified}
             aria-describedby={!isOwnershipVerified ? 'embed-ownership-required' : undefined}
-            onClick={() => router.push('/promoter/websites/' + websiteId + '/slots')}>
+            onClick={() => router.push('/publisher/websites/' + websiteId + '/slots')}>
             <Code2 aria-hidden="true" size={16} /> Get Embed Code
           </Button>
         </div>
@@ -609,7 +609,7 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
             size="sm"
             disabled={!isOwnershipVerified}
             aria-describedby={!isOwnershipVerified ? 'slot-ownership-required' : undefined}
-            onClick={() => router.push('/promoter/websites/'+websiteId+'/slots')}
+            onClick={() => router.push('/publisher/websites/'+websiteId+'/slots')}
             style={{
               backgroundColor: 'var(--color-crimson)',
               color: '#FFFFFF',
@@ -657,7 +657,7 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
               variant="outline"
               disabled={!isOwnershipVerified}
               aria-describedby={!isOwnershipVerified ? 'slot-ownership-required' : undefined}
-              onClick={() => router.push('/promoter/websites/'+websiteId+'/slots')}
+              onClick={() => router.push('/publisher/websites/'+websiteId+'/slots')}
             >
               <Code2 style={{ width: 14, height: 14, marginRight: 6 }} /> Get Embed Snippet
             </Button>
@@ -702,7 +702,7 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
                       variant="ghost"
                       disabled={!isOwnershipVerified}
                       aria-describedby={!isOwnershipVerified ? 'slot-ownership-required' : undefined}
-                      onClick={() => router.push('/promoter/websites/'+websiteId+'/slots')}
+                      onClick={() => router.push('/publisher/websites/'+websiteId+'/slots')}
                       style={{ fontSize: '12px' }}
                     >
                       <Code2 style={{ width: 13, height: 13, marginRight: 4 }} /> Embed Code

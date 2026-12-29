@@ -27,7 +27,7 @@ const confirmed = Object.fromEntries(['script_present', 'sdk_executed', 'slot_re
 let dom, root, previous, requests, registered, failing;
 
 beforeEach(() => {
-  dom = new JSDOM('<div id="root"></div>', { url: 'https://ads.example.test/promoter', pretendToBeVisual: true });
+  dom = new JSDOM('<div id="root"></div>', { url: 'https://ads.example.test/publisher', pretendToBeVisual: true });
   const { window } = dom;
   const values = {
     window, document: window.document, HTMLElement: window.HTMLElement, Element: window.Element, Node: window.Node,
@@ -102,8 +102,8 @@ const files = {
   websites: 'components/console/promoter/PromoterWebsitesView.tsx',
   links: 'components/console/promoter/PromoterIndividualsView.tsx',
   apps: 'components/console/promoter/PromoterMobileAppsView.tsx',
-  slots: 'app/(workspace)/promoter/slots/page.tsx',
-  detail: 'app/(workspace)/promoter/websites/[websiteId]/page.tsx',
+  slots: 'app/(workspace)/publisher/slots/page.tsx',
+  detail: 'app/(workspace)/publisher/websites/[websiteId]/page.tsx',
   adSlots: 'components/console/WebsiteAdSlots.tsx',
   guide: 'components/console/SetupGuide.tsx',
   wordpress: 'components/console/WordPressConnection.tsx',

@@ -32,7 +32,8 @@ test('Negative-first: PLAN-0169 legal pages omit unregistered street address, co
     assert.doesNotMatch(html, /CrimFig Technologies|CrimFig\.com Inc\.|CrimFig Ecosystem Ltd|October 31, 2026|privacy@crimfig\.com|legal@crimfig\.com/);
     assert.doesNotMatch(html, /Federal Republic of Nigeria|Delaware|cookie consent banner required/i);
     assert.match(html, /CRIMFIG/);
-    assert.match(html, /November 23, 2026/);
+    // PLAN-0203: only the pages whose wording changed carry the day Promoters became Publishers.
+    assert.match(html, ['terms', 'ad-policy', 'refund-policy'].includes(kind) ? /December 29, 2026/ : /November 23, 2026/);
   }
   const cookiesHtml = renderToStaticMarkup(React.createElement(LegalDocumentPage, { kind: 'cookies', appName: 'CrimFig Ads' }));
   assert.match(cookiesHtml, /Strictly essential cookies/i);
@@ -43,6 +44,7 @@ test('Positive: PLAN-0169 legal docs contain exact owner policy rules and all 3 
 
   const termsHtml = renderToStaticMarkup(React.createElement(LegalDocumentPage, { kind: 'terms', appName: 'CrimFig Auth' }));
   assert.match(termsHtml, /18 years old/);
+  assert.match(termsHtml, /Publishers were previously called Promoters\./);
   assert.match(termsHtml, /guardian permission and active supervision/);
   assert.match(termsHtml, /30 days/);
   assert.match(termsHtml, /support@crimfig\.com/);

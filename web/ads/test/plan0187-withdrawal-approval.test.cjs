@@ -83,7 +83,7 @@ const asking = (over = {}) => ({
   [`/challenges/${id}/confirm`]: () => proofFor('owner_authorization'), '/api/v1/withdrawals': c => c.method === 'GET' ? [] : { reference, status: 'pending', confirmation: 'waiting_for_approval' }, ...over });
 const ask = async page => { await page.type('#billing-withdraw-amount', '5'); await page.submit('#billing-withdraw-amount'); await page.click('Email me a code'); await page.type('#withdrawal-code', '012345'); await page.submit('#withdrawal-code'); };
 
-test('a promoter asks with one emailed code and then waits for approval', async () => {
+test('a publisher asks with one emailed code and then waits for approval', async () => {
   await promoter(asking({ '/api/v1/withdrawals': c => { if (c.method === 'GET') return []; assert.match(window.location.search, /withdrawal_request=/, 'saved before money is set aside'); return { reference, status: 'pending', confirmation: 'waiting_for_approval' }; } }), async (page, api) => {
     assert.match(page.text(), /You can withdraw: \$20\.00/); assert.match(page.text(), /Your wallet has \$50\.00/);
     await page.type('#billing-withdraw-amount', '4'); await page.submit('#billing-withdraw-amount'); assert.match(page.text(), /at least \$5/); assert.equal(api.posts('/quote').length, 0);
@@ -108,7 +108,7 @@ test('a wrong code moves no money; a lost reply is checked, never sent again', a
   await promoter(handlers, async (page, api) => { await page.click('Check my request'); assert.match(page.text(), /Waiting for approval/); assert.equal(api.calls.filter(c => c.method === 'POST').length, 0); await page.click('Back to withdrawals'); assert.ok(document.querySelector('#billing-withdraw-amount')); }, url);
   found = false; await promoter(handlers, async page => { await page.click('Check my request'); assert.match(page.text(), /no money was set aside/); assert.ok(document.querySelector('#billing-withdraw-amount')); assert.equal(window.location.search, ''); }, url);
 });
-test('promoters see why they cannot ask, and never a staff reason', async () => {
+test('publishers see why they cannot ask, and never a staff reason', async () => {
   for (const [state, shown] of [[{ reason: 'below_minimum', availableUsdCents: 100 }, /enough money.*minimum is \$5\.00/], [{ reason: 'waiting_period', readyAt: '2026-01-03T00:00:00Z' }, /You can withdraw from/], [{ reason: 'contact_support' }, /Contact support/], [{ reason: 'not_open' }, /not open yet/], [{ reason: 'made_up' }, /not available right now/]])
     await promoter(asking({ '/withdrawals/availability': () => ({ ...openNow, available: false, ...state }) }), async page => { assert.match(page.text(), shown); assert.equal(document.querySelector('#billing-withdraw-amount').disabled, true); assert.equal(page.button('Continue').disabled, true); });
   await promoter(asking({ '/api/v1/withdrawals': () => [{ ...row, status: 'cancelled', refused: true, canCancel: false, reason: 'risk_denied', refusalReason: 'suspected fraud' }] }), async page => { assert.match(page.text(), /Not approved\. The money is back/); assert.doesNotMatch(page.text(), /risk|fraud/i); });

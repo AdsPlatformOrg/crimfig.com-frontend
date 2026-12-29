@@ -91,7 +91,7 @@ test('PLAN0182 the switch reports refusals and unconfirmed saves, and retries wi
 
 test('PLAN0182 Choose a slot offers existing slots and ignores another website\'s late response', async () => {
   await fixture(async ({ requests, respond, click, render, switcher, sessionFetch }) => {
-    const { default: Page } = load('app/(workspace)/promoter/adstation/setup/page.tsx', {
+    const { default: Page } = load('app/(workspace)/publisher/adstation/setup/page.tsx', {
       'next/link': { __esModule: true, default: native('a') }, 'next/navigation': { useSearchParams: () => new URLSearchParams('websiteId=site-1') },
       '../../../../../lib/session': { sessionFetch }, '../../../../../components/ui/button': { Button: native('button') },
       '../../../../../components/ui/field': controls, '../../../../../components/ui/select': controls, '../../../../../components/ui/action-feedback': feedback,
@@ -113,7 +113,7 @@ test('PLAN0182 Choose a slot offers existing slots and ignores another website\'
     await respond(requests[3], [slot, { ...slot, id: 'old', name: 'Retired', retiredAt: '2026-01-01' }, { ...slot, id: 'reserved', name: 'Reserved', slotType: 'consideration' }]);
     assert.match(document.body.textContent, /Article banner/);
     assert.doesNotMatch(document.body.textContent, /Retired|Reserved/);
-    assert.ok(document.querySelector('a[href="/promoter/websites/site-2/slots/new"]'));
+    assert.ok(document.querySelector('a[href="/publisher/websites/site-2/slots/new"]'));
     await click('Turn on AdStation');
     await respond(requests[4], []);
     await click('Turn on');

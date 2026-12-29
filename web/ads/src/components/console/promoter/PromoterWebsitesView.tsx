@@ -300,7 +300,7 @@ export function PromoterWebsitesView() {
                   <TableCell>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
                       <Link
-                        href={`/promoter/websites/${site.id}${site.isVerified ? "" : "#ownership-verification"}`}
+                        href={`/publisher/websites/${site.id}${site.isVerified ? "" : "#ownership-verification"}`}
                         style={{
                           fontWeight: 700,
                           fontSize: '14px',
@@ -361,7 +361,7 @@ export function PromoterWebsitesView() {
                         {policyStatusUpper}
                       </Badge>
                       {site.isVerified && !site.isSuspended && site.policyStatus === 'rejected' && (
-                        <Button asChild size="sm" variant="outline"><Link href={`/promoter/websites/${site.id}`}>See the reason</Link></Button>
+                        <Button asChild size="sm" variant="outline"><Link href={`/publisher/websites/${site.id}`}>See the reason</Link></Button>
                       )}
                       {site.isVerified && site.policyStatus === 'testing' && (
                         <Button
@@ -410,14 +410,14 @@ export function PromoterWebsitesView() {
                           type="button"
                           size="sm"
                           variant="secondary"
-                          onClick={() => router.push('/promoter/websites/'+site.id+'/slots')}
+                          onClick={() => router.push('/publisher/websites/'+site.id+'/slots')}
                         >
                           <Code2 style={{ width: 13, height: 13 }} />
                           Embed Code
                         </Button>
                       )}
                       <Button asChild size="sm" variant="outline">
-                        <Link href={`/promoter/websites/${site.id}${ownershipCurrent ? '' : '#ownership-verification'}`}>
+                        <Link href={`/publisher/websites/${site.id}${ownershipCurrent ? '' : '#ownership-verification'}`}>
                           {ownershipCurrent ? 'View' : 'Verification steps'}
                         </Link>
                       </Button>

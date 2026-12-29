@@ -248,7 +248,7 @@ export default function AdminWebsiteDetailPage({
               {website.domain}
             </h1>
             <p style={{ margin: 0, color: 'var(--text-muted, #64748B)', fontFamily: 'monospace', fontSize: '13px' }}>
-              URL: {website.url} · Promoter: {website.promoterEmail || website.promoterId}
+              URL: {website.url} · Publisher: {website.promoterEmail || website.promoterId}
             </p>
           </div>
 
@@ -289,7 +289,7 @@ export default function AdminWebsiteDetailPage({
             </span>
           </div>
           <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
-            {isOwnershipVerified ? renewalDue ? 'Ownership confirmed. An automatic recheck is due.' : 'Domain ownership confirmed.' : 'Requires promoter DNS/HTML token.'}
+            {isOwnershipVerified ? renewalDue ? 'Ownership confirmed. An automatic recheck is due.' : 'Domain ownership confirmed.' : 'Requires publisher DNS/HTML token.'}
           </div>
         </div>
 

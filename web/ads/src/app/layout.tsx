@@ -21,8 +21,8 @@ const seoLogo = '/img/logo-seo.webp';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://ads.crimfig.com'),
-  title: 'CrimFig Ads — Ecosystem Advertising & Promoter Network',
-  description: 'Launch targeted ad campaigns across websites, mobile apps, and individual creators, or monetize your audience as a verified promoter.',
+  title: 'CrimFig Ads — Ecosystem Advertising & Publisher Network',
+  description: 'Launch targeted ad campaigns across websites, mobile apps, and individual creators, or monetize your audience as a verified publisher.',
   applicationName: 'CrimFig Ads',
   icons: {
     icon: [
@@ -35,14 +35,14 @@ export const metadata: Metadata = {
     ],
   },
   openGraph: {
-    title: 'CrimFig Ads — Ecosystem Advertising & Promoter Network',
-    description: 'Launch targeted ad campaigns across websites, mobile apps, and individual creators, or monetize your audience as a verified promoter.',
+    title: 'CrimFig Ads — Ecosystem Advertising & Publisher Network',
+    description: 'Launch targeted ad campaigns across websites, mobile apps, and individual creators, or monetize your audience as a verified publisher.',
     url: 'https://ads.crimfig.com',
     siteName: 'CrimFig Ecosystem',
     images: [
       {
         url: seoLogo,
-        alt: 'CrimFig Ads — Ecosystem Advertising & Promoter Network',
+        alt: 'CrimFig Ads — Ecosystem Advertising & Publisher Network',
       },
     ],
     locale: 'en_US',
@@ -50,8 +50,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'CrimFig Ads — Ecosystem Advertising & Promoter Network',
-    description: 'Launch targeted ad campaigns across websites, mobile apps, and individual creators, or monetize your audience as a verified promoter.',
+    title: 'CrimFig Ads — Ecosystem Advertising & Publisher Network',
+    description: 'Launch targeted ad campaigns across websites, mobile apps, and individual creators, or monetize your audience as a verified publisher.',
     site: '@CrimFig',
     creator: '@CrimFig',
     images: [seoLogo],

@@ -265,7 +265,7 @@ test("performance is a separate report and propagates creative filters to websit
       return response(data);
     },
   );
-  assert.match(m.text(), /Creative Performance on Promoter Websites/);
+  assert.match(m.text(), /Creative Performance on Publisher Websites/);
   assert.ok(
     calls.some((u) => u.includes("/house-creatives/creative/analytics")),
   );
@@ -301,7 +301,7 @@ test("diagnostic history failure is actionable rather than a successful empty re
   assert.doesNotMatch(m.text(), /No retained requests match/);
   assert.ok(m.button("Refresh / Retry"));
 });
-test("Admin and Promoter detail routes remain in their own workspace", () => {
+test("Admin and Publisher detail routes remain in their own workspace", () => {
   const m = mount(
     "web/ads/src/components/ProtectedWorkspace.tsx",
     "resolveWorkspaceContext",
@@ -319,7 +319,7 @@ test("Admin and Promoter detail routes remain in their own workspace", () => {
     ["admin", "admin_slots"],
   );
   assert.deepEqual(
-    Array.from(m.exports.resolveWorkspaceContext("/promoter/slots/abc")),
+    Array.from(m.exports.resolveWorkspaceContext("/publisher/slots/abc")),
     ["promoter", "websites"],
   );
   assert.equal(
