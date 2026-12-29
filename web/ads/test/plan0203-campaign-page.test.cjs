@@ -25,6 +25,7 @@ const stubs = {
   'lib/ads-api-client': { adsApi: () => ({ details: async () => campaign, beginEdit: async () => { begun += 1; } }) },
   LocalizationProvider: { useLanguage: () => ({ locale: 'en' }) },
   DeliveryReadinessPanel: { CampaignReadiness: () => h('i', { 'data-checks': '' }) },
+  CampaignCategoryChange: { CampaignCategoryChange: () => null },
   CampaignLiveSettings: { CampaignLiveSettings: () => null },
   CampaignCreationWizard: { CampaignCreationWizard: ({ notice }) => h('i', { 'data-editor': '' }, notice) },
   ConsequentialConfirmDialog: { ConsequentialConfirmDialog: ({ open, title, description, consequenceSummary, confirmLabel, onConfirm }) => open
