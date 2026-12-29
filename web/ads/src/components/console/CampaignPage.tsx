@@ -4,7 +4,7 @@ import { ActionFeedback } from '../ui/action-feedback';
 import { Field } from '@/components/ui/field';
 import { reviewStatusLabel } from '@/lib/campaign-list-status';
 import { campaignState, type CampaignState } from '@/lib/campaign-next-step';
-import { CampaignNextStep } from './CampaignNextStep';
+import { CampaignNextStep, NotApproved } from './CampaignNextStep';
 import { CampaignStatusBadge, ReviewStatusBadge, approvedAdsLabel } from './StatusBadges';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
@@ -83,7 +83,7 @@ function editWarning(state: CampaignState, title?: string | null) {
   if (state === 'rejected') return {
     title: 'Fix this campaign?',
     description: <>You can now change {name} and submit it for a new review.</>,
-    consequenceSummary: 'The reasons shown on this page will be cleared. Note what to fix before you continue.',
+    consequenceSummary: 'The reasons stay on screen until you submit again. The budget you set aside stays with this campaign.',
     confirmLabel: 'Start fixing',
     cancelLabel: 'Not yet',
   };
@@ -199,6 +199,7 @@ export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean 
     return (
       <CampaignCreationWizard
         campaign={campaign}
+        notice={campaign.reviewFeedback?.length ? <NotApproved campaign={campaign} /> : undefined}
         onCancel={() => router.push(withCampaignReturnTo(`/campaigns/${id}`, returnTo))}
         onSuccess={() => router.push(withCampaignReturnTo(`/campaigns/${id}`, returnTo))}
       />
@@ -213,7 +214,7 @@ export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean 
   const devices = (Array.isArray(campaign.targetDevices) ? campaign.targetDevices : [campaign.targetDevices]).filter((device): device is string => typeof device === 'string' && !!device);
   const showFilters = campaign.adStacks.length >= FILTER_FROM;
   const ads = currentAds(campaign.creatives);
-  const reviewStatuses = [...new Set(campaign.adStacks.map(stack => String(stack.reviewStatus ?? 'pending')))].sort();
+  const reviewStatuses = [...new Set(campaign.adStacks.map(stack => reviewStatusLabel(stack.reviewStatus as string, state === 'draft')))].sort();
   const stackCounts = new Map<string, { total: number; approved: number }>();
   for (const stack of campaign.adStacks) {
     const stackAds = ads.filter(creative => creative.adStackId === stack.id);
@@ -221,7 +222,7 @@ export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean 
   }
   const stacks = table.paginate(table.rows(
     campaign.adStacks.filter(stack => (stackGeo === 'all' || stack.geoMode === stackGeo) &&
-      (stackReview === 'all' || (String(stack.reviewStatus ?? 'pending')) === stackReview)),
+      (stackReview === 'all' || reviewStatusLabel(stack.reviewStatus as string, state === 'draft') === stackReview)),
     stack => stack.name,
     {
       geo: stack => String(stack.geoMode ?? ''),
@@ -246,9 +247,7 @@ export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean 
           <div style={{ minWidth: 0, maxWidth: '100%' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
               <h1 className="cf-page-title" style={{ minWidth: 0, overflowWrap: 'anywhere' }}>{campaign.title}</h1>
-              {state === 'ended' || state === 'spent'
-                ? <Badge variant="outline">{state === 'ended' ? 'Ended' : 'Budget used'}</Badge>
-                : <CampaignStatusBadge status={campaign.status} moderationStatus={campaign.moderationStatus} />}
+              <CampaignStatusBadge {...campaign} />
             </div>
 
             <p style={{ margin: '8px 0 0 0', fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
@@ -378,40 +377,40 @@ export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean 
           try {
             await adsApi().liveCreateStack(id,newStackName,{requestId:crypto.randomUUID(),expectedRevision:campaign.contentRevision??1,expectedUpdatedAt:campaign.updatedAt});
             setNewStackName('');await load();
-          } catch(failure) {setActionError(failure instanceof Error?failure.message:'Stack creation could not be confirmed.');}
+          } catch(failure) {setActionError(failure instanceof Error?failure.message:'Ad group creation could not be confirmed.');}
           finally {setBusy(false);}
         }}>
-          <Field label="New stack name"><Input required maxLength={100} value={newStackName} onChange={event=>setNewStackName(event.target.value)} /></Field>
-          <Button type="submit" disabled={busy}>Add stack for review</Button>
+          <Field label="New ad group name"><Input required maxLength={100} value={newStackName} onChange={event=>setNewStackName(event.target.value)} /></Field>
+          <Button type="submit" disabled={busy}>Add ad group for review</Button>
         </form>}
       {!finished && <CampaignReadiness key={id} campaignId={id} />}
 
-      {/* Ad Stacks Table */}
+      {/* Ad groups table */}
       <Card style={{ overflow: 'hidden' }}>
         <div className={styles.stackToolbar}>
           <div>
-            <h2 style={{ fontSize: '0.8125rem', fontWeight: 700, margin: 0 }}>Ad Stacks</h2>
+            <h2 style={{ fontSize: '0.8125rem', fontWeight: 700, margin: 0 }}>Ad groups</h2>
             <p style={{ fontSize: '12px', color: 'var(--text-secondary)', margin: '4px 0 0 0' }}>
-              A stack is a group of ads with the same settings. Open one to see its ads.
+              An ad group is a set of ads with the same settings. Open one to see its ads.
             </p>
           </div>
           {showFilters && <div className={styles.stackFilters}>
-            {table.controls('stacks')}
+            {table.controls('ad groups')}
             <Field label="Locations"><Select value={stackGeo} onChange={event => { setStackGeo(event.target.value); table.resetPage(); }}>
               <option value="all">All</option>
               {Object.entries(stackLocations).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
             </Select></Field>
             <Field label="Review status"><Select value={stackReview} onChange={event => { setStackReview(event.target.value); table.resetPage(); }}>
               <option value="all">All statuses</option>
-              {reviewStatuses.map(status => <option key={status} value={status}>{reviewStatusLabel(status)}</option>)}
+              {reviewStatuses.map(status => <option key={status} value={status}>{status}</option>)}
             </Select></Field>
           </div>}
         </div>
 
-          <ShadTable scrollLabel="Ad stacks" density="compact" pinLast style={{ width: '100%', borderCollapse: 'collapse', minWidth: '600px' }}>
+          <ShadTable scrollLabel="Ad groups" density="compact" pinLast style={{ width: '100%', borderCollapse: 'collapse', minWidth: '600px' }}>
             <TableHeader>
               <TableRow style={{ backgroundColor: 'var(--bg-surface)', borderBottom: '1px solid var(--border-subtle)' }}>
-                <TableHead aria-sort={table.sortDirection('title')} style={{ padding: '12px var(--cf-table-pad)' }}>{table.sortButton('title', 'Stack Name')}</TableHead>
+                <TableHead aria-sort={table.sortDirection('title')} style={{ padding: '12px var(--cf-table-pad)' }}>{table.sortButton('title', 'Ad group')}</TableHead>
                 <TableHead aria-sort={table.sortDirection('geo')} style={{ padding: '12px var(--cf-table-pad)' }}>{table.sortButton('geo', 'Locations')}</TableHead>
                 <TableHead aria-sort={table.sortDirection('approved')} style={{ padding: '12px var(--cf-table-pad)' }}>{table.sortButton('approved', 'Approved Ads')}</TableHead>
                 <TableHead aria-sort={table.sortDirection('review')} style={{ padding: '12px var(--cf-table-pad)' }}>{table.sortButton('review', 'Review Status')}</TableHead>
@@ -422,7 +421,7 @@ export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean 
               {stacks.items.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={5} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
-                    {campaign.adStacks.length ? "No ad stacks match these filters." : "No ad stacks created yet for this campaign."}
+                    {campaign.adStacks.length ? "No ad groups match these filters." : "This campaign has no ad groups yet."}
                   </TableCell>
                 </TableRow>
               ) : (
@@ -448,7 +447,7 @@ export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean 
                       </TableCell>
 
                       <TableCell style={{ padding: '12px var(--cf-table-pad)', verticalAlign: 'middle' }}>
-                        <ReviewStatusBadge status={stack.reviewStatus} />
+                        <ReviewStatusBadge status={stack.reviewStatus} draft={state === 'draft'} />
                       </TableCell>
 
                       <TableCell
@@ -468,7 +467,7 @@ export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean 
                               <DropdownMenuSeparator />
                             </>}
                             <DropdownMenuItem onClick={() => navigator.clipboard.writeText(stack.id)}>
-                              Copy Stack ID
+                              Copy ad group ID
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>

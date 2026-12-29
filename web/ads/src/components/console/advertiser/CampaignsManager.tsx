@@ -25,17 +25,17 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
 } from '../../ui/dropdown-menu';
-import { loadCampaignPage, loadCampaignDetails, setCampaignStatus, type CampaignListItem } from '../../../lib/campaigns-api';
+import { loadCampaignPage, setCampaignStatus, type CampaignListItem } from '../../../lib/campaigns-api';
 import { ActionFeedback } from '@/components/ui/action-feedback';
 import { EmptyState } from '../../EmptyState';
 import { TableSkeleton } from '../../LoadingStates';
 import { TablePreferencesModal, type ColumnConfig } from '../TablePreferencesModal';
-import { ReplaceCreativeModal } from '../ReplaceCreativeModal';
 import { ConsequentialConfirmDialog } from '../ConsequentialConfirmDialog';
 import { ActionHelp } from '../../ActionHelp';
 import { withCampaignReturnTo } from '../../../lib/campaign-navigation';
 import { CampaignStatusBadge, approvedAdsLabel } from '../StatusBadges';
 import { rejectionReasonText } from '@/lib/campaign-next-step';
+import { campaignFinish } from '../../../lib/campaign-list-status';
 import { billedCampaignCtr, campaignSortOptions, parseCampaignSort, campaignColumnSort } from '../../../lib/campaign-list-sort';
 import {
   Card,
@@ -105,7 +105,6 @@ export function CampaignsManager() {
   };
 
   // Inline Creative Replacement Modal
-  const [replacementCreative, setReplacementCreative] = useState<React.ComponentProps<typeof ReplaceCreativeModal>['creative']>(null);
 
   // Consequential confirmation state
   const [consequentialAction, setConsequentialAction] = useState<{
@@ -242,7 +241,8 @@ export function CampaignsManager() {
           { id: 'all', label: 'All Campaigns' },
           { id: 'active', label: 'Active' },
           { id: 'paused', label: 'Paused' },
-          { id: 'under_review', label: 'Under Review' },
+          { id: 'completed', label: 'Finished' },
+          { id: 'under_review', label: 'In Review' },
           { id: 'draft', label: 'Draft' },
           { id: 'rejected', label: 'Rejected' },
           { id: 'suspended', label: 'Suspended' },
@@ -350,7 +350,7 @@ export function CampaignsManager() {
                     if (col.key === 'status') {
                       return (
                         <TableCell key={col.key} role="cell">
-                          <CampaignStatusBadge status={camp.status} moderationStatus={camp.moderationStatus} />
+                          <CampaignStatusBadge {...camp} />
                         </TableCell>
                       );
                     }
@@ -407,10 +407,11 @@ export function CampaignsManager() {
                       );
                     }
                     if (col.key === 'actions') {
-                      const deliveryAction = camp.status === 'active'
+                      const finished = Boolean(campaignFinish(camp.status, camp.moderationStatus, camp));
+                      const deliveryAction = finished ? null : camp.status === 'active'
                         ? (camp.capabilities?.canPause ?? true) ? 'pause' : null
                         : camp.status === 'paused' && (camp.capabilities?.canActivate ?? camp.moderationStatus === 'approved') ? 'resume' : null;
-                      const actionBlocked = (camp.status === 'active' || camp.status === 'paused') && !deliveryAction;
+                      const actionBlocked = !finished && (camp.status === 'active' || camp.status === 'paused') && !deliveryAction;
                       const actionReason = camp.capabilities?.blocker ||
                         (camp.status === 'active'
                           ? 'Pausing this campaign is currently unavailable.'
@@ -467,40 +468,8 @@ export function CampaignsManager() {
                                   </DropdownMenuItem>
                                 )}
                                 {camp.status === 'rejected' && (
-                                  <DropdownMenuItem
-                                    onClick={async () => {
-                                      try {
-                                        const details = await loadCampaignDetails(camp.id);
-                                        const creative = details.creatives.find((item) => item.reviewStatus === 'rejected');
-                                        if (!creative) throw new Error('No rejected creative is available for replacement.');
-                                        const specs = creative.imageSpecs;
-                                        setReplacementCreative({
-                                          ...creative,
-                                          expectedRevision: details.contentRevision ?? 1,
-                                          imageUrl: creative.imageUrl ?? undefined,
-                                          videoUrl: creative.videoUrl ?? undefined,
-                                          mediaFormat: creative.mediaFormat ?? undefined,
-                                          mediaAssetId: creative.mediaAssetId ?? undefined,
-                                          rejectionReason: creative.rejectionReason ?? undefined,
-                                          imageSpecs:
-                                            specs &&
-                                            typeof specs.width === 'number' &&
-                                            typeof specs.height === 'number' &&
-                                            typeof specs.bytes === 'number'
-                                              ? {
-                                                  width: specs.width,
-                                                  height: specs.height,
-                                                  bytes: specs.bytes,
-                                                  mimeType: specs.mimeType,
-                                                }
-                                              : undefined,
-                                        });
-                                      } catch (err) {
-                                        setActionError(err instanceof Error ? err.message : 'Creative details unavailable.');
-                                      }
-                                    }}
-                                  >
-                                    Replace Rejected Creative
+                                  <DropdownMenuItem onClick={() => router.push(withCampaignReturnTo(`/campaigns/${camp.id}`, returnTo))}>
+                                    See Reasons and Fix
                                   </DropdownMenuItem>
                                 )}
                                 <DropdownMenuSeparator />
@@ -547,19 +516,6 @@ export function CampaignsManager() {
         columns={columnsConfig}
         onSave={saveColumns}
       />
-
-      {/* Replace Creative Modal */}
-      {replacementCreative && (
-        <ReplaceCreativeModal
-          creative={replacementCreative}
-          isOpen={true}
-          onClose={() => setReplacementCreative(null)}
-          onReplaceSuccess={() => {
-            setReplacementCreative(null);
-            fetchCampaigns();
-          }}
-        />
-      )}
 
       {/* Consequential Action Confirmation Dialog */}
       {consequentialAction && (

@@ -8,7 +8,7 @@ const past = (value: string | null | undefined, now: Date) => !!value && new Dat
 /** The one thing an advertiser needs to know about a campaign. Display only: the server decides what is allowed. */
 export function campaignState(campaign: CampaignDetails, now = new Date()): CampaignState {
   const { status, moderationStatus } = campaign;
-  if (status === 'completed') return 'ended';
+  if (status === 'completed') return campaign.remainingBudgetUsdCents <= 0 ? 'spent' : 'ended';
   if (status === 'cancelled' || status === 'trash') return 'closed';
   if (status === 'suspended') return 'suspended';
   if (campaign.submissionIntentId) return 'unconfirmed';
@@ -31,8 +31,17 @@ const reasons: Record<string, string> = {
   BUDGET_OR_TARGETING_ISSUE: 'There is a problem with the budget or targeting.',
 };
 
-/** Reviewers save either a code or their own words. Advertisers should never see a code. */
-export function rejectionReasonText(reason?: string | null): string {
-  if (!reason) return 'No reason was given.';
-  return reasons[reason] ?? (/^[A-Z][A-Z0-9_]*$/.test(reason) ? 'No reason was given.' : reason);
+/** Reviewers can pick a reason, write to the advertiser, or both. Advertisers should never see a code. */
+export function rejectionReasonText(reason?: string | null, note?: string | null): string {
+  const known = reason && (reasons[reason] ?? (/^[A-Z][A-Z0-9_]*$/.test(reason) ? '' : reason));
+  const words = note?.trim();
+  if (!words || words === known) return known || 'No reason was given.';
+  return known ? `${known} Reviewer’s note: ${words}` : words;
+}
+
+/** Why one item was not approved, or nothing. The reviewer's decision outlives the item's own status once editing starts. */
+export function reviewReason(campaign: CampaignDetails, item: { id: string; reviewStatus?: string | null; rejectionReason?: string | null }): string | undefined {
+  const feedback = campaign.reviewFeedback?.find(entry => entry.targetId === item.id);
+  if (feedback) return rejectionReasonText(feedback.reasonCode, feedback.advertiserNote);
+  return item.reviewStatus === 'rejected' || item.rejectionReason ? rejectionReasonText(item.rejectionReason) : undefined;
 }

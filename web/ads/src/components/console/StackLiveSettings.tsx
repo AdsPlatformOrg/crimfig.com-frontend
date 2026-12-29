@@ -27,7 +27,7 @@ export function StackLiveSettings({ campaign, stackId, onSaving, onSaved }: {
   const [pending,setPending] = useState(false);
   const lock = useRef(false);
   return <details>
-    <summary style={{minHeight:44,cursor:'pointer'}}>Edit stack delivery settings</summary>
+    <summary style={{minHeight:44,cursor:'pointer'}}>Edit ad group delivery settings</summary>
     <form style={{display:'grid',gap:12}} onSubmit={async event=>{
       event.preventDefault();
       if(lock.current)return;
@@ -38,10 +38,10 @@ export function StackLiveSettings({ campaign, stackId, onSaving, onSaved }: {
           name,schedule,targetDevices:devices,geoMode:geo,locations:geo==='targeted'?locations:[],
         });
         await onSaved();
-      } catch(failure) {setError(failure instanceof Error?failure.message:'Stack settings could not be saved.');}
+      } catch(failure) {setError(failure instanceof Error?failure.message:'Ad group settings could not be saved.');}
       finally {lock.current=false;setPending(false);}
     }}>
-      <Field label="Stack name">
+      <Field label="Ad group name">
         <Input required maxLength={100} value={name} onChange={event=>setName(event.target.value)} />
       </Field>
       <ScheduleEditor value={schedule} campaign={campaign.schedule ?? undefined} onChange={setSchedule} disabled={pending} />
@@ -54,8 +54,8 @@ export function StackLiveSettings({ campaign, stackId, onSaving, onSaved }: {
         <option value="inherit">Inherit campaign locations</option><option value="global">All countries</option><option value="targeted">Selected locations</option>
       </Select></Field>
       {geo==='targeted' && <LocationTargeting value={locations} onChange={setLocations} disabled={pending} />}
-      {error && <ActionFeedback variant="destructive" title="Stack settings could not be saved">{error}</ActionFeedback>}
-      <Button loading={pending} type="submit" style={{justifySelf:'start'}}>{pending?'Saving…':'Save stack settings'}</Button>
+      {error && <ActionFeedback variant="destructive" title="Ad group settings could not be saved">{error}</ActionFeedback>}
+      <Button loading={pending} type="submit" style={{justifySelf:'start'}}>{pending?'Saving…':'Save ad group settings'}</Button>
     </form>
   </details>;
 }

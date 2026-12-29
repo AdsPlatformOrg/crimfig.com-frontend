@@ -256,6 +256,46 @@
                 "additionalProperties": true,
                 "nullable": true,
                 "properties": {
+                  "paidAds": {
+                    "additionalProperties": true,
+                    "properties": {
+                      "checkedAt": {
+                        "type": "string"
+                      },
+                      "ready": {
+                        "type": "boolean"
+                      },
+                      "reasons": {
+                        "items": {
+                          "additionalProperties": true,
+                          "properties": {
+                            "code": {
+                              "type": "string"
+                            },
+                            "message": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "code",
+                            "message"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      "rulesVersion": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "ready",
+                      "reasons",
+                      "rulesVersion",
+                      "checkedAt"
+                    ],
+                    "type": "object"
+                  },
                   "pricingBreakdown": {
                     "additionalProperties": true,
                     "nullable": true,
@@ -375,6 +415,65 @@
           "data": {
             "additionalProperties": true,
             "type": "object"
+          },
+          "status": {
+            "enum": [
+              "success"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "data"
+        ],
+        "type": "object"
+      },
+      "AdsOperations_paidAdsStatusResponse": {
+        "properties": {
+          "data": {
+            "allOf": [
+              {
+                "additionalProperties": true,
+                "properties": {
+                  "checkedAt": {
+                    "type": "string"
+                  },
+                  "ready": {
+                    "type": "boolean"
+                  },
+                  "reasons": {
+                    "items": {
+                      "additionalProperties": true,
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "rulesVersion": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "ready",
+                  "reasons",
+                  "rulesVersion",
+                  "checkedAt"
+                ],
+                "type": "object"
+              }
+            ]
           },
           "status": {
             "enum": [
@@ -1344,6 +1443,44 @@
                   },
                   "remainingBudgetUsdCents": {
                     "type": "number"
+                  },
+                  "reviewFeedback": {
+                    "items": {
+                      "additionalProperties": true,
+                      "properties": {
+                        "advertiserNote": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "decidedAt": {
+                          "type": "string"
+                        },
+                        "reasonCode": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "targetId": {
+                          "type": "string"
+                        },
+                        "targetType": {
+                          "enum": [
+                            "campaign",
+                            "creative",
+                            "stack"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "targetType",
+                        "targetId",
+                        "reasonCode",
+                        "advertiserNote",
+                        "decidedAt"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
                   },
                   "schedule": {
                     "nullable": true,
@@ -2374,6 +2511,44 @@
                         },
                         "remainingBudgetUsdCents": {
                           "type": "number"
+                        },
+                        "reviewFeedback": {
+                          "items": {
+                            "additionalProperties": true,
+                            "properties": {
+                              "advertiserNote": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "decidedAt": {
+                                "type": "string"
+                              },
+                              "reasonCode": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "targetId": {
+                                "type": "string"
+                              },
+                              "targetType": {
+                                "enum": [
+                                  "campaign",
+                                  "creative",
+                                  "stack"
+                                ],
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "targetType",
+                              "targetId",
+                              "reasonCode",
+                              "advertiserNote",
+                              "decidedAt"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
                         },
                         "schedule": {
                           "nullable": true,
@@ -3419,6 +3594,44 @@
                   },
                   "remainingBudgetUsdCents": {
                     "type": "number"
+                  },
+                  "reviewFeedback": {
+                    "items": {
+                      "additionalProperties": true,
+                      "properties": {
+                        "advertiserNote": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "decidedAt": {
+                          "type": "string"
+                        },
+                        "reasonCode": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "targetId": {
+                          "type": "string"
+                        },
+                        "targetType": {
+                          "enum": [
+                            "campaign",
+                            "creative",
+                            "stack"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "targetType",
+                        "targetId",
+                        "reasonCode",
+                        "advertiserNote",
+                        "decidedAt"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
                   },
                   "schedule": {
                     "nullable": true,
@@ -4516,6 +4729,44 @@
                   "remainingBudgetUsdCents": {
                     "type": "number"
                   },
+                  "reviewFeedback": {
+                    "items": {
+                      "additionalProperties": true,
+                      "properties": {
+                        "advertiserNote": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "decidedAt": {
+                          "type": "string"
+                        },
+                        "reasonCode": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "targetId": {
+                          "type": "string"
+                        },
+                        "targetType": {
+                          "enum": [
+                            "campaign",
+                            "creative",
+                            "stack"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "targetType",
+                        "targetId",
+                        "reasonCode",
+                        "advertiserNote",
+                        "decidedAt"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
                   "schedule": {
                     "nullable": true,
                     "oneOf": [
@@ -5540,6 +5791,44 @@
                 "remainingBudgetUsdCents": {
                   "type": "number"
                 },
+                "reviewFeedback": {
+                  "items": {
+                    "additionalProperties": true,
+                    "properties": {
+                      "advertiserNote": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "decidedAt": {
+                        "type": "string"
+                      },
+                      "reasonCode": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "targetId": {
+                        "type": "string"
+                      },
+                      "targetType": {
+                        "enum": [
+                          "campaign",
+                          "creative",
+                          "stack"
+                        ],
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "targetType",
+                      "targetId",
+                      "reasonCode",
+                      "advertiserNote",
+                      "decidedAt"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
                 "schedule": {
                   "nullable": true,
                   "oneOf": [
@@ -6563,6 +6852,44 @@
                   },
                   "remainingBudgetUsdCents": {
                     "type": "number"
+                  },
+                  "reviewFeedback": {
+                    "items": {
+                      "additionalProperties": true,
+                      "properties": {
+                        "advertiserNote": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "decidedAt": {
+                          "type": "string"
+                        },
+                        "reasonCode": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "targetId": {
+                          "type": "string"
+                        },
+                        "targetType": {
+                          "enum": [
+                            "campaign",
+                            "creative",
+                            "stack"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "targetType",
+                        "targetId",
+                        "reasonCode",
+                        "advertiserNote",
+                        "decidedAt"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
                   },
                   "schedule": {
                     "nullable": true,
@@ -7903,6 +8230,44 @@
                   },
                   "remainingBudgetUsdCents": {
                     "type": "number"
+                  },
+                  "reviewFeedback": {
+                    "items": {
+                      "additionalProperties": true,
+                      "properties": {
+                        "advertiserNote": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "decidedAt": {
+                          "type": "string"
+                        },
+                        "reasonCode": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "targetId": {
+                          "type": "string"
+                        },
+                        "targetType": {
+                          "enum": [
+                            "campaign",
+                            "creative",
+                            "stack"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "targetType",
+                        "targetId",
+                        "reasonCode",
+                        "advertiserNote",
+                        "decidedAt"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
                   },
                   "schedule": {
                     "nullable": true,
@@ -9492,6 +9857,44 @@
                   },
                   "remainingBudgetUsdCents": {
                     "type": "number"
+                  },
+                  "reviewFeedback": {
+                    "items": {
+                      "additionalProperties": true,
+                      "properties": {
+                        "advertiserNote": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "decidedAt": {
+                          "type": "string"
+                        },
+                        "reasonCode": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "targetId": {
+                          "type": "string"
+                        },
+                        "targetType": {
+                          "enum": [
+                            "campaign",
+                            "creative",
+                            "stack"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "targetType",
+                        "targetId",
+                        "reasonCode",
+                        "advertiserNote",
+                        "decidedAt"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
                   },
                   "schedule": {
                     "nullable": true,
@@ -12091,6 +12494,44 @@
                       "remainingBudgetUsdCents": {
                         "type": "number"
                       },
+                      "reviewFeedback": {
+                        "items": {
+                          "additionalProperties": true,
+                          "properties": {
+                            "advertiserNote": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "decidedAt": {
+                              "type": "string"
+                            },
+                            "reasonCode": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "targetId": {
+                              "type": "string"
+                            },
+                            "targetType": {
+                              "enum": [
+                                "campaign",
+                                "creative",
+                                "stack"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "targetType",
+                            "targetId",
+                            "reasonCode",
+                            "advertiserNote",
+                            "decidedAt"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
                       "schedule": {
                         "nullable": true,
                         "oneOf": [
@@ -13374,6 +13815,44 @@
                       "remainingBudgetUsdCents": {
                         "type": "number"
                       },
+                      "reviewFeedback": {
+                        "items": {
+                          "additionalProperties": true,
+                          "properties": {
+                            "advertiserNote": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "decidedAt": {
+                              "type": "string"
+                            },
+                            "reasonCode": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "targetId": {
+                              "type": "string"
+                            },
+                            "targetType": {
+                              "enum": [
+                                "campaign",
+                                "creative",
+                                "stack"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "targetType",
+                            "targetId",
+                            "reasonCode",
+                            "advertiserNote",
+                            "decidedAt"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
                       "schedule": {
                         "nullable": true,
                         "oneOf": [
@@ -14452,6 +14931,44 @@
                       },
                       "remainingBudgetUsdCents": {
                         "type": "number"
+                      },
+                      "reviewFeedback": {
+                        "items": {
+                          "additionalProperties": true,
+                          "properties": {
+                            "advertiserNote": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "decidedAt": {
+                              "type": "string"
+                            },
+                            "reasonCode": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "targetId": {
+                              "type": "string"
+                            },
+                            "targetType": {
+                              "enum": [
+                                "campaign",
+                                "creative",
+                                "stack"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "targetType",
+                            "targetId",
+                            "reasonCode",
+                            "advertiserNote",
+                            "decidedAt"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
                       },
                       "schedule": {
                         "nullable": true,
@@ -15683,6 +16200,44 @@
                       },
                       "remainingBudgetUsdCents": {
                         "type": "number"
+                      },
+                      "reviewFeedback": {
+                        "items": {
+                          "additionalProperties": true,
+                          "properties": {
+                            "advertiserNote": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "decidedAt": {
+                              "type": "string"
+                            },
+                            "reasonCode": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "targetId": {
+                              "type": "string"
+                            },
+                            "targetType": {
+                              "enum": [
+                                "campaign",
+                                "creative",
+                                "stack"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "targetType",
+                            "targetId",
+                            "reasonCode",
+                            "advertiserNote",
+                            "decidedAt"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
                       },
                       "schedule": {
                         "nullable": true,
@@ -17478,6 +18033,44 @@
                           "remainingBudgetUsdCents": {
                             "type": "number"
                           },
+                          "reviewFeedback": {
+                            "items": {
+                              "additionalProperties": true,
+                              "properties": {
+                                "advertiserNote": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "decidedAt": {
+                                  "type": "string"
+                                },
+                                "reasonCode": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "targetId": {
+                                  "type": "string"
+                                },
+                                "targetType": {
+                                  "enum": [
+                                    "campaign",
+                                    "creative",
+                                    "stack"
+                                  ],
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "targetType",
+                                "targetId",
+                                "reasonCode",
+                                "advertiserNote",
+                                "decidedAt"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
                           "schedule": {
                             "nullable": true,
                             "oneOf": [
@@ -18572,6 +19165,44 @@
                       "remainingBudgetUsdCents": {
                         "type": "number"
                       },
+                      "reviewFeedback": {
+                        "items": {
+                          "additionalProperties": true,
+                          "properties": {
+                            "advertiserNote": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "decidedAt": {
+                              "type": "string"
+                            },
+                            "reasonCode": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "targetId": {
+                              "type": "string"
+                            },
+                            "targetType": {
+                              "enum": [
+                                "campaign",
+                                "creative",
+                                "stack"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "targetType",
+                            "targetId",
+                            "reasonCode",
+                            "advertiserNote",
+                            "decidedAt"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
                       "schedule": {
                         "nullable": true,
                         "oneOf": [
@@ -19582,6 +20213,44 @@
                           },
                           "remainingBudgetUsdCents": {
                             "type": "number"
+                          },
+                          "reviewFeedback": {
+                            "items": {
+                              "additionalProperties": true,
+                              "properties": {
+                                "advertiserNote": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "decidedAt": {
+                                  "type": "string"
+                                },
+                                "reasonCode": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "targetId": {
+                                  "type": "string"
+                                },
+                                "targetType": {
+                                  "enum": [
+                                    "campaign",
+                                    "creative",
+                                    "stack"
+                                  ],
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "targetType",
+                                "targetId",
+                                "reasonCode",
+                                "advertiserNote",
+                                "decidedAt"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
                           },
                           "schedule": {
                             "nullable": true,
@@ -25259,6 +25928,140 @@
           "ads_reviewer",
           "ads_admin",
           "super_admin"
+        ]
+      }
+    },
+    "/api/v1/admin/ads/paid-ads-status": {
+      "get": {
+        "operationId": "AdsOperations_paidAdsStatus",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsOperations_paidAdsStatusResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsApiError"
+                }
+              }
+            },
+            "description": "Sanitized API error"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsApiError"
+                }
+              }
+            },
+            "description": "Sanitized API error"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsApiError"
+                }
+              }
+            },
+            "description": "Sanitized API error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsApiError"
+                }
+              }
+            },
+            "description": "Sanitized API error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsApiError"
+                }
+              }
+            },
+            "description": "Sanitized API error"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsApiError"
+                }
+              }
+            },
+            "description": "Sanitized API error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsApiError"
+                }
+              }
+            },
+            "description": "Sanitized API error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsApiError"
+                }
+              }
+            },
+            "description": "Sanitized API error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsApiError"
+                }
+              }
+            },
+            "description": "Sanitized API error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsApiError"
+                }
+              }
+            },
+            "description": "Sanitized API error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "Ads Operations"
+        ],
+        "x-ads-roles": [
+          "ads_admin",
+          "super_admin",
+          "ads_reviewer",
+          "ads_manager",
+          "ads_support"
         ]
       }
     },

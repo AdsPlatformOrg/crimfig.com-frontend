@@ -12,6 +12,8 @@ const items = [
   campaign('on', { status: 'active', moderationStatus: 'approved', capabilities: { canPause: true } }),
   campaign('off', { status: 'paused', moderationStatus: 'approved', capabilities: { canActivate: true } }),
   campaign('new', { capabilities: { canEdit: true } }),
+  campaign('over', { status: 'active', moderationStatus: 'approved', endsAt: '2020-01-01T00:00:00Z', remainingBudgetUsdCents: 500, capabilities: { canPause: true } }),
+  campaign('refused', { status: 'rejected', moderationStatus: 'rejected' }),
 ];
 const details = {
   id: 'c1', title: 'Spring', status: 'active', moderationStatus: 'approved', budgetUsdCents: 5000, remainingBudgetUsdCents: 5000, adStacks: [{ id: 's1', name: 'Header' }],
@@ -48,7 +50,6 @@ const stubs = {
   'dropdown-menu': { DropdownMenu: pass, DropdownMenuTrigger: ({ children }) => children, DropdownMenuContent: pass, DropdownMenuItem: item, DropdownMenuSeparator: () => null },
   'lib/campaigns-api': {
     loadCampaignPage: async (...args) => { calls.push(['load', ...args]); if (failing) throw new Error('Service unavailable.'); return { items, total: 3, counts: { all: 3, active: 1 } }; },
-    loadCampaignDetails: async () => details,
     setCampaignStatus: async (...args) => { calls.push(['status', ...args]); return { status: args[1] }; },
   },
   'lib/ads-api-client': { adsApi: () => ({ details: async id => { calls.push(['details', id]); if (failing) throw new Error('Service unavailable.'); return details; },
@@ -88,9 +89,21 @@ test('pause writes at once; resume and trash wait for confirmation', async () =>
   assert.deepEqual(written().slice(1), [['status', 'off', 'active'], ['status', 'new', 'trash']]);
 });
 
+test('the list marks an ended campaign as finished, and a rejected one leads to its reasons', async () => {
+  await list();
+  assert.equal(row('Campaign over').querySelector('.cf-badge').textContent, 'Ended');
+  assert.equal(button('Pause Campaign', row('Campaign over')), undefined);
+  assert.equal(button('Resume Campaign', row('Campaign over')), undefined);
+  await click(button('Finished'));
+  assert.equal(calls.at(-1)[1], 'completed');
+  assert.equal(button('Replace Rejected Creative'), undefined);
+  await click(button('See Reasons and Fix', row('Campaign refused')));
+  assert.ok(pushed.at(-1).startsWith('/campaigns/refused'));
+});
+
 test('filters and column sorting ask the server for the matching page', async () => {
   await list();
-  await click(button('Under Review'));
+  await click(button('In Review'));
   await click(document.querySelector('[aria-label="Sort Spend ascending"]'));
   assert.deepEqual(calls.map(call => call.slice(1)), [['all', 1, 25, '', 'newest'], ['under_review', 1, 25, '', 'newest'], ['under_review', 1, 25, '', 'spend']]);
 });
@@ -159,16 +172,23 @@ test('unreadable saved columns show every column', async () => {
 
 test('each campaign shows one plain status, and a block never reads as active', async () => {
   await list();
-  assert.deepEqual(all('tbody .cf-badge').map(element => element.textContent), ['Active', 'Paused', 'Draft']);
+  assert.deepEqual(all('tbody .cf-badge').map(element => element.textContent), ['Active', 'Paused', 'Draft', 'Ended', 'Rejected']);
   const { campaignStatusView, reviewStatusLabel } = require('./fixtures/ui-components.cjs').loadSource('lib/campaign-list-status.ts');
   const label = (...args) => campaignStatusView(...args).label;
   assert.equal(label('active', 'rejected'), 'Rejected');
   assert.equal(label('suspended', 'approved'), 'Suspended');
-  assert.equal(label('paused', 'pending_primary_review'), 'In Review 1');
-  assert.equal(label('active', 'pending_manager_approval'), 'In Review 2');
+  assert.equal(label('paused', 'pending_primary_review'), 'In review');
+  assert.equal(label('active', 'pending_manager_approval'), 'In review');
   assert.equal(label('trash', 'rejected'), 'Trash');
-  assert.equal(label('completed', 'approved'), 'Completed');
-  assert.deepEqual([null, 'pending', 'pending_manager_approval', 'approved', 'some_new_state'].map(reviewStatusLabel), ['Review 1', 'Review 1', 'Review 2', 'Approved', 'Some new state']);
+  assert.equal(label('completed', 'approved'), 'Ended');
+  const past = { endsAt: '2020-01-01T00:00:00Z', remainingBudgetUsdCents: 500 };
+  assert.equal(label('active', 'approved', past), 'Ended');
+  assert.equal(label('paused', 'approved', { endsAt: null, remainingBudgetUsdCents: 0 }), 'Budget used');
+  assert.equal(label('active', 'approved', { endsAt: '2999-01-01T00:00:00Z', remainingBudgetUsdCents: 500 }), 'Active');
+  assert.equal(label('paused', 'pending_primary_review', past), 'In review');
+  assert.equal(label('draft', 'draft', past), 'Draft');
+  assert.deepEqual([null, 'pending', 'pending_manager_approval', 'approved', 'some_new_state'].map(value => reviewStatusLabel(value)), ['In review', 'In review', 'In review', 'Approved', 'Some new state']);
+  assert.deepEqual(['pending', 'approved'].map(value => reviewStatusLabel(value, true)), ['Not submitted', 'Approved']);
 });
 
 test('an ad can be replaced from its own page, which then reloads', async () => {
@@ -208,7 +228,7 @@ test('ad details explain a rejection, and a missing ad links back to its stack',
 
 test('a refused stack is explained on the campaign page', async () => {
   await open('components/console/CampaignPage.tsx', 'CampaignPage');
-  await React.act(async () => button('Add stack for review').form.dispatchEvent(new dom.window.Event('submit', { bubbles: true, cancelable: true })));
+  await React.act(async () => button('Add ad group for review').form.dispatchEvent(new dom.window.Event('submit', { bubbles: true, cancelable: true })));
   assert.equal(calls.at(-1)[0], 'stack');
   assert.match(document.querySelector('.cf-alert--destructive').textContent, /Stack refused/);
 });

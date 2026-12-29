@@ -65,6 +65,8 @@ import {hydrateCampaign,submitNotice,editorRecoveryScope,type CampaignDetails} f
 import {ActionHelp} from '../ActionHelp';
 
 interface CampaignWizardProps {
+  /** Shown above every step, such as what reviewers asked to fix. */
+  notice?: React.ReactNode;
   campaign?:CampaignDetails;
   onCancel: () => void;
 
@@ -86,6 +88,7 @@ export function CampaignCreationWizard({
   onCancel,
   onSuccess,
   campaign,
+  notice,
 }: CampaignWizardProps) {
   const initial=useMemo(()=>campaign?hydrateCampaign(campaign):null,[campaign]);
   const [savedRevision,setSavedRevision]=useState(campaign?.contentRevision??1);
@@ -315,7 +318,8 @@ export function CampaignCreationWizard({
     );
     heading?.setAttribute("tabindex", "-1");
     heading?.focus({ preventScroll: true });
-    heading?.scrollIntoView({ block: "start", behavior: "instant" });
+    const shownNotice = form.current?.querySelector("[data-editor-notice]:not(:empty)");
+    (shownNotice ?? heading)?.scrollIntoView({ block: "start", behavior: "instant" });
   }, [currentStep]);
 
   useEffect(() => {
@@ -478,7 +482,7 @@ export function CampaignCreationWizard({
 
     if (step === 2) {
       if (stacks.length === 0) {
-        setError("Add at least one ad stack.");
+        setError("Add at least one ad group.");
         return false;
       }
 
@@ -491,7 +495,7 @@ export function CampaignCreationWizard({
         }
 
         if (!stack.name.trim()) {
-          setError("Every ad stack needs a name.");
+          setError("Every ad group needs a name.");
           return false;
         }
 
@@ -711,7 +715,7 @@ export function CampaignCreationWizard({
 
   const stepCopy = [
     { title: "Campaign details", description: "Name the campaign and describe what you are promoting." },
-    { title: "Build your ad stacks", description: "Add at least one complete image ad and organize creatives for delivery." },
+    { title: "Build your ad groups", description: "Add at least one complete image ad and organize creatives for delivery." },
     { title: "Choose targeting", description: "Choose the audience, locations, and devices for your ads." },
     { title: "Set your budget", description: "Set delivery dates and the amount available for the campaign." },
     { title: "Review campaign", description: "Review your campaign details before saving or submitting it for review." },
@@ -785,7 +789,7 @@ export function CampaignCreationWizard({
         {[
           { step: 1, label: "Details" },
 
-          { step: 2, label: "Ad stacks" },
+          { step: 2, label: "Ad groups" },
 
           { step: 3, label: "Targeting" },
 
@@ -823,6 +827,8 @@ export function CampaignCreationWizard({
           );
         })}
       </nav>
+
+      <div data-editor-notice hidden={!notice} style={{ scrollMarginTop: 90 }}>{notice}</div>
 
       {capabilityError && (
         <p
@@ -929,7 +935,7 @@ export function CampaignCreationWizard({
                 id="step-2-heading"
                 style={{ margin: "0 0 4px", fontSize: "17px", fontWeight: 700 }}
               >
-                Ad stacks &amp; creatives
+                Ad groups &amp; creatives
               </h3>
 
               <p
@@ -939,7 +945,7 @@ export function CampaignCreationWizard({
                   color: "var(--text-secondary)",
                 }}
               >
-                Each stack needs at least one complete image ad.
+                Each ad group needs at least one complete image ad.
               </p>
             </div>
 
@@ -949,7 +955,7 @@ export function CampaignCreationWizard({
               size="sm"
               onClick={addStack}
             >
-              <Plus size={14} aria-hidden="true" /> Add ad stack
+              <Plus size={14} aria-hidden="true" /> Add ad group
             </Button>
           </div>
 
@@ -996,7 +1002,7 @@ export function CampaignCreationWizard({
 
             <span>·</span>
 
-            <span>{effectiveCount} with stack overrides</span>
+            <span>{effectiveCount} with ad group overrides</span>
           </div>
         </section>
       )}
@@ -1029,7 +1035,7 @@ export function CampaignCreationWizard({
                 color: "var(--text-secondary)",
               }}
             >
-              These campaign defaults apply to every stack. If we cannot tell
+              These campaign defaults apply to every ad group. If we cannot tell
               a visitor&apos;s country, they will not see a campaign that targets
               countries.
             </p>
@@ -1160,7 +1166,7 @@ export function CampaignCreationWizard({
                 color: "var(--text-secondary)",
               }}
             >
-              Budget and bid apply to every stack. Funds stay in escrow until
+              Budget and bid apply to every ad group. Funds stay in escrow until
               verified delivery.
             </p>
           </div>
@@ -1313,7 +1319,7 @@ export function CampaignCreationWizard({
                 color: "var(--text-secondary)",
               }}
             >
-              Review each stack and its effective settings before submission.
+              Review each ad group and its effective settings before submission.
             </p>
           </div>
 
@@ -1338,7 +1344,7 @@ export function CampaignCreationWizard({
 
             <SummaryCard
               label="Creative"
-              value={`${stacks.length} stack${stacks.length === 1 ? "" : "s"} · ${adCount} ad${adCount === 1 ? "" : "s"}`}
+              value={`${stacks.length} ad group${stacks.length === 1 ? "" : "s"} · ${adCount} ad${adCount === 1 ? "" : "s"}`}
               lines={[
                 `Types: ${[...new Set(stacks.flatMap((stack) => stack.ads.map((ad) => ad.adType)))].join(", ")}`,
               ]}
@@ -1368,7 +1374,7 @@ export function CampaignCreationWizard({
           </div>
 
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            {["Details", "Ad stacks", "Targeting", "Budget"].map((label, i) => (
+            {["Details", "Ad groups", "Targeting", "Budget"].map((label, i) => (
               <Button
                 key={label}
                 variant="outline"
@@ -1400,7 +1406,7 @@ export function CampaignCreationWizard({
                 }}
               >
                 <h4 style={{ margin: 0, fontSize: "14px", fontWeight: 700 }}>
-                  {stack.name || `Ad Stack #${index + 1}`}
+                  {stack.name || `Ad group #${index + 1}`}
                 </h4>
 
                 <span style={{ fontSize: "12px", color: "var(--text-muted)" }}>

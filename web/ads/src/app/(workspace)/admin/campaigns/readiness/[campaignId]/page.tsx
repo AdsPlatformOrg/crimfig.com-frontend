@@ -83,7 +83,7 @@ export default function AdminCampaignReadinessDetailPage({
                 textDecoration: 'none',
               }}
             >
-              <span>View Campaign Stacks</span>
+              <span>View campaign ad groups</span>
               <ExternalLink style={{ width: 12, height: 12 }} />
             </Link>
           </div>

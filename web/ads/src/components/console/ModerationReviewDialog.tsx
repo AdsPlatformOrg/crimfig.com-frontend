@@ -46,7 +46,7 @@ export function ModerationReviewDialog({
   const [error, setError] = useState<string | null>(null);
 
   const stageLabel = stage === 'reviewer' ? 'Review 1 (Primary Review)' : 'Review 2 (Manager Approval)';
-  const targetLabel = targetType === 'campaign' ? 'Campaign' : targetType === 'stack' ? 'Ad Stack' : 'Ad';
+  const targetLabel = targetType === 'campaign' ? 'Campaign' : targetType === 'stack' ? 'Ad group' : 'Ad';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
