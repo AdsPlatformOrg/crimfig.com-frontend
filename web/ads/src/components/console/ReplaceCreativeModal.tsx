@@ -206,7 +206,7 @@ export function ReplaceCreativeModal({
           <ActionFeedback variant={creative.rejectionReason ? "warning" : "info"} title={creative.rejectionReason ? "Moderation Feedback" : "Reviewed first"}>
             {creative.rejectionReason ||
               (creative.keepsRunning ? "Your current ad keeps running while the new version is reviewed. If the new version is rejected, your current ad stays."
-                : creative.live || creative.createInStack ? "This ad needs Review 1 and Review 2 before it can run." : "Provide a compliant replacement creative for review.")}
+                : creative.live || creative.createInStack ? "We review this ad before it can run." : "Provide a compliant replacement creative for review.")}
           </ActionFeedback>
 
           <AdSizePolicy value={sizePolicy} selected={allowedPresetIds} image={imageInfo} onChange={(mode,ids)=>{setSizePolicy(mode);setAllowedPresetIds(ids);}} />

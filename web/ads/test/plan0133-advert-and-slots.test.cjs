@@ -127,7 +127,7 @@ test('Negative-first & Valid: Add an Advert page enforces readiness, disables Co
     await React.act(async () => {
       root.render(React.createElement(NewAdvertPage));
     });
-    assert.match(rootEl.textContent, /This stack is unavailable for new adverts\./);
+    assert.match(rootEl.textContent, /This ad group is unavailable for new adverts\./);
     assert.equal(rootEl.querySelector('form'), null);
 
     // Prepare approved live campaign

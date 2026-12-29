@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ActionFeedback } from '@/components/ui/action-feedback';
 import { Field } from '@/components/ui/field';
 import { Select } from '@/components/ui/select';
+import { DateTime } from '../../../../../shared/ui/datetime/DateTime';
 import { adsApi } from '../../lib/ads-api-client';
 import { ConsequentialConfirmDialog } from './ConsequentialConfirmDialog';
 import { Button, Card, Textarea } from '../ui';
@@ -61,7 +62,7 @@ export function StaffApprovedAds({ campaignId }: { campaignId: string }) {
       <strong>{wording(ad)}</strong>
       <span className="cf-field-hint">{ad.destinationUrl}</span>
       {ad.status === 'paused' && <span className="cf-field-hint">Paused by the advertiser</span>}
-      {ad.lastWordingChange && <span className="cf-field-hint">Wording changed {new Date(ad.lastWordingChange.changedAt).toLocaleString()}. Before: {wording(ad.lastWordingChange)}</span>}
+      {ad.lastWordingChange && <span className="cf-field-hint">Wording changed <DateTime value={ad.lastWordingChange.changedAt} time />. Before: {wording(ad.lastWordingChange)}</span>}
       <Button variant="outline" onClick={() => { setReason(''); setNote(''); setResult(undefined); setStopping(ad); }}>Stop ad</Button>
     </Card>)}
     <ConsequentialConfirmDialog open={Boolean(stopping)} onOpenChange={open => { if (!open) setStopping(undefined); }}

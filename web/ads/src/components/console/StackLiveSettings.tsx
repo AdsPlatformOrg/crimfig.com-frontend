@@ -29,13 +29,13 @@ export function StackLiveSettings({ campaign, stackId, onSaving, onSaved }: {
   const [base,setBase] = useState(campaign);
   const settings = (latest: CampaignDetails) => latest.adStacks.find(row=>row.id===stackId)?.settings;
   const fields: LiveField[] = [
-    ['Stack name',latest=>latest.adStacks.find(row=>row.id===stackId)?.name],['Schedule',latest=>settings(latest)?.schedule],
+    ['Ad group name',latest=>latest.adStacks.find(row=>row.id===stackId)?.name],['Schedule',latest=>settings(latest)?.schedule],
     ['Devices',latest=>settings(latest)?.targetDevices],['Locations',latest=>[settings(latest)?.geoMode,settings(latest)?.locations?.map(place=>place.id)]],
   ];
   const [pending,setPending] = useState(false);
   const lock = useRef(false);
   return <details>
-    <summary style={{minHeight:44,cursor:'pointer'}}>Edit stack settings</summary>
+    <summary style={{minHeight:44,cursor:'pointer'}}>Edit ad group settings</summary>
     <p className="cf-field-hint">These changes go live when saved. Your ads keep running.</p>
     <form style={{display:'grid',gap:12,paddingBlock:12}} onSubmit={async event=>{
       event.preventDefault();
@@ -50,10 +50,10 @@ export function StackLiveSettings({ campaign, stackId, onSaving, onSaved }: {
       } catch(failure) {
         const found = await findSaveConflict(failure,base,fields);
         if(found) {setBase(found.latest);setConflict(saveConflictText(found.changed));}
-        else setError(failure instanceof Error?failure.message:'Stack settings could not be saved.');}
+        else setError(failure instanceof Error?failure.message:'Ad group settings could not be saved.');}
       finally {lock.current=false;setPending(false);}
     }}>
-      <Field label="Stack name">
+      <Field label="Ad group name">
         <Input required maxLength={100} value={name} onChange={event=>setName(event.target.value)} />
       </Field>
       <ScheduleEditor value={schedule} campaign={campaign.schedule ?? undefined} onChange={setSchedule} disabled={pending} />
@@ -67,8 +67,8 @@ export function StackLiveSettings({ campaign, stackId, onSaving, onSaved }: {
       </Select></Field>
       {geo==='targeted' && <LocationTargeting value={locations} onChange={setLocations} disabled={pending} />}
       {conflict && <ActionFeedback variant="warning" title="Not saved yet">{conflict}</ActionFeedback>}
-      {error && <ActionFeedback variant="destructive" title="Stack settings could not be saved">{error}</ActionFeedback>}
-      <Button loading={pending} type="submit" style={{justifySelf:'start'}}>{pending?'Saving…':'Save stack settings'}</Button>
+      {error && <ActionFeedback variant="destructive" title="Ad group settings could not be saved">{error}</ActionFeedback>}
+      <Button loading={pending} type="submit" style={{justifySelf:'start'}}>{pending?'Saving…':'Save ad group settings'}</Button>
     </form>
   </details>;
 }

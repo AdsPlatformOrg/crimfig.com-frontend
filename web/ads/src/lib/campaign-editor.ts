@@ -1,4 +1,4 @@
-import { rejectionReasonText } from './campaign-next-step';
+import { reviewReason } from './campaign-next-step';
 import { allDay, inherited, validateSchedule } from './daily-schedule';
 import type { adsApi } from './ads-api-client';
 import type { StackDraft } from '../components/console/AdStackEditor';
@@ -38,7 +38,7 @@ export function creativeToReplace(campaign:CampaignDetails,ad:CampaignDetails['c
   return {...ad,expectedRevision:campaign.contentRevision??1,expectedUpdatedAt:campaign.updatedAt,live,
     keepsRunning:live&&(ad.reviewStatus==='approved'||Boolean(ad.replacesCreativeId)),
     imageUrl:ad.imageUrl??undefined,videoUrl:ad.videoUrl??undefined,mediaFormat:ad.mediaFormat??undefined,
-    mediaAssetId:ad.mediaAssetId??undefined,rejectionReason:ad.rejectionReason?rejectionReasonText(ad.rejectionReason):undefined,
+    mediaAssetId:ad.mediaAssetId??undefined,rejectionReason:reviewReason(campaign,ad),
     imageSpecs:specs&&typeof specs.width==='number'&&typeof specs.height==='number'&&typeof specs.bytes==='number'
       ?{width:specs.width,height:specs.height,bytes:specs.bytes,mimeType:specs.mimeType}:undefined};
 }
