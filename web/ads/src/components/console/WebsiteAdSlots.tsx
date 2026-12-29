@@ -139,6 +139,8 @@ export function WebsiteAdSlots({websiteId,slotId,mode='list'}:{websiteId:string;
       if (sequence.current !== current) return;
       setInstallationResult(json.data.isInstalled
         ? {variant:'success',title:'Installation verified.',detail:'We detected an ad displaying on your website.'}
+        : json.data.changed === false
+          ? {variant:'warning',title:json.data.serveCount > 0 ? 'Your website asked for an ad, but no ad view was recorded.' : 'No ad views in the last 24 hours.',detail:'Nothing was changed. Open the page with the ad, then check again.'}
         : json.data.serveCount > 0
           ? {variant:'warning',title:'We detected an ad request but haven’t detected an ad displaying yet.',detail:'Load the page with the ad, then check again.'}
           : {variant:'warning',title:'We haven’t detected an ad request yet.',detail:'Install the ad tag and load the page with the ad, then check again.'});
