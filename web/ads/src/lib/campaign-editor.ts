@@ -1,3 +1,4 @@
+import { rejectionReasonText } from './campaign-next-step';
 import { allDay, inherited, validateSchedule } from './daily-schedule';
 import type { adsApi } from './ads-api-client';
 import type { StackDraft } from '../components/console/AdStackEditor';
@@ -20,13 +21,13 @@ export function hydrateCampaign(c:CampaignDetails) {
 }
 export function editorRecoveryScope(owner:string,id?:string,revision?:number) {return id?`${owner}:${id}:${revision}`:owner;}
 export function isLiveCampaign(campaign:CampaignDetails) {return campaign.moderationStatus==='approved'&&['active','paused'].includes(campaign.status);}
-/** What the replacement window needs. A rejected ad, or any ad in a live campaign, can be replaced. */
+/** What the replacement window needs. Any ad in a live campaign, or a rejected ad that is no longer part of a submission. */
 export function creativeToReplace(campaign:CampaignDetails,ad:CampaignDetails['creatives'][number]) {
   const live=isLiveCampaign(campaign),specs=ad.imageSpecs;
-  if(ad.reviewStatus!=='rejected'&&!live)return null;
+  if(!live&&(ad.reviewStatus!=='rejected'||campaign.currentSubmissionId))return null;
   return {...ad,expectedRevision:campaign.contentRevision??1,expectedUpdatedAt:campaign.updatedAt,live,
     imageUrl:ad.imageUrl??undefined,videoUrl:ad.videoUrl??undefined,mediaFormat:ad.mediaFormat??undefined,
-    mediaAssetId:ad.mediaAssetId??undefined,rejectionReason:ad.rejectionReason??undefined,
+    mediaAssetId:ad.mediaAssetId??undefined,rejectionReason:ad.rejectionReason?rejectionReasonText(ad.rejectionReason):undefined,
     imageSpecs:specs&&typeof specs.width==='number'&&typeof specs.height==='number'&&typeof specs.bytes==='number'
       ?{width:specs.width,height:specs.height,bytes:specs.bytes,mimeType:specs.mimeType}:undefined};
 }

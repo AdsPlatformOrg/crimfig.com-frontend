@@ -54,6 +54,8 @@ export function ConsequentialConfirmDialog({
             maxWidth: '480px',
             width: 'calc(100% - 32px)',
             borderRadius: '12px',
+            // Set here because the unlayered `* { padding: 0 }` reset in globals.css beats the class.
+            padding: 'clamp(16px, 5vw, 24px)',
           }}
           onEscapeKeyDown={(e) => { if (isPending) e.preventDefault(); }}
           onPointerDownOutside={(e) => { if (isPending) e.preventDefault(); }}

@@ -11,6 +11,7 @@ import { ActionFeedback } from '@/components/ui/action-feedback';
 import { adsApi } from '@/lib/ads-api-client';
 import { ReplaceCreativeModal } from '@/components/console/ReplaceCreativeModal';
 import { ReviewStatusBadge } from '@/components/console/StatusBadges';
+import { rejectionReasonText } from '@/lib/campaign-next-step';
 import { creativeToReplace, type CampaignDetails } from '@/lib/campaign-editor';
 import styles from './page.module.css';
 
@@ -62,7 +63,7 @@ export default function CampaignAdDetails() {
       ]} campaignsHref={returnTo} />
       <h1 className="cf-page-title">{title}</h1>
       {rejected && (
-        <ActionFeedback variant="destructive" title="This ad was rejected" action={replaceButton}>{ad.rejectionReason}</ActionFeedback>
+        <ActionFeedback variant="destructive" title="This ad was rejected" action={replaceButton}>{rejectionReasonText(ad.rejectionReason)}</ActionFeedback>
       )}
       <Card className={styles.details}>
         {ad.imageUrl && <MediaPreview source={ad.imageUrl} />}
