@@ -27,6 +27,9 @@ export function createAdsOperations(client: ReturnType<typeof createAdsClient>) 
     async liveCreateStack(id: string, name: string, control: MutationControl) { return dataOf(await client.POST('/api/v1/campaigns/{id}/ad-stacks/live', {params:{path:{id}},body:{name,...control}})); },
     async liveCreativeAddition(id: string, body: AddCreativeInput) { return dataOf(await client.POST('/api/v1/campaigns/{id}/creatives/submit-addition', {params:{path:{id}},body})); },
     async liveCreativeReplacement(id: string, creativeId: string, body: ReplaceCreativeInput) { return dataOf(await client.PUT('/api/v1/campaigns/{id}/creatives/{creativeId}/submit-replacement', {params:{path:{id,creativeId}},body})); },
+    async liveCreativeContent(id: string, creativeId: string, body: components['schemas']['LiveCreativeContentDto']) { return dataOf(await client.PATCH('/api/v1/campaigns/{id}/creatives/{creativeId}/live-content', {params:{path:{id,creativeId}},body})); },
+    async approvedAds(id: string) { return dataOf(await client.GET('/api/v1/admin/ads/moderation/campaigns/{id}/approved-ads', {cache:'no-store',params:{path:{id}}})); },
+    async stopApprovedAd(id: string, body: components['schemas']['StopAdDto']) { return dataOf(await client.POST('/api/v1/admin/ads/moderation/creatives/{id}/stop', {params:{path:{id}},body})); },
     async liveCreativeStatus(id: string, creativeId: string, body: components['schemas']['LiveCreativeStatusDto']) { return dataOf(await client.PATCH('/api/v1/campaigns/{id}/creatives/{creativeId}/status', {params:{path:{id,creativeId}},body})); },
     async deliveryReadiness(id: string, staff = false) {
       const params = { path: { id } };

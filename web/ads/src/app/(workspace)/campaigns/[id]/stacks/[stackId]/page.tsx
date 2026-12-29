@@ -293,6 +293,7 @@ export default function AdStackDetailPage() {
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             {replacement && <DropdownMenuItem onClick={() => setReplacementCreative(replacement)}>Replace Creative</DropdownMenuItem>}
+                            {live && ad.reviewStatus === 'approved' && <DropdownMenuItem onClick={() => router.push(withCampaignReturnTo(`/campaigns/${id}/stacks/${stackId}/ads/${ad.id}`, returnTo) + '#wording')}>Edit wording and sizes</DropdownMenuItem>}
                             {live && newVersion && <DropdownMenuItem disabled={actionPending} onClick={() => void changeCreative(newVersion.id, 'archived')}>Withdraw new version</DropdownMenuItem>}
                             {campaign.capabilities?.canEdit && <DropdownMenuItem
                               onClick={() => {
