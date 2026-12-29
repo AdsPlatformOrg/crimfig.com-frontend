@@ -182,7 +182,7 @@ export default function PromoterSlotsPage() {
             CrimFig Ads Slots
           </h1>
           <p style={{ fontSize: '14px', color: 'var(--text-secondary)', margin: '4px 0 0 0' }}>
-            Create and install ad slots. Verify that you own your website, then request approval for paid ads. Websites in testing earn no $cfig.
+            Create and install ad slots. Paid ads start after we approve your website.
           </p>
         </div>
 

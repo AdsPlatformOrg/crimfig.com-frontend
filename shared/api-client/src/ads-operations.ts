@@ -9,6 +9,7 @@ export type ReplaceCreativeInput = components['schemas']['ReplaceCreativeDto'];
 export type UpdateStackInput = components['schemas']['UpdateStackDto'];
 export type ClaimInput=components['schemas']['ModerationClaimDto'];
 export type ReviewInput = components['schemas']['ReviewDecisionDto'];
+export type SubmissionReviewInput = components['schemas']['SubmissionReviewDto'];
 export type CampaignRecord = operations['Campaigns_getAdvertiserCampaigns']['responses'][200]['content']['application/json']['data'][number];
 export type CreativeRecord = operations['Campaigns_replaceCreative']['responses'][200]['content']['application/json']['data'];
 export type CampaignListSort = NonNullable<NonNullable<operations['Campaigns_campaignPage']['parameters']['query']>['sort']>;
@@ -52,6 +53,9 @@ export function createAdsOperations(client: ReturnType<typeof createAdsClient>) 
     async deleteCreative(id:string,creativeId:string,body:MutationControl) { return dataOf(await client.DELETE('/api/v1/campaigns/{id}/creatives/{creativeId}',{body,params:{path:{id,creativeId}}})); },
     async moderationDetail(targetType:'creative'|'stack'|'campaign',id:string,page=1) {return dataOf(await client.GET('/api/v1/admin/ads/moderation/items/{targetType}/{id}',{params:{path:{targetType,id},query:{page}}}));},
     async reviewReceipt(id:string,requestId:string) {return dataOf(await client.GET('/api/v1/admin/ads/moderation/campaigns/{id}/review-requests/{requestId}',{params:{path:{id,requestId}}}));},
+    async submissions(page = 1) { return dataOf(await client.GET('/api/v1/admin/ads/moderation/submissions', { cache: 'no-store', params: { query: { page } } })); },
+    async submissionReview(submissionId: string) { return dataOf(await client.GET('/api/v1/admin/ads/moderation/submissions/{submissionId}', { cache: 'no-store', params: { path: { submissionId } } })); },
+    async reviewSubmission(id: string, body: SubmissionReviewInput) { return dataOf(await client.POST('/api/v1/admin/ads/moderation/campaigns/{id}/review', { params: { path: { id } }, body })); },
     async submission(id:string) { return dataOf(await client.GET('/api/v1/admin/ads/moderation/campaigns/{id}/submission',{params:{path:{id}}})); },
     async audit(id:string,offset=0) { return dataOf(await client.GET('/api/v1/admin/ads/moderation/campaigns/{id}/change-audit',{params:{path:{id},query:{offset}}})); },
     async uploadSettings() { return dataOf(await client.GET('/api/v1/uploads/settings')); },

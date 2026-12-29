@@ -32,6 +32,7 @@ test('website detail retries failed slots, ignores the previous website, and rep
     '@/lib/session': { sessionFetch: url => new Promise(resolve => requests.push({ url, resolve })) },
     '@/lib/api-data': {},
     '@/lib/cfig-format': { houseRewardEligibility: () => 'Unavailable' },
+    '@/lib/website-approval': require('./fixtures/ui-components.cjs').loadSource('lib/website-approval.ts'),
     '@/components/CrimFigAdSlot': { generateCrimFigVerifyMetaTag: token => token },
     '@/components/ui/button': { Button: element('button') },
     '@/components/ui/table': {
