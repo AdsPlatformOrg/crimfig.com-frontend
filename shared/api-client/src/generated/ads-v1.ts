@@ -1629,6 +1629,7 @@ export interface components {
                         mediaFormat?: "image" | "gif" | "video" | null;
                         posterUrl?: string | null;
                         rejectionReason?: string | null;
+                        replacesCreativeId?: string | null;
                         /** @enum {string} */
                         reviewStatus?: "pending" | "pending_manager_approval" | "approved" | "rejected";
                         /** @enum {string} */
@@ -1741,6 +1742,7 @@ export interface components {
                 advertiserId?: string;
                 approvedRevision?: number | null;
                 approvedSubmissionId?: string | null;
+                budgetReserved?: boolean;
                 budgetUsd?: number;
                 budgetUsdCents?: number;
                 capabilities?: {
@@ -1795,6 +1797,7 @@ export interface components {
                     mediaFormat?: "image" | "gif" | "video" | null;
                     posterUrl?: string | null;
                     rejectionReason?: string | null;
+                    replacesCreativeId?: string | null;
                     /** @enum {string} */
                     reviewStatus?: "pending" | "pending_manager_approval" | "approved" | "rejected";
                     /** @enum {string} */
@@ -1915,6 +1918,7 @@ export interface components {
                             mediaFormat?: "image" | "gif" | "video" | null;
                             posterUrl?: string | null;
                             rejectionReason?: string | null;
+                            replacesCreativeId?: string | null;
                             /** @enum {string} */
                             reviewStatus?: "pending" | "pending_manager_approval" | "approved" | "rejected";
                             /** @enum {string} */
@@ -2027,6 +2031,7 @@ export interface components {
                     advertiserId?: string;
                     approvedRevision?: number | null;
                     approvedSubmissionId?: string | null;
+                    budgetReserved?: boolean;
                     budgetUsd?: number;
                     budgetUsdCents: number;
                     capabilities?: {
@@ -2081,6 +2086,7 @@ export interface components {
                         mediaFormat?: "image" | "gif" | "video" | null;
                         posterUrl?: string | null;
                         rejectionReason?: string | null;
+                        replacesCreativeId?: string | null;
                         /** @enum {string} */
                         reviewStatus?: "pending" | "pending_manager_approval" | "approved" | "rejected";
                         /** @enum {string} */
@@ -2203,6 +2209,7 @@ export interface components {
                         mediaFormat?: "image" | "gif" | "video" | null;
                         posterUrl?: string | null;
                         rejectionReason?: string | null;
+                        replacesCreativeId?: string | null;
                         /** @enum {string} */
                         reviewStatus?: "pending" | "pending_manager_approval" | "approved" | "rejected";
                         /** @enum {string} */
@@ -2315,6 +2322,7 @@ export interface components {
                 advertiserId?: string;
                 approvedRevision?: number | null;
                 approvedSubmissionId?: string | null;
+                budgetReserved?: boolean;
                 budgetUsd?: number;
                 budgetUsdCents: number;
                 capabilities?: {
@@ -2369,6 +2377,7 @@ export interface components {
                     mediaFormat?: "image" | "gif" | "video" | null;
                     posterUrl?: string | null;
                     rejectionReason?: string | null;
+                    replacesCreativeId?: string | null;
                     /** @enum {string} */
                     reviewStatus?: "pending" | "pending_manager_approval" | "approved" | "rejected";
                     /** @enum {string} */
@@ -2506,6 +2515,7 @@ export interface components {
                         mediaFormat?: "image" | "gif" | "video" | null;
                         posterUrl?: string | null;
                         rejectionReason?: string | null;
+                        replacesCreativeId?: string | null;
                         /** @enum {string} */
                         reviewStatus?: "pending" | "pending_manager_approval" | "approved" | "rejected";
                         /** @enum {string} */
@@ -2618,6 +2628,7 @@ export interface components {
                 advertiserId?: string;
                 approvedRevision?: number | null;
                 approvedSubmissionId?: string | null;
+                budgetReserved?: boolean;
                 budgetUsd?: number;
                 budgetUsdCents: number;
                 capabilities?: {
@@ -2672,6 +2683,7 @@ export interface components {
                     mediaFormat?: "image" | "gif" | "video" | null;
                     posterUrl?: string | null;
                     rejectionReason?: string | null;
+                    replacesCreativeId?: string | null;
                     /** @enum {string} */
                     reviewStatus?: "pending" | "pending_manager_approval" | "approved" | "rejected";
                     /** @enum {string} */
@@ -2788,6 +2800,7 @@ export interface components {
                         mediaFormat?: "image" | "gif" | "video" | null;
                         posterUrl?: string | null;
                         rejectionReason?: string | null;
+                        replacesCreativeId?: string | null;
                         /** @enum {string} */
                         reviewStatus?: "pending" | "pending_manager_approval" | "approved" | "rejected";
                         /** @enum {string} */
@@ -2900,6 +2913,7 @@ export interface components {
                 advertiserId?: string;
                 approvedRevision?: number | null;
                 approvedSubmissionId?: string | null;
+                budgetReserved?: boolean;
                 budgetUsd?: number;
                 budgetUsdCents: number;
                 capabilities?: {
@@ -2954,6 +2968,7 @@ export interface components {
                     mediaFormat?: "image" | "gif" | "video" | null;
                     posterUrl?: string | null;
                     rejectionReason?: string | null;
+                    replacesCreativeId?: string | null;
                     /** @enum {string} */
                     reviewStatus?: "pending" | "pending_manager_approval" | "approved" | "rejected";
                     /** @enum {string} */
@@ -3070,6 +3085,7 @@ export interface components {
                         mediaFormat?: "image" | "gif" | "video" | null;
                         posterUrl?: string | null;
                         rejectionReason?: string | null;
+                        replacesCreativeId?: string | null;
                         /** @enum {string} */
                         reviewStatus?: "pending" | "pending_manager_approval" | "approved" | "rejected";
                         /** @enum {string} */
@@ -3182,6 +3198,7 @@ export interface components {
                 advertiserId?: string;
                 approvedRevision?: number | null;
                 approvedSubmissionId?: string | null;
+                budgetReserved?: boolean;
                 budgetUsd?: number;
                 budgetUsdCents: number;
                 capabilities?: {
@@ -3236,6 +3253,7 @@ export interface components {
                     mediaFormat?: "image" | "gif" | "video" | null;
                     posterUrl?: string | null;
                     rejectionReason?: string | null;
+                    replacesCreativeId?: string | null;
                     /** @enum {string} */
                     reviewStatus?: "pending" | "pending_manager_approval" | "approved" | "rejected";
                     /** @enum {string} */
@@ -3388,6 +3406,7 @@ export interface components {
                 mediaFormat?: "image" | "gif" | "video" | null;
                 posterUrl?: string | null;
                 rejectionReason?: string | null;
+                replacesCreativeId?: string | null;
                 /** @enum {string} */
                 reviewStatus?: "pending" | "pending_manager_approval" | "approved" | "rejected";
                 /** @enum {string} */
@@ -3438,6 +3457,7 @@ export interface components {
                         mediaFormat?: "image" | "gif" | "video" | null;
                         posterUrl?: string | null;
                         rejectionReason?: string | null;
+                        replacesCreativeId?: string | null;
                         /** @enum {string} */
                         reviewStatus?: "pending" | "pending_manager_approval" | "approved" | "rejected";
                         /** @enum {string} */
@@ -3550,6 +3570,7 @@ export interface components {
                 advertiserId?: string;
                 approvedRevision?: number | null;
                 approvedSubmissionId?: string | null;
+                budgetReserved?: boolean;
                 budgetUsd?: number;
                 budgetUsdCents?: number;
                 capabilities?: {
@@ -3604,6 +3625,7 @@ export interface components {
                     mediaFormat?: "image" | "gif" | "video" | null;
                     posterUrl?: string | null;
                     rejectionReason?: string | null;
+                    replacesCreativeId?: string | null;
                     /** @enum {string} */
                     reviewStatus?: "pending" | "pending_manager_approval" | "approved" | "rejected";
                     /** @enum {string} */
@@ -3719,6 +3741,7 @@ export interface components {
                     mediaFormat?: "image" | "gif" | "video" | null;
                     posterUrl?: string | null;
                     rejectionReason?: string | null;
+                    replacesCreativeId?: string | null;
                     /** @enum {string} */
                     reviewStatus?: "pending" | "pending_manager_approval" | "approved" | "rejected";
                     /** @enum {string} */
@@ -3887,6 +3910,7 @@ export interface components {
                         mediaFormat?: "image" | "gif" | "video" | null;
                         posterUrl?: string | null;
                         rejectionReason?: string | null;
+                        replacesCreativeId?: string | null;
                         /** @enum {string} */
                         reviewStatus?: "pending" | "pending_manager_approval" | "approved" | "rejected";
                         /** @enum {string} */
@@ -3999,6 +4023,7 @@ export interface components {
                 advertiserId?: string;
                 approvedRevision?: number | null;
                 approvedSubmissionId?: string | null;
+                budgetReserved?: boolean;
                 budgetUsd?: number;
                 budgetUsdCents?: number;
                 capabilities?: {
@@ -4053,6 +4078,7 @@ export interface components {
                     mediaFormat?: "image" | "gif" | "video" | null;
                     posterUrl?: string | null;
                     rejectionReason?: string | null;
+                    replacesCreativeId?: string | null;
                     /** @enum {string} */
                     reviewStatus?: "pending" | "pending_manager_approval" | "approved" | "rejected";
                     /** @enum {string} */
@@ -4492,6 +4518,7 @@ export interface components {
                     mediaFormat?: "image" | "gif" | "video" | null;
                     posterUrl?: string | null;
                     rejectionReason?: string | null;
+                    replacesCreativeId?: string | null;
                     reviewClock?: ({
                         stageStartedAt: string | null;
                         submittedAt: string | null;
@@ -4580,6 +4607,7 @@ export interface components {
                             mediaFormat?: "image" | "gif" | "video" | null;
                             posterUrl?: string | null;
                             rejectionReason?: string | null;
+                            replacesCreativeId?: string | null;
                             /** @enum {string} */
                             reviewStatus?: "pending" | "pending_manager_approval" | "approved" | "rejected";
                             /** @enum {string} */
@@ -4692,6 +4720,7 @@ export interface components {
                     advertiserId?: string;
                     approvedRevision?: number | null;
                     approvedSubmissionId?: string | null;
+                    budgetReserved?: boolean;
                     budgetUsd?: number;
                     budgetUsdCents: number;
                     capabilities?: {
@@ -4746,6 +4775,7 @@ export interface components {
                         mediaFormat?: "image" | "gif" | "video" | null;
                         posterUrl?: string | null;
                         rejectionReason?: string | null;
+                        replacesCreativeId?: string | null;
                         /** @enum {string} */
                         reviewStatus?: "pending" | "pending_manager_approval" | "approved" | "rejected";
                         /** @enum {string} */
@@ -4943,6 +4973,7 @@ export interface components {
                             mediaFormat?: "image" | "gif" | "video" | null;
                             posterUrl?: string | null;
                             rejectionReason?: string | null;
+                            replacesCreativeId?: string | null;
                             /** @enum {string} */
                             reviewStatus?: "pending" | "pending_manager_approval" | "approved" | "rejected";
                             /** @enum {string} */
@@ -5055,6 +5086,7 @@ export interface components {
                     advertiserId?: string;
                     approvedRevision?: number | null;
                     approvedSubmissionId?: string | null;
+                    budgetReserved?: boolean;
                     budgetUsd?: number;
                     budgetUsdCents: number;
                     capabilities?: {
@@ -5109,6 +5141,7 @@ export interface components {
                         mediaFormat?: "image" | "gif" | "video" | null;
                         posterUrl?: string | null;
                         rejectionReason?: string | null;
+                        replacesCreativeId?: string | null;
                         /** @enum {string} */
                         reviewStatus?: "pending" | "pending_manager_approval" | "approved" | "rejected";
                         /** @enum {string} */
@@ -5243,6 +5276,7 @@ export interface components {
                             mediaFormat?: "image" | "gif" | "video" | null;
                             posterUrl?: string | null;
                             rejectionReason?: string | null;
+                            replacesCreativeId?: string | null;
                             /** @enum {string} */
                             reviewStatus?: "pending" | "pending_manager_approval" | "approved" | "rejected";
                             /** @enum {string} */
@@ -5355,6 +5389,7 @@ export interface components {
                     advertiserId?: string;
                     approvedRevision?: number | null;
                     approvedSubmissionId?: string | null;
+                    budgetReserved?: boolean;
                     budgetUsd?: number;
                     budgetUsdCents: number;
                     capabilities?: {
@@ -5409,6 +5444,7 @@ export interface components {
                         mediaFormat?: "image" | "gif" | "video" | null;
                         posterUrl?: string | null;
                         rejectionReason?: string | null;
+                        replacesCreativeId?: string | null;
                         /** @enum {string} */
                         reviewStatus?: "pending" | "pending_manager_approval" | "approved" | "rejected";
                         /** @enum {string} */
@@ -5518,6 +5554,7 @@ export interface components {
                     mediaFormat?: "image" | "gif" | "video" | null;
                     posterUrl?: string | null;
                     rejectionReason?: string | null;
+                    replacesCreativeId?: string | null;
                     /** @enum {string} */
                     reviewStatus?: "pending" | "pending_manager_approval" | "approved" | "rejected";
                     /** @enum {string} */
@@ -5587,6 +5624,7 @@ export interface components {
                             mediaFormat?: "image" | "gif" | "video" | null;
                             posterUrl?: string | null;
                             rejectionReason?: string | null;
+                            replacesCreativeId?: string | null;
                             /** @enum {string} */
                             reviewStatus?: "pending" | "pending_manager_approval" | "approved" | "rejected";
                             /** @enum {string} */
@@ -5699,6 +5737,7 @@ export interface components {
                     advertiserId?: string;
                     approvedRevision?: number | null;
                     approvedSubmissionId?: string | null;
+                    budgetReserved?: boolean;
                     budgetUsd?: number;
                     budgetUsdCents: number;
                     capabilities?: {
@@ -5753,6 +5792,7 @@ export interface components {
                         mediaFormat?: "image" | "gif" | "video" | null;
                         posterUrl?: string | null;
                         rejectionReason?: string | null;
+                        replacesCreativeId?: string | null;
                         /** @enum {string} */
                         reviewStatus?: "pending" | "pending_manager_approval" | "approved" | "rejected";
                         /** @enum {string} */
@@ -5875,6 +5915,7 @@ export interface components {
                         mediaFormat?: "image" | "gif" | "video" | null;
                         posterUrl?: string | null;
                         rejectionReason?: string | null;
+                        replacesCreativeId?: string | null;
                         /** @enum {string} */
                         reviewStatus?: "pending" | "pending_manager_approval" | "approved" | "rejected";
                         /** @enum {string} */
@@ -6030,6 +6071,7 @@ export interface components {
                     mediaFormat?: "image" | "gif" | "video" | null;
                     posterUrl?: string | null;
                     rejectionReason?: string | null;
+                    replacesCreativeId?: string | null;
                     /** @enum {string} */
                     reviewStatus?: "pending" | "pending_manager_approval" | "approved" | "rejected";
                     /** @enum {string} */
@@ -6096,6 +6138,7 @@ export interface components {
                                 mediaFormat?: "image" | "gif" | "video" | null;
                                 posterUrl?: string | null;
                                 rejectionReason?: string | null;
+                                replacesCreativeId?: string | null;
                                 /** @enum {string} */
                                 reviewStatus?: "pending" | "pending_manager_approval" | "approved" | "rejected";
                                 /** @enum {string} */
@@ -6208,6 +6251,7 @@ export interface components {
                         advertiserId?: string;
                         approvedRevision?: number | null;
                         approvedSubmissionId?: string | null;
+                        budgetReserved?: boolean;
                         budgetUsd?: number;
                         budgetUsdCents: number;
                         capabilities?: {
@@ -6262,6 +6306,7 @@ export interface components {
                             mediaFormat?: "image" | "gif" | "video" | null;
                             posterUrl?: string | null;
                             rejectionReason?: string | null;
+                            replacesCreativeId?: string | null;
                             /** @enum {string} */
                             reviewStatus?: "pending" | "pending_manager_approval" | "approved" | "rejected";
                             /** @enum {string} */
@@ -6400,6 +6445,7 @@ export interface components {
                             mediaFormat?: "image" | "gif" | "video" | null;
                             posterUrl?: string | null;
                             rejectionReason?: string | null;
+                            replacesCreativeId?: string | null;
                             /** @enum {string} */
                             reviewStatus?: "pending" | "pending_manager_approval" | "approved" | "rejected";
                             /** @enum {string} */
@@ -6512,6 +6558,7 @@ export interface components {
                     advertiserId?: string;
                     approvedRevision?: number | null;
                     approvedSubmissionId?: string | null;
+                    budgetReserved?: boolean;
                     budgetUsd?: number;
                     budgetUsdCents: number;
                     capabilities?: {
@@ -6566,6 +6613,7 @@ export interface components {
                         mediaFormat?: "image" | "gif" | "video" | null;
                         posterUrl?: string | null;
                         rejectionReason?: string | null;
+                        replacesCreativeId?: string | null;
                         /** @enum {string} */
                         reviewStatus?: "pending" | "pending_manager_approval" | "approved" | "rejected";
                         /** @enum {string} */
@@ -6680,6 +6728,7 @@ export interface components {
                                 mediaFormat?: "image" | "gif" | "video" | null;
                                 posterUrl?: string | null;
                                 rejectionReason?: string | null;
+                                replacesCreativeId?: string | null;
                                 /** @enum {string} */
                                 reviewStatus?: "pending" | "pending_manager_approval" | "approved" | "rejected";
                                 /** @enum {string} */
@@ -6792,6 +6841,7 @@ export interface components {
                         advertiserId?: string;
                         approvedRevision?: number | null;
                         approvedSubmissionId?: string | null;
+                        budgetReserved?: boolean;
                         budgetUsd?: number;
                         budgetUsdCents: number;
                         capabilities?: {
@@ -6846,6 +6896,7 @@ export interface components {
                             mediaFormat?: "image" | "gif" | "video" | null;
                             posterUrl?: string | null;
                             rejectionReason?: string | null;
+                            replacesCreativeId?: string | null;
                             /** @enum {string} */
                             reviewStatus?: "pending" | "pending_manager_approval" | "approved" | "rejected";
                             /** @enum {string} */
@@ -6955,6 +7006,7 @@ export interface components {
                         mediaFormat?: "image" | "gif" | "video" | null;
                         posterUrl?: string | null;
                         rejectionReason?: string | null;
+                        replacesCreativeId?: string | null;
                         /** @enum {string} */
                         reviewStatus?: "pending" | "pending_manager_approval" | "approved" | "rejected";
                         /** @enum {string} */
@@ -7000,6 +7052,7 @@ export interface components {
                             mediaFormat?: "image" | "gif" | "video" | null;
                             posterUrl?: string | null;
                             rejectionReason?: string | null;
+                            replacesCreativeId?: string | null;
                             /** @enum {string} */
                             reviewStatus?: "pending" | "pending_manager_approval" | "approved" | "rejected";
                             /** @enum {string} */

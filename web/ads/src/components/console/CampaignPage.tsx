@@ -13,7 +13,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { adsApi } from '../../lib/ads-api-client';
-import { type CampaignDetails } from '../../lib/campaign-editor';
+import { currentAds, isLiveCampaign, type CampaignDetails } from '../../lib/campaign-editor';
 import { CampaignCreationWizard } from './CampaignCreationWizard';
 import { CampaignLiveSettings } from './CampaignLiveSettings';
 import { CampaignReadiness } from './DeliveryReadinessPanel';
@@ -67,6 +67,7 @@ export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean 
   const [busy, setBusy] = useState(false);
   const [newStackName,setNewStackName] = useState('');
   const [confirmEdit, setConfirmEdit] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [reconcile, setReconcile] = useState<{ requestId: string; expectedRevision: number } | null>(null);
 
   async function load() {
@@ -157,11 +158,13 @@ export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean 
   }
 
   const can = campaign.capabilities;
+  const live = isLiveCampaign(campaign);
+  const ads = currentAds(campaign.creatives);
   const reviewStatuses = [...new Set(campaign.adStacks.map(stack => String(stack.reviewStatus ?? 'pending')))].sort();
   const stackCounts = new Map<string, { total: number; approved: number }>();
   for (const stack of campaign.adStacks) {
-    const ads = campaign.creatives.filter(creative => creative.adStackId === stack.id);
-    stackCounts.set(stack.id, { total: ads.length, approved: ads.filter(creative => creative.reviewStatus === 'approved').length });
+    const stackAds = ads.filter(creative => creative.adStackId === stack.id);
+    stackCounts.set(stack.id, { total: stackAds.length, approved: stackAds.filter(creative => creative.reviewStatus === 'approved').length });
   }
   const stacks = table.paginate(table.rows(
     campaign.adStacks.filter(stack => (stackGeo === 'all' || stack.geoMode === stackGeo) &&
@@ -173,8 +176,8 @@ export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean 
       review: stack => String(stack.reviewStatus ?? 'pending'),
     },
   ));
-  const totalApprovedAds = campaign.creatives.filter((c) => c.reviewStatus === 'approved').length;
-  const totalAds = campaign.creatives.length;
+  const totalApprovedAds = ads.filter((c) => c.reviewStatus === 'approved').length;
+  const totalAds = ads.length;
 
   const dailySchedule = campaign.schedule ?? legacySchedule(campaign.targetHours);
 
@@ -203,6 +206,13 @@ export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean 
 
             {can?.canEdit ? (
               <Button onClick={() => router.push(withCampaignReturnTo(`/campaigns/${id}/edit`, returnTo))}>Continue editing draft</Button>
+            ) : live ? (
+              <Button onClick={() => {
+                setSettingsOpen(true);
+                const panel = document.getElementById('live-settings');
+                panel?.scrollIntoView({ block: 'start' });
+                panel?.querySelector('summary')?.focus({ preventScroll: true });
+              }}>Edit campaign</Button>
             ) : (
               <div className={reflow.actions} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <Button disabled={!can?.canBeginEdit || busy} onClick={() => setConfirmEdit(true)}>
@@ -355,16 +365,23 @@ export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean 
         </div>
       </Card>
 
-      {campaign.moderationStatus === 'approved' && ['active','paused'].includes(campaign.status) &&
+      {live &&
         <Card style={{padding:16}}>
-          <CampaignLiveSettings key={campaign.updatedAt} campaign={campaign} onSaving={() => setSettingsSaved(false)} onSaved={async () => {
+          <CampaignLiveSettings key={campaign.updatedAt} campaign={campaign} open={settingsOpen} onOpenChange={setSettingsOpen}
+            onSaving={() => setSettingsSaved(false)} onSaved={async () => {
             await load();
+            setSettingsOpen(false);
             setSettingsSaved(true);
-          }} />
+          }}>
+            <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: 12, display: 'grid', gap: 12, justifyItems: 'start' }}>
+              <p className="cf-field-hint">To change anything else, restart the full review. All your ads stop until the campaign is approved again.</p>
+              <Button variant="outline" disabled={!can?.canBeginEdit || busy} onClick={() => setConfirmEdit(true)}>Restart full review</Button>
+            </div>
+          </CampaignLiveSettings>
           {settingsSaved && <ActionFeedback variant={error ? "warning" : "success"}
             title={error ? "Campaign settings saved. Details could not be refreshed." : "Campaign settings saved"} />}
         </Card>}
-      {campaign.moderationStatus === 'approved' && ['active','paused'].includes(campaign.status) &&
+      {live &&
         <form style={{display:'flex',flexWrap:'wrap',gap:8,alignItems:'end'}} onSubmit={async event=>{
           event.preventDefault();if(busy)return;setBusy(true);setActionError('');
           try {
@@ -457,10 +474,12 @@ export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean 
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
-                            <DropdownMenuItem onClick={() => router.push(withCampaignReturnTo(`/campaigns/${campaign.id}/edit`, returnTo))}>
-                              Edit in Editor
-                            </DropdownMenuItem>
-                            <DropdownMenuSeparator />
+                            {can?.canEdit && <>
+                              <DropdownMenuItem onClick={() => router.push(withCampaignReturnTo(`/campaigns/${campaign.id}/edit`, returnTo))}>
+                                Edit in Editor
+                              </DropdownMenuItem>
+                              <DropdownMenuSeparator />
+                            </>}
                             <DropdownMenuItem onClick={() => navigator.clipboard.writeText(stack.id)}>
                               Copy Stack ID
                             </DropdownMenuItem>
