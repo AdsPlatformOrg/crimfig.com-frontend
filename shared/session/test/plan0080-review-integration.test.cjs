@@ -22,6 +22,7 @@ test('PLAN0080 website approval handles failure, sends once and ignores a late a
     name === 'react' ? React
       : name === '../ui/action-feedback' ? require('../../../web/ads/test/fixtures/action-feedback.cjs')
       : name === '../ui' ? { Button: ({ variant, ...props }) => React.createElement('button', props) }
+      : name.endsWith('lib/website-approval') ? require('../../../web/ads/test/fixtures/ui-components.cjs').loadSource('lib/website-approval.ts')
       : name === './ReasonFields' ? { ReasonFields: () => null, emptyReason: {}, reasonText: () => '' }
       : { sessionFetch: (url, init) => { calls.push({ url, body: JSON.parse(init.body) }); return new Promise(done => { answer = done; }); } } });
   const root = load('react-dom/client').createRoot(win.document.getElementById('root')), act = React.act;

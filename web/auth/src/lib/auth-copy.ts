@@ -1,4 +1,5 @@
 import type { Locale } from '../../../../shared/ui/localization/locale';
+import type { AuthEntryProblem, PasswordRequirement } from './auth-entry';
 
 export type AuthEntryCopy = {
   signInTitle: string;
@@ -6,8 +7,6 @@ export type AuthEntryCopy = {
   signInSubtitle: string;
   signUpSubtitle: string;
   emailLabel: string;
-  phoneLabel: string;
-  optionalTag: string;
   passwordLabel: string;
   forgotPassword: string;
   signInButton: string;
@@ -18,8 +17,14 @@ export type AuthEntryCopy = {
   newToCrimFig: string;
   accountCreated: string;
   backToSignIn: string;
-  missingCredentials: string;
+  emailMissing: string;
+  emailInvalid: string;
+  passwordMissing: string;
+  newPasswordMissing: string;
   passwordGuidance: string;
+  passwordNeeds: string;
+  passwordRequirements: Record<PasswordRequirement, string>;
+  problems: Record<AuthEntryProblem, string>;
   genericError: string;
 };
 
@@ -29,8 +34,6 @@ const EN: AuthEntryCopy = {
   signInSubtitle: 'Welcome back to CrimFig.',
   signUpSubtitle: 'One account for the CrimFig ecosystem.',
   emailLabel: 'Email address',
-  phoneLabel: 'Phone number',
-  optionalTag: '(optional)',
   passwordLabel: 'Password',
   forgotPassword: 'Forgot password?',
   signInButton: 'Sign in',
@@ -41,8 +44,29 @@ const EN: AuthEntryCopy = {
   newToCrimFig: 'New to CrimFig?',
   accountCreated: 'Account created. You can sign in now. Check your email to verify your address.',
   backToSignIn: 'Back to sign in',
-  missingCredentials: 'Enter your email address and password.',
-  passwordGuidance: 'Use 8 to 128 characters with upper and lower case letters and a number.',
+  emailMissing: 'Enter your email address.',
+  emailInvalid: 'Enter a full email address, such as name@example.com.',
+  passwordMissing: 'Enter your password.',
+  newPasswordMissing: 'Choose a password.',
+  passwordGuidance: 'Use at least 8 characters, with an uppercase letter, a lowercase letter, a number and a special character such as ! or #.',
+  passwordNeeds: 'Your password still needs: {list}.',
+  passwordRequirements: {
+    length: 'at least 8 characters',
+    tooLong: '128 characters or fewer',
+    upper: 'an uppercase letter',
+    lower: 'a lowercase letter',
+    number: 'a number',
+    special: 'a special character, such as ! or #',
+  },
+  problems: {
+    credentials: 'The email address or password is incorrect. Check both and try again, or reset your password.',
+    suspended: 'This account is suspended. Contact support.',
+    exists: 'An account with this email address already exists. Sign in instead, or use another email address.',
+    rejected: 'We could not accept these details. Check your email address and password.',
+    limited: 'Too many attempts. Please wait before trying again.',
+    unavailable: 'The service is temporarily unavailable. Please try again.',
+    unconfirmed: 'This could not be confirmed. Please try again.',
+  },
   genericError: 'Unable to connect. Please try again.',
 };
 
@@ -52,8 +76,6 @@ const FR: AuthEntryCopy = {
   signInSubtitle: 'Bon retour sur CrimFig.',
   signUpSubtitle: 'Un seul compte pour l’écosystème CrimFig.',
   emailLabel: 'Adresse e-mail',
-  phoneLabel: 'Numéro de téléphone',
-  optionalTag: '(facultatif)',
   passwordLabel: 'Mot de passe',
   forgotPassword: 'Mot de passe oublié ?',
   signInButton: 'Se connecter',
@@ -64,8 +86,29 @@ const FR: AuthEntryCopy = {
   newToCrimFig: 'Nouveau sur CrimFig ?',
   accountCreated: 'Compte créé. Vous pouvez vous connecter. Consultez votre e-mail pour confirmer votre adresse.',
   backToSignIn: 'Retour à la connexion',
-  missingCredentials: 'Saisissez votre adresse e-mail et votre mot de passe.',
-  passwordGuidance: 'Utilisez 8 à 128 caractères avec majuscules, minuscules et un chiffre.',
+  emailMissing: 'Saisissez votre adresse e-mail.',
+  emailInvalid: 'Saisissez une adresse e-mail complète, comme nom@exemple.com.',
+  passwordMissing: 'Saisissez votre mot de passe.',
+  newPasswordMissing: 'Choisissez un mot de passe.',
+  passwordGuidance: 'Utilisez au moins 8 caractères, avec une majuscule, une minuscule, un chiffre et un caractère spécial comme ! ou #.',
+  passwordNeeds: 'Il manque à votre mot de passe : {list}.',
+  passwordRequirements: {
+    length: 'au moins 8 caractères',
+    tooLong: 'une longueur de 128 caractères maximum',
+    upper: 'une lettre majuscule',
+    lower: 'une lettre minuscule',
+    number: 'un chiffre',
+    special: 'un caractère spécial, comme ! ou #',
+  },
+  problems: {
+    credentials: 'L’adresse e-mail ou le mot de passe est incorrect. Vérifiez les deux et réessayez, ou réinitialisez votre mot de passe.',
+    suspended: 'Ce compte est suspendu. Contactez l’assistance.',
+    exists: 'Un compte existe déjà avec cette adresse e-mail. Connectez-vous ou utilisez une autre adresse.',
+    rejected: 'Ces informations n’ont pas été acceptées. Vérifiez votre adresse e-mail et votre mot de passe.',
+    limited: 'Trop de tentatives. Veuillez patienter avant de réessayer.',
+    unavailable: 'Le service est temporairement indisponible. Veuillez réessayer.',
+    unconfirmed: 'Impossible de confirmer. Veuillez réessayer.',
+  },
   genericError: 'Connexion impossible. Veuillez réessayer.',
 };
 
@@ -75,8 +118,6 @@ const ES: AuthEntryCopy = {
   signInSubtitle: 'Bienvenido de nuevo a CrimFig.',
   signUpSubtitle: 'Una sola cuenta para el ecosistema CrimFig.',
   emailLabel: 'Correo electrónico',
-  phoneLabel: 'Número de teléfono',
-  optionalTag: '(opcional)',
   passwordLabel: 'Contraseña',
   forgotPassword: '¿Olvidaste tu contraseña?',
   signInButton: 'Iniciar sesión',
@@ -87,8 +128,29 @@ const ES: AuthEntryCopy = {
   newToCrimFig: '¿Nuevo en CrimFig?',
   accountCreated: 'Cuenta creada. Ya puedes iniciar sesión. Revisa tu correo para verificar tu dirección.',
   backToSignIn: 'Volver a iniciar sesión',
-  missingCredentials: 'Ingresa tu correo electrónico y contraseña.',
-  passwordGuidance: 'Usa de 8 a 128 caracteres con mayúsculas, minúsculas y un número.',
+  emailMissing: 'Ingresa tu correo electrónico.',
+  emailInvalid: 'Ingresa un correo electrónico completo, como nombre@ejemplo.com.',
+  passwordMissing: 'Ingresa tu contraseña.',
+  newPasswordMissing: 'Elige una contraseña.',
+  passwordGuidance: 'Usa al menos 8 caracteres, con una mayúscula, una minúscula, un número y un carácter especial como ! o #.',
+  passwordNeeds: 'A tu contraseña le falta: {list}.',
+  passwordRequirements: {
+    length: 'al menos 8 caracteres',
+    tooLong: 'una longitud máxima de 128 caracteres',
+    upper: 'una letra mayúscula',
+    lower: 'una letra minúscula',
+    number: 'un número',
+    special: 'un carácter especial, como ! o #',
+  },
+  problems: {
+    credentials: 'El correo electrónico o la contraseña no son correctos. Revisa ambos e inténtalo de nuevo, o restablece tu contraseña.',
+    suspended: 'Esta cuenta está suspendida. Contacta con soporte.',
+    exists: 'Ya existe una cuenta con este correo electrónico. Inicia sesión o usa otro correo.',
+    rejected: 'No pudimos aceptar estos datos. Revisa tu correo electrónico y tu contraseña.',
+    limited: 'Demasiados intentos. Espera antes de volver a intentarlo.',
+    unavailable: 'El servicio no está disponible temporalmente. Inténtalo de nuevo.',
+    unconfirmed: 'No se pudo confirmar. Inténtalo de nuevo.',
+  },
   genericError: 'No se pudo conectar. Inténtalo de nuevo.',
 };
 

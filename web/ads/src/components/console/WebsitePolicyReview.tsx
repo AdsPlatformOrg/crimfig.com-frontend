@@ -2,14 +2,11 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Button } from "../ui";
 import { ActionFeedback } from '../ui/action-feedback';
+import { websiteApproval } from "@/lib/website-approval";
 import { sessionFetch } from "@/lib/session";
 import { ReasonFields, emptyReason, reasonText } from "./ReasonFields";
 
 type Decision = "approved" | "rejected" | "testing" | "suspended";
-const POLICY_LABELS: Record<string, string> = {
-  approved: "Approved for paid ads", rejected: "Rejected", testing: "House ads only", suspended: "Suspended, no ads",
-  pending_approval: "Waiting for approval", unverified: "Not submitted",
-};
 const STOP_ACTIONS: { decision: Exclude<Decision, "approved">; label: string; effect: string }[] = [
   { decision: "rejected", label: "Reject", effect: "The website gets no paid ads. Its owner sees your reason and can ask again." },
   { decision: "testing", label: "House ads only", effect: "The website shows only Crimfig house ads." },
@@ -57,7 +54,7 @@ export function WebsitePolicyReview({ websiteId, currentPolicy, policyRevision, 
   const text = reasonText(reason);
   return <section id="website-suitability-review" className="cf-surface cf-dialog-section cf-section" style={{ padding: 20 }} aria-label="Website approval">
     <h2 className="cf-section-title">Website approval</h2>
-    <p className="cf-muted">Now: {POLICY_LABELS[currentPolicy] ?? currentPolicy.replaceAll("_", " ")}</p>
+    <p className="cf-muted">Now: {websiteApproval({ policyStatus: currentPolicy }).label}</p>
     {currentPolicy !== "approved" && !ownershipVerified && <p id="website-approve-blocked">You can approve this website after its ownership is verified.</p>}
     <div className="cf-report-actions">
       {currentPolicy !== "approved" && <Button type="button" disabled={!!pending || !ownershipVerified} aria-describedby={ownershipVerified ? undefined : "website-approve-blocked"}
