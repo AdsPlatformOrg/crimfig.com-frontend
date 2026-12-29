@@ -35,5 +35,6 @@ export async function requestComputer(device: ReviewerDevice, actorId: string) {
 }
 export const cancelComputer = (id: string) => change(`${path}/${id}/cancel`, {}, id, ['cancelled']);
 export const approveComputer = (id: string, code: string, keyIdEnding: string) => change(`${path}/${id}/decision`, { decision: 'approve', code, keyIdEnding }, id, ['approved']);
-export const refuseComputer = (id: string, code: string) => change(`${path}/${id}/decision`, { decision: 'refuse', code }, id, ['refused']);
-export const removeComputer = (id: string, code: string) => change(`${path}/${id}/removal`, { code }, id, ['removing']);
+export const refuseComputer = (id: string) => change(`${path}/${id}/decision`, { decision: 'refuse' }, id, ['refused']);
+/** Your own computer needs no code. */
+export const removeComputer = (id: string, code?: string) => change(`${path}/${id}/removal`, code ? { code } : {}, id, ['removing']);
