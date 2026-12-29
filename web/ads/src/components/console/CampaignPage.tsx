@@ -18,6 +18,7 @@ import { adsApi } from '../../lib/ads-api-client';
 import { currentAds, isLiveCampaign, type CampaignDetails } from '../../lib/campaign-editor';
 import { CampaignCreationWizard } from './CampaignCreationWizard';
 import { CampaignLiveSettings } from './CampaignLiveSettings';
+import { CampaignCategoryChange } from './CampaignCategoryChange';
 import { CampaignReadiness } from './DeliveryReadinessPanel';
 import { useCampaignTable } from './useCampaignTable';
 import { CampaignBreadcrumbs } from './CampaignBreadcrumbs';
@@ -372,6 +373,7 @@ export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean 
           {settingsSaved && <ActionFeedback variant={error ? "warning" : "success"}
             title={error ? "Campaign settings saved. Details could not be refreshed." : "Campaign settings saved"} />}
         </Card>}
+      {live && <CampaignCategoryChange campaign={campaign} />}
       {live &&
         <form style={{display:'flex',flexWrap:'wrap',gap:8,alignItems:'end'}} onSubmit={async event=>{
           event.preventDefault();if(busy)return;setBusy(true);setActionError('');
