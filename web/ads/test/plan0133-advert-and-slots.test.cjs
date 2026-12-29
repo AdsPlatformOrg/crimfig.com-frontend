@@ -260,6 +260,7 @@ test('WebsiteAdSlots hides placement limits and omits dimensions when creating o
     '@/components/ui/checkbox': require('./fixtures/ui-components.cjs'),
     '@/components/ui/field': require('./fixtures/ui-components.cjs'),
     '@/components/ui/select': require('./fixtures/ui-components.cjs'),
+    './SlotInstallation': {},
     './WebsiteAdSlots.module.css': { default: {} },
   };
 

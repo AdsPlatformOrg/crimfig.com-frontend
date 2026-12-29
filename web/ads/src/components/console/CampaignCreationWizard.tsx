@@ -63,6 +63,7 @@ import {
 import { LocationTargeting } from "./LocationTargeting";
 
 import {hydrateCampaign,submitNotice,editorRecoveryScope,type CampaignDetails} from '../../lib/campaign-editor';
+import { CATEGORIES } from '../../lib/campaign-categories';
 import {ActionHelp} from '../ActionHelp';
 
 interface CampaignWizardProps {
@@ -73,17 +74,6 @@ interface CampaignWizardProps {
 
   onSuccess: (campaignId: string) => void;
 }
-
-const CATEGORIES = [
-  "Technology",
-  "Retail",
-  "Finance",
-  "Health",
-  "Education",
-  "Travel",
-  "Entertainment",
-  "Other",
-];
 
 export function CampaignCreationWizard({
   onCancel,
