@@ -103,6 +103,14 @@ test('known budget rejection stays actionable; 503, invalid error JSON and netwo
     await assert.rejects(setup(fetcher).create({ title: 'Draft', budgetUsd: 5 }), error => error instanceof ApiError && error.outcome === 'unknown' && !error.message.includes('secret'));
   }
 });
+test('a refusal because country targeting is off says so, only with HTTP 400 and never in the server\'s own words', async () => {
+  const body = JSON.stringify({ code: 'LOCATION_TARGETING_UNAVAILABLE', message: 'SECRET' });
+  await assert.rejects(setup(async () => new Response(body, { status: 400 })).create({ title: 'Draft', budgetUsd: 5 }), error => {
+    assert.equal(error.code, 'LOCATION_TARGETING_UNAVAILABLE'); assert.equal(error.category, 'validation'); assert.equal(error.outcome, 'rejected');
+    assert.equal(error.message, 'Choosing countries is not available yet. Select all countries.'); return true;
+  });
+  await assert.rejects(setup(async () => new Response(body, { status: 422 })).create({ title: 'Draft', budgetUsd: 5 }), error => error.code === 'VALIDATION_FAILED');
+});
 test('binary preview is parsed as blob and no JSON validation is attempted', async () => {
   const blob = await setup(async () => new Response('image bytes', { headers: { 'content-type': 'image/webp' } })).media('image.webp', 'owner');
   assert.equal(await blob.text(), 'image bytes');
