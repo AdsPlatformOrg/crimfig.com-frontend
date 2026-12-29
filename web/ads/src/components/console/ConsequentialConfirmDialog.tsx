@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useRef } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { Button } from '../ui/button';
 import { X, AlertTriangle } from 'lucide-react';
@@ -32,6 +32,9 @@ export function ConsequentialConfirmDialog({
   onConfirm,
   onCancel,
 }: ConsequentialConfirmDialogProps) {
+  // There is no Dialog.Trigger, so Radix cannot return focus by itself.
+  const openedFrom = useRef<Element | null>(null);
+
   const handleCancel = () => {
     if (isPending) return;
     if (onCancel) onCancel();
@@ -57,6 +60,8 @@ export function ConsequentialConfirmDialog({
             // Set here because the unlayered `* { padding: 0 }` reset in globals.css beats the class.
             padding: 'clamp(16px, 5vw, 24px)',
           }}
+          onOpenAutoFocus={() => { openedFrom.current = document.activeElement; }}
+          onCloseAutoFocus={() => { if (openedFrom.current instanceof HTMLElement) openedFrom.current.focus(); }}
           onEscapeKeyDown={(e) => { if (isPending) e.preventDefault(); }}
           onPointerDownOutside={(e) => { if (isPending) e.preventDefault(); }}
         >

@@ -17,7 +17,7 @@ export function campaignState(campaign: CampaignDetails, now = new Date()): Camp
   if (campaign.remainingBudgetUsdCents <= 0) return 'spent';
   if (past(campaign.endsAt, now)) return 'ended';
   if (status !== 'active') return 'paused';
-  if (!campaign.creatives.some(ad => ad.reviewStatus === 'approved' && (ad.status ?? 'active') === 'active')) return 'noAds';
+  if (!campaign.creatives.some(ad => !ad.replacesCreativeId && ad.reviewStatus === 'approved' && (ad.status ?? 'active') === 'active')) return 'noAds';
   return campaign.startsAt && !past(campaign.startsAt, now) ? 'scheduled' : 'on';
 }
 

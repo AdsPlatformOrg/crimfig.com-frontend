@@ -21,11 +21,22 @@ export function hydrateCampaign(c:CampaignDetails) {
 }
 export function editorRecoveryScope(owner:string,id?:string,revision?:number) {return id?`${owner}:${id}:${revision}`:owner;}
 export function isLiveCampaign(campaign:CampaignDetails) {return campaign.moderationStatus==='approved'&&['active','paused'].includes(campaign.status);}
+type Creative=CampaignDetails['creatives'][number];
+/** Ads as the owner thinks of them. A waiting or rejected new version belongs to the ad it would replace. */
+export function currentAds(creatives:Creative[]) {return creatives.filter(ad=>!ad.replacesCreativeId);}
+export function newVersionOf(campaign:CampaignDetails,ad:Creative) {return campaign.creatives.find(item=>item.replacesCreativeId===ad.id);}
+/** The promise shown beside Submit. Bonus credit is reserved again on every submission, so it never says "already reserved". */
+export function submitNotice({bonus,reserved}:{bonus:boolean;reserved:boolean}) {
+  if(bonus)return 'Submitting reserves your bonus credit and sends the campaign for review. Your ads can start running once it is approved.';
+  if(reserved)return 'Your budget is already reserved, so you won’t be charged again. Submitting sends the whole campaign for review. Your ads can start running once it is approved.';
+  return 'Submitting reserves your campaign budget and sends the campaign for review. Your ads can start running once it is approved.';
+}
 /** What the replacement window needs. Any ad in a live campaign, or a rejected ad that is no longer part of a submission. */
 export function creativeToReplace(campaign:CampaignDetails,ad:CampaignDetails['creatives'][number]) {
   const live=isLiveCampaign(campaign),specs=ad.imageSpecs;
   if(!live&&(ad.reviewStatus!=='rejected'||campaign.currentSubmissionId))return null;
   return {...ad,expectedRevision:campaign.contentRevision??1,expectedUpdatedAt:campaign.updatedAt,live,
+    keepsRunning:live&&(ad.reviewStatus==='approved'||Boolean(ad.replacesCreativeId)),
     imageUrl:ad.imageUrl??undefined,videoUrl:ad.videoUrl??undefined,mediaFormat:ad.mediaFormat??undefined,
     mediaAssetId:ad.mediaAssetId??undefined,rejectionReason:ad.rejectionReason?rejectionReasonText(ad.rejectionReason):undefined,
     imageSpecs:specs&&typeof specs.width==='number'&&typeof specs.height==='number'&&typeof specs.bytes==='number'

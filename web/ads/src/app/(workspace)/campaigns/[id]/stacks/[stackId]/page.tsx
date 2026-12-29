@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { adsApi } from '@/lib/ads-api-client';
-import { creativeToReplace, isLiveCampaign, type CampaignDetails } from '@/lib/campaign-editor';
+import { creativeToReplace, currentAds, isLiveCampaign, newVersionOf, type CampaignDetails } from '@/lib/campaign-editor';
 import { rejectionReasonText } from '@/lib/campaign-next-step';
 import { ReviewStatusBadge } from '@/components/console/StatusBadges';
 import { useCampaignTable } from '@/components/console/useCampaignTable';
@@ -107,9 +107,9 @@ export default function AdStackDetailPage() {
   }
 
   const stack = campaign.adStacks.find((s) => s.id === stackId);
-  const creatives = campaign.creatives.filter((c) => c.adStackId === stackId);
+  const creatives = currentAds(campaign.creatives).filter((c) => c.adStackId === stackId);
   const adPage = table.paginate(table.rows(creatives.filter(ad =>
-    reviewFilter === 'all' || (ad.reviewStatus || 'pending') === reviewFilter,
+    reviewFilter === 'all' || (ad.reviewStatus || 'pending') === reviewFilter || newVersionOf(campaign, ad)?.reviewStatus === reviewFilter,
   ), ad => ad.headline || 'Image ad', {
     format: ad => String(ad.adFormat ?? ad.adType ?? ''),
     review: ad => String(ad.reviewStatus ?? 'pending'),
@@ -204,6 +204,7 @@ export default function AdStackDetailPage() {
               ) : (
                 visibleCreatives.map((ad) => {
                   const replacement = creativeToReplace(campaign, ad);
+                  const newVersion = newVersionOf(campaign, ad);
 
                   return (
                     <TableRow key={ad.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
@@ -257,6 +258,12 @@ export default function AdStackDetailPage() {
                       {/* Review Status */}
                       <TableCell style={{ padding: '12px var(--cf-table-pad)', verticalAlign: 'middle' }}>
                         <ReviewStatusBadge status={ad.reviewStatus} />
+                        {newVersion && (
+                          <div style={{ marginTop: '6px', fontSize: '12px', color: 'var(--text-muted)' }}>
+                            <Link style={{ color: 'var(--text-primary)', textDecoration: 'underline' }} href={withCampaignReturnTo(`/campaigns/${id}/stacks/${stackId}/ads/${ad.id}`, returnTo)}>New version</Link>{' '}
+                            <ReviewStatusBadge status={newVersion.reviewStatus} />
+                          </div>
+                        )}
                       </TableCell>
 
                       {/* Destination URL */}
@@ -286,7 +293,8 @@ export default function AdStackDetailPage() {
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             {replacement && <DropdownMenuItem onClick={() => setReplacementCreative(replacement)}>Replace Creative</DropdownMenuItem>}
-                            {(campaign.capabilities?.canEdit || live) && <DropdownMenuItem
+                            {live && newVersion && <DropdownMenuItem disabled={actionPending} onClick={() => void changeCreative(newVersion.id, 'archived')}>Withdraw new version</DropdownMenuItem>}
+                            {campaign.capabilities?.canEdit && <DropdownMenuItem
                               onClick={() => {
                                 router.push(`/campaigns/${campaign.id}/edit`);
                               }}

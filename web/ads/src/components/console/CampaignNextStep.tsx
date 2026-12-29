@@ -42,7 +42,7 @@ export function CampaignNextStep({ campaign, state, returnTo }: {
     ...campaign.adStacks.filter(stack => stack.reviewStatus === 'rejected')
       .map(stack => ({ id: stack.id, name: `Stack: ${stack.name}`, reason: stack.rejectionReason, href: stackHref(stack.id) })),
     ...campaign.creatives.filter(ad => ad.reviewStatus === 'rejected' && ad.status !== 'archived')
-      .map(ad => ({ id: ad.id, name: ad.headline || 'Image ad', reason: ad.rejectionReason, href: ad.adStackId ? `${stackHref(ad.adStackId)}/ads/${ad.id}` : undefined })),
+      .map(ad => ({ id: ad.id, name: `${ad.replacesCreativeId ? 'New version of ' : ''}${ad.headline || 'Image ad'}`, reason: ad.rejectionReason, href: ad.adStackId ? `${stackHref(ad.adStackId)}/ads/${ad.id}` : undefined })),
   ];
 
   return <>

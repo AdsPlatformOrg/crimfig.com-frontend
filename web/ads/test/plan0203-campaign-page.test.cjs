@@ -110,10 +110,13 @@ test('a rejected campaign lists plain reasons and warns that they will be cleare
   assert.match(document.querySelector('[role="dialog"]').textContent, /will be cleared/);
 });
 
-test('a live campaign keeps its own button and warning (PLAN-0198)', async () => {
-  await open(approved());
-  await click(button('Edit and restart review'));
-  assert.match(document.querySelector('[role="dialog"]').textContent, /Stop delivery and begin editing\?/);
+test('a rejected new version is named as one, and the running ad still counts as on', async () => {
+  await open(approved({ creatives: [ad({ reviewStatus: 'approved' }), ad({ id: 'a2', reviewStatus: 'rejected', rejectionReason: 'MISLEADING', replacesCreativeId: 'a1' })] }));
+  assert.match(page(), /Your campaign is on/);
+  assert.match(page(), /1 item was not approved.*New version of Health check: The content could mislead people/);
+  assert.match(page(), /1 of 1 ads approved/);
+  assert.ok(button('Edit campaign'));
+  assert.equal(button('Edit and restart review'), undefined);
 });
 
 test('a finished campaign offers no edit button or checks', async () => {
