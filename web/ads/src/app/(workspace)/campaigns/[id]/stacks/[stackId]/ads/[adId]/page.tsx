@@ -9,6 +9,7 @@ import { MediaPreview } from '@/components/MediaPreview';
 import { Button, Card } from '@/components/ui';
 import { ActionFeedback } from '@/components/ui/action-feedback';
 import { adsApi } from '@/lib/ads-api-client';
+import { AdLiveContent } from '@/components/console/AdLiveContent';
 import { ReplaceCreativeModal } from '@/components/console/ReplaceCreativeModal';
 import { ReviewStatusBadge } from '@/components/console/StatusBadges';
 import { rejectionReasonText } from '@/lib/campaign-next-step';
@@ -21,6 +22,8 @@ export default function CampaignAdDetails() {
   const returnTo = campaignsReturnHref(searchParams.get('returnTo'));
   const [attempt, setAttempt] = useState(0);
   const [replacing, setReplacing] = useState(false);
+  const [wordingSaved, setWordingSaved] = useState(false);
+  const [openWording, setOpenWording] = useState(false);
   const [withdrawing, setWithdrawing] = useState(false);
   const [withdrawError, setWithdrawError] = useState('');
   const [result, setResult] = useState<{ key: string; campaign?: CampaignDetails; error?: string }>();
@@ -34,6 +37,13 @@ export default function CampaignAdDetails() {
     );
     return () => { current = false; };
   }, [id, key]);
+
+  const loaded = result?.key === key && Boolean(result.campaign);
+  useEffect(() => {
+    if (!loaded || window.location.hash !== '#wording') return;
+    setOpenWording(true);
+    document.getElementById('wording')?.scrollIntoView();
+  }, [loaded]);
 
   if (result?.key !== key) return <p role="status">Loading ad…</p>;
   if (result.error) return (
@@ -57,6 +67,7 @@ export default function CampaignAdDetails() {
   const replaceButton = replacement && <Button variant="outline" onClick={() => setReplacing(true)}>Replace creative</Button>;
   const rejected = ad.reviewStatus === 'rejected';
   const newVersion = newVersionOf(campaign, ad);
+  const editable = isLiveCampaign(campaign) && ad.reviewStatus === 'approved';
   const withdraw = async () => {
     if (!newVersion || withdrawing) return;
     setWithdrawing(true);
@@ -103,6 +114,12 @@ export default function CampaignAdDetails() {
           {!rejected && replaceButton}
         </div>
       </Card>
+      {editable && <Card style={{ padding: 16 }}>
+        <AdLiveContent campaign={campaign} ad={ad} open={openWording} onSaving={() => setWordingSaved(false)}
+          onSaved={() => { setWordingSaved(true); setAttempt(value => value + 1); }} />
+        {newVersion && <p className="cf-field-hint">Your new version keeps its own wording, and uses it once approved.</p>}
+      </Card>}
+      {wordingSaved && <ActionFeedback variant="success" title="Changes are live" />}
       {newVersion && <>
         <h2 className="cf-section-title">New version</h2>
         <Card className={styles.details}>

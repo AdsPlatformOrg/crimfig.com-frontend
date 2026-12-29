@@ -208,7 +208,7 @@ test('ad details explain a rejection, and a missing ad links back to its stack',
 
 test('a refused stack is explained on the campaign page', async () => {
   await open('components/console/CampaignPage.tsx', 'CampaignPage');
-  await React.act(async () => button('Add stack for review').form.dispatchEvent(new dom.window.Event('submit', { bubbles: true, cancelable: true })));
+  await React.act(async () => button('Add stack').form.dispatchEvent(new dom.window.Event('submit', { bubbles: true, cancelable: true })));
   assert.equal(calls.at(-1)[0], 'stack');
   assert.match(document.querySelector('.cf-alert--destructive').textContent, /Stack refused/);
 });

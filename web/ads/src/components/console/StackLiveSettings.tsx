@@ -6,6 +6,7 @@ import { Select } from '@/components/ui/select';
 import { useRef, useState } from 'react';
 import { adsApi } from '../../lib/ads-api-client';
 import type { CampaignDetails } from '../../lib/campaign-editor';
+import { findSaveConflict, saveConflictText, type LiveField } from '../../lib/live-save';
 import { inherited, type DailySchedule } from '../../lib/daily-schedule';
 import { ScheduleEditor } from './ScheduleEditor';
 import { LocationTargeting } from './LocationTargeting';
@@ -24,21 +25,32 @@ export function StackLiveSettings({ campaign, stackId, onSaving, onSaved }: {
   const [geo,setGeo] = useState<'inherit'|'global'|'targeted'>(stack.settings?.geoMode === 'targeted' ? 'targeted' : stack.settings?.geoMode === 'global' ? 'global' : 'inherit');
   const [locations,setLocations] = useState((stack.settings?.locations ?? []).flatMap(place=>typeof place.id==='string'?[place.id]:[]));
   const [error,setError] = useState('');
+  const [conflict,setConflict] = useState('');
+  const [base,setBase] = useState(campaign);
+  const settings = (latest: CampaignDetails) => latest.adStacks.find(row=>row.id===stackId)?.settings;
+  const fields: LiveField[] = [
+    ['Stack name',latest=>latest.adStacks.find(row=>row.id===stackId)?.name],['Schedule',latest=>settings(latest)?.schedule],
+    ['Devices',latest=>settings(latest)?.targetDevices],['Locations',latest=>[settings(latest)?.geoMode,settings(latest)?.locations?.map(place=>place.id)]],
+  ];
   const [pending,setPending] = useState(false);
   const lock = useRef(false);
   return <details>
-    <summary style={{minHeight:44,cursor:'pointer'}}>Edit stack delivery settings</summary>
+    <summary style={{minHeight:44,cursor:'pointer'}}>Edit stack settings</summary>
+    <p className="cf-field-hint">These changes go live when saved. Your ads keep running.</p>
     <form style={{display:'grid',gap:12}} onSubmit={async event=>{
       event.preventDefault();
       if(lock.current)return;
-      lock.current=true;setPending(true);setError('');onSaving();
+      lock.current=true;setPending(true);setError('');setConflict('');onSaving();
       try {
         await adsApi().liveStackSettings(campaign.id,stackId,{
-          requestId:crypto.randomUUID(),expectedRevision:campaign.contentRevision??1,expectedUpdatedAt:campaign.updatedAt,
+          requestId:crypto.randomUUID(),expectedRevision:base.contentRevision??1,expectedUpdatedAt:base.updatedAt,
           name,schedule,targetDevices:devices,geoMode:geo,locations:geo==='targeted'?locations:[],
         });
         await onSaved();
-      } catch(failure) {setError(failure instanceof Error?failure.message:'Stack settings could not be saved.');}
+      } catch(failure) {
+        const found = await findSaveConflict(failure,base,fields);
+        if(found) {setBase(found.latest);setConflict(saveConflictText(found.changed));}
+        else setError(failure instanceof Error?failure.message:'Stack settings could not be saved.');}
       finally {lock.current=false;setPending(false);}
     }}>
       <Field label="Stack name">
@@ -54,6 +66,7 @@ export function StackLiveSettings({ campaign, stackId, onSaving, onSaved }: {
         <option value="inherit">Inherit campaign locations</option><option value="global">All countries</option><option value="targeted">Selected locations</option>
       </Select></Field>
       {geo==='targeted' && <LocationTargeting value={locations} onChange={setLocations} disabled={pending} />}
+      {conflict && <ActionFeedback variant="warning" title="Not saved yet">{conflict}</ActionFeedback>}
       {error && <ActionFeedback variant="destructive" title="Stack settings could not be saved">{error}</ActionFeedback>}
       <Button loading={pending} type="submit" style={{justifySelf:'start'}}>{pending?'Saving…':'Save stack settings'}</Button>
     </form>
