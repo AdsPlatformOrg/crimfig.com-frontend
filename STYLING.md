@@ -4,6 +4,19 @@ Updated 2026-11-02 at JED's request. JED subsequently approved PLAN-0078 impleme
 
 Read [TYPOGRAPHY.md](./TYPOGRAPHY.md), [frontend AGENTS.md](./AGENTS.md) and the [central workflow](../.agents/AGENTS.md). Preserve the typography document's adoption status for proposed numerical targets and existing approved product/component contracts.
 
+## Rules for new work — JED, 2026-12-29
+
+These come first where older text below differs. The full plan is [PLAN-0209](../.agents/plans/PLAN-0209-new-look-menus-and-one-styling-system.md).
+
+1. **No new inline styles.** Do not write `style={{ ... }}`. The only exception is a CSS variable whose value is known only while the page runs, such as `style={{ '--value': percent }}`.
+   GitHub checks this. A new file must have none and an old file may only go down. After removing some, run `node scripts/check-inline-styles.mjs --update` and commit the lower list.
+2. **When you change a screen, leave it with fewer inline styles than before.** Do not convert screens your task does not touch.
+3. **One home for shared components.** If two apps need a component, put it in `shared/ui`. Do not copy it into another app's `components/ui`.
+4. **One home for tokens:** [`shared/ui/styles/tokens.css`](./shared/ui/styles/tokens.css). Do not define or change them in an app. Never use text smaller than 12px.
+5. **Tailwind 4.1.18 runs in Ads, Billing and Auth.** Always write the `tw:` prefix; classes without it do nothing. Preflight stays off. Use our names, such as `tw:bg-surface`, `tw:text-ink-secondary`, `tw:rounded-card` and `tw:text-title`. They are listed in [`tailwind-theme.css`](./shared/ui/styles/tailwind-theme.css).
+6. **Tailwind only reads** each app's `components` and `app` folders and `shared/ui`. In Ads it reads `components/console`, `components/ui` and `shared/ui`.
+7. **Redesigns need an approved plan** and before and after pictures.
+
 ## Initial source audit (before implementation)
 
 | Area | Observed state | Consequence |
@@ -25,7 +38,7 @@ Audit scope: frontend root/Ads manifests and lockfile, Auth/Ads/Billing styleshe
 - Ads globals.css declares theme, legacy, patterns, pages, utilities layers. It imports Tailwind theme/utilities with prefix(tw), source(none), explicit console scanning and no Preflight; existing token/foundation definitions and shared header remain in place.
 - shared/ui/styles/general.css is the single opt-in semantic pattern entry, imported in patterns. Existing admin-report.css uses legacy; extracted moderation/House-specific presentation is admin-workspace.css in pages. Existing unrelated unlayered styles remain authoritative; the migration does not wrap/reset every application stylesheet.
 - Only new tw: utilities opt into compilation. Existing unprefixed utility strings do not suddenly activate across unrelated workspaces. Component inline variant defaults remain authoritative; scoped table style props set the approved typography where the primitive exposes them.
-- Ads components.json now records an empty legacy config path and prefix tw for the actual CSS-first pipeline. Other apps have not adopted the shared import or PostCSS pipeline.
+- Ads components.json now records an empty legacy config path and prefix tw for the actual CSS-first pipeline. Billing and Auth joined the pipeline in PLAN-0209 Phase 1. They do not import general.css.
 - CSS compilation verifies actual imports, prefix/responsive output and no Preflight. Real React/Radix DOM tests verify one-dialog review cleanup and House Ads form state; neither proves browser layout/contrast/zoom.
 - Primary setup references: [Tailwind Preflight/import guidance](https://tailwindcss.com/docs/preflight), [Tailwind upgrade/prefix/layer guidance](https://tailwindcss.com/docs/upgrade-guide). Exact implementation/results: [PLAN-0078 report](../docs/reviews/plan-0078/implementation-20261102.md).
 

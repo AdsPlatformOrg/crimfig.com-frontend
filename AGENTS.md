@@ -19,7 +19,7 @@ Before designing, generating, editing or reviewing **any frontend UI**, the agen
 1. Read [`TYPOGRAPHY.md`](./TYPOGRAPHY.md) in full. Follow existing approved brand/accessibility requirements and its applicable guardrails; respect the document's approved PLAN-0078 scope and proposed wider adoption and record unresolved policy conflicts.
 2. Read the existing CrimFig design tokens, applicable UI/UX and accessibility guidance, and the active plan (especially PLAN-0078 for Admin Console work).
 3. Inspect the existing Shadcn-compatible component library before making new primitives or importing additional packages. Prefer reuse of accessible `Table`, `Dialog`/`Sheet`, `Button`, `Badge`, `Input`, `Select`, `Textarea`, `Label`, `Skeleton` and related components.
-4. Preserve **Poppins** as the primary font, the established CSS variables, semantic design tokens, and existing light/dark theme behavior.
+4. Preserve **Poppins** as the primary font, the established CSS variables, semantic design tokens, and existing light/dark theme behavior. Do not add inline styles; see the rules at the top of [STYLING.md](./STYLING.md).
 5. Avoid tiny metadata (below 12px), oversized Admin Console titles, raw JSON for ordinary users, clipping, hover-only actions, inconsistent dialogs or page-wide reflows during data refresh.
 6. Use a relevant approved UI/UX design skill if actually installed and available. Do not claim to have used a skill without executing it.
 7. Keep changes scoped and preserve authorization, data privacy, immutable submission/revision identity, idempotency, monetary side-effect restrictions and audit trails.
