@@ -65,7 +65,7 @@ export function AdsConsoleShell({ children, role, activeNavId, pendingSession = 
     };
   }, [pendingSession]);
 
-  const groups = workspaceNavigation(role, staffRoles);
+  const groups = workspaceNavigation(role, staffRoles, ecosystemOrigin('billing', process.env.NEXT_PUBLIC_BILLING_WEB_URL));
   const canReadSupport = role === 'admin' && !pendingSession &&
     groups.some(group => group.items.some(item => item.id === 'admin_support'));
   useEffect(() => {
