@@ -111,19 +111,19 @@ export const PROMOTER_GUIDE_STEPS: readonly GuideStep[] = [
     stepNumber: 1,
     title: 'Register & Verify Your Website',
     summary:
-      'Open Websites & Ad Slots in Promoter Hub, click + Add Website, and verify via HTML Meta Tag or DNS TXT.',
+      'Open Websites & Ad Slots in Publisher Hub, click + Add Website, and verify via HTML Meta Tag or DNS TXT.',
     checklist: [
-      'Open Websites & Ad Slots in Promoter Hub.',
+      'Open Websites & Ad Slots in Publisher Hub.',
       'Click + Add Website and enter your domain.',
       'Verify ownership with HTML Meta Tag or DNS TXT.',
     ],
     screenshotSrc: '/guides/promoter/01-add-verify-site.png',
     clipSrc: '/guides/promoter/01-add-verify-site.webp',
     imageAlt:
-      'CrimFig Promoter Hub Registered Websites & Ad Slots table showing + Add Website button, Verified Domain, APPROVED policy, and HTML/DNS TXT checks',
+      'CrimFig Publisher Hub Registered Websites & Ad Slots table showing + Add Website button, Verified Domain, APPROVED policy, and HTML/DNS TXT checks',
     caption: 'Step 1 — + Add Website and verify ownership.',
     actionLabel: 'Open Websites',
-    actionHref: '/promoter/websites',
+    actionHref: '/publisher/websites',
   },
   {
     stepNumber: 2,
@@ -138,10 +138,10 @@ export const PROMOTER_GUIDE_STEPS: readonly GuideStep[] = [
     screenshotSrc: '/guides/promoter/02-create-ad-slot.png',
     clipSrc: '/guides/promoter/02-create-ad-slot.webp',
     imageAlt:
-      'CrimFig Promoter Create ad slot form displaying Slot name, Inventory mode, Dynamic Ad Slot option, and Create ad slot button',
+      'CrimFig Publisher Create ad slot form displaying Slot name, Inventory mode, Dynamic Ad Slot option, and Create ad slot button',
     caption: 'Step 2 — Choose Dynamic Ad Slot and Create ad slot.',
     actionLabel: 'Manage Ad Slots',
-    actionHref: '/promoter/websites',
+    actionHref: '/publisher/websites',
   },
   {
     stepNumber: 3,
@@ -156,10 +156,10 @@ export const PROMOTER_GUIDE_STEPS: readonly GuideStep[] = [
     screenshotSrc: '/guides/promoter/03-install-embed.png',
     clipSrc: '/guides/promoter/03-install-embed.webp',
     imageAlt:
-      'CrimFig Promoter Installation instructions showing HTML and React / Next.js tabs, Page SDK and Slot markup Copy buttons, and Installation verified badge',
+      'CrimFig Publisher Installation instructions showing HTML and React / Next.js tabs, Page SDK and Slot markup Copy buttons, and Installation verified badge',
     caption: 'Step 3 — Copy snippet and verify installation.',
     actionLabel: 'Open Setup Guide',
-    actionHref: '/promoter/ad-network/get-started',
+    actionHref: '/publisher/ad-network/get-started',
   },
   {
     stepNumber: 4,
@@ -174,7 +174,7 @@ export const PROMOTER_GUIDE_STEPS: readonly GuideStep[] = [
     screenshotSrc: '/guides/promoter/04-earnings-payouts.png',
     clipSrc: '/guides/promoter/04-earnings-payouts.webp',
     imageAlt:
-      'CrimFig Promoter Earnings report and Withdraw to Bank Account form showing Confirmed earnings, Payout quote breakdown, and Review fees and net payout button',
+      'CrimFig Publisher Earnings report and Withdraw to Bank Account form showing Confirmed earnings, Payout quote breakdown, and Review fees and net payout button',
     caption: 'Step 4 — Review Earnings report and withdraw.',
     actionLabel: 'View Earnings',
     actionHref: '/reports?workspace=promoter',
@@ -300,7 +300,7 @@ export function HowToUseGuide() {
     process.env.NEXT_PUBLIC_AUTH_WEB_URL,
   );
 
-  const renderSteps = (steps: readonly GuideStep[], trackName: 'Advertiser' | 'Promoter') => (
+  const renderSteps = (steps: readonly GuideStep[], trackName: 'Advertiser' | 'Publisher') => (
     <div style={{ display: 'grid', gap: '1.5rem', marginTop: '1.5rem' }}>
       {steps.map((step) => (
         <article
@@ -417,13 +417,13 @@ export function HowToUseGuide() {
           </h1>
           <p style={{ marginInline: 0, maxWidth: '48rem' }}>
             Use CrimFig Ads as an <strong>Advertiser</strong> to upload and run paid adverts, or as a{' '}
-            <strong>Promoter</strong> to place ad slots on your website or app so approved adverts can appear there.{' '}
-            <strong>Advertisers pay; Promoters earn.</strong>
+            <strong>Publisher</strong> to place ad slots on your website or app so approved adverts can appear there.{' '}
+            <strong>Advertisers pay; Publishers earn.</strong>
           </p>
         </div>
 
         <section
-          aria-label="How CrimFig Ads works for Advertisers and Promoters"
+          aria-label="How CrimFig Ads works for Advertisers and Publishers"
           style={{
             marginTop: '1.25rem',
             display: 'grid',
@@ -455,7 +455,7 @@ export function HowToUseGuide() {
             }}
           >
             <div style={{ fontSize: '0.9375rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.25rem' }}>
-              Promoters earn
+              Publishers earn
             </div>
             <p style={{ margin: 0, fontSize: '0.875rem', lineHeight: 1.55, color: 'var(--text-secondary)' }}>
               Place ad slots on your website or app so adverts can be displayed on those spaces and earn from eligible advertising activity.
@@ -475,7 +475,7 @@ export function HowToUseGuide() {
               </TabsTrigger>
               <TabsTrigger value="promoter">
                 <ShieldCheck size={15} aria-hidden="true" style={{ marginRight: '0.375rem' }} />
-                For Promoters
+                For Publishers
               </TabsTrigger>
             </TabsList>
 
@@ -484,7 +484,7 @@ export function HowToUseGuide() {
             </TabsContent>
 
             <TabsContent value="promoter">
-              {renderSteps(PROMOTER_GUIDE_STEPS, 'Promoter')}
+              {renderSteps(PROMOTER_GUIDE_STEPS, 'Publisher')}
             </TabsContent>
           </Tabs>
         </div>
@@ -505,7 +505,7 @@ export function HowToUseGuide() {
           }}
         >
           <p style={{ margin: 0, fontSize: '0.9375rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-            Have questions about pricing, promoter earnings, or verification? Check our{' '}
+            Have questions about pricing, publisher earnings, or verification? Check our{' '}
             <Link href="/faq" style={{ color: 'var(--color-crimson)', fontWeight: 600, textDecoration: 'none' }}>
               FAQs
             </Link>{' '}

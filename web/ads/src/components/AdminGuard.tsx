@@ -227,14 +227,14 @@ export function AdminGuard({ children }: { children: ReactNode }) {
           <Button
             type="button"
             variant="outline"
-            onClick={() => router.push('/promoter')}
+            onClick={() => router.push('/publisher')}
             style={{
               display: 'inline-flex',
               alignItems: 'center',
               gap: '8px',
             }}
           >
-            <span>Promoter Hub</span>
+            <span>Publisher Hub</span>
           </Button>
         </div>
 

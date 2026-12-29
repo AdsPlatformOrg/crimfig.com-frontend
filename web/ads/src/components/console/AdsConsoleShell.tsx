@@ -110,7 +110,7 @@ export function AdsConsoleShell({ children, role, activeNavId, pendingSession = 
     title: 'Switch workspace',
     items: [
       { id: 'workspace-advertiser', label: 'Advertiser Studio', href: '/dashboard', icon: Megaphone, active: role === 'advertiser' },
-      { id: 'workspace-promoter', label: 'Promoter Hub', href: '/promoter', icon: BriefcaseBusiness, active: role === 'promoter' },
+      { id: 'workspace-promoter', label: 'Publisher Hub', href: '/publisher', icon: BriefcaseBusiness, active: role === 'promoter' },
       ...((isStaffUser || role === 'admin') ? [
         { id: 'workspace-admin', label: 'Admin Console', href: '/admin/overview', icon: Shield, active: role === 'admin' },
       ] : []),
@@ -139,7 +139,7 @@ export function AdsConsoleShell({ children, role, activeNavId, pendingSession = 
             </nav>
             <div className="cf-console-actions">
               {role === 'advertiser' && !['/campaigns', '/campaigns/new'].includes(pathname) && <Button asChild size="sm" className="cf-console-context-action"><Link href="/campaigns/new"><Plus size={16} aria-hidden="true" />New Campaign</Link></Button>}
-              {role === 'promoter' && <Button asChild variant="secondary" size="sm" className="cf-console-context-action"><Link href="/promoter/websites?action=new"><Plus size={16} aria-hidden="true" />Add Property</Link></Button>}
+              {role === 'promoter' && <Button asChild variant="secondary" size="sm" className="cf-console-context-action"><Link href="/publisher/websites?action=new"><Plus size={16} aria-hidden="true" />Add Property</Link></Button>}
               {publishedLocales.length > 1 && <LanguagePicker publishedOnly />}
               {!pendingSession && <AccountMenu session={dashboardSession()} links={[{ label: 'Profile & Avatar', href: `${authBase}/profile` }, { label: 'Ads Settings', href: `/settings?workspace=${role}` }, { label: 'Account Security', href: `${authBase}/security` }]} />}
             </div>

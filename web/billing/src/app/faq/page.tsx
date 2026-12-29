@@ -3,7 +3,7 @@ import Link from 'next/link';
 
 export const metadata: Metadata = {
   title: 'Billing FAQ — CrimFig Billing',
-  description: 'Frequently asked questions about wallet funding, campaign budgets, promoter earnings, and withdrawals on CrimFig Billing.',
+  description: 'Frequently asked questions about wallet funding, campaign budgets, publisher earnings, and withdrawals on CrimFig Billing.',
 };
 
 const BILLING_FAQ_ITEMS = [
@@ -13,10 +13,10 @@ const BILLING_FAQ_ITEMS = [
   },
   {
     q: 'What is the minimum amount needed to launch an ad campaign or withdraw earnings?',
-    a: 'Campaign budgets start at $5 USD. Promoters can request bank withdrawals once cleared earnings reach $10 USD.',
+    a: 'Campaign budgets start at $5 USD. Publishers can request bank withdrawals once cleared earnings reach $10 USD.',
   },
   {
-    q: 'How long does promoter revenue clearance take?',
+    q: 'How long does publisher revenue clearance take?',
     a: 'Qualified ad earnings clear after a 72-hour review period before moving into your withdrawable balance.',
   },
   {
@@ -50,7 +50,7 @@ export default function BillingFaqPage() {
             CrimFig Billing FAQ
           </h1>
           <p style={{ margin: 0, fontSize: '15px', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-            Clear answers on wallet deposits, promoter payouts, clearance times, and support.
+            Clear answers on wallet deposits, publisher payouts, clearance times, and support.
           </p>
         </header>
 

@@ -116,7 +116,7 @@ test('each dashboard alert opens its own campaign, and never another site', asyn
 test('dashboard shortcuts are links that work from the keyboard', async () => {
   await dashboard();
   assert.deepEqual(['New Campaign', 'Manage Campaigns'].map(name => link(name).getAttribute('href')), ['/campaigns/new', '/campaigns']);
-  assert.equal(all('a[href^="/promoter"]').length, 0);
+  assert.equal(all('a[href^="/publisher"]').length, 0);
 });
 
 test('the period choice stays on screen while loading and after a failure', async () => {

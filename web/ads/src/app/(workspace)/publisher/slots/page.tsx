@@ -140,7 +140,7 @@ export default function PromoterSlotsPage() {
 
   // Load Embed Instructions
   const handleOpenInstall = async (slot: PublisherSlot) => {
-    router.push('/promoter/websites/'+slot.websiteId+'/slots/'+slot.id);
+    router.push('/publisher/websites/'+slot.websiteId+'/slots/'+slot.id);
   };
 
   // Check Installation Evidence
@@ -182,13 +182,13 @@ export default function PromoterSlotsPage() {
             CrimFig Ads Slots
           </h1>
           <p style={{ fontSize: '14px', color: 'var(--text-secondary)', margin: '4px 0 0 0' }}>
-            Create and install ad slots. Verify that you own your website, then request approval for paid ads. Websites in testing earn no $cfig.
+            Create and install ad slots. Paid ads start after we approve your website.
           </p>
         </div>
 
         {selectedWebsite && (
           <Button
-            onClick={() => selectedWebsite && router.push('/promoter/websites/'+selectedWebsite.id+'/slots/new')}
+            onClick={() => selectedWebsite && router.push('/publisher/websites/'+selectedWebsite.id+'/slots/new')}
           >
             <Plus style={{ width: 16, height: 16 }} />
             Create CrimFig Ad Slot
@@ -237,7 +237,7 @@ export default function PromoterSlotsPage() {
           description="Create your first canonical CrimFig ad slot for this domain to generate an embed code snippet and start testing ad delivery."
           icon={Layers}
           actionLabel="Create CrimFig Ad Slot"
-          onAction={() => selectedWebsite && router.push('/promoter/websites/'+selectedWebsite.id+'/slots/new')}
+          onAction={() => selectedWebsite && router.push('/publisher/websites/'+selectedWebsite.id+'/slots/new')}
         />
       ) : (
         <Card style={{ overflow: 'hidden' }}>

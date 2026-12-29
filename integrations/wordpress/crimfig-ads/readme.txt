@@ -1,13 +1,13 @@
 === Crimfig Ads ===
 Requires at least: 6.3
 Requires PHP: 8.1
-Stable tag: 0.1.2
+Stable tag: 0.1.3
 License: GPL-2.0-or-later
 
 == Installation ==
 
 1. For the controlled pilot, upload the versioned ZIP in Plugins → Add Plugin and activate it.
-2. Open the intended site in Crimfig Promoter → Websites and generate a WordPress pairing code.
+2. Open the intended site in Crimfig Publisher Hub → Websites & Ad Slots and generate a WordPress pairing code.
 3. Enter the code in Settings → Crimfig Ads in WordPress. Purge cached homepage HTML, then verify ownership.
 4. Create an ad slot in Crimfig and refresh the list in WordPress.
 5. Select it in the Crimfig Ad Slot block or copy the shortcode shown next to the slot. The editor preview is a placeholder.

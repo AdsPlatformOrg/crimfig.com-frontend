@@ -72,7 +72,7 @@ function ReportWorkspace({ role, params }: { role: ReportRole; params: string })
     <div className={styles.root}>
       <header>
         <h1 className={styles.title}>{promoter ? 'Earnings report' : 'Advertising report'}</h1>
-        <p className={styles.secondary}>{promoter ? 'Daily promoter earnings by campaign and ad.' : 'Daily delivery, spend and billing by campaign and ad.'}</p>
+        <p className={styles.secondary}>{promoter ? 'Daily publisher earnings by campaign and ad.' : 'Daily delivery, spend and billing by campaign and ad.'}</p>
       </header>
       <form className={styles.filters} onSubmit={event => {
         event.preventDefault();

@@ -39,10 +39,11 @@ const record = name => async (...args) => {
 };
 const load = file => require('./fixtures/ui-components.cjs').loadSource(file, {
   '../../../../../shared/ui/datetime/DateTime': { DateTime: ({ value }) => value },
-  'lib/ads-api-client': { adsApi: () => ({
+  'ads-api-client': { adsApi: () => ({
     details: async () => details, liveCreativeContent: record('content'), liveSettings: record('settings'),
     approvedAds: async () => staff, stopApprovedAd: record('stop'),
   }) },
+  'lib/campaigns-api': { loadCreationCapabilities: async () => ({ geoTargetingEnabled: true }) },
   AdSizePolicy: { AdSizePolicy: ({ onChange }) => h('button', { type: 'button', onClick: () => onChange('selected', ['300x250']) }, 'Pick size') },
   ScheduleEditor: { ScheduleEditor: () => null },
   LocationTargeting: { LocationTargeting: () => null },

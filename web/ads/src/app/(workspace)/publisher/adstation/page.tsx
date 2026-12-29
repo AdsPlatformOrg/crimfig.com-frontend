@@ -39,7 +39,7 @@ export default function PromoterAdStationPage() {
     return () => controller.abort();
   }, [attempt]);
   const selected = websites.find(site => site.id === selectedId);
-  const setup = '/promoter/adstation/setup' + (selected ? '?websiteId=' + encodeURIComponent(selected.id) : '');
+  const setup = '/publisher/adstation/setup' + (selected ? '?websiteId=' + encodeURIComponent(selected.id) : '');
   return <div className={styles.workspace}>
     <header className={styles.header}>
       <h1 className="cf-page-title">AdStation Control Center</h1>
@@ -53,7 +53,7 @@ export default function PromoterAdStationPage() {
     {status === 'loading' && <p role="status">Loading your websites…</p>}
     {status === 'failed' && <ActionFeedback variant="destructive" title="Your websites could not be loaded."
       action={<Button variant="outline" size="sm" onClick={() => setAttempt(value => value + 1)}>Try again</Button>} />}
-    {status === 'ready' && !selected && <section className={styles.panel}><h2>Add your first website</h2><p>Register a website to sell ad space to your own sponsors.</p><Link href="/promoter/websites">Websites &amp; Ad Slots</Link></section>}
+    {status === 'ready' && !selected && <section className={styles.panel}><h2>Add your first website</h2><p>Register a website to sell ad space to your own sponsors.</p><Link href="/publisher/websites">Websites &amp; Ad Slots</Link></section>}
     {status === 'ready' && selected && <AdStationWorkspace key={selected.id} websiteId={selected.id} websiteDomain={selected.domain} initialPreference={selected.deliveryPreference} initialDealId={requested?.websiteId === selected.id ? requested.dealId : undefined} />}
   </div>;
 }

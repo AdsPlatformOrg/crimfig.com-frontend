@@ -128,7 +128,7 @@ test('the House ad form asks for one size and an upload, and offers samples only
 test('removed pages are gone from the menu and old addresses lead somewhere useful', () => {
   const { workspaceNavigation } = loadSource('lib/workspace-navigation.ts', { 'lucide-react': new Proxy({}, { get: () => () => null }) });
   assert.doesNotMatch(JSON.stringify(workspaceNavigation('admin', ['super_admin', 'ads_admin', 'ads_finance'])), /disputes|Traffic Adjustments/);
-  for (const [page, target] of [['admin/disputes', '/admin/traffic-quality'], ['marketplace', '/dashboard'], ['promoter/marketplace', '/promoter']]) {
+  for (const [page, target] of [['admin/disputes', '/admin/traffic-quality'], ['marketplace', '/dashboard'], ['publisher/marketplace', '/publisher']]) {
     let to;
     loadSource(adsPage + page + '/page.tsx', { 'next/navigation': { redirect: value => { to = value; } } }).default();
     assert.equal(to, target);
@@ -143,7 +143,7 @@ test('a rejected website shows the reason and can ask again; a suspended one can
   const show = async current => {
     await ui.reopen(); sent = [];
     reply = () => ({ status: 200, data: [] });
-    await ui.open(adsPage + 'promoter/websites/[websiteId]/page.tsx', 'default', { params: Promise.resolve({ websiteId: siteId }) }, {
+    await ui.open(adsPage + 'publisher/websites/[websiteId]/page.tsx', 'default', { params: Promise.resolve({ websiteId: siteId }) }, {
       ...stubs, 'lib/campaigns-api': { loadWebsites: async () => [current] },
       'lib/api-data': { apiData: async (path, init) => { sent.push({ path, method: init?.method }); return []; } },
       CrimFigAdSlot: { generateCrimFigVerifyMetaTag: token => token }, WordPressConnection: { WordPressConnection: () => null },
@@ -152,11 +152,11 @@ test('a rejected website shows the reason and can ask again; a suspended one can
   };
   await show(site);
   assert.match(ui.text(), /Reason: The website is not finished/);
-  await ui.click(ui.button('Request approval again'));
+  await ui.click(ui.button('Ask for approval again'));
   assert.ok(sent.some(item => item.path.endsWith('/submit-review') && item.method === 'POST'));
   for (const blocked of [{ policyStatus: 'suspended', isSuspended: true }, { isSuspended: true }, { policyStatus: 'approved' }, { policyStatus: 'pending_approval' }]) {
     await show({ ...site, ...blocked });
-    assert.equal(ui.button('Request approval again'), undefined);
-    assert.equal(ui.button('Request paid ad approval'), undefined);
+    assert.equal(ui.button('Ask for approval again'), undefined);
+    assert.equal(ui.button('Ask for approval'), undefined);
   }
 });

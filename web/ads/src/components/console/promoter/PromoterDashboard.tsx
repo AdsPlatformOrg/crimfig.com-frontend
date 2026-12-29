@@ -71,7 +71,7 @@ export function PromoterDashboard() {
       );
       setSummary(data);
     } catch (err: any) {
-      setError(err?.message || 'Failed to load Promoter Hub overview.');
+      setError(err?.message || 'Failed to load Publisher Hub overview.');
     } finally {
       setLoading(false);
     }
@@ -121,7 +121,7 @@ export function PromoterDashboard() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px' }}>
         <div>
           <h1 style={{ margin: 0, fontSize: '22px', fontWeight: 800, color: 'var(--text-primary)' }}>
-            Promoter Hub
+            Publisher Hub
           </h1>
           <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-secondary)' }}>
             Central earnings and verified delivery overview across CrimFig Ad Network and AdStation.
@@ -306,7 +306,7 @@ export function PromoterDashboard() {
               {summary?.adNetwork.activeWebsitesCount ?? 0} approved websites · {summary?.adNetwork.activeSlotsCount ?? 0} active network slots
             </p>
             <Button asChild variant="outline" size="sm">
-              <Link href="/promoter/ad-network">
+              <Link href="/publisher/ad-network">
                 Open Ad Network <ArrowRight size={14} />
               </Link>
             </Button>
@@ -323,7 +323,7 @@ export function PromoterDashboard() {
               Set up Website or Mobile App ad slots, or review Affiliate Link terms.
             </p>
             <Button asChild variant="outline" size="sm">
-              <Link href="/promoter/ad-network/get-started">
+              <Link href="/publisher/ad-network/get-started">
                 View Setup Guide <ArrowRight size={14} />
               </Link>
             </Button>
@@ -340,7 +340,7 @@ export function PromoterDashboard() {
               {summary?.adNetwork.directSlotsCount ?? 0} ad slots with AdStation on. Sell your ad space to your own sponsors.
             </p>
             <Button asChild variant="outline" size="sm">
-              <Link href="/promoter/adstation">
+              <Link href="/publisher/adstation">
                 Open AdStation <ArrowRight size={14} />
               </Link>
             </Button>

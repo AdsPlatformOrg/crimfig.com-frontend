@@ -227,9 +227,9 @@ export async function setCampaignStatus(
 ) {
   return adsApi().status(id, status);
 }
+/** The owner chooses the method on the website's page. Either one replaces this starting value. */
 export async function registerWebsite(
   domain: string,
-  verificationMethod: string,
 ) {
   const url = new URL(domain.includes("://") ? domain : `https://${domain}`);
   if (
@@ -247,7 +247,7 @@ export async function registerWebsite(
   return websiteView(
     await apiData(
       "/api/v1/promoters/websites",
-      jsonBody({ domain: url.hostname, url: url.origin, verificationMethod }),
+      jsonBody({ domain: url.hostname, url: url.origin, verificationMethod: 'html_file_and_meta_tag' }),
     ),
   );
 }

@@ -7,7 +7,7 @@ export default function MobileAppsRedirectPage() {
   const router = useRouter();
 
   useEffect(() => {
-    router.replace('/promoter/mobile-apps');
+    router.replace('/publisher/mobile-apps');
   }, [router]);
 
   return null;

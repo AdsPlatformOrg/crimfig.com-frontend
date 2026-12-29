@@ -16,7 +16,7 @@ const sections: Array<{
   {
     id: 'who-we-are',
     heading: 'Who We Are',
-    subtitle: 'We build tools that connect advertisers, promoters, and creators.',
+    subtitle: 'We build tools that connect advertisers, publishers, and creators.',
     image: 'about-team.webp',
     alt: 'Colleagues discussing a project around a table',
     detail: 'CrimFig builds tools for advertisers, website publishers, and creators. We bring campaign management and promotion together so businesses can reach people through the websites and creators they follow.',
@@ -27,7 +27,7 @@ const sections: Array<{
     subtitle: 'We connect campaigns with places to run them.',
     image: 'about-marketing.webp',
     alt: 'A woman working on social media on a laptop',
-    detail: 'Advertisers create campaigns with their own creative, targeting, and budget. Promoters can set up ad placements on verified websites or share tracked links with their audiences. CrimFig Ads brings delivery and performance reporting into the same workspace.',
+    detail: 'Advertisers create campaigns with their own creative, targeting, and budget. Publishers can set up ad placements on verified websites or share tracked links with their audiences. CrimFig Ads brings delivery and performance reporting into the same workspace.',
   },
   {
     id: 'better-connections',
@@ -46,11 +46,11 @@ const sections: Array<{
   },
   {
     id: 'promoters',
-    heading: 'Our Value for Promoters',
+    heading: 'Our Value for Publishers',
     subtitle: 'Put your website or audience to work.',
     image: 'about-promoters.webp',
     alt: 'A creator setting up a smartphone on a ring-light tripod',
-    detail: 'Website publishers can verify their sites and manage placements in Promoter Hub. Creators and other promoters can share tracked links and see attributed activity. The workspace brings performance and earnings information together, so you can see what your placements or links are doing.',
+    detail: 'Website publishers can verify their sites and manage placements in Publisher Hub. Creators and other publishers can share tracked links and see attributed activity. The workspace brings performance and earnings information together, so you can see what your placements or links are doing.',
   },
 ];
 
