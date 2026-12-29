@@ -163,3 +163,32 @@ test('Ads entry opens the deposit and binds a new checkout across provider retur
   assert.equal(returned.sends.length, 0);
   returned.app.unmount();
 });
+
+test('a campaign payment returns to that campaign; an invalid campaign value falls back to the wallet', async () => {
+  const campaignId = '11111111-1111-4111-8111-111111111111', ads = 'https://staging-ads.crimfig.com';
+  for (const [value, target] of [
+    ['new', ads + '/campaigns/new?step=budget'], [campaignId, ads + `/campaigns/${campaignId}/edit?step=budget`],
+    ['https://invalid.example', adsReturn], ['../admin', adsReturn], ['//invalid.example', adsReturn],
+  ]) {
+    const storage = new Map();
+    const entry = billing({}, '?funding_source=ads&campaign=' + encodeURIComponent(value), undefined, undefined, storage);
+    await ready(entry.app);
+    assert.equal(adsMenu(entry.app)?.href, target);
+    button(entry.app, 'Pay $50.00 USD').props.onClick();
+    await ready(entry.app);
+    entry.app.unmount();
+    // Cancelled or failed: nothing moves on its own, and the way back stays on the page.
+    const back = billing({ fundingReturn: () => ({ kind: 'valid', reference: 'crimfig-fund-new' }) }, '?reference=crimfig-fund-new', undefined, undefined, storage);
+    await ready(back.app);
+    assert.deepEqual(back.app.history(), []);
+    assert.equal(back.app.nodes().some(node => node.type === 'a' && node.props.href === target && text(node).includes('Back to your campaign')), target !== adsReturn);
+    back.app.unmount();
+    const paid = billing({
+      fundingReturn: () => ({ kind: 'valid', reference: 'crimfig-fund-new' }),
+      verifyFundingReference: async reference => ({ status: 'confirmed', reference }),
+    }, '?reference=crimfig-fund-new', undefined, undefined, storage);
+    await ready(paid.app);
+    assert.deepEqual(paid.app.history(), [target]);
+    paid.app.unmount();
+  }
+});

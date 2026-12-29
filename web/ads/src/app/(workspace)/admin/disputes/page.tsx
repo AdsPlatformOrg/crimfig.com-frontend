@@ -1,15 +1,6 @@
-'use client';
+import { redirect } from 'next/navigation';
 
-import { DisputesTab } from '../../../../components/console/disputes/DisputesTab';
-
+/** Traffic Adjustments was removed. Old links open Traffic Quality. */
 export default function AdsAdminDisputesPage() {
-  return (
-    <>
-      <>
-        <>
-          <DisputesTab role="advertiser" />
-        </>
-      </>
-    </>
-  );
+  redirect('/admin/traffic-quality');
 }
