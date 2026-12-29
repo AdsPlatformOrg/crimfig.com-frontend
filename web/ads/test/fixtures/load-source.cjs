@@ -12,7 +12,7 @@ function loader(stubs = {}) {
     if (cache.has(file)) return cache.get(file);
     const exports = {};
     cache.set(file, exports);
-    const { outputText } = ts.transpileModule(readFileSync(file, 'utf8'), {
+    const { outputText } = ts.transpileModule(readFileSync(file, 'utf8'), { fileName: file,
       compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true, target: ts.ScriptTarget.ES2022 },
     });
     const requireSource = id => {
@@ -28,7 +28,7 @@ function loader(stubs = {}) {
     runInNewContext(outputText.replaceAll('import.meta.url', '""'), {
       exports, require: requireSource, window, document, crypto, process, navigator: window?.navigator, console,
       AbortController, URLSearchParams, FormData, URL, File, DOMException, Error, createImageBitmap: global.createImageBitmap,
-      fetch: async () => ({ ok: false }), setTimeout, clearTimeout, setInterval, clearInterval, get localStorage() { return window?.localStorage; }, HTMLElement: window?.HTMLElement,
+      fetch: async () => ({ ok: false }), TextEncoder, btoa, AbortSignal, get sessionStorage() { return window?.sessionStorage; }, setTimeout, clearTimeout, setInterval, clearInterval, get localStorage() { return window?.localStorage; }, HTMLElement: window?.HTMLElement,
     });
     return exports;
   };

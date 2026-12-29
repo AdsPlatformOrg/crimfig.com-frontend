@@ -8,6 +8,7 @@ import { publishedLocales } from '../../../../shared/ui/localization/locale';
 import { getAuthEntryCopy } from '../lib/auth-copy';
 import { getApiUrl } from '../lib/config';
 import { loginDestination } from '../lib/login-return';
+import { saveMfaChallenge } from '../lib/mfa';
 import { authEntryLink, authEntryResponse, passwordGuidance, signupPasswordValid } from '../lib/auth-entry';
 import { AuthBrandHeader } from './AuthBrandHeader';
 import { PasswordField } from './PasswordField';
@@ -34,7 +35,7 @@ export function AuthEntryForm({mode}:{mode:'login'|'signup'}){
    const data=await authEntryResponse(response);if(!alive.current)return;
    if(signup){if(typeof data.userId!=='string'||!data.userId)throw Error('Sign-in could not be confirmed. Please try again.');setPassword('');setCreated(true);return;}
    const params=new URLSearchParams(window.location.search);
-   if(data.requiresMfa===true){if(typeof data.mfaChallengeToken!=='string'||!data.mfaChallengeToken||data.mfaChallengeToken.length>4096)throw Error('Sign-in could not be confirmed. Please try again.');const next=authEntryLink('/login',window.location.search);const mfa=new URLSearchParams(next.split('?')[1]||'');mfa.set('token',data.mfaChallengeToken);window.location.assign(`/mfa-challenge?${mfa.toString()}`);}
+   if(data.requiresMfa===true){saveMfaChallenge(data.mfaChallengeToken);window.location.assign(authEntryLink('/login',window.location.search).replace('/login','/mfa-challenge'));}
    else {if(data.requiresMfa!==false||typeof data.accessToken!=='string'||!data.accessToken)throw Error('Sign-in could not be confirmed. Please try again.');window.location.assign(loginDestination(params));}
   }catch(problem){if(alive.current)setError(problem instanceof Error&&['The service returned an unreadable response. Please try again.','Too many attempts. Please wait before trying again.','Sign-in details were not accepted. Please check and try again.','The service is temporarily unavailable. Please try again.','Please check your details and try again.','Sign-in could not be confirmed. Please try again.'].includes(problem.message)?problem.message:copy.genericError);}
   finally{busy.current=false;if(alive.current){setVisible(false);setLoading(false);}}
