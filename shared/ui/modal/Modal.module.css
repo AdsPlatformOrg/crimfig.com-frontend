@@ -46,13 +46,12 @@
   align-items: flex-start;
   gap: 12px;
   flex-shrink: 0;
-  padding: 16px 8px 16px var(--modal-side);
+  padding: 16px 4px 16px var(--modal-side);
 }
 
 .heading {
   flex: 1;
   min-width: 0;
-  padding-block-start: 8px;
 }
 
 .title {
@@ -68,6 +67,8 @@
   color: var(--text-secondary);
 }
 
+/* A 44px tap area around a small X. The negative margin lets it overlap the header
+   padding, so the X lines up with the title and does not make the header taller. */
 .close {
   display: inline-flex;
   align-items: center;
@@ -75,6 +76,7 @@
   flex-shrink: 0;
   width: 44px;
   height: 44px;
+  margin-block: -9px;
   padding: 0;
   border: 0;
   border-radius: 8px;
@@ -160,6 +162,10 @@
 .success { --modal-tone: var(--color-success); }
 .info { --modal-tone: var(--color-info); }
 
+/* Line the title and X up with the middle of the 40px icon. */
+.small .heading { padding-block-start: 8px; }
+.small .close { margin-block: -2px; }
+
 /* A message box has no line between the question and its details. */
 .small .body {
   padding-block-start: 0;
@@ -182,7 +188,8 @@
   .medium { max-width: 560px; }
   .large { max-width: 820px; }
 
-  .header { padding: 20px 16px 16px var(--modal-side); }
+  .header { padding: 20px 8px 20px var(--modal-side); }
+  .small .header { padding-block-end: 16px; }
   .body { padding-block: 20px; }
   .small .body { padding-block-end: 24px; }
 
