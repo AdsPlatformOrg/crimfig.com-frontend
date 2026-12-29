@@ -34,7 +34,6 @@ import {
 import { sessionFetch } from "@/lib/session";
 import reflow from "./WorkspaceReflow.module.css";
 import { DeliveryReadinessPanel, ReadinessOperations, SlotAuctionEvidence, StaffCampaignLookup, type Readiness } from "./DeliveryReadinessPanel";
-import { WebsitePolicyReview } from "./WebsitePolicyReview";
 import { SlotLifecycleManagement } from "./SlotLifecycleManagement";
 import { DateTime } from "../../../../../shared/ui/datetime/DateTime";
 import { formatDay } from "../../../../../shared/ui/datetime/dates";
@@ -441,7 +440,7 @@ export function AdminPerformanceView({
           )}
 
           {kind === "website" && id && !loading && !error && data.subject?.websiteId && (
-            <WebsitePolicyReview key={id} websiteId={id} currentPolicy={String(data.subject.websiteId.policyStatus || "unknown")} onSaved={() => setRefresh(v => v + 1)} />
+            <p><Link href={`/admin/websites/review/${id}`}>Approve, reject or suspend this website</Link></p>
           )}
 
           {data.readiness && !loading && !error && <DeliveryReadinessPanel report={data.readiness} />}
@@ -527,7 +526,6 @@ export function AdminPerformanceView({
               currentLifecycle={String(data.subject?.slotId?.lifecycleStatus || "testing")}
               installationStatus={String(data.subject?.slotId?.installationStatus || "unchecked")}
               websitePolicy={String(data.subject?.websiteId?.policyStatus || data.readiness?.gates?.find((g: any) => g.gateCode === "WEBSITE_SUITABILITY")?.status === "eligible" ? "approved" : "testing")}
-              websiteDomain={String(data.subject?.websiteId?.domain || "registered domain")}
               onUpdated={() => setRefresh(v => v + 1)}
             />
           )}

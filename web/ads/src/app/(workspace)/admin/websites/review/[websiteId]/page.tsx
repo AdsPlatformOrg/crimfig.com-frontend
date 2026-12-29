@@ -157,10 +157,7 @@ export default function AdminWebsiteDetailPage({
 
   useEffect(() => {
     let active = true;
-    setData((current: any) => {
-      if (!current) setLoading(true);
-      return current;
-    });
+    setLoading(true);
     setError(null);
 
     sessionFetch(`/api/v1/admin/ads/websites/${websiteId}`)
@@ -185,7 +182,8 @@ export default function AdminWebsiteDetailPage({
     };
   }, [websiteId, refreshCount]);
 
-  if (loading) {
+  // A refresh keeps the current details on screen.
+  if (loading && !data) {
     return (
       <section className="cf-moderation" aria-label="Loading website inspection">
         <p role="status">Loading website review details…</p>
@@ -492,12 +490,13 @@ export default function AdminWebsiteDetailPage({
         </Dialog.Portal>
       </Dialog.Root>
 
-      {/* Section 2: Reused Website Policy Review Form */}
+      {/* Section 2: The only place staff approve, reject or suspend a website */}
       <div style={{ marginBottom: '28px' }}>
         <WebsitePolicyReview
           websiteId={website.id}
           currentPolicy={website.policyStatus}
           policyRevision={website.policyRevision}
+          ownershipVerified={isOwnershipVerified}
           onSaved={() => setRefreshCount(v => v + 1)}
         />
       </div>

@@ -197,7 +197,7 @@ test("successful empty catalog is distinct from a failure", async () => {
   assert.match(m.text(), /No house creatives configured/);
   assert.doesNotMatch(m.text(), /Cannot load/);
 });
-test("creative management exposes performance drill-down and media-specific video field", async () => {
+test("creative management exposes performance drill-down and keeps an older video ad editable", async () => {
   const m = await loaded(
     "web/ads/src/components/console/AdminHouseAdsView.tsx",
     "AdminHouseAdsView",
@@ -207,7 +207,7 @@ test("creative management exposes performance drill-down and media-specific vide
         {
           id: "creative",
           title: "Test",
-          adType: "text",
+          adType: "video",
           format: "banner",
           isActive: true,
         },
@@ -218,13 +218,10 @@ test("creative management exposes performance drill-down and media-specific vide
       .nodes()
       .some((n) => n.props.href === "/admin/house-ads/creative/performance"),
   );
-  m.button("Add House Ad").props.onClick();
+  m.button("Edit / Preview").props.onClick();
   await m.settle();
-  m.nodes()
-    .find((n) => n.type === "select" && n.props.value === "image")
-    .props.onChange({ target: { value: "video" } });
-  await m.settle();
-  assert.match(m.text(), /Video URL/);
+  assert.match(m.text(), /Upload video/);
+  assert.doesNotMatch(m.text(), /Coming soon/i);
 });
 test("performance is a separate report and propagates creative filters to website links", async () => {
   const calls = [];
