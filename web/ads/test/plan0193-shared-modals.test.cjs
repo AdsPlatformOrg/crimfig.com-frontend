@@ -184,7 +184,7 @@ test('the confirm box cancels once, confirms once, and locks while it works', as
 // Modals written before the shared ones. PLAN-0193 moves them. Remove a line when its file moves; never add one.
 const NOT_MOVED_YET = [
   'web/ads/src/app/(workspace)/admin/websites/review/[websiteId]/page.tsx',
-  'web/ads/src/app/(workspace)/promoter/websites/[websiteId]/page.tsx',
+  'web/ads/src/app/(workspace)/publisher/websites/[websiteId]/page.tsx',
   'web/ads/src/app/how-to-use/HowToUseGuide.tsx',
   'web/ads/src/components/console/AdminHouseAdsView.tsx',
   'web/ads/src/components/console/AdminModerationQueue.tsx',
@@ -196,7 +196,6 @@ const NOT_MOVED_YET = [
   'web/ads/src/components/console/WordPressConnection.tsx',
   'web/ads/src/components/console/admin/AdminApiTestConsole.tsx',
   'web/ads/src/components/console/billing/EscrowBreakdownDrawer.tsx',
-  'web/ads/src/components/console/disputes/DisputesTab.tsx',
   'web/ads/src/components/console/promoter/PromoterWebsitesView.tsx',
   'web/ads/src/components/ui/dialog.tsx',
   'web/auth/src/app/(workspace)/profile/page.tsx',
