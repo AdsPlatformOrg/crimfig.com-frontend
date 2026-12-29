@@ -73,3 +73,10 @@ test('an authenticator still in its waiting period says so and sends nothing',as
   await click('Give access');assert.equal(document.querySelector('form button[type=submit]').disabled,true);
  });
 });
+test('the approval time follows the backend, and none is shown when it sends none',async()=>{
+ for(const [minutes,text] of [[4320,'within 3 days'],[1440,'within 1 day'],[15,'within 15 minutes'],[undefined,null]])await mount(async(url,options)=>options?.method==='POST'?result({}):url.includes('/accounts?')?search(url):result({...overview(),proposalValidityMinutes:minutes}),async dom=>{
+  await click('Give access');const shown=document.querySelector('[role=dialog]').textContent;assert.ok(shown.includes(text?`approve this ${text}. You both need`:'approve this. You both need'),shown);
+  await choose('ADA@example');await React.act(async()=>document.querySelector('form').dispatchEvent(new dom.window.Event('submit',{bubbles:true,cancelable:true})));
+  assert.ok(document.body.textContent.includes(text?`must review it ${text}.`:'must review it.'));
+ });
+});

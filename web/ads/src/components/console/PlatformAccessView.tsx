@@ -66,6 +66,7 @@ type Overview = {
   accounts?: Account[];
   grants: Grant[];
   requests: Proposal[];
+  proposalValidityMinutes?: number;
   audit: {
     id: string;
     target_user_id: string;
@@ -96,6 +97,17 @@ const words = (value: string) => {
 };
 const past = (value: string | null) =>
   Boolean(value) && new Date(value!).getTime() <= Date.now();
+/** " within 3 days", from the limit the backend reports. Empty when it reports none. */
+const within = (minutes?: number) => {
+  if (!minutes) return "";
+  const [size, unit] =
+    minutes % 1440 === 0
+      ? [minutes / 1440, "day"]
+      : minutes % 60 === 0
+        ? [minutes / 60, "hour"]
+        : [minutes, "minute"];
+  return ` within ${size} ${unit}${size === 1 ? "" : "s"}`;
+};
 const live = (grant: Grant) =>
   grant.state === "active" && !past(grant.expires_at);
 const requestState = (proposal: Proposal) =>
@@ -283,7 +295,7 @@ export function PlatformAccessView() {
       setTab("reviews");
       setError("");
       setMessage(
-        "Change requested. A different Platform Admin must review it within 15 minutes.",
+        `Change requested. A different Platform Admin must review it${within(data?.proposalValidityMinutes)}.`,
       );
       await load();
     } catch (e) {
@@ -745,8 +757,9 @@ export function PlatformAccessView() {
                 {action === "grant" ? "Give access" : "Remove access"}
               </DialogTitle>
               <DialogDescription className="cf-muted">
-                Another admin must approve this within 15 minutes. You both
-                need two-step sign-in.
+                Another admin must approve this
+                {within(data?.proposalValidityMinutes)}. You both need two-step
+                sign-in.
               </DialogDescription>
             </div>
             <form
