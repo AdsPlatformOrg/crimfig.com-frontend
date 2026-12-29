@@ -4,7 +4,8 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { adsApi } from '@/lib/ads-api-client';
-import { creativeToReplace, isLiveCampaign, type CampaignDetails } from '@/lib/campaign-editor';
+import { creativeToReplace, currentAds, isLiveCampaign, newVersionOf, type CampaignDetails } from '@/lib/campaign-editor';
+import { rejectionReasonText } from '@/lib/campaign-next-step';
 import { ReviewStatusBadge } from '@/components/console/StatusBadges';
 import { useCampaignTable } from '@/components/console/useCampaignTable';
 import { CampaignBreadcrumbs } from '@/components/console/CampaignBreadcrumbs';
@@ -93,7 +94,7 @@ export default function AdStackDetailPage() {
   if (isLoading) {
     return (
       <div style={{ padding: '32px 0', textAlign: 'center', color: 'var(--text-muted)' }}>
-        <p>Loading stack and creatives...</p>
+        <p>Loading ads…</p>
       </div>
     );
   }
@@ -106,9 +107,9 @@ export default function AdStackDetailPage() {
   }
 
   const stack = campaign.adStacks.find((s) => s.id === stackId);
-  const creatives = campaign.creatives.filter((c) => c.adStackId === stackId);
+  const creatives = currentAds(campaign.creatives).filter((c) => c.adStackId === stackId);
   const adPage = table.paginate(table.rows(creatives.filter(ad =>
-    reviewFilter === 'all' || (ad.reviewStatus || 'pending') === reviewFilter,
+    reviewFilter === 'all' || (ad.reviewStatus || 'pending') === reviewFilter || newVersionOf(campaign, ad)?.reviewStatus === reviewFilter,
   ), ad => ad.headline || 'Image ad', {
     format: ad => String(ad.adFormat ?? ad.adType ?? ''),
     review: ad => String(ad.reviewStatus ?? 'pending'),
@@ -139,8 +140,8 @@ export default function AdStackDetailPage() {
               <h1 style={{ fontSize: '20px', fontWeight: 700, margin: 0 }}>{stack?.name || 'Ad Stack'}</h1>
               <ReviewStatusBadge status={stack?.reviewStatus} />
             </div>
-            <p style={{ margin: '8px 0 0 0', fontSize: '13px', color: 'var(--text-muted)' }}>
-              Campaign: <strong>{campaign.title}</strong> · Geo Mode: <strong>{stack?.geoMode || 'inherit'}</strong> · Position: <strong>{stack?.position ?? 0}</strong>
+            <p style={{ margin: '8px 0 0 0', fontSize: '13px', color: 'var(--text-secondary)' }}>
+              Campaign: <strong>{campaign.title}</strong> · Locations: <strong>{stack?.geoMode === 'targeted' ? 'Selected locations' : stack?.geoMode === 'global' ? 'All countries' : 'Same as campaign'}</strong>
             </p>
           </div>
 
@@ -166,8 +167,8 @@ export default function AdStackDetailPage() {
         <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-subtle)', display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'end' }}>
           <div style={{ flex: '1 1 260px' }}>
             <h2 style={{ fontSize: '15px', fontWeight: 700, margin: 0 }}>Ads</h2>
-            <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '4px 0 0 0' }}>
-              Each ad is reviewed independently. Only approved creatives deliver when the campaign is active.
+            <p style={{ fontSize: '12px', color: 'var(--text-secondary)', margin: '4px 0 0 0' }}>
+              We review each ad separately. Only approved ads show, and only while the campaign is on.
             </p>
           </div>
           {table.controls('ads')}
@@ -197,12 +198,13 @@ export default function AdStackDetailPage() {
               {visibleCreatives.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={6} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
-                    {creatives.length ? 'No ads match these filters.' : 'No creatives found in this stack.'}
+                    {creatives.length ? 'No ads match these filters.' : 'No ads in this stack yet.'}
                   </TableCell>
                 </TableRow>
               ) : (
                 visibleCreatives.map((ad) => {
                   const replacement = creativeToReplace(campaign, ad);
+                  const newVersion = newVersionOf(campaign, ad);
 
                   return (
                     <TableRow key={ad.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
@@ -241,7 +243,7 @@ export default function AdStackDetailPage() {
                         )}
                         {ad.rejectionReason && (
                           <div className="cf-field-error">
-                            Rejection: {ad.rejectionReason}
+                            Not approved: {rejectionReasonText(ad.rejectionReason)}
                           </div>
                         )}
                       </TableCell>
@@ -256,6 +258,12 @@ export default function AdStackDetailPage() {
                       {/* Review Status */}
                       <TableCell style={{ padding: '12px var(--cf-table-pad)', verticalAlign: 'middle' }}>
                         <ReviewStatusBadge status={ad.reviewStatus} />
+                        {newVersion && (
+                          <div style={{ marginTop: '6px', fontSize: '12px', color: 'var(--text-muted)' }}>
+                            <Link style={{ color: 'var(--text-primary)', textDecoration: 'underline' }} href={withCampaignReturnTo(`/campaigns/${id}/stacks/${stackId}/ads/${ad.id}`, returnTo)}>New version</Link>{' '}
+                            <ReviewStatusBadge status={newVersion.reviewStatus} />
+                          </div>
+                        )}
                       </TableCell>
 
                       {/* Destination URL */}
@@ -285,13 +293,14 @@ export default function AdStackDetailPage() {
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             {replacement && <DropdownMenuItem onClick={() => setReplacementCreative(replacement)}>Replace Creative</DropdownMenuItem>}
-                            <DropdownMenuItem
+                            {live && newVersion && <DropdownMenuItem disabled={actionPending} onClick={() => void changeCreative(newVersion.id, 'archived')}>Withdraw new version</DropdownMenuItem>}
+                            {campaign.capabilities?.canEdit && <DropdownMenuItem
                               onClick={() => {
                                 router.push(`/campaigns/${campaign.id}/edit`);
                               }}
                             >
                               Edit in Campaign Editor
-                            </DropdownMenuItem>
+                            </DropdownMenuItem>}
                             {live && ad.reviewStatus === 'approved' && <>
                               <DropdownMenuItem disabled={actionPending} onClick={()=>void changeCreative(ad.id,ad.status==='active'?'paused':'active')}>
                                 {ad.status==='active'?'Pause creative':'Resume creative'}

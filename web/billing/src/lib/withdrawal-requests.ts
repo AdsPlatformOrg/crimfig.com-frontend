@@ -36,11 +36,11 @@ export async function loadWaitingWithdrawals(): Promise<WithdrawalQueue> {
   return data;
 }
 /** This admin's registered computers, and whether their account can approve at all. */
-export interface ApprovalComputers { keyIds: string[]; canReview: boolean }
+export interface ApprovalComputers { keyIds: string[]; waiting: { keyId: string; usableFrom: string }[]; canReview: boolean }
 export async function loadApprovalComputers(): Promise<ApprovalComputers> {
   const data = await billingData<ApprovalComputers>('/api/v1/admin/withdrawals/computers');
   if (typeof data?.canReview !== 'boolean' || !Array.isArray(data.keyIds) || data.keyIds.some(id => typeof id !== 'string')) throw new Error('This computer could not be checked. Refresh to try again.');
-  return { keyIds: data.keyIds, canReview: data.canReview };
+  return { keyIds: data.keyIds, waiting: Array.isArray(data.waiting) ? data.waiting.filter(item => typeof item?.keyId === 'string' && Number.isFinite(Date.parse(item.usableFrom))) : [], canReview: data.canReview };
 }
 export const canSelect = (item: WaitingWithdrawal) => item.blocked === null && !item.reviewedByYou && !item.approved;
 

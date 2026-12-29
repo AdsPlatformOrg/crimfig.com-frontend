@@ -1,9 +1,9 @@
 "use client";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import ReactCrop, { type PercentCrop } from "react-image-crop";
 import "react-image-crop/dist/ReactCrop.css";
-import { ImagePlus, RotateCw, RotateCcw, X } from "lucide-react";
+import { ImagePlus, RotateCw, RotateCcw, X, ZoomIn, ZoomOut } from "lucide-react";
 import { ActionFeedback } from "@/components/ui/action-feedback";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
@@ -39,6 +39,8 @@ const RATIOS = [
   ["Billboard - 970x250", 3.88],
   ["Custom W:H", -1],
 ] as const;
+// 100% fits the whole image in the window.
+const ZOOM = { min: 50, max: 300, step: 25 };
 let releaseActiveSource: (() => void) | undefined;
 export interface PreparedImageAsset {
   assetId: string;
@@ -80,7 +82,8 @@ export function ImagePreparation({
 }) {
   const id = useId(),
     input = useRef<HTMLInputElement>(null),
-    stage = useRef<HTMLCanvasElement>(null);
+    stage = useRef<HTMLCanvasElement>(null),
+    workspace = useRef<HTMLDivElement>(null);
   const bitmap = useRef<ImageBitmap | null>(null),
     surface = useRef<HTMLCanvasElement | null>(null),
     controller = useRef<AbortController | null>(null),
@@ -95,7 +98,8 @@ export function ImagePreparation({
   const [ratioChoice, setRatioChoice] = useState(6 / 5),
     [customW, setCustomW] = useState(1),
     [customH, setCustomH] = useState(1),
-    [rotation, setRotation] = useState(0);
+    [rotation, setRotation] = useState(0),
+    [zoom, setZoom] = useState(100);
 
   const [selection, setSelection] = useState<PercentCrop>({
       unit: "%",
@@ -122,7 +126,8 @@ export function ImagePreparation({
     customW: number;
     customH: number;
   } | null>(null);
-  const panel = useDialog(open, cancel);
+  // Only the Close and Cancel buttons dismiss the cropper, so a stray click or key cannot lose the crop.
+  const panel = useDialog(open, () => {});
   const ratio =
     ratioChoice === -1
       ? customW / customH
@@ -212,6 +217,17 @@ export function ImagePreparation({
     target.getContext("2d")?.drawImage(c, 0, 0);
   }, [source, rotation, open, ratio, validRatio]);
 
+  // Keep the selection in view when the zoom changes.
+  useEffect(() => {
+    const view = workspace.current,
+      selected = view?.querySelector(".ReactCrop__crop-selection");
+    if (!view || !selected) return;
+    const outer = view.getBoundingClientRect(),
+      inner = selected.getBoundingClientRect();
+    view.scrollLeft += inner.left + inner.width / 2 - outer.left - outer.width / 2;
+    view.scrollTop += inner.top + inner.height / 2 - outer.top - outer.height / 2;
+  }, [zoom]);
+
   async function select(file?: File) {
     if (!file || busy.current) return;
     releaseActiveSource?.();
@@ -277,6 +293,7 @@ export function ImagePreparation({
         height: info.height,
       });
       setRotation(0);
+      setZoom(100);
       setStatus(
         "Drag the selection or resize its corners. Arrow keys adjust the focused selection.",
       );
@@ -475,10 +492,8 @@ export function ImagePreparation({
       ? createPortal(
           <div
             className="cf-crop-overlay"
-            onClick={(e) => {
-              e.stopPropagation();
-              if (e.target === e.currentTarget) cancel();
-            }}
+            // Portal clicks reach the parent window in React, which would close it.
+            onClick={(e) => e.stopPropagation()}
           >
             <div
               ref={panel}
@@ -569,6 +584,7 @@ export function ImagePreparation({
                         disabled={working}
                         onClick={() => {
                           setRotation(0);
+                          setZoom(100);
                           if (surface.current && validRatio)
                             setSelection(
                               centeredSelection(
@@ -583,18 +599,47 @@ export function ImagePreparation({
                         Reset
                       </Button>
                     </div>
-                    <p className="cf-crop-placement-hint" aria-live="polite">
-                      {validRatio
-                        ? ratio >= 3
-                          ? "Crops at 3:1 or wider are prepared as banner media, including mobile banner and leaderboard presets."
-                          : "Crops below 3:1 are prepared as card/feed media, including square, portrait, landscape and rectangle presets."
-                        : "Enter a valid crop ratio to see matching placement types."}{" "}
-                      Publisher slots can restrict which image sizes they accept.
-                    </p>
                     {!validRatio && (
                       <ActionFeedback variant="destructive" title={approvedSizesOnly?'Choose a ratio matching an approved display size.':'Enter a positive width and height with a ratio no greater than 50:1.'} />
                     )}
-                    <div className="cf-crop-workspace">
+                    <div className="cf-crop-zoom" role="group" aria-label="Image zoom">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        aria-label="Zoom out"
+                        disabled={working || zoom <= ZOOM.min}
+                        onClick={() => setZoom((z) => Math.max(ZOOM.min, z - ZOOM.step))}
+                      >
+                        <ZoomOut size={18} />
+                      </Button>
+                      <input
+                        type="range"
+                        aria-label="Zoom"
+                        aria-valuetext={`${zoom}%`}
+                        min={ZOOM.min}
+                        max={ZOOM.max}
+                        step={ZOOM.step}
+                        value={zoom}
+                        disabled={working}
+                        onChange={(e) => setZoom(Number(e.target.value))}
+                      />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        aria-label="Zoom in"
+                        disabled={working || zoom >= ZOOM.max}
+                        onClick={() => setZoom((z) => Math.min(ZOOM.max, z + ZOOM.step))}
+                      >
+                        <ZoomIn size={18} />
+                      </Button>
+                      <span className="cf-crop-zoom-value">{zoom}%</span>
+                      <Button type="button" variant="ghost" disabled={working || zoom === 100} onClick={() => setZoom(100)}>
+                        Fit
+                      </Button>
+                    </div>
+                    <div className="cf-crop-workspace" ref={workspace}>
                       <ReactCrop
                         crop={selection}
                         onChange={(_, percent) => setSelection(percent)}
@@ -607,10 +652,22 @@ export function ImagePreparation({
                       >
                         <canvas
                           ref={stage}
+                          style={{
+                            "--crop-aspect": rotation % 180 ? source.height / source.width : source.width / source.height,
+                            "--crop-zoom": zoom / 100,
+                          } as CSSProperties}
                           aria-label="Source image with adjustable crop selection"
                         />
                       </ReactCrop>
                     </div>
+                    <p className="cf-crop-placement-hint" aria-live="polite">
+                      {validRatio
+                        ? ratio >= 3
+                          ? "Crops at 3:1 or wider are prepared as banner media, including mobile banner and leaderboard presets."
+                          : "Crops below 3:1 are prepared as card/feed media, including square, portrait, landscape and rectangle presets."
+                        : "Enter a valid crop ratio to see matching placement types."}{" "}
+                      Publisher slots can restrict which image sizes they accept.
+                    </p>
                     <details className="cf-crop-options">
                       <summary>Output options and image details</summary>
                       <p>

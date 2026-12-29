@@ -19,8 +19,12 @@ function list(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
 }
 
-export function CampaignLiveSettings({ campaign, onSaving, onSaved }: {
+export function CampaignLiveSettings({ campaign, open, onOpenChange, onSaving, onSaved, children }: {
   campaign: CampaignDetails;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** Shown under the form when the settings are open. */
+  children?: React.ReactNode;
   onSaving?: () => void;
   onSaved: () => Promise<void>;
 }) {
@@ -63,8 +67,9 @@ export function CampaignLiveSettings({ campaign, onSaving, onSaved }: {
     }
   }
 
-  return <details>
-    <summary style={{minHeight:44,cursor:'pointer'}}>Edit delivery settings</summary>
+  return <details id="live-settings" style={{scrollMarginTop:96}} open={open} onToggle={event=>onOpenChange?.(event.currentTarget.open)}>
+    <summary style={{minHeight:44,cursor:'pointer'}}>Edit campaign settings</summary>
+    <p className="cf-field-hint">These changes go live when saved. Your ads keep running.</p>
     <form onSubmit={save} style={{display:'grid',gap:12,paddingBlock:12}}>
       <Field label="Campaign name">
         <Input required maxLength={255} value={title} onChange={event=>setTitle(event.target.value)} />
@@ -78,7 +83,7 @@ export function CampaignLiveSettings({ campaign, onSaving, onSaved }: {
       <Field label={`Bid (USD cents per ${campaign.pricingModel === 'cpc' ? 'click' : '1,000 impressions'})`}>
         <Input type="number" required min={campaign.pricingModel === 'cpc' ? 10 : 50} step="1" value={bid} onChange={event=>setBid(Number(event.target.value))} />
       </Field>
-      <Field label="Views per visitor per day">
+      <Field label="Views per visitor per day" hint="People who share an internet connection count as one visitor.">
         <Input type="number" min="1" max="100" required value={frequency} onChange={event=>setFrequency(Number(event.target.value))} />
       </Field>
       <Field label="New end date (optional, your local time)">
@@ -98,7 +103,8 @@ export function CampaignLiveSettings({ campaign, onSaving, onSaved }: {
       </Field>
       {geo === 'targeted' && <LocationTargeting value={locations} onChange={setLocations} disabled={pending} />}
       {error && <ActionFeedback variant="destructive" title="Settings could not be saved">{error}</ActionFeedback>}
-      <Button type="submit" loading={pending} style={{justifySelf:'start'}}>{pending?'Saving…':'Save delivery settings'}</Button>
+      <Button type="submit" loading={pending} style={{justifySelf:'start'}}>{pending?'Saving…':'Save and go live'}</Button>
     </form>
+    {children}
   </details>;
 }

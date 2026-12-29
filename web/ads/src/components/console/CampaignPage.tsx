@@ -3,6 +3,8 @@
 import { ActionFeedback } from '../ui/action-feedback';
 import { Field } from '@/components/ui/field';
 import { reviewStatusLabel } from '@/lib/campaign-list-status';
+import { campaignState, type CampaignState } from '@/lib/campaign-next-step';
+import { CampaignNextStep } from './CampaignNextStep';
 import { CampaignStatusBadge, ReviewStatusBadge, approvedAdsLabel } from './StatusBadges';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
@@ -13,7 +15,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { adsApi } from '../../lib/ads-api-client';
-import { type CampaignDetails } from '../../lib/campaign-editor';
+import { currentAds, isLiveCampaign, type CampaignDetails } from '../../lib/campaign-editor';
 import { CampaignCreationWizard } from './CampaignCreationWizard';
 import { CampaignLiveSettings } from './CampaignLiveSettings';
 import { CampaignReadiness } from './DeliveryReadinessPanel';
@@ -52,6 +54,52 @@ import {
 } from 'lucide-react';
 import { DateTime } from '../../../../../shared/ui/datetime/DateTime';
 
+const deviceNames: Record<string, string> = { ios: 'iPhone and iPad', android: 'Android', desktop: 'Desktop', mobile: 'Mobile', tablet: 'Tablet' };
+const deviceName = (device: string) => deviceNames[device] ?? device;
+const stackLocations: Record<string, string> = { inherit: 'Same as campaign', global: 'All countries', targeted: 'Selected locations' };
+/** Below this, everything is already in view, so search and filters only add clutter. */
+const FILTER_FROM = 6;
+
+function priceText(campaign: CampaignDetails) {
+  const price = (cents?: number | null) => cents == null ? null : `$${(cents / 100).toFixed(2)}`;
+  if (campaign.pricingModel === 'cpm') {
+    const bid = price(campaign.costPerImpressionUsdCents);
+    return bid ? `${bid} per 1,000 viewable impressions (CPM)` : 'Unavailable';
+  }
+  const bid = campaign.pricingModel === 'cpc' ? price(campaign.costPerClickUsdCents) : null;
+  return bid ? `${bid} per click (CPC)` : 'Unavailable';
+}
+
+/** Restarting a review means something different depending on where the campaign is now. */
+function editWarning(state: CampaignState, title?: string | null) {
+  const name = <strong>{title || 'this campaign'}</strong>;
+  if (state === 'review') return {
+    title: 'Edit and start the review again?',
+    description: <>We will stop reviewing {name}. When you finish editing, submit it again. The review then starts from the beginning.</>,
+    consequenceSummary: 'The budget you set aside stays with this campaign.',
+    confirmLabel: 'Edit campaign',
+    cancelLabel: 'Keep it in review',
+  };
+  if (state === 'rejected') return {
+    title: 'Fix this campaign?',
+    description: <>You can now change {name} and submit it for a new review.</>,
+    consequenceSummary: 'The reasons shown on this page will be cleared. Note what to fix before you continue.',
+    confirmLabel: 'Start fixing',
+    cancelLabel: 'Not yet',
+  };
+  return {
+    title: 'Stop delivery and begin editing?',
+    description: <>New ad delivery for {name} will stop immediately. The current submission will be withdrawn, and you’ll need to submit the campaign for a fresh review.</>,
+    consequenceSummary: 'Existing escrow funding stays in place and will be preserved for the revised campaign.',
+    confirmLabel: 'Stop delivery and begin editing',
+    cancelLabel: 'Keep current submission',
+  };
+}
+
+function Fact({ label, value, children }: { label: string; value: string; children?: React.ReactNode }) {
+  return <div><dt>{label}</dt><dd><strong>{value}</strong>{children && <span className={styles.factNote}>{children}</span>}</dd></div>;
+}
+
 export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -67,6 +115,7 @@ export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean 
   const [busy, setBusy] = useState(false);
   const [newStackName,setNewStackName] = useState('');
   const [confirmEdit, setConfirmEdit] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [reconcile, setReconcile] = useState<{ requestId: string; expectedRevision: number } | null>(null);
 
   async function load() {
@@ -157,11 +206,18 @@ export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean 
   }
 
   const can = campaign.capabilities;
+  const state = campaignState(campaign);
+  const live = isLiveCampaign(campaign);
+  const finished = state === 'suspended' || state === 'closed' || campaign.status === 'completed';
+  const targeted = campaign.geoMode === 'targeted';
+  const devices = (Array.isArray(campaign.targetDevices) ? campaign.targetDevices : [campaign.targetDevices]).filter((device): device is string => typeof device === 'string' && !!device);
+  const showFilters = campaign.adStacks.length >= FILTER_FROM;
+  const ads = currentAds(campaign.creatives);
   const reviewStatuses = [...new Set(campaign.adStacks.map(stack => String(stack.reviewStatus ?? 'pending')))].sort();
   const stackCounts = new Map<string, { total: number; approved: number }>();
   for (const stack of campaign.adStacks) {
-    const ads = campaign.creatives.filter(creative => creative.adStackId === stack.id);
-    stackCounts.set(stack.id, { total: ads.length, approved: ads.filter(creative => creative.reviewStatus === 'approved').length });
+    const stackAds = ads.filter(creative => creative.adStackId === stack.id);
+    stackCounts.set(stack.id, { total: stackAds.length, approved: stackAds.filter(creative => creative.reviewStatus === 'approved').length });
   }
   const stacks = table.paginate(table.rows(
     campaign.adStacks.filter(stack => (stackGeo === 'all' || stack.geoMode === stackGeo) &&
@@ -173,8 +229,8 @@ export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean 
       review: stack => String(stack.reviewStatus ?? 'pending'),
     },
   ));
-  const totalApprovedAds = campaign.creatives.filter((c) => c.reviewStatus === 'approved').length;
-  const totalAds = campaign.creatives.length;
+  const totalApprovedAds = ads.filter((c) => c.reviewStatus === 'approved').length;
+  const totalAds = ads.length;
 
   const dailySchedule = campaign.schedule ?? legacySchedule(campaign.targetHours);
 
@@ -190,23 +246,32 @@ export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean 
           <div style={{ minWidth: 0, maxWidth: '100%' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
               <h1 className="cf-page-title" style={{ minWidth: 0, overflowWrap: 'anywhere' }}>{campaign.title}</h1>
-              <CampaignStatusBadge status={campaign.status} moderationStatus={campaign.moderationStatus} />
+              {state === 'ended' || state === 'spent'
+                ? <Badge variant="outline">{state === 'ended' ? 'Ended' : 'Budget used'}</Badge>
+                : <CampaignStatusBadge status={campaign.status} moderationStatus={campaign.moderationStatus} />}
             </div>
 
-            <p style={{ margin: '8px 0 0 0', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-              Revision {campaign.contentRevision} · Category: {campaign.category || 'General'} · Pricing: {campaign.pricingModel?.toUpperCase()} · Last updated: {campaign.updatedAt ? <DateTime value={campaign.updatedAt} time /> : 'Time unavailable'}
+            <p style={{ margin: '8px 0 0 0', fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+              Category: {campaign.category || 'General'}{state === 'review' && campaign.submittedAt && <> · Submitted: <DateTime value={campaign.submittedAt} time /></>} · Last updated: {campaign.updatedAt ? <DateTime value={campaign.updatedAt} time /> : 'Time unavailable'}
             </p>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-            <Badge variant="secondary">{totalAds ? `${totalApprovedAds} of ${totalAds} ads approved` : 'No ads yet'}</Badge>
+            {totalApprovedAds > 0 && <Badge variant="secondary">{totalApprovedAds} of {totalAds} ads approved</Badge>}
 
             {can?.canEdit ? (
               <Button onClick={() => router.push(withCampaignReturnTo(`/campaigns/${id}/edit`, returnTo))}>Continue editing draft</Button>
-            ) : (
+            ) : live ? (
+              <Button onClick={() => {
+                setSettingsOpen(true);
+                const panel = document.getElementById('live-settings');
+                panel?.scrollIntoView({ block: 'start' });
+                panel?.querySelector('summary')?.focus({ preventScroll: true });
+              }}>Edit campaign</Button>
+            ) : !finished && (
               <div className={reflow.actions} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <Button disabled={!can?.canBeginEdit || busy} onClick={() => setConfirmEdit(true)}>
-                  Edit and restart review
+                <Button variant={state === 'review' ? 'outline' : 'default'} disabled={!can?.canBeginEdit || busy} onClick={() => setConfirmEdit(true)}>
+                  {state === 'rejected' ? 'Fix and resubmit' : 'Edit and restart review'}
                 </Button>
                 {!can?.canBeginEdit && (
                   <ActionHelp
@@ -222,36 +287,19 @@ export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean 
         <ConsequentialConfirmDialog
           open={confirmEdit}
           onOpenChange={setConfirmEdit}
-          title="Stop delivery and begin editing?"
-          description={
-            <>
-              New ad delivery for <strong>{campaign.title || 'this campaign'}</strong> will stop immediately. The current submission will be withdrawn, and you’ll need to submit the campaign for a fresh review.
-            </>
-          }
-          consequenceSummary="Existing escrow funding stays in place and will be preserved for the revised campaign."
-          confirmLabel="Stop delivery and begin editing"
-          cancelLabel="Keep current submission"
+          {...editWarning(state, campaign.title)}
           confirmVariant="default"
           isPending={busy}
           onConfirm={() => void begin()}
           onCancel={() => setConfirmEdit(false)}
         />
 
-        {campaign.submissionIntentId && (
-          <div
-            style={{
-              marginTop: '16px',
-              padding: '16px',
-              borderRadius: '8px',
-              backgroundColor: 'rgba(245, 158, 11, 0.1)',
-              border: '1px solid rgba(245, 158, 11, 0.3)',
-            }}
-          >
-            <p style={{ margin: '0 0 12px 0', fontSize: '0.75rem', color: '#B45309' }}>
-              A submission needs funding confirmation. Check its status before changing this campaign.
-            </p>
-            <div style={{ display: 'flex', gap: '8px' }}>
+        <div className={styles.messages}>
+          <CampaignNextStep campaign={campaign} state={state} returnTo={returnTo} />
+          {campaign.submissionIntentId && <ActionFeedback variant="warning" title="We could not confirm your submission" action={
+            <div className={styles.messageActions}>
               <Button
+                variant="outline"
                 disabled={busy}
                 onClick={async () => {
                   try {
@@ -269,102 +317,62 @@ export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean 
               </Button>
               {reconcile && <Button disabled={busy} onClick={() => void resumeSubmission()}>Finish submitting</Button>}
             </div>
-          </div>
-        )}
-
-        {/* Budget Row */}
-        <div style={{ display: 'flex', gap: '24px', marginTop: '20px', paddingTop: '16px', borderTop: '1px solid var(--border-subtle)', flexWrap: 'wrap' }}>
-          <div>
-            <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: 600 }}>Total Budget</span>
-            <div style={{ fontSize: '0.8125rem', fontWeight: 700, color: 'var(--text-primary)' }}>${(campaign.budgetUsdCents / 100).toFixed(2)} USD</div>
-          </div>
-          <div>
-            <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: 600 }}>Remaining Budget</span>
-            <div style={{ fontSize: '0.8125rem', fontWeight: 700, color: 'var(--text-primary)' }}>${(campaign.remainingBudgetUsdCents / 100).toFixed(2)} USD</div>
-          </div>
-          <div>
-            <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: 600 }}>Pricing</span>
-            <div style={{ fontSize: '0.8125rem', fontWeight: 700, color: 'var(--text-primary)' }}>{campaign.pricingModel?.toUpperCase()}</div>
-          </div>
+          }>Check it before you change this campaign.</ActionFeedback>}
         </div>
+
+        <dl className={`${styles.facts} ${styles.budget}`}>
+          <Fact label="Total budget" value={`$${(campaign.budgetUsdCents / 100).toFixed(2)} USD`} />
+          <Fact label="Budget left" value={`$${(campaign.remainingBudgetUsdCents / 100).toFixed(2)} USD`} />
+          <Fact label="What you pay" value={priceText(campaign)} />
+        </dl>
       </Card>
 
       {/* Campaign Targeting & Delivery Details */}
       <Card style={{ padding: '24px', borderRadius: '12px' }}>
-        <h2 style={{ fontSize: '0.8125rem', fontWeight: 700, margin: '0 0 16px 0', color: 'var(--text-primary)' }}>Targeting & Delivery Rules</h2>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '20px' }}>
-          <div>
-            <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: 600 }}>Geo Mode & Locations</span>
-            <div style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'var(--text-primary)', marginTop: '4px' }}>
-              {campaign.geoMode === 'targeted' ? 'Targeted Geographic Locations' : 'Global (All Countries)'}
-            </div>
-            {campaign.geoLocations && campaign.geoLocations.length > 0 ? (
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '8px' }}>
+        <h2 style={{ fontSize: '0.8125rem', fontWeight: 700, margin: '0 0 16px 0', color: 'var(--text-primary)' }}>Who sees your ads, and when</h2>
+        <dl className={styles.facts}>
+          <Fact label="Locations" value={targeted ? 'Selected locations' : 'All countries'}>
+            {targeted && (campaign.geoLocations?.length ? (
+              <span className={styles.locations}>
                 {campaign.geoLocations.map((loc: any, idx: number) => (
                   <Badge key={typeof loc?.id === 'string' ? loc.id : String(idx)} variant="outline" style={{ fontSize: '12px' }}>
                     {loc?.name || loc?.id || 'Location'}
                   </Badge>
                 ))}
-              </div>
-            ) : (
-              <p style={{ margin: '6px 0 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>
-                {campaign.geoMode === 'targeted' ? 'No specific locations selected (Restricted)' : 'Delivers to all visitors worldwide'}
-              </p>
-            )}
-          </div>
-
-          <div>
-            <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: 600 }}>Target Devices</span>
-            <div style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'var(--text-primary)', marginTop: '4px' }}>
-              {Array.isArray(campaign.targetDevices) && campaign.targetDevices.length > 0
-                ? campaign.targetDevices.map((d: string) => d.toUpperCase()).join(', ')
-                : typeof campaign.targetDevices === 'string' && campaign.targetDevices
-                  ? campaign.targetDevices.toUpperCase()
-                  : 'All Devices (Desktop & Mobile)'}
-            </div>
-            <p style={{ margin: '6px 0 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>
-              {(Array.isArray(campaign.targetDevices) && campaign.targetDevices.length > 0) || (typeof campaign.targetDevices === 'string' && campaign.targetDevices)
-                ? 'Only serves on matching user agent devices'
-                : 'Desktop, Android, and iOS eligible'}
-            </p>
-          </div>
-
-          <div>
-            <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: 600 }}>Schedule & Active Hours</span>
-            <div style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'var(--text-primary)', marginTop: '4px' }}>
-              {dailySchedule.mode === 'custom' ? 'Custom daily schedule' : 'All hours of the day'}
-            </div>
-            <p style={{ margin: '6px 0 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>
-              {dailySchedule.mode === 'custom' ? `Custom daily time windows configured · ${scheduleText(dailySchedule)}` : 'Active around the clock within campaign dates'}
-            </p>
-          </div>
-
-          <div>
-            <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: 600 }}>How your campaign spends its budget</span>
-            <div style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'var(--text-primary)', marginTop: '4px' }}>
-              {campaign.frequencyCapPerDay ? `${campaign.frequencyCapPerDay} views / user / day` : 'No Frequency Cap'}
-            </div>
-            <p style={{ margin: '6px 0 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>
-              {campaign.pricingModel === 'cpm'
-                ? <>Pricing: CPM · Bid: {campaign.costPerImpressionUsdCents == null ? 'Unavailable' : `$${(campaign.costPerImpressionUsdCents / 100).toFixed(2)} per 1,000 viewable impressions`}</>
-                : campaign.pricingModel === 'cpc'
-                  ? <>Pricing: CPC · Bid: {campaign.costPerClickUsdCents == null ? 'Unavailable' : `$${(campaign.costPerClickUsdCents / 100).toFixed(2)} per click`}</>
-                  : 'Pricing unavailable'}
-            </p>
-          </div>
-        </div>
+              </span>
+            ) : 'No locations are selected, so your ads cannot show.')}
+          </Fact>
+          <Fact label="Devices" value={devices.length ? devices.map(deviceName).join(', ') : 'All devices'}>
+            {devices.length ? 'Your ads show only on these devices.' : undefined}
+          </Fact>
+          <Fact label="Times" value={dailySchedule.mode === 'custom' ? 'Set times each day' : 'All day, every day'}>
+            {dailySchedule.mode === 'custom' && <>{scheduleText(dailySchedule)}<br /></>}
+            {campaign.startsAt && <>{new Date(campaign.startsAt) > new Date() ? 'Starts' : 'Started'} <DateTime value={campaign.startsAt} time /><br /></>}
+            {campaign.endsAt && <>{state === 'ended' ? 'Ended' : 'Ends'} <DateTime value={campaign.endsAt} time /></>}
+          </Fact>
+          <Fact label="Daily limit per visitor" value={campaign.frequencyCapPerDay ? `${campaign.frequencyCapPerDay} ${campaign.frequencyCapPerDay === 1 ? 'view' : 'views'}` : 'No limit'}>
+            {campaign.frequencyCapPerDay ? 'People who share an internet connection count as one visitor.' : undefined}
+          </Fact>
+        </dl>
       </Card>
 
-      {campaign.moderationStatus === 'approved' && ['active','paused'].includes(campaign.status) &&
+      {live &&
         <Card style={{padding:16}}>
-          <CampaignLiveSettings key={campaign.updatedAt} campaign={campaign} onSaving={() => setSettingsSaved(false)} onSaved={async () => {
+          <CampaignLiveSettings key={campaign.updatedAt} campaign={campaign} open={settingsOpen} onOpenChange={setSettingsOpen}
+            onSaving={() => setSettingsSaved(false)} onSaved={async () => {
             await load();
+            setSettingsOpen(false);
             setSettingsSaved(true);
-          }} />
+          }}>
+            <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: 12, display: 'grid', gap: 12, justifyItems: 'start' }}>
+              <p className="cf-field-hint">To change anything else, restart the full review. All your ads stop until the campaign is approved again.</p>
+              <Button variant="outline" disabled={!can?.canBeginEdit || busy} onClick={() => setConfirmEdit(true)}>Restart full review</Button>
+            </div>
+          </CampaignLiveSettings>
           {settingsSaved && <ActionFeedback variant={error ? "warning" : "success"}
             title={error ? "Campaign settings saved. Details could not be refreshed." : "Campaign settings saved"} />}
         </Card>}
-      {campaign.moderationStatus === 'approved' && ['active','paused'].includes(campaign.status) &&
+      {live &&
         <form style={{display:'flex',flexWrap:'wrap',gap:8,alignItems:'end'}} onSubmit={async event=>{
           event.preventDefault();if(busy)return;setBusy(true);setActionError('');
           try {
@@ -376,37 +384,35 @@ export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean 
           <Field label="New stack name"><Input required maxLength={100} value={newStackName} onChange={event=>setNewStackName(event.target.value)} /></Field>
           <Button type="submit" disabled={busy}>Add stack for review</Button>
         </form>}
-      <CampaignReadiness key={id} campaignId={id} />
+      {!finished && <CampaignReadiness key={id} campaignId={id} />}
 
       {/* Ad Stacks Table */}
       <Card style={{ overflow: 'hidden' }}>
         <div className={styles.stackToolbar}>
           <div>
             <h2 style={{ fontSize: '0.8125rem', fontWeight: 700, margin: 0 }}>Ad Stacks</h2>
-            <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '4px 0 0 0' }}>
-              Click on any ad stack to view and manage its individual creatives.
+            <p style={{ fontSize: '12px', color: 'var(--text-secondary)', margin: '4px 0 0 0' }}>
+              A stack is a group of ads with the same settings. Open one to see its ads.
             </p>
           </div>
-          <div className={styles.stackFilters}>
+          {showFilters && <div className={styles.stackFilters}>
             {table.controls('stacks')}
-            <Field label="Targeting"><Select value={stackGeo} onChange={event => { setStackGeo(event.target.value); table.resetPage(); }}>
+            <Field label="Locations"><Select value={stackGeo} onChange={event => { setStackGeo(event.target.value); table.resetPage(); }}>
               <option value="all">All</option>
-              <option value="inherit">Inherited</option>
-              <option value="global">Global</option>
-              <option value="targeted">Targeted</option>
+              {Object.entries(stackLocations).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
             </Select></Field>
             <Field label="Review status"><Select value={stackReview} onChange={event => { setStackReview(event.target.value); table.resetPage(); }}>
               <option value="all">All statuses</option>
               {reviewStatuses.map(status => <option key={status} value={status}>{reviewStatusLabel(status)}</option>)}
             </Select></Field>
-          </div>
+          </div>}
         </div>
 
           <ShadTable scrollLabel="Ad stacks" density="compact" pinLast style={{ width: '100%', borderCollapse: 'collapse', minWidth: '600px' }}>
             <TableHeader>
               <TableRow style={{ backgroundColor: 'var(--bg-surface)', borderBottom: '1px solid var(--border-subtle)' }}>
                 <TableHead aria-sort={table.sortDirection('title')} style={{ padding: '12px var(--cf-table-pad)' }}>{table.sortButton('title', 'Stack Name')}</TableHead>
-                <TableHead aria-sort={table.sortDirection('geo')} style={{ padding: '12px var(--cf-table-pad)' }}>{table.sortButton('geo', 'Geo Mode')}</TableHead>
+                <TableHead aria-sort={table.sortDirection('geo')} style={{ padding: '12px var(--cf-table-pad)' }}>{table.sortButton('geo', 'Locations')}</TableHead>
                 <TableHead aria-sort={table.sortDirection('approved')} style={{ padding: '12px var(--cf-table-pad)' }}>{table.sortButton('approved', 'Approved Ads')}</TableHead>
                 <TableHead aria-sort={table.sortDirection('review')} style={{ padding: '12px var(--cf-table-pad)' }}>{table.sortButton('review', 'Review Status')}</TableHead>
                 <TableHead style={{ padding: '12px var(--cf-table-pad)', width: '60px', textAlign: 'right', textTransform: 'none' }}>Actions</TableHead>
@@ -434,9 +440,7 @@ export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean 
                       </TableCell>
 
                       <TableCell style={{ padding: '12px var(--cf-table-pad)', verticalAlign: 'middle' }}>
-                        <Badge variant="outline" style={{ textTransform: 'capitalize' }}>
-                          {stack.geoMode || 'inherit'}
-                        </Badge>
+                        {stackLocations[stack.geoMode || 'inherit'] ?? stack.geoMode}
                       </TableCell>
 
                       <TableCell style={{ padding: '12px var(--cf-table-pad)', verticalAlign: 'middle' }}>
@@ -457,10 +461,12 @@ export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean 
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
-                            <DropdownMenuItem onClick={() => router.push(withCampaignReturnTo(`/campaigns/${campaign.id}/edit`, returnTo))}>
-                              Edit in Editor
-                            </DropdownMenuItem>
-                            <DropdownMenuSeparator />
+                            {can?.canEdit && <>
+                              <DropdownMenuItem onClick={() => router.push(withCampaignReturnTo(`/campaigns/${campaign.id}/edit`, returnTo))}>
+                                Edit in Editor
+                              </DropdownMenuItem>
+                              <DropdownMenuSeparator />
+                            </>}
                             <DropdownMenuItem onClick={() => navigator.clipboard.writeText(stack.id)}>
                               Copy Stack ID
                             </DropdownMenuItem>

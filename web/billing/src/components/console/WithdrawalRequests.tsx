@@ -1,10 +1,12 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { createReviewerDevice, reviewerDevice, type ReviewerDevice } from '../../lib/reviewer-device';
+import { cancelComputer, type ComputerOverview, loadComputers, requestComputer } from '../../lib/approval-computers';
+import { createReviewerDevice, replaceReviewerDevice, reviewerDevice, type ReviewerDevice } from '../../lib/reviewer-device';
 import { type ApprovalComputers, APPROVAL_LIMIT, approveWithdrawals, canSelect, type LeftOut, loadApprovalComputers, loadWaitingWithdrawals, refuseWithdrawal, staffReason, startApproval, type StartedApproval, type WaitingWithdrawal, type WithdrawalQueue } from '../../lib/withdrawal-requests';
 import { DateTime } from '../../../../../shared/ui/datetime/DateTime';
 import { ApprovalComputer } from './ApprovalComputer';
+import { ComputerApprovals } from './ComputerApprovals';
 import { Alert, AlertDescription } from '../ui/alert';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
@@ -22,19 +24,20 @@ const quiet = { margin: 0, fontSize: 13, color: 'var(--text-secondary)' } as con
 /** Administrators approve or refuse every withdrawal here. One authenticator code can approve several. */
 export function WithdrawalRequests() {
   const [device, setDevice] = useState<ReviewerDevice | null>(null), [queue, setQueue] = useState<WithdrawalQueue | null>(null);
-  const [computers, setComputers] = useState<ApprovalComputers | null>(null), [checked, setChecked] = useState(false);
+  const [computers, setComputers] = useState<ApprovalComputers | null>(null), [overview, setOverview] = useState<ComputerOverview | null>(null), [checked, setChecked] = useState(false);
   const [chosen, setChosen] = useState<string[]>([]), [started, setStarted] = useState<StartedApproval | null>(null), [code, setCode] = useState('');
   const [refusing, setRefusing] = useState<string | null>(null), [reason, setReason] = useState('');
   const [error, setError] = useState<string | null>(null), [done, setDone] = useState<string | null>(null), [skipped, setSkipped] = useState<(LeftOut & { name: string })[]>([]), [busy, setBusy] = useState(false);
   const flight = useRef(false), mounted = useRef(false);
 
+  const loadOverview = useCallback(async () => { const next = await loadComputers().catch(() => null); if (mounted.current) setOverview(next); }, []);
   const load = useCallback(async () => {
     // The list is closed to someone who cannot approve yet. They still need to see how to set up this computer.
-    const status = await loadApprovalComputers().catch(() => null); if (!mounted.current) return;
+    const [status] = await Promise.all([loadApprovalComputers().catch(() => null), loadOverview()]); if (!mounted.current) return;
     setComputers(status); if (status && !status.canReview) { setQueue(null); setChosen([]); return; }
     const next = await loadWaitingWithdrawals(); if (!mounted.current) return;
     setQueue(next); setChosen(all => all.filter(reference => next.items.some(item => item.reference === reference && canSelect(item))));
-  }, []);
+  }, [loadOverview]);
   const run = useCallback(async (work: () => Promise<void>) => {
     if (flight.current) return;
     flight.current = true; setBusy(true); setError(null);
@@ -80,15 +83,22 @@ export function WithdrawalRequests() {
     void run(async () => { await refuseWithdrawal(item.reference, reason); if (!mounted.current) return; clear(); setDone(`Refused ${usd(item.amountUsdCents)}. The money is back in the owner’s wallet.`); await load(); });
   };
 
-  return <Card style={{ marginBottom: 24 }}>
+  const askFor = (make: () => Promise<ReviewerDevice>) => run(async () => {
+    setDone(null); if (!overview) return;
+    const made = await make(); if (mounted.current) setDevice(made);
+    try { await requestComputer(made, overview.actorId); } finally { await loadOverview(); }
+  });
+
+  return <><Card style={{ marginBottom: 24 }}>
     <CardHeader><div style={{ ...row, justifyContent: 'space-between' }}><CardTitle>Withdrawal requests{queue ? ` (${queue.total})` : ''}</CardTitle>
       <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => void refresh()}>Refresh</Button></div></CardHeader>
     <CardContent style={stack}>
       {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
       {done && <Alert variant="success"><AlertDescription>{done}</AlertDescription></Alert>}
       {skipped.length > 0 && <Alert variant="warning"><div><strong>Not included:</strong><ul style={{ margin: 0, paddingInlineStart: 20 }}>{skipped.map(item => <li key={item.reference} style={{ overflowWrap: 'anywhere' }}>{item.name}. {staffReason(item.reason)}</li>)}</ul></div></Alert>}
-      {checked && (computers || !busy) && <ApprovalComputer device={device} computers={computers} busy={busy}
-        onSetUp={() => void run(async () => { const made = await createReviewerDevice(); if (mounted.current) setDevice(made); })} />}
+      {checked && (computers || overview || !busy) && <ApprovalComputer device={device} computers={computers} overview={overview} busy={busy}
+        onSetUp={() => void askFor(() => createReviewerDevice())} onRequest={() => void askFor(async () => device!)} onReplace={() => void askFor(() => replaceReviewerDevice())}
+        onCancel={id => void run(async () => { try { await cancelComputer(id); } finally { await loadOverview(); } })} />}
       {computers && !computers.canReview && <p style={{ margin: 0 }}>Withdrawal requests appear here when your account can approve them.</p>}
       {!queue && !error && computers?.canReview !== false && <p role="status" style={quiet}>Loading requests…</p>}
       {queue && !queue.items.length && <p style={{ margin: 0 }}>No withdrawals are waiting.</p>}
@@ -133,5 +143,7 @@ export function WithdrawalRequests() {
           <Button type="submit" loading={busy} disabled={busy || code.length !== 6}>{busy ? 'Please wait…' : 'Approve'}</Button></div>
       </form>}
     </CardContent>
-  </Card>;
+  </Card>
+    {overview && <ComputerApprovals overview={overview} onChanged={loadOverview} />}
+  </>;
 }

@@ -1,21 +1,16 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { Check, ChevronRight, Globe2, Loader2, MapPin, Plus, Search, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Check, ChevronRight, Globe2, MapPin, Plus, Search, X } from 'lucide-react';
 import { ActionFeedback } from '@/components/ui/action-feedback';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { Select } from '@/components/ui/select';
-import {
-  createLocationSession,
-  getLocation,
-  loadHierarchy,
-  resolveLocation,
-  searchLocations,
-  type GeoPlace,
-  type NormalizedSuggestion,
-} from '../../lib/locations-api';
+import { getLocation, loadCountries, loadHierarchy, type GeoPlace } from '../../lib/locations-api';
+
+// Delivery knows a visitor's country, not their state or city, so only these can be targeted.
+const BROWSE_SCOPES = ['continent', 'region', 'country'];
+const searchable = (value: string) => value.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 
 interface LocationTargetingProps {
   value: string[];
@@ -24,22 +19,15 @@ interface LocationTargetingProps {
   compact?: boolean;
 }
 
-type SearchScope = 'country' | 'state' | 'city';
-
 export function LocationTargeting({ value, onChange, disabled = false, compact = false }: LocationTargetingProps) {
   const [selected, setSelected] = useState<GeoPlace[]>([]);
   const [query, setQuery] = useState('');
-  const [scope, setScope] = useState<SearchScope>('city');
-  const [results, setResults] = useState<NormalizedSuggestion[]>([]);
-  const [attribution, setAttribution] = useState('');
-  const [searching, setSearching] = useState(false);
-  const [resolvingId, setResolvingId] = useState('');
+  const [countries, setCountries] = useState<GeoPlace[] | null>(null);
   const [error, setError] = useState('');
   const [browseOpen, setBrowseOpen] = useState(false);
   const [browseOptions, setBrowseOptions] = useState<GeoPlace[]>([]);
   const [browsePath, setBrowsePath] = useState<GeoPlace[]>([]);
   const [browseLoading, setBrowseLoading] = useState(false);
-  const sessionRef = useRef('');
   const valueKey = value.join('|');
 
   useEffect(() => {
@@ -59,38 +47,24 @@ export function LocationTargeting({ value, onChange, disabled = false, compact =
   }, [valueKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (query.trim().length < 3 || disabled) {
-      setResults([]);
-      return;
-    }
     let active = true;
-    const timer = setTimeout(async () => {
-      setSearching(true);
-      setError('');
-      try {
-        if (!sessionRef.current) {
-          const session = await createLocationSession();
-          sessionRef.current = session.sessionToken;
-        }
-        const response = await searchLocations({
-          query: query.trim(),
-          scope,
-          sessionToken: sessionRef.current,
-        });
+    loadCountries()
+      .then((places) => { if (active) setCountries(places); })
+      .catch((err) => {
         if (!active) return;
-        setResults(response.suggestions);
-        setAttribution(response.attribution);
-      } catch (err) {
-        if (!active) return;
-        setResults([]);
-        setAttribution('');
-        setError(err instanceof Error ? err.message : 'Location search is unavailable.');
-      } finally {
-        if (active) setSearching(false);
-      }
-    }, 320);
-    return () => { active = false; clearTimeout(timer); };
-  }, [query, scope, disabled]);
+        setCountries([]);
+        setError(err instanceof Error ? err.message : 'The country list is unavailable.');
+      });
+    return () => { active = false; };
+  }, []);
+
+  const term = searchable(query);
+  const matches = term
+    ? (countries ?? [])
+      .filter((place) => searchable(place.name).includes(term) || place.countryCode?.toLowerCase() === term)
+      .sort((a, b) => Number(searchable(b.name).startsWith(term)) - Number(searchable(a.name).startsWith(term)))
+      .slice(0, 6)
+    : [];
 
   function addPlace(place: GeoPlace) {
     if (value.includes(place.id)) return;
@@ -103,39 +77,8 @@ export function LocationTargeting({ value, onChange, disabled = false, compact =
     setSelected((current) => current.filter((item) => item.id !== id));
   }
 
-  async function chooseSuggestion(suggestion: NormalizedSuggestion) {
-    if (suggestion.canonicalId) {
-      addPlace({
-        id: suggestion.canonicalId,
-        scope: suggestion.scope,
-        name: suggestion.label,
-        parentId: null,
-        countryCode: suggestion.countryCode || null,
-        subdivisionCode: suggestion.subdivisionCode || null,
-      });
-      return;
-    }
-    setResolvingId(suggestion.providerPlaceId);
-    setError('');
-    try {
-      if (!sessionRef.current) {
-        const session = await createLocationSession();
-        sessionRef.current = session.sessionToken;
-      }
-      const place = await resolveLocation({
-        provider: suggestion.provider,
-        providerPlaceId: suggestion.providerPlaceId,
-        scope: suggestion.scope,
-        sessionToken: sessionRef.current,
-      });
-      addPlace(place);
-      setResults([]);
-      setQuery('');
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'This location could not be resolved.');
-    } finally {
-      setResolvingId('');
-    }
+  async function browse(parentId?: string) {
+    return (await loadHierarchy(parentId)).filter((place) => BROWSE_SCOPES.includes(place.scope));
   }
 
   async function openBrowse() {
@@ -144,9 +87,9 @@ export function LocationTargeting({ value, onChange, disabled = false, compact =
     setBrowsePath([]);
     setBrowseLoading(true);
     try {
-      setBrowseOptions(await loadHierarchy());
+      setBrowseOptions(await browse());
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'The location hierarchy is unavailable.');
+      setError(err instanceof Error ? err.message : 'The list of continents is unavailable.');
     } finally {
       setBrowseLoading(false);
     }
@@ -156,7 +99,7 @@ export function LocationTargeting({ value, onChange, disabled = false, compact =
     setBrowsePath((current) => [...current, place]);
     setBrowseLoading(true);
     try {
-      setBrowseOptions(await loadHierarchy(place.id));
+      setBrowseOptions(await browse(place.id));
     } catch {
       setBrowseOptions([]);
     } finally {
@@ -169,7 +112,7 @@ export function LocationTargeting({ value, onChange, disabled = false, compact =
     setBrowsePath(nextPath);
     setBrowseLoading(true);
     try {
-      setBrowseOptions(await loadHierarchy(nextPath[nextPath.length - 1]?.id));
+      setBrowseOptions(await browse(nextPath[nextPath.length - 1]?.id));
     } catch {
       setBrowseOptions([]);
     } finally {
@@ -197,38 +140,24 @@ export function LocationTargeting({ value, onChange, disabled = false, compact =
         </div>
       )}
 
-      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-        <div style={{ flex: '1 1 150px' }}>
-          <Field label="Search level">
-          <Select
-            value={scope}
-            onChange={(event) => setScope(event.target.value as SearchScope)}
+      <div style={{ position: 'relative' }}>
+        <Search size={14} aria-hidden="true" style={{ position: 'absolute', insetInlineStart: '12px', bottom: '15px', color: 'var(--text-muted)' }} />
+        <Field label="Search countries">
+          <Input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={(event) => { if (event.key === 'Enter') event.preventDefault(); }}
+            placeholder="For example, Nigeria"
+            autoComplete="off"
             disabled={disabled}
-          >
-            <option value="country">Country</option>
-            <option value="state">State / Province</option>
-            <option value="city">City / Locality</option>
-          </Select>
-          </Field>
-        </div>
-        <div style={{ flex: '2 1 220px', position: 'relative' }}>
-          <Search size={14} aria-hidden="true" style={{ position: 'absolute', insetInlineStart: '12px', bottom: '15px', color: 'var(--text-muted)' }} />
-          <Field label="Search location">
-            <Input
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="City, state, or country"
-              disabled={disabled}
-              style={{ paddingInlineStart: '34px' }}
-              aria-label="Search locations"
-            />
-          </Field>
-        </div>
+            style={{ paddingInlineStart: '34px' }}
+          />
+        </Field>
       </div>
 
       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
         <Button type="button" variant="outline" size="sm" onClick={() => void openBrowse()} disabled={disabled || browseLoading}>
-          <Globe2 size={14} aria-hidden="true" /> Browse hierarchy
+          <Globe2 size={14} aria-hidden="true" /> Browse by continent
         </Button>
         {value.length > 0 && (
           <Button type="button" variant="ghost" size="sm" onClick={() => { onChange([]); setSelected([]); }} disabled={disabled}>
@@ -237,43 +166,43 @@ export function LocationTargeting({ value, onChange, disabled = false, compact =
         )}
       </div>
 
-      {searching && <p role="status" style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)' }}><Loader2 size={12} aria-hidden="true" /> Searching…</p>}
+      {term && !countries && <p role="status" style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)' }}>Loading countries…</p>}
+      {term && countries && countries.length > 0 && matches.length === 0 && (
+        <p role="status" style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)' }}>No country matches “{query.trim()}”.</p>
+      )}
       {error && <ActionFeedback variant="destructive" title={error} />}
 
-      {results.length > 0 && (
-        <div style={{ border: '1px solid var(--border-subtle)', borderRadius: '10px', overflow: 'hidden' }}>
-          <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-            {results.map((suggestion) => (
-              <li key={`${suggestion.provider}:${suggestion.providerPlaceId}`} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
+      {matches.length > 0 && (
+        <ul aria-label="Matching countries" style={{ listStyle: 'none', margin: 0, padding: 0, border: '1px solid var(--border-subtle)', borderRadius: '10px', overflow: 'hidden' }}>
+          {matches.map((place) => {
+            const added = value.includes(place.id);
+            return (
+              <li key={place.id}>
                 <Button
                   type="button"
                   variant="ghost"
-                  onClick={() => void chooseSuggestion(suggestion)}
-                  disabled={Boolean(resolvingId) || disabled}
-                  style={{ width: '100%', textAlign: 'start', whiteSpace: 'normal', justifyContent: 'space-between', padding: '10px 12px', borderRadius: 0, color: 'var(--text-primary)' }}
+                  onClick={() => { addPlace(place); setQuery(''); }}
+                  disabled={disabled || added}
+                  style={{ width: '100%', textAlign: 'start', whiteSpace: 'normal', justifyContent: 'space-between', borderRadius: 0, color: 'var(--text-primary)' }}
                 >
-                  <span>
-                    <span style={{ display: 'block', fontSize: '13px', fontWeight: 600 }}>{suggestion.label}</span>
-                    {suggestion.description && <span style={{ display: 'block', fontSize: '11px', color: 'var(--text-muted)' }}>{suggestion.description}</span>}
-                  </span>
-                  {resolvingId === suggestion.providerPlaceId ? <Loader2 size={14} aria-hidden="true" /> : <Plus size={14} aria-hidden="true" />}
+                  {place.name}{added && ' (added)'}
+                  {added ? <Check size={14} aria-hidden="true" /> : <Plus size={14} aria-hidden="true" />}
                 </Button>
               </li>
-            ))}
-          </ul>
-          {attribution && <p style={{ margin: 0, padding: '6px 12px', fontSize: '10px', color: 'var(--text-muted)', background: 'var(--bg-surface)' }}>{attribution}</p>}
-        </div>
+            );
+          })}
+        </ul>
       )}
 
       {browseOpen && (
         <div style={{ border: '1px solid var(--border-subtle)', borderRadius: '10px', padding: '12px', background: 'var(--bg-surface)', display: 'flex', flexDirection: 'column', gap: '10px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
-            <strong style={{ fontSize: '12px' }}>Browse canonical geography</strong>
+            <strong style={{ fontSize: '12px' }}>Browse by continent</strong>
             <Button type="button" variant="ghost" size="icon" onClick={() => setBrowseOpen(false)} aria-label="Close browse">
               <X size={14} aria-hidden="true" />
             </Button>
           </div>
-          <nav aria-label="Geography breadcrumb" style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', alignItems: 'center' }}>
+          <nav aria-label="Continent and region" style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', alignItems: 'center' }}>
             <Button type="button" variant="ghost" size="sm" onClick={() => void browseBack(0)}>World</Button>
             {browsePath.map((place, index) => (
               <span key={place.id} style={{ display: 'inline-flex', alignItems: 'center', gap: '2px', fontSize: '11px', color: 'var(--text-secondary)' }}>
@@ -293,7 +222,7 @@ export function LocationTargeting({ value, onChange, disabled = false, compact =
               ))}
             </div>
           ) : (
-            <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)' }}>No deeper canonical locations are available.</p>
+            <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)' }}>There is nothing more to choose here.</p>
           )}
           {currentBrowse && (
             <Button type="button" size="sm" onClick={() => addPlace(currentBrowse)} disabled={disabled || value.includes(currentBrowse.id)}>
