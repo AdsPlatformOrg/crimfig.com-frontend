@@ -13,7 +13,7 @@ export function LandingHero({ onLaunchConsole }: { onLaunchConsole: () => void }
           <div className="cf-marketing-actions">
             <Button size="lg" onClick={onLaunchConsole}>Open Billing</Button>
           </div>
-          <p id="security">Bank withdrawals are currently unavailable. Review the provider-confirmed quote before funding.</p>
+          <p id="security">Our team approves every bank withdrawal. Review the provider-confirmed quote before funding.</p>
         </div>
         <div className="cf-marketing-visual cf-marketing-visual--compact">
           <Image src="/img/marketing/lagos-aerial.webp" alt="Aerial view of Lagos streets and buildings" fill sizes="(min-width: 56rem) 832px, calc(100vw - 40px)" priority />
