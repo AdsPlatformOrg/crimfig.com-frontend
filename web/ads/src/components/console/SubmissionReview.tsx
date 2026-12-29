@@ -72,7 +72,7 @@ export function SubmissionReview({ submissionId }: { submissionId: string }) {
   useEffect(() => { void load(); return () => { latest.current++; }; }, [load]);
 
   const back = <p><Link href="/admin/moderation">Back to campaigns waiting for review</Link></p>;
-  if (!detail) return <section className="cf-moderation cf-admin-ui" aria-label="Campaign review">
+  if (!detail) return <section className={`cf-moderation cf-admin-ui ${styles.page}`} aria-label="Campaign review">
     {back}
     {error ? <ActionFeedback variant="destructive" title={error} action={<Button type="button" variant="outline" onClick={() => void load()}>Try again</Button>} /> : <p role="status">Loading the campaign…</p>}
   </section>;
@@ -127,7 +127,7 @@ export function SubmissionReview({ submissionId }: { submissionId: string }) {
   const places = (group: string | null) => detail.locations.filter(place => place.adGroupId === group).map(place => place.name).join(', ');
   const name = (ad: Ad, index: number) => ad.headline || `Ad ${index + 1}`;
 
-  return <section className="cf-moderation cf-admin-ui" aria-label="Campaign review">
+  return <section className={`cf-moderation cf-admin-ui ${styles.page}`} aria-label="Campaign review">
     {back}
     <header>
       <h1 className="cf-page-title" style={{ overflowWrap: 'anywhere' }}>{campaign.title}</h1>
@@ -135,9 +135,9 @@ export function SubmissionReview({ submissionId }: { submissionId: string }) {
       <Badge variant="outline">{detail.stage === 'reviewer' ? 'Needs first review' : 'Needs second review'}</Badge>
     </header>
     {detail.blocker && <ActionFeedback variant="info" title={detail.blocker} />}
-    <div className="cf-surface" style={{ padding: 16 }}>
+    <div className={`cf-surface ${styles.panel}`}>
       <h2 className="cf-section-title">Campaign</h2>
-      <dl className="cf-mod-fields" style={{ borderBottom: 0, paddingBottom: 0 }}>
+      <dl className="cf-mod-fields">
         {campaign.description && <div><dt>Description</dt><dd>{campaign.description}</dd></div>}
         {campaign.category && <div><dt>Category</dt><dd>{campaign.category}</dd></div>}
         <div><dt>Budget</dt><dd>{amount(campaign.budgetUsdCents, 'USD')}{campaign.dailyBudgetUsdCents ? `, up to ${amount(campaign.dailyBudgetUsdCents, 'USD')} a day` : ''}</dd></div>
@@ -153,7 +153,7 @@ export function SubmissionReview({ submissionId }: { submissionId: string }) {
         const group = detail.adGroups.find(item => item.id === ad.adStackId), reason = rejected[ad.id];
         const own = group ? [places(group.id), group.targetDevices && devices(group.targetDevices), group.schedule && group.schedule.mode !== 'inherit' && hours(campaign.schedule, campaign.targetHours, group.schedule)].filter(Boolean).join('; ') : '';
         return <fieldset key={ad.id} disabled={locked || !!whole} className={`cf-surface ${styles.card}`} data-rejected={!!reason || undefined}>
-          <legend className={styles.legend}>{name(ad, index)}</legend>
+          <legend className={styles.legend}>Ad {index + 1} of {ads.length}</legend>
           {group && <p className="cf-muted">Ad group: {group.name}{own ? `. Only: ${own}` : ''}</p>}
           <AdContent ad={ad} />
           {ad.replaces && <details><summary>See the ad it replaces</summary><AdContent ad={ad.replaces} /></details>}

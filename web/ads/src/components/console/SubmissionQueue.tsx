@@ -9,6 +9,7 @@ import { amount } from '../../lib/admin-format';
 import { ActionFeedback } from '../ui/action-feedback';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
+import styles from './SubmissionReview.module.css';
 import { DateTime } from '../../../../../shared/ui/datetime/DateTime';
 
 type List = Awaited<ReturnType<ReturnType<typeof adsApi>['submissions']>>;
@@ -40,7 +41,7 @@ export function SubmissionQueue({ reviewed }: { reviewed?: string | null }) {
   }, [page]);
   useEffect(() => { void load(); return () => { latest.current++; }; }, [load]);
 
-  return <section className="cf-moderation cf-admin-ui" aria-label="Campaigns waiting for review">
+  return <section className={`cf-moderation cf-admin-ui ${styles.page}`} aria-label="Campaigns waiting for review">
     <header className="cf-mod-toolbar">
       <div><h1 className="cf-page-title">Campaign review</h1><p className="cf-muted">Campaigns waiting for a decision, oldest first.</p></div>
       <Button type="button" variant="outline" loading={loading} disabled={loading} onClick={() => void load()}><RefreshCw size={16} aria-hidden="true" /> Refresh</Button>
@@ -51,7 +52,7 @@ export function SubmissionQueue({ reviewed }: { reviewed?: string | null }) {
     {list && !list.items.length && <p>No campaigns are waiting for review.</p>}
     {list && list.items.length > 0 && <>
       <p className="cf-muted">{list.total} waiting</p>
-      <ul className="cf-mod-list" style={{ listStyle: 'none', margin: 0, padding: 0 }} aria-busy={loading}>
+      <ul className={`cf-mod-list ${styles.list}`} aria-busy={loading}>
         {list.items.map(row => <li className="cf-mod-row" key={row.submissionId}>
           <div style={{ minWidth: 0 }}>
             <strong style={{ overflowWrap: 'anywhere' }}>{row.title}</strong>
