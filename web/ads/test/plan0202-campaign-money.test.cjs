@@ -38,7 +38,7 @@ const open = () => ui.open('components/console/CampaignCreationWizard.tsx', 'Cam
   'lib/locations-api': { getLocation: async () => null },
   'shared/ui/origins': { ecosystemOrigin: () => 'https://billing.example.test' },
   AdStackEditor: { AdStackEditor: () => null, createStackDraft: stack },
-  'lib/campaign-editor': { hydrateCampaign: () => ({ stacks: [stack(1)] }), editorRecoveryScope: owner => owner },
+  'lib/campaign-editor': { hydrateCampaign: () => ({ stacks: [stack(1)] }), editorRecoveryScope: owner => owner, submitNotice: () => '' },
   LocationTargeting: { LocationTargeting: () => null },
   MediaPreview: { MediaPreview: () => null },
 });
