@@ -7,8 +7,8 @@ const React = require('react');
 const { JSDOM } = require('jsdom');
 
 const h = React.createElement;
-const lagos = { id: 'geo-1', scope: 'city', name: 'Lagos', parentId: null, countryCode: 'NG', subdivisionCode: null };
-const accra = { ...lagos, id: 'geo-2', name: 'Accra', countryCode: 'GH' };
+const lagos = { id: 'geo-1', scope: 'country', name: 'Nigeria', parentId: null, countryCode: 'NG', subdivisionCode: null };
+const accra = { ...lagos, id: 'geo-2', name: 'Ghana', countryCode: 'GH' };
 const allDay = { version: 1, mode: 'round_the_clock', timezone: 'Africa/Lagos', ranges: [] };
 const campaign = {
   id: 'campaign-1', title: 'Spring', description: 'Old', category: 'Retail', status: 'active', moderationStatus: 'approved', contentRevision: 3,
@@ -85,8 +85,8 @@ async function open(file, name, props) {
       loadCreationCapabilities: async () => ({ geoTargetingEnabled: true }),
     },
     'lib/locations-api': {
-      getLocation: async id => (id === accra.id ? accra : lagos), loadHierarchy: async parent => (parent ? [] : [lagos, accra]),
-      createLocationSession: async () => ({ sessionToken: 'token' }), searchLocations: async () => ({ suggestions: [], attribution: '' }),
+      getLocation: async id => (id === accra.id ? accra : lagos), loadHierarchy: async parent => (parent ? [{ ...lagos, id: 'geo-3', scope: 'state', name: 'Lagos State' }] : [lagos, accra]),
+      loadCountries: async () => [accra, lagos],
     },
     ImagePreparation: {
       ImagePreparation: ({ onUploaded }) => h('button', {
@@ -131,10 +131,10 @@ test('creating a campaign submits every choice made in the wizard', async () => 
   await set(named('Geography'), 'global');
   await click(named('Mobile'));
   await click(button('Continue'));
-  await click(button('Target locations'));
-  await click(button('Browse hierarchy'));
-  await click(button('Lagos'));
-  await click(button('Add Lagos'));
+  await click(button('Choose countries'));
+  await set(named('Search countries'), 'nig');
+  assert.equal(button('Ghana'), undefined);
+  await click(button('Nigeria'));
   await click(named('Desktop'));
   await click(named('Custom time ranges'));
   await set(named('Start time'), '08:30');
@@ -186,7 +186,9 @@ test('campaign live settings send the edited values once', async () => {
   await click(named('mobile'));
   await click(named('individuals'));
   await set(named('Locations'), 'targeted');
-  await click(button('Browse hierarchy')); await click(button('Accra')); await click(button('Add Accra'));
+  await click(button('Browse by continent')); await click(button('Ghana'));
+  assert.equal(button('Lagos State'), undefined);
+  await click(button('Add Ghana'));
   await submit(named('Campaign name').form);
   const [[action, id, { requestId, ...body }]] = sent;
   assert.ok(requestId);

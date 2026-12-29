@@ -1029,8 +1029,9 @@ export function CampaignCreationWizard({
                 color: "var(--text-secondary)",
               }}
             >
-              These campaign defaults apply to every stack. Unknown visitor
-              geography never widens a targeted campaign.
+              These campaign defaults apply to every stack. If we cannot tell
+              a visitor&apos;s country, they will not see a campaign that targets
+              countries.
             </p>
           </div>
 
@@ -1059,10 +1060,16 @@ export function CampaignCreationWizard({
               aria-pressed={geoMode === "targeted"}
               onClick={() => setGeoMode("targeted")}
             >
-              <Target size={14} aria-hidden="true" /> Target locations
+              <Target size={14} aria-hidden="true" /> Choose countries
             </Button>
             )}
           </div>
+
+          {capabilities && !capabilities.geoTargetingEnabled && geoMode === "global" && (
+            <p style={{ margin: 0, fontSize: "13px", color: "var(--text-secondary)" }}>
+              Choosing countries is not available yet. Your ads can show in every country.
+            </p>
+          )}
 
           {!capabilities?.geoTargetingEnabled && geoMode === "targeted" && (
             <p role="status">This campaign uses saved location targeting. Choose Global to edit it while location targeting is unavailable.</p>
@@ -1109,7 +1116,7 @@ export function CampaignCreationWizard({
 
             <ScheduleEditor value={schedule} onChange={setSchedule} />
 
-            <Field label={`Daily frequency cap: ${frequencyCap}`} hint="Maximum impressions per person per day.">
+            <Field label={`Daily frequency cap: ${frequencyCap}`} hint="Most times one visitor can see this campaign each day (West Africa Time). People who share an internet connection count as one visitor.">
               <input
                 type="range"
                 min={1}
