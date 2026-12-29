@@ -78,7 +78,7 @@ export function CampaignLiveSettings({ campaign, onSaving, onSaved }: {
       <Field label={`Bid (USD cents per ${campaign.pricingModel === 'cpc' ? 'click' : '1,000 impressions'})`}>
         <Input type="number" required min={campaign.pricingModel === 'cpc' ? 10 : 50} step="1" value={bid} onChange={event=>setBid(Number(event.target.value))} />
       </Field>
-      <Field label="Views per visitor per day">
+      <Field label="Views per visitor per day" hint="People who share an internet connection count as one visitor.">
         <Input type="number" min="1" max="100" required value={frequency} onChange={event=>setFrequency(Number(event.target.value))} />
       </Field>
       <Field label="New end date (optional, your local time)">

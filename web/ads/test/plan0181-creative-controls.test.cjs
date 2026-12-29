@@ -164,11 +164,36 @@ test('a bad ratio blocks the crop, and a failed upload can be retried', async ()
 test('both screens use the shared controls and messages', async () => {
   for (const file of ['ImagePreparation', 'ReplaceCreativeModal']) {
     const source = readFileSync(join(__dirname, `../src/components/console/${file}.tsx`), 'utf8');
-    const found = [...source.matchAll(/<(select|textarea|input|label|button)\b[\s\S]{0,260}|<(?:p|div|span)[^>]*role="alert"/g)].map(match => match[0]).filter(match => !/type="file"/.test(match));
+    const found = [...source.matchAll(/<(select|textarea|input|label|button)\b[\s\S]{0,260}|<(?:p|div|span)[^>]*role="alert"/g)].map(match => match[0]).filter(match => !/type="(?:file|range)"/.test(match));
     assert.deepEqual(found.map(match => match.slice(0, 60)), [], file);
   }
   await openModal({ mediaAssetId: undefined });
   assert.match(document.querySelector('.cf-alert--warning').textContent, /Moderation Feedback.*Too much text\./);
   await submit();
   assert.ok(document.querySelector('.cf-alert--destructive'));
+});
+
+test('only Close or Cancel dismisses the cropper, and zoom never changes the crop', async () => {
+  await open('ImagePreparation', { onUploaded() {} });
+  await pick();
+  const dialog = () => document.querySelector('[role=dialog]');
+  const canvas = () => document.querySelector('canvas').style.getPropertyValue('--crop-zoom');
+  await click(document.querySelector('.cf-crop-overlay'));
+  await React.act(async () => document.body.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })));
+  assert.ok(dialog());
+  assert.equal(canvas(), '1');
+  await click(document.querySelector('[aria-label="Zoom out"]'));
+  await click(document.querySelector('[aria-label="Zoom out"]'));
+  assert.equal(canvas(), '0.5');
+  assert.equal(document.querySelector('[aria-label="Zoom out"]').disabled, true);
+  await set(document.querySelector('[aria-label="Zoom"]'), '300');
+  assert.equal(canvas(), '3');
+  assert.equal(document.querySelector('[aria-label="Zoom in"]').disabled, true);
+  await click(button('Use image'));
+  const { crop, descriptor } = JSON.parse(sent[0].get('manifest'));
+  assert.deepEqual(descriptor.coordinateSpace.width, 1200);
+  assert.ok(Math.abs(crop.width - 972) < 0.01, String(crop.width));
+  await click(button('Edit crop'));
+  await click(button('Cancel'));
+  assert.equal(dialog(), null);
 });
