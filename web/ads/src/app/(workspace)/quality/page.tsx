@@ -6,7 +6,7 @@ export default function AdsQualityPage() {
   return (
     <>
       <>
-        <PromoterQualityCard apiBase="" />
+        <PromoterQualityCard />
       </>
     </>
   );
