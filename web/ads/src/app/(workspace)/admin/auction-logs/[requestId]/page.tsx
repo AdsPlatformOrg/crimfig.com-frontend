@@ -121,7 +121,7 @@ export default function AuctionDecisionDetailPage({
   const billingActions: Record<string, [string, string]> = {
     PAID_ADS_OFF: ['Ads operations', 'Paid ads are switched off.'],
     AUCTION_RULES_MISMATCH: ['Ads and Billing engineering', 'Ads and Billing are using different auction rules. Release both services.'],
-    BILLING_ACCOUNT_INELIGIBLE: ['Account support', 'Check the advertiser and promoter account states in Billing.'],
+    BILLING_ACCOUNT_INELIGIBLE: ['Account support', 'Check the advertiser and publisher account states in Billing.'],
     BILLING_SUPPLY_INELIGIBLE: ['Supply operations', 'Inspect slot installation, ownership and website approval.'],
     BILLING_TRAFFIC_RESTRICTED: ['Traffic operations', 'Review the active restriction in Traffic Quality.'],
     BILLING_CAMPAIGN_INELIGIBLE: ['Campaign operations', 'Check the active campaign revision and approval in Campaign Readiness.'],

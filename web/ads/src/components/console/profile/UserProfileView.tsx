@@ -108,7 +108,7 @@ export function UserProfileView() {
             <div style={{ minWidth: 0 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                 <span style={{ fontSize: '17px', fontWeight: 700, color: 'var(--text-primary)' }}>
-                  {profile?.displayName || 'CrimFig Account'}
+                  {profile?.displayName === 'CrimFig Promoter' ? 'CrimFig Publisher' : profile?.displayName || 'CrimFig Account'}
                 </span>
                 {userId && <Badge variant="outline" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                   <CheckCircle2 size={12} /> Verified Session
@@ -134,7 +134,7 @@ export function UserProfileView() {
             <p role="status" style={{ fontSize: '13px', color: 'var(--text-muted)', margin: 0 }}>Loading access details…</p>
           ) : (
             <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-              <li>Promoter profile: {profileUnavailable || error ? 'unavailable' : profile ? 'registered' : 'not registered'}</li>
+              <li>Publisher profile: {profileUnavailable || error ? 'unavailable' : profile ? 'registered' : 'not registered'}</li>
               <li>Ads staff access: {staffRoles === null ? 'unavailable' : staffRoles.length ? staffRoles.join(', ') : 'not assigned'}</li>
               {userId && (
                 <li style={{ color: 'var(--text-muted)', fontSize: '12px' }}>
@@ -154,21 +154,21 @@ export function UserProfileView() {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))', gap: '14px' }}>
           {showPromoterProperties ? (
             <>
-              <Link href="/promoter/websites" className="theme-card" style={{ padding: '18px', textDecoration: 'none', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+              <Link href="/publisher/websites" className="theme-card" style={{ padding: '18px', textDecoration: 'none', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                   <span style={{ fontSize: '14px', fontWeight: 700, color: 'var(--text-primary)' }}>Registered Websites</span>
                   <Globe size={18} color="var(--color-crimson)" />
                 </div>
                 <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: 0 }}>Manage websites, verification proofs, and ad slots.</p>
               </Link>
-              <Link href="/promoter/mobile-apps" className="theme-card" style={{ padding: '18px', textDecoration: 'none', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+              <Link href="/publisher/mobile-apps" className="theme-card" style={{ padding: '18px', textDecoration: 'none', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                   <span style={{ fontSize: '14px', fontWeight: 700, color: 'var(--text-primary)' }}>Mobile Apps</span>
                   <Smartphone size={18} color="var(--color-crimson)" />
                 </div>
                 <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: 0 }}>Manage iOS &amp; Android app registrations.</p>
               </Link>
-              <Link href="/promoter/individuals" className="theme-card" style={{ padding: '18px', textDecoration: 'none', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+              <Link href="/publisher/individuals" className="theme-card" style={{ padding: '18px', textDecoration: 'none', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                   <span style={{ fontSize: '14px', fontWeight: 700, color: 'var(--text-primary)' }}>Affiliate Links</span>
                   <Share2 size={18} color="var(--color-crimson)" />

@@ -24,7 +24,7 @@ const views = [
 ] as const;
 const metricLabels: Record<string,string> = {
   paid_serves: 'Paid ad serves', promo_serves: 'Promo ad serves', quarantined_serves: 'Quarantined paid serves',
-  posted_ad_spend_cents: 'Posted advertiser spend', pending_earnings_cents: 'Pending promoter earnings', cleared_earnings_cents: 'Cleared promoter earnings',
+  posted_ad_spend_cents: 'Posted advertiser spend', pending_earnings_cents: 'Pending publisher earnings', cleared_earnings_cents: 'Cleared publisher earnings',
 };
 type Contact = { id: string; email: string | null; phone: string | null; has_email: boolean; has_phone: boolean };
 type Audit = { position: string; actor_id: string | null; actor_roles: string[]; action: string; outcome: string; created_at: string; correlation_id: string; reason_code: string | null };

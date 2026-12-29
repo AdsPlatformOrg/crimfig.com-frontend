@@ -34,7 +34,7 @@ export const WhoToFollowWidget: React.FC<{
   items: FollowItem[];
   viewAllHref?: string;
 }> = ({
-  title = 'Promoters & Publishers',
+  title = 'Publishers',
   items,
   viewAllHref = '/marketplace',
 }) => {

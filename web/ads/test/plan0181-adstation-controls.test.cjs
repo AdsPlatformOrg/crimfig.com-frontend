@@ -25,7 +25,7 @@ const rows = [
 let dom, root, previous, requests, routes, failing;
 
 beforeEach(() => {
-  dom = new JSDOM('<div id="root"></div>', { url: 'https://ads.example.test/promoter/adstation?websiteId=site-1', pretendToBeVisual: true });
+  dom = new JSDOM('<div id="root"></div>', { url: 'https://ads.example.test/publisher/adstation?websiteId=site-1', pretendToBeVisual: true });
   const { window } = dom;
   const values = {
     window, document: window.document, HTMLElement: window.HTMLElement, Element: window.Element, Node: window.Node,
@@ -79,8 +79,8 @@ const set = (element, value) => React.act(async () => {
 });
 const tab = name => React.act(async () => [...document.querySelectorAll('[role=tab]')].find(item => item.textContent === name)
   .dispatchEvent(new dom.window.MouseEvent('mousedown', { bubbles: true, button: 0 })));
-const page = 'app/(workspace)/promoter/adstation/page.tsx';
-const setup = 'app/(workspace)/promoter/adstation/setup/page.tsx';
+const page = 'app/(workspace)/publisher/adstation/page.tsx';
+const setup = 'app/(workspace)/publisher/adstation/setup/page.tsx';
 
 test('period and website filters drive the summary and Performance tab from one request', async () => {
   await open(page);
@@ -157,7 +157,7 @@ test('slot shares send the selected value, and Choose a slot loads the selected 
   await open(setup);
   await set(control('Website'), 'site-2');
   assert.ok(requests.some(request => request.path === '/api/v1/publisher/websites/site-2/slots'));
-  assert.ok(document.querySelector('a[href="/promoter/websites/site-2/slots/new"]'));
+  assert.ok(document.querySelector('a[href="/publisher/websites/site-2/slots/new"]'));
 });
 
 test('AdStation uses the shared controls and shared failure messages', async () => {

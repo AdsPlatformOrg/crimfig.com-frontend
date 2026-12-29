@@ -7,7 +7,7 @@ export default function AdstationRedirectPage() {
   const router = useRouter();
 
   useEffect(() => {
-    router.replace('/promoter/adstation');
+    router.replace('/publisher/adstation');
   }, [router]);
 
   return null;

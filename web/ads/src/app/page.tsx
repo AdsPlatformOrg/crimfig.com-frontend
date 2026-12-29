@@ -20,9 +20,9 @@ export default function AdsRootPage() {
     <LandingPage
       onLaunchConsole={(role, section) => {
         if (role === 'promoter') {
-          if (section === 'individuals') router.push('/promoter/individuals');
-          else if (section === 'mobile_apps') router.push('/promoter/mobile-apps');
-          else router.push('/promoter');
+          if (section === 'individuals') router.push('/publisher/individuals');
+          else if (section === 'mobile_apps') router.push('/publisher/mobile-apps');
+          else router.push('/publisher');
         } else {
           router.push('/dashboard');
         }

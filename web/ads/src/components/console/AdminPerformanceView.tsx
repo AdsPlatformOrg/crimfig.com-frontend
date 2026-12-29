@@ -82,11 +82,11 @@ type Report = {
 
 const titles: Record<Kind, string> = {
   house: "House Ads Performance",
-  creative: "Creative Performance on Promoter Websites",
+  creative: "Creative Performance on Publisher Websites",
   websites: "Website Delivery Performance",
   website: "Website Performance by Slot",
   slots: "Ad Slot Performance",
-  promoter: "Promoter Website Performance",
+  promoter: "Publisher Website Performance",
 };
 
 export function reportEndpoint(kind: Kind, id?: string) {
@@ -534,7 +534,7 @@ export function AdminPerformanceView({
                           href={link(`/admin/promoters/${row.promoterId}/performance`)}
                           className="tw:text-xs tw:text-[var(--text-secondary)] tw:hover:underline"
                         >
-                          Promoter
+                          Publisher
                         </Link>
                       )}
                       {row.websiteId && (

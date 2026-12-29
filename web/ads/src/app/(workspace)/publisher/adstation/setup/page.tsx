@@ -54,7 +54,7 @@ export default function AdStationChooseSlotPage() {
   }, [websiteId, attempt, slotRevision]);
 
   const website = websites?.find(site => site.id === websiteId);
-  const slotsUrl = '/promoter/websites/' + encodeURIComponent(websiteId) + '/slots';
+  const slotsUrl = '/publisher/websites/' + encodeURIComponent(websiteId) + '/slots';
 
   return <div className={styles.workspace}>
     <header className={styles.header}>
@@ -62,13 +62,13 @@ export default function AdStationChooseSlotPage() {
         <h1 className="cf-page-title">Choose a slot</h1>
         <p className="cf-muted">Turn on AdStation for an ad slot you already use. It can show your sponsor ads and CrimFig Network ads with the same code.</p>
       </div>
-      <Button asChild variant="outline"><Link href={'/promoter/adstation' + (websiteId ? '?websiteId=' + encodeURIComponent(websiteId) : '')}>Back to AdStation</Link></Button>
+      <Button asChild variant="outline"><Link href={'/publisher/adstation' + (websiteId ? '?websiteId=' + encodeURIComponent(websiteId) : '')}>Back to AdStation</Link></Button>
     </header>
     {failed && <ActionFeedback variant="destructive" title="Your websites or ad slots could not be loaded."
       action={<Button variant="outline" size="sm" onClick={() => setAttempt(value => value + 1)}>Try again</Button>} />}
     {!failed && !websites && <p role="status">Loading your websites…</p>}
     {websites?.length === 0 && <section className={styles.panel}><h2>Verify a website first</h2>
-      <p>AdStation works on websites you have verified.</p><Link className={styles.link} href="/promoter/websites">Open Websites &amp; Ad Slots</Link></section>}
+      <p>AdStation works on websites you have verified.</p><Link className={styles.link} href="/publisher/websites">Open Websites &amp; Ad Slots</Link></section>}
     {website && <section className={styles.panel} aria-labelledby="choose-slot">
       <h2 id="choose-slot">Ad slots</h2>
       <Field label="Website" className={styles.property}>
@@ -78,7 +78,7 @@ export default function AdStationChooseSlotPage() {
       </Field>
       {website.policyStatus !== 'approved' && <p>Sponsor ads can show after this website is approved.</p>}
       {notice && <ActionFeedback variant="success" title={notice}
-        action={<Link className={styles.link} href={'/promoter/adstation?websiteId=' + encodeURIComponent(websiteId)}>Open AdStation</Link>} />}
+        action={<Link className={styles.link} href={'/publisher/adstation?websiteId=' + encodeURIComponent(websiteId)}>Open AdStation</Link>} />}
       {!failed && !slots && <p role="status">Loading ad slots…</p>}
       {slots?.length === 0 && <p>This website has no ad slots yet. Create one, add its code to your website, then turn on AdStation.</p>}
       {!!slots?.length && <ul className={styles.slotChoices}>{slots.map(slot => <li key={slot.id}>

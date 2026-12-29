@@ -7,7 +7,7 @@ export default function WebsitesRedirectPage() {
   const router = useRouter();
 
   useEffect(() => {
-    router.replace('/promoter/websites');
+    router.replace('/publisher/websites');
   }, [router]);
 
   return null;

@@ -125,14 +125,14 @@ export function StaffWebsitesDataTable() {
     {
       id: 'promoter',
       sortable: true,
-      header: 'Promoter',
+      header: 'Publisher',
       cell: row => (
         <div>
           <div style={{ fontWeight: 500, fontSize: '13px', color: 'var(--text-primary, #0F172A)' }}>
             {row.promoterEmail || 'Email unavailable'}
           </div>
           <div style={{ fontSize: '11px', color: 'var(--text-muted, #64748B)', fontFamily: 'monospace', marginTop: '2px' }}>
-            Promoter: {row.promoterId.slice(0, 8)}…
+            Publisher: {row.promoterId.slice(0, 8)}…
           </div>
         </div>
       ),
@@ -367,8 +367,8 @@ export function StaffWebsitesDataTable() {
           setSearch(val);
           setPage(1);
         }}
-        searchPlaceholder="Search websites by domain, URL, or promoter email…"
-        emptyMessage={policyStatus === 'pending_approval' && !search.trim() ? 'No websites are waiting for approval.' : 'No promoter websites found matching your query.'}
+        searchPlaceholder="Search websites by domain, URL, or publisher email…"
+        emptyMessage={policyStatus === 'pending_approval' && !search.trim() ? 'No websites are waiting for approval.' : 'No publisher websites found matching your query.'}
       />
     </div>
   );

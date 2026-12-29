@@ -136,7 +136,7 @@ export function LandingHero({ onStartAdvertising, onBecomePromoter }: LandingHer
               size="lg"
             >
               <UserCheck style={{ width: 17, height: 17, color: 'var(--color-crimson)' }} />
-              <span>Become a Promoter</span>
+              <span>Become a Publisher</span>
             </Button>
           </div>
 
