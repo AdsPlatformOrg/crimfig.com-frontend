@@ -37,12 +37,12 @@ export function StaffWebsitesDataTable() {
   const router = useRouter();
   const [data, setData] = useState<AdminWebsiteRow[]>([]);
   const [sortBy, setSortBy] = useState('createdAt');
-  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
+  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
   const [total, setTotal] = useState<number>(0);
   const [page, setPage] = useState<number>(1);
   const [pageSize, setPageSize] = useState<number>(25);
   const [search, setSearch] = useState<string>('');
-  const [policyStatus, setPolicyStatus] = useState<string>('all');
+  const [policyStatus, setPolicyStatus] = useState<string>('pending_approval');
   const [verificationStatus, setVerificationStatus] = useState<string>('all');
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -307,7 +307,7 @@ export function StaffWebsitesDataTable() {
           >
             <option value="all">All Policy Statuses</option>
             <option value="approved">Approved</option>
-            <option value="pending_approval">Pending Approval</option>
+            <option value="pending_approval">Waiting for approval</option>
             <option value="testing">Testing</option>
             <option value="unverified">Unverified</option>
             <option value="rejected">Rejected</option>
@@ -367,7 +367,7 @@ export function StaffWebsitesDataTable() {
           setPage(1);
         }}
         searchPlaceholder="Search websites by domain, URL, or promoter email…"
-        emptyMessage="No promoter websites found matching your query."
+        emptyMessage={policyStatus === 'pending_approval' && !search.trim() ? 'No websites are waiting for approval.' : 'No promoter websites found matching your query.'}
       />
     </div>
   );

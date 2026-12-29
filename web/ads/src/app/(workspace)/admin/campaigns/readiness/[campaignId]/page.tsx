@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { CampaignReadiness } from '../../../../../../components/console/DeliveryReadinessPanel';
 import { StaffApprovedAds } from '../../../../../../components/console/StaffApprovedAds';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, ExternalLink, ShieldCheck } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 
 export default function AdminCampaignReadinessDetailPage({
   params,
@@ -67,9 +67,7 @@ export default function AdminCampaignReadinessDetailPage({
               <span>Inspect Auction Logs</span>
             </Link>
             <Link
-              href={`/campaigns/${campaignId}`}
-              target="_blank"
-              rel="noopener noreferrer"
+              href={`/admin/moderation?itemType=campaign&itemId=${encodeURIComponent(campaignId)}`}
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -85,7 +83,6 @@ export default function AdminCampaignReadinessDetailPage({
               }}
             >
               <span>View Campaign Stacks</span>
-              <ExternalLink style={{ width: 12, height: 12 }} />
             </Link>
           </div>
         </div>

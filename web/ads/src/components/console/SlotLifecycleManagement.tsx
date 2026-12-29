@@ -5,6 +5,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../ui
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
 import { sessionFetch } from '@/lib/session';
+import { ReasonFields, emptyReason, reasonText } from './ReasonFields';
 import { PlayCircle, PauseCircle, ShieldAlert, CheckCircle2, AlertTriangle } from 'lucide-react';
 
 interface SlotLifecycleProps {
@@ -12,20 +13,25 @@ interface SlotLifecycleProps {
   currentLifecycle: string;
   installationStatus: string;
   websitePolicy: string;
-  websiteDomain: string;
   onUpdated?: () => void;
 }
+
+const SLOT_REASONS = [
+  'The owner asked for this',
+  'Checking a problem with the slot',
+  'The slot breaks our ad policies',
+  'The slot has invalid or suspicious traffic',
+] as const;
 
 export function SlotLifecycleManagement({
   slotId,
   currentLifecycle,
   installationStatus,
   websitePolicy,
-  websiteDomain,
   onUpdated,
 }: SlotLifecycleProps) {
   const [target, setTarget] = useState<'active' | 'testing' | 'paused' | 'suspended' | null>(null);
-  const [reason, setReason] = useState<string>('');
+  const [reason, setReason] = useState(emptyReason);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -35,10 +41,8 @@ export function SlotLifecycleManagement({
   const canActivate = isInstalled && isPolicyApproved;
 
   async function handleTransition(lifecycle: 'active' | 'testing' | 'paused' | 'suspended') {
-    if (!reason.trim() || reason.trim().length < 5) {
-      setError('Please provide a specific confirmation reason (minimum 5 characters).');
-      return;
-    }
+    const text = reasonText(reason);
+    if (lifecycle !== 'active' && !text) return;
 
     setSubmitting(true);
     setError(null);
@@ -50,7 +54,7 @@ export function SlotLifecycleManagement({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           targetLifecycle: lifecycle,
-          reason: reason.trim(),
+          reason: lifecycle === 'active' ? undefined : text,
         }),
       });
 
@@ -61,7 +65,7 @@ export function SlotLifecycleManagement({
 
       setSuccessMessage(body.data?.message || `Slot transitioned to ${lifecycle}`);
       setTarget(null);
-      setReason('');
+      setReason(emptyReason);
       if (onUpdated) onUpdated();
     } catch (err: any) {
       setError(err.message || 'Failed to update slot lifecycle.');
@@ -125,7 +129,7 @@ export function SlotLifecycleManagement({
             <Button
               size="sm"
               disabled={!canActivate || submitting}
-              onClick={() => { setTarget('active'); setReason('Verified slot installation and suitability policy on ' + websiteDomain); }}
+              onClick={() => void handleTransition('active')}
               className="tw:bg-emerald-600 tw:hover:bg-emerald-700 tw:text-white tw:flex tw:items-center tw:gap-1.5"
             >
               <PlayCircle size={14} />
@@ -136,7 +140,7 @@ export function SlotLifecycleManagement({
               size="sm"
               variant="outline"
               disabled={submitting}
-              onClick={() => { setTarget('testing'); setReason('Moved back to testing mode for diagnostics'); }}
+              onClick={() => { setTarget('testing'); setReason(emptyReason); }}
               className="tw:flex tw:items-center tw:gap-1.5 tw:text-amber-600 tw:border-amber-300 tw:hover:bg-amber-50"
             >
               <PauseCircle size={14} />
@@ -149,7 +153,7 @@ export function SlotLifecycleManagement({
               size="sm"
               variant="outline"
               disabled={submitting}
-              onClick={() => { setTarget('paused'); setReason('Promoter requested pause or maintenance'); }}
+              onClick={() => { setTarget('paused'); setReason(emptyReason); }}
             >
               Pause Delivery
             </Button>
@@ -160,7 +164,7 @@ export function SlotLifecycleManagement({
               size="sm"
               variant="outline"
               disabled={submitting}
-              onClick={() => { setTarget('suspended'); setReason('Policy or traffic violation suspension'); }}
+              onClick={() => { setTarget('suspended'); setReason(emptyReason); }}
               className="tw:text-red-600 tw:border-red-200 tw:hover:bg-red-50"
             >
               <ShieldAlert size={14} />
@@ -181,23 +185,11 @@ export function SlotLifecycleManagement({
             <div className="tw:text-xs tw:font-semibold tw:text-emerald-900 tw:[[data-theme=dark]_&]:text-emerald-200">
               Confirm Transition to: <span className="tw:uppercase">{target}</span>
             </div>
-            <div>
-              <label htmlFor="slot-transition-reason" className="tw:block tw:text-xs tw:font-medium tw:text-[var(--text-secondary)] tw:mb-1">
-                Audit Reason (required, logged to ads_supply_state_history):
-              </label>
-              <input
-                id="slot-transition-reason"
-                type="text"
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-                placeholder="Enter authorized justification..."
-                className="tw:w-full tw:text-xs tw:p-2 tw:rounded tw:border tw:border-[var(--border-subtle)] tw:bg-[var(--bg-surface)] tw:text-[var(--text-primary)]"
-              />
-            </div>
+            <ReasonFields options={SLOT_REASONS} value={reason} onChange={setReason} />
             <div className="tw:flex tw:items-center tw:gap-2">
               <Button
                 size="sm"
-                disabled={submitting || reason.trim().length < 5}
+                disabled={submitting || !reasonText(reason)}
                 onClick={() => handleTransition(target)}
                 className="tw:bg-emerald-600 tw:hover:bg-emerald-700 tw:text-white"
               >
@@ -207,7 +199,7 @@ export function SlotLifecycleManagement({
                 size="sm"
                 variant="ghost"
                 disabled={submitting}
-                onClick={() => { setTarget(null); setReason(''); setError(null); }}
+                onClick={() => { setTarget(null); setReason(emptyReason); setError(null); }}
               >
                 Cancel
               </Button>
