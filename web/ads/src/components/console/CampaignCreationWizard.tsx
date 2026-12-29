@@ -62,7 +62,7 @@ import {
 
 import { LocationTargeting } from "./LocationTargeting";
 
-import {hydrateCampaign,editorRecoveryScope,type CampaignDetails} from '../../lib/campaign-editor';
+import {hydrateCampaign,submitNotice,editorRecoveryScope,type CampaignDetails} from '../../lib/campaign-editor';
 import {ActionHelp} from '../ActionHelp';
 
 interface CampaignWizardProps {
@@ -1547,7 +1547,7 @@ export function CampaignCreationWizard({
                 lineHeight: 1.5,
               }}
             >
-              Submitting reserves the campaign budget and sends the campaign for review. Delivery starts after approval and activation.
+              {submitNotice({ bonus: useBonusCredit || campaign?.isBonusDelivery === true, reserved: campaign?.budgetReserved === true })}
             </p>
           </div>
         </section>

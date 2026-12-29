@@ -1,12 +1,13 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
-import { Check, ChevronDown, CircleAlert, RefreshCw, Shield } from 'lucide-react';
+import { Check, ChevronDown, CircleAlert, Clock, RefreshCw, Shield } from 'lucide-react';
 import { Button, Card, Input } from '../ui';
 import styles from './DeliveryReadinessPanel.module.css';
 import { sessionFetch } from '../../lib/session';
 import { adsApi } from '../../lib/ads-api-client';
 import { isPassingReadinessStatus } from '../../lib/delivery-readiness-view';
+import { advertiserReadiness } from '../../lib/advertiser-readiness';
 import { DateTime } from '../../../../../shared/ui/datetime/DateTime';
 
 type Gate = {
@@ -23,6 +24,8 @@ const statuses: Record<string, string> = {
   eligible: 'Pass', blocked: 'Blocked', pending: 'Pending', action_required: 'Action required',
   unknown: 'Unknown', unavailable: 'Unavailable', stale: 'Stale', observed: 'Observed',
 };
+
+const advertiserStatuses: Record<string, string> = { ...statuses, action_required: 'To do', blocked: 'Not ready' };
 
 type ResendState = 'idle' | 'sending' | 'sent' | 'failed';
 
@@ -58,11 +61,11 @@ function VerifyEmailAction({ onReload }: { onReload?: () => void }) {
         <Dialog.Content className="cf-report-dialog">
           <Dialog.Title>Verification email sent</Dialog.Title>
           <Dialog.Description>
-            Check your email inbox (and spam folder) and open the verification link. Then come back here and reload readiness.
+            Check your email inbox (and spam folder) and open the verification link. Then come back here and check again.
           </Dialog.Description>
           <div className="cf-mod-toolbar">
             <Button variant="outline" onClick={() => setState('idle')}>Got it</Button>
-            {onReload && <Button onClick={() => { setState('idle'); onReload(); }}>Reload readiness</Button>}
+            {onReload && <Button onClick={() => { setState('idle'); onReload(); }}>Check again</Button>}
           </div>
         </Dialog.Content>
       </Dialog.Portal>
@@ -92,7 +95,7 @@ function ReadinessCheck({ gate, canAct, onReload }: {
       <div className={styles.checkHeading}>
         {passed && <Check size={14} className={styles.checkMark} role="img" aria-label="Passed" />}
         <strong>{label}</strong>
-        {!passed && <span>{statuses[gate.status] ?? 'Unknown'}</span>}
+        {!passed && <span>{(canAct ? advertiserStatuses : statuses)[gate.status] ?? 'Unknown'}</span>}
       </div>
       <p>{gate.explanation}</p>
       {!canAct && <p className={styles.metadata}>
@@ -112,14 +115,17 @@ export function DeliveryReadinessPanel({ report, error, refreshing = false, onRe
   onReload?: () => void;
   canAct?: boolean;
 }) {
-  const gates = report?.gates.filter(gate => !canAct || gate.owner === 'Advertiser' || gate.owner === 'Moderation') ?? [];
+  const { gates, waiting } = canAct
+    ? advertiserReadiness(report?.gates.filter(gate => gate.owner === 'Advertiser' || gate.owner === 'Moderation') ?? [])
+    : { gates: report?.gates ?? [], waiting: false };
   const passing = gates.filter(gate => isPassingReadinessStatus(gate.status));
   const attention = gates.filter(gate => !isPassingReadinessStatus(gate.status));
   const loading = !report && !error;
-  const tone = error || attention.length ? 'attention' : passing.length ? 'passing' : 'neutral';
-  const StatusIcon = tone === 'passing' ? Check : tone === 'attention' ? CircleAlert : Shield;
+  const tone = error || attention.length ? 'attention' : waiting ? 'neutral' : passing.length ? 'passing' : 'neutral';
+  const StatusIcon = tone === 'passing' ? Check : tone === 'attention' ? CircleAlert : waiting ? Clock : Shield;
   const outcome = attention.length
     ? `${attention.length} ${attention.length === 1 ? 'check needs' : 'checks need'} attention`
+    : waiting ? 'Nothing for you to do while we review your campaign.'
     : passing.length
       ? `${passing.length} ${passing.length === 1 ? 'check' : 'checks'} passed`
       : 'No readiness checks are available in this view.';
@@ -131,7 +137,7 @@ export function DeliveryReadinessPanel({ report, error, refreshing = false, onRe
           <span className={styles.statusIcon}><StatusIcon size={20} aria-hidden="true" /></span>
           <div>
             <h2 className="cf-section-title">{canAct ? 'Checks before your campaign can run' : 'Paid delivery readiness'}</h2>
-            <p role={error ? 'alert' : 'status'}>{error ?? (loading ? 'Checking delivery readiness…' : outcome)}</p>
+            <p role={error ? 'alert' : 'status'}>{error ?? (loading ? canAct ? 'Checking your campaign…' : 'Checking delivery readiness…' : outcome)}</p>
           </div>
         </div>
         {(report || onReload) && <div className={styles.controls}>
