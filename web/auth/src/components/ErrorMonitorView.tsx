@@ -676,7 +676,7 @@ function ErrorMonitorAuthedConsole() {
             <span>Request / Correlation ID</span>
             <Input
               aria-label="Filter by request ID"
-              placeholder="UUID e.g. 11111111-..."
+              placeholder="Paste the ID shown with the error"
               value={draftFilters.requestId}
               onChange={(e) => setDraftFilters((prev) => ({ ...prev, requestId: e.target.value }))}
             />
