@@ -241,6 +241,13 @@ export function workspaceNavigation(
           icon: ShieldCheck,
           href: "/admin/access",
         },
+        {
+          roles: ["super_admin"],
+          id: "admin_env_keys",
+          label: "Admins on env keys",
+          icon: UserCheck,
+          href: "/admin/env-keys",
+        },
       ],
     },
     {
