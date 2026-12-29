@@ -35,7 +35,7 @@ export function AuthEntryForm({mode}:{mode:'login'|'signup'}){
    const data=await authEntryResponse(response);if(!alive.current)return;
    if(signup){if(typeof data.userId!=='string'||!data.userId)throw Error('Sign-in could not be confirmed. Please try again.');setPassword('');setCreated(true);return;}
    const params=new URLSearchParams(window.location.search);
-   if(data.requiresMfa===true){saveMfaChallenge(data.mfaChallengeToken);window.location.assign(authEntryLink('/login',window.location.search).replace('/login','/mfa-challenge'));}
+   if(data.requiresMfa===true){saveMfaChallenge(data.mfaChallengeToken,data.signInMethods);window.location.assign(authEntryLink('/login',window.location.search).replace('/login','/mfa-challenge'));}
    else {if(data.requiresMfa!==false||typeof data.accessToken!=='string'||!data.accessToken)throw Error('Sign-in could not be confirmed. Please try again.');window.location.assign(loginDestination(params));}
   }catch(problem){if(alive.current)setError(problem instanceof Error&&['The service returned an unreadable response. Please try again.','Too many attempts. Please wait before trying again.','Sign-in details were not accepted. Please check and try again.','The service is temporarily unavailable. Please try again.','Please check your details and try again.','Sign-in could not be confirmed. Please try again.'].includes(problem.message)?problem.message:copy.genericError);}
   finally{busy.current=false;if(alive.current){setVisible(false);setLoading(false);}}
