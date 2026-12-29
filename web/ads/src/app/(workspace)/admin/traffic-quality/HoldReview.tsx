@@ -42,9 +42,9 @@ export function HoldReview({ hold, onDecided }: { hold: Hold; onDecided: (decisi
     </div>}
     {choice && <>
       <p>{rejecting
-        ? 'The clicks will never be paid and the promoter’s trust score will drop. The clicks cannot be approved later.'
-        : 'The clicks will be charged to the advertiser and count towards the promoter’s earnings.'}</p>
-      <Field label={rejecting ? 'Reason for staff records' : 'Note for staff records (optional)'} hint={rejecting ? 'At least 10 characters. The promoter does not see this.' : 'The promoter does not see this.'}>
+        ? 'The clicks will never be paid and the publisher’s trust score will drop. The clicks cannot be approved later.'
+        : 'The clicks will be charged to the advertiser and count towards the publisher’s earnings.'}</p>
+      <Field label={rejecting ? 'Reason for staff records' : 'Note for staff records (optional)'} hint={rejecting ? 'At least 10 characters. The publisher does not see this.' : 'The publisher does not see this.'}>
         <Textarea value={note} maxLength={1000} onChange={event => setNote(event.target.value)} />
       </Field>
       <div className={styles.actions}>

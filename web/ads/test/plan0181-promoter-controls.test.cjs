@@ -27,7 +27,7 @@ const confirmed = Object.fromEntries(['script_present', 'sdk_executed', 'slot_re
 let dom, root, previous, requests, registered, opened, failing, checkResult;
 
 beforeEach(() => {
-  dom = new JSDOM('<div id="root"></div>', { url: 'https://ads.example.test/promoter', pretendToBeVisual: true });
+  dom = new JSDOM('<div id="root"></div>', { url: 'https://ads.example.test/publisher', pretendToBeVisual: true });
   const { window } = dom;
   const values = {
     window, document: window.document, HTMLElement: window.HTMLElement, Element: window.Element, Node: window.Node,
@@ -103,8 +103,8 @@ const files = {
   websites: 'components/console/promoter/PromoterWebsitesView.tsx',
   links: 'components/console/promoter/PromoterIndividualsView.tsx',
   apps: 'components/console/promoter/PromoterMobileAppsView.tsx',
-  slots: 'app/(workspace)/promoter/slots/page.tsx',
-  detail: 'app/(workspace)/promoter/websites/[websiteId]/page.tsx',
+  slots: 'app/(workspace)/publisher/slots/page.tsx',
+  detail: 'app/(workspace)/publisher/websites/[websiteId]/page.tsx',
   adSlots: 'components/console/WebsiteAdSlots.tsx',
   guide: 'components/console/SetupGuide.tsx',
   wordpress: 'components/console/WordPressConnection.tsx',
@@ -131,7 +131,7 @@ test('adding a website asks only for the domain and opens its page, and a refusa
   failing = () => false;
   await submit(named('Website Domain or Root URL').form);
   assert.deepEqual(registered, [['new.example.test'], ['new.example.test']]);
-  assert.deepEqual(opened, [`/promoter/websites/${siteId}#ownership-verification`]);
+  assert.deepEqual(opened, [`/publisher/websites/${siteId}#ownership-verification`]);
   assert.equal(document.querySelector('[role="dialog"]'), null);
 });
 

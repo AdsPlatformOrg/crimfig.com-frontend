@@ -239,7 +239,7 @@ export function LandingCalculator({ onStartEarning }: LandingCalculatorProps) {
               size="lg"
               style={{ width: '100%' }}
             >
-              <span>View Promoter Console</span>
+              <span>View Publisher Console</span>
               <ArrowRight style={{ width: 16, height: 16 }} />
             </Button>
           </div>

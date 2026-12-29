@@ -70,7 +70,7 @@ test('PLAN0183 a slot lists its own and shared sponsor ads and explains the ones
       assert.ok(rows.some(row => expected.test(row)), String(expected));
     }
     assert.match(text(), /take turns/);
-    assert.equal(document.querySelectorAll('a')[1].getAttribute('href'), '/promoter/adstation?websiteId=site-1&dealId=ad-2');
+    assert.equal(document.querySelectorAll('a')[1].getAttribute('href'), '/publisher/adstation?websiteId=site-1&dealId=ad-2');
     await render(React.createElement(AdStationSlotAds, { websiteId: 'site-1', slot: { ...slot, adstationReadiness: { displayStatus: 'Live', networkMode: 'full' } } }));
     assert.match(text(), /only Network ads/);
     assert.doesNotMatch(text(), /take turns/);

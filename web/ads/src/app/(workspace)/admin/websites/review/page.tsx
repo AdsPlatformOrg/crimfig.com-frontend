@@ -5,12 +5,12 @@ import { ReadinessOperations } from '@/components/console/DeliveryReadinessPanel
 
 export default function AdminWebsitesReviewPage() {
   return (
-    <section className="cf-moderation" aria-label="Promoter website review directory">
+    <section className="cf-moderation" aria-label="Publisher website review directory">
       <header>
         <p className="cf-mod-eyebrow">Advertising operations</p>
         <h1>Website Approvals</h1>
         <p>
-          Inspect registered promoter websites, verify domain ownership records, and manage suitability policy decisions to unblock paid ad delivery.
+          Inspect registered publisher websites, verify domain ownership records, and manage suitability policy decisions to unblock paid ad delivery.
         </p>
       </header>
 

@@ -17,7 +17,7 @@ type PairingCode = { code: string; expiresAt: string };
 type Connection = { connectedAt: string | null };
 type Action = 'status' | 'generate' | 'revoke';
 
-const pluginVersion = '0.1.2';
+const pluginVersion = '0.1.3';
 const failure = {
   status: 'Couldn’t check the WordPress connection.',
   generate: 'Couldn’t generate a pairing code.',

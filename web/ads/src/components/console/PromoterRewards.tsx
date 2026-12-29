@@ -169,9 +169,9 @@ export function PromoterRewards() {
         <CardContent>
           <h3>Website setup for promo ads</h3>
           <ul className={styles.checklist}>
-            <li><span>Add a website</span><strong>{sites ? sites.length ? "Complete" : "Action needed" : pendingStatus}</strong>{sites && !sites.length && <Link href="/promoter/websites?action=new">Add website</Link>}</li>
-            <li><span>Verify website ownership</span><strong>{sites ? verified.length ? "Complete" : "Action needed" : pendingStatus}</strong>{sites && !verified.length && <Link href="/promoter/websites">Manage websites</Link>}</li>
-            <li><span>Get your website approved for paid ads</span><strong>{sites ? approved ? "Complete" : awaiting ? "Awaiting review" : "Action needed" : pendingStatus}</strong>{sites && !approved && <Link href="/promoter/websites">Check website status</Link>}</li>
+            <li><span>Add a website</span><strong>{sites ? sites.length ? "Complete" : "Action needed" : pendingStatus}</strong>{sites && !sites.length && <Link href="/publisher/websites?action=new">Add website</Link>}</li>
+            <li><span>Verify website ownership</span><strong>{sites ? verified.length ? "Complete" : "Action needed" : pendingStatus}</strong>{sites && !verified.length && <Link href="/publisher/websites">Manage websites</Link>}</li>
+            <li><span>Get your website approved for paid ads</span><strong>{sites ? approved ? "Complete" : awaiting ? "Awaiting review" : "Action needed" : pendingStatus}</strong>{sites && !approved && <Link href="/publisher/websites">Check website status</Link>}</li>
           </ul>
           <p>Promo ad activity is checked automatically. Eligibility depends on website approval and current ownership when the ad was served.</p>
           <h3>Paid activity for Redeemable Points</h3>

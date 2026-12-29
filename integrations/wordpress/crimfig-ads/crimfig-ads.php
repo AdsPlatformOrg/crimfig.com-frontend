@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Crimfig Ads
  * Description: Connect a publisher website and place Crimfig ad slots.
- * Version: 0.1.2
+ * Version: 0.1.3
  * Requires at least: 6.3
  * Requires PHP: 8.1
  * License: GPL-2.0-or-later
@@ -180,7 +180,7 @@ function crimfig_ads_admin_page(): void {
             <input type="hidden" name="action" value="crimfig_ads_installation">
             <?php wp_nonce_field('crimfig_ads_installation'); ?>
             <?php if (empty($installation['connectionToken'])) : ?>
-                <p>In Crimfig, open Promoter → Websites and generate a pairing code for this site. Pairing sends this site's public URL to Crimfig.</p>
+                <p>In Crimfig, open Publisher Hub → Websites &amp; Ad Slots and generate a pairing code for this site. Pairing sends this site's public URL to Crimfig.</p>
                 <label for="crimfig-pairing-code">Pairing code</label>
                 <input id="crimfig-pairing-code" name="crimfig_pairing_code" type="text" autocomplete="off" required>
                 <button class="button button-primary" name="crimfig_operation" value="pair">Connect website</button>
@@ -188,7 +188,7 @@ function crimfig_ads_admin_page(): void {
                 <p>Connected website: <?php echo esc_html($installation['domain']); ?></p>
                 <p>Ownership: <?php echo esc_html($installation['verificationStatus'] ?? 'pending'); ?></p>
                 <p>Website approval: <?php echo esc_html($installation['policyStatus'] ?? 'pending'); ?></p>
-                <p><a href="<?php echo esc_url('https://ads.crimfig.com/promoter/websites/' . rawurlencode($installation['websiteId'])); ?>">Open website reporting in Crimfig</a></p>
+                <p><a href="<?php echo esc_url('https://ads.crimfig.com/publisher/websites/' . rawurlencode($installation['websiteId'])); ?>">Open website reporting in Crimfig</a></p>
                 <p>Verify ownership after your public homepage shows the verification tag. Clear your page cache if verification fails.</p>
                 <p>
                     <button class="button button-primary" name="crimfig_operation" value="verify">Verify ownership</button>
@@ -275,7 +275,7 @@ function crimfig_ads_render_slot(string $tag): string {
 
 add_action('init', static function (): void {
     wp_register_script('crimfig-ads-sdk', CRIMFIG_ADS_API_ORIGIN . '/api/v1/delivery/embed.js', [], null, ['in_footer' => true, 'strategy' => 'async']);
-    wp_register_script('crimfig-ads-block', plugins_url('block.js', __FILE__), ['wp-blocks', 'wp-components', 'wp-element', 'wp-block-editor'], '0.1.2', true);
+    wp_register_script('crimfig-ads-block', plugins_url('block.js', __FILE__), ['wp-blocks', 'wp-components', 'wp-element', 'wp-block-editor'], '0.1.3', true);
     register_block_type(__DIR__, [
         'render_callback' => static function (array $attributes): string {
             return empty($attributes['paused']) ? crimfig_ads_render_slot($attributes['slot'] ?? '') : '';
