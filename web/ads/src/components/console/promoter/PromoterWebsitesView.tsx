@@ -360,6 +360,9 @@ export function PromoterWebsitesView() {
                       >
                         {policyStatusUpper}
                       </Badge>
+                      {site.isVerified && !site.isSuspended && site.policyStatus === 'rejected' && (
+                        <Button asChild size="sm" variant="outline"><Link href={`/promoter/websites/${site.id}`}>See the reason</Link></Button>
+                      )}
                       {site.isVerified && site.policyStatus === 'testing' && (
                         <Button
                           type="button"

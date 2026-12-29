@@ -84,6 +84,7 @@ async function open(file, name, props) {
       CampaignWorkflowError: class extends Error {}, saveCampaignEditor: record('save'), loadWebsites: async () => [],
       loadCreationCapabilities: async () => ({ geoTargetingEnabled: true }),
     },
+    'lib/billing-api': { fetchBillingOverview: async () => ({ wallet: { availableUsd: 500 }, escrows: [] }) },
     'lib/locations-api': {
       getLocation: async id => (id === accra.id ? accra : lagos), loadHierarchy: async parent => (parent ? [{ ...lagos, id: 'geo-3', scope: 'state', name: 'Lagos State' }] : [lagos, accra]),
       loadCountries: async () => [accra, lagos],

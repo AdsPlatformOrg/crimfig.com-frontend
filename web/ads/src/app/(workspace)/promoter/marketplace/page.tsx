@@ -1,13 +1,6 @@
-'use client';
+import { redirect } from 'next/navigation';
 
-import { PromoterMarketplaceView } from '../../../../components/console/promoter/PromoterMarketplaceView';
-
-export default function PromoterMarketplacePage() {
-  return (
-    <>
-      <>
-        <PromoterMarketplaceView />
-      </>
-    </>
-  );
+/** The Marketplace page showed numbers that were not real, so it was removed. Old links open the dashboard. */
+export default function RemovedMarketplacePage() {
+  redirect('/promoter');
 }

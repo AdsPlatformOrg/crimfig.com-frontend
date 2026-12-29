@@ -35,11 +35,15 @@ export default function AdminAuctionLogsPage() {
 
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(100);
-  const [search, setSearch] = useState('');
+  // null until the address is read, so a link to one campaign never loads every log first.
+  const [search, setSearch] = useState<string | null>(null);
   const [inventoryClass, setInventoryClass] = useState<string>('all');
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
+  useEffect(() => { setSearch(new URLSearchParams(window.location.search).get('search') ?? ''); }, []);
+
   const fetchLogs = useCallback(async () => {
+    if (search === null) return;
     setLoading(true);
     setError(null);
     try {
@@ -235,12 +239,12 @@ export default function AdminAuctionLogsPage() {
           setPageSize(sz);
           setPage(1);
         }}
-        search={search}
+        search={search ?? ''}
         onSearchChange={(s) => {
           setSearch(s);
           setPage(1);
         }}
-        searchPlaceholder="Search by Request ID, Slot Tag ID, or Result..."
+        searchPlaceholder="Search by campaign ID, request ID, slot tag or result"
         emptyMessage="No auction decision logs found matching your criteria."
       />
     </div>

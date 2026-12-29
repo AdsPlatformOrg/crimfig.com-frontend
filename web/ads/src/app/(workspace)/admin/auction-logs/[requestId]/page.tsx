@@ -120,7 +120,7 @@ export default function AuctionDecisionDetailPage({
   const billingActions: Record<string, [string, string]> = {
     BILLING_ACCOUNT_INELIGIBLE: ['Account support', 'Check the advertiser and promoter account states in Billing.'],
     BILLING_SUPPLY_INELIGIBLE: ['Supply operations', 'Inspect slot installation, ownership and website approval.'],
-    BILLING_TRAFFIC_RESTRICTED: ['Traffic operations', 'Review the active restriction in Traffic Adjustments.'],
+    BILLING_TRAFFIC_RESTRICTED: ['Traffic operations', 'Review the active restriction in Traffic Quality.'],
     BILLING_CAMPAIGN_INELIGIBLE: ['Campaign operations', 'Check the active campaign revision and approval in Campaign Readiness.'],
     BILLING_CREATIVE_INELIGIBLE: ['Campaign operations', 'Check the creative approval, format and slot compatibility.'],
     BILLING_CREATIVE_NOT_FOUND: ['Campaign operations', 'Check that the selected creative belongs to the campaign.'],

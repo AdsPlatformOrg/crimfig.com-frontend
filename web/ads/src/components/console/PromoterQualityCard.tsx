@@ -25,7 +25,7 @@ export function PromoterQualityCard() {
   return <Card>
     <CardHeader>
       <CardTitle>{data.isSuspended ? 'Your promoter account is suspended' : 'Your promoter account is active'}</CardTitle>
-      <CardDescription>{data.isSuspended ? data.suspensionReason || 'Contact Help & Support for details.' : 'Your verified websites can show ads and earn.'}</CardDescription>
+      <CardDescription>{data.isSuspended ? data.suspensionReason || 'Contact Help & Support for details.' : 'Your websites can show paid ads and earn after we verify and approve them.'}</CardDescription>
     </CardHeader>
     <CardContent>
       <p>Never click your own ads, or ask or pay others to click them.</p>

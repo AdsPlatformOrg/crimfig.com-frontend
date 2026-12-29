@@ -65,6 +65,7 @@ interface PromoterWebsite {
   verificationErrorMessage?: string | null;
   policyStatus?: string;
   policyRevision?: number;
+  reviewNote?: string | null;
   isVerified: boolean;
   lastPingAt: string;
   activePlacementCount: number;
@@ -257,6 +258,8 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
 
   const renewalDue = Boolean(website.verificationExpiresAt && Date.parse(website.verificationExpiresAt) <= Date.now());
   const isOwnershipVerified = website.isVerified;
+  const wasRejected = website.policyStatus === 'rejected';
+  const canRequestApproval = isOwnershipVerified && (website.policyStatus === 'testing' || wasRejected) && !website.isSuspended && website.isActive !== false;
   const htmlStatus=(website.ownershipChecks?.html_meta?.status??(isOwnershipVerified&&website.verificationMethod==='html_file_and_meta_tag'?'verified':'not_verified'));
   const dnsStatus=(website.ownershipChecks?.dns_txt?.status??(isOwnershipVerified&&website.verificationMethod==='dns_txt'?'verified':'not_verified'));
 
@@ -366,6 +369,8 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
               ? 'This website is approved for paid ads.'
               : website.policyStatus === 'pending_approval'
               ? 'Waiting for review.'
+              : website.policyStatus === 'rejected'
+              ? 'This website was not approved for paid ads.'
               : 'This website needs approval to show paid ads.'}
           </p>
         </div>
@@ -381,7 +386,7 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
           </div>
           {!isOwnershipVerified
             ? <a href="#ownership-verification" style={{ color: 'var(--text-primary)', textDecoration: 'underline' }}>Verify ownership</a>
-            : website.policyStatus === 'testing' && !website.isSuspended && website.isActive !== false
+            : canRequestApproval
               ? <a href="#paid-ad-approval" style={{ color: 'var(--text-primary)', textDecoration: 'underline' }}>Request paid ad approval</a>
               : <a href="/promoter/rewards" style={{ color: 'var(--text-primary)', textDecoration: 'underline' }}>View rewards</a>}
         </div>
@@ -711,7 +716,7 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
       </div>
 
       {/* Suitability Review Banner */}
-      {isOwnershipVerified && website.policyStatus === 'testing' && !website.isSuspended && website.isActive !== false && (
+      {canRequestApproval && (
         <div
           id="paid-ad-approval"
           className="theme-card"
@@ -728,18 +733,23 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
         >
           <div>
             <h3 style={{ fontSize: '15px', fontWeight: 700, margin: 0, color: 'var(--text-primary)' }}>
-              Ready to show paid ads?
+              {wasRejected ? 'This website was not approved' : 'Ready to show paid ads?'}
             </h3>
             <p style={{ fontSize: '12px', color: 'var(--text-secondary)', margin: '4px 0 0' }}>
-              Your ownership is verified. Send your website to Crimfig for approval to show paid ads.
+              {wasRejected
+                ? 'Fix the problem on your website, then ask again.'
+                : 'Your ownership is verified. Send your website to Crimfig for approval to show paid ads.'}
             </p>
+            {wasRejected && website.reviewNote && (
+              <p style={{ fontSize: '14px', margin: '8px 0 0', overflowWrap: 'anywhere' }}><strong>Reason:</strong> {website.reviewNote}</p>
+            )}
           </div>
           <Button
             type="button"
             loading={submittingReview}
             onClick={handleSubmitForReview}
           >
-            {submittingReview ? 'Submitting…' : 'Request paid ad approval'}
+            {submittingReview ? 'Submitting…' : wasRejected ? 'Request approval again' : 'Request paid ad approval'}
           </Button>
         </div>
       )}
