@@ -9,7 +9,7 @@ type ResetRequest = { id: string; user_id: string; email: string; requested_at: 
 const endpoint = "/api/v1/auth/platform-access/mfa-resets";
 
 /** Resetting removes the person's authenticator and signs them out everywhere, so a different administrator decides. */
-export function MfaResetRequests({ actorId }: { actorId: string }) {
+export function MfaResetRequests({ actorId, onCount }: { actorId: string; onCount?: (open: number) => void }) {
   const [requests, setRequests] = useState<ResetRequest[]>(), [error, setError] = useState(""), [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false), [codes, setCodes] = useState<Record<string, string>>({}), [reasons, setReasons] = useState<Record<string, string>>({});
   const flight = useRef(false), alive = useRef(true);
@@ -21,6 +21,7 @@ export function MfaResetRequests({ actorId }: { actorId: string }) {
     } catch { if (alive.current) setError("Reset requests could not be loaded."); }
   }, []);
   useEffect(() => { alive.current = true; void load(); return () => { alive.current = false; }; }, [load]);
+  useEffect(() => { if (requests) onCount?.(requests.length); }, [requests, onCount]);
   async function decide(request: ResetRequest, decision: "approve" | "reject") {
     if (flight.current) return;
     flight.current = true; setBusy(true); setError(""); setMessage("");
