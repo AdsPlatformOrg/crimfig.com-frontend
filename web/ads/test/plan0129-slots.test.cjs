@@ -13,6 +13,7 @@ test('slot pages isolate website data, show failures honestly and create Dynamic
   imports['../ui/badge'] = {Badge:native('span')};
   imports['../ui/card'] = {Card:native('div'),CardContent:native('div')};
   imports['./ConsequentialConfirmDialog'] = {};
+  imports['./SlotInstallation'] = {};
   imports['./adstation/AdStationSlotAds'] = {AdStationSlotAds:()=>null};
   imports['./adstation/AdStationSlotSwitch'] = {AdStationSlotSwitch:()=>null};
   const exports={};vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(__dirname,'../src/components/console/WebsiteAdSlots.tsx'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true}}).outputText,{exports,localStorage:dom.window.localStorage,crypto:global.crypto,require: name => name === '@/components/ui/action-feedback' ? require('./fixtures/action-feedback.cjs') : /^@\/components\/ui\/(checkbox|field|input|select|textarea)$/.test(name) ? require('./fixtures/ui-components.cjs') : imports[name]??require('./fixtures/dates.cjs')(name) ?? require(name)});

@@ -70,13 +70,14 @@ test('a refused or unconfirmed decision is never shown as saved', async () => {
 
 test('slots: activating needs no reason, stopping one does', async () => {
   reply = () => ({ status: 200, data: { message: 'Done' } });
-  const slot = { slotId: 'slot-1', installationStatus: 'verified', websitePolicy: 'approved' };
+  const slot = { id: 'slot-1', slotTagId: 'cf-slot-1', slotType: 'network', installationStatus: 'verified', lifecycleStatus: 'paused' };
+  const website = { id: siteId, verificationStatus: 'verified', verificationExpiresAt: '2027-12-01T00:00:00.000Z', policyStatus: 'approved' };
   const file = 'components/console/SlotLifecycleManagement.tsx';
-  await ui.open(file, 'SlotLifecycleManagement', { ...slot, currentLifecycle: 'paused' }, stubs);
-  await ui.click(ui.button('Activate Slot'));
+  await ui.open(file, 'SlotLifecycleManagement', { slot, website }, stubs);
+  await ui.click(ui.button('Activate slot'));
   assert.deepEqual(sent[0].body, { targetLifecycle: 'active' });
-  await ui.click(ui.button('Suspend Slot'));
-  const confirm = ui.button('Confirm & Transition to SUSPENDED');
+  await ui.click(ui.button('Suspend'));
+  const confirm = ui.button('Confirm: suspend');
   assert.equal(confirm.disabled, true);
   await ui.set(ui.named('Reason'), 'The owner asked for this');
   await ui.click(confirm);

@@ -47,7 +47,7 @@ test('slot installation shows and copies only the current format and isolates em
   });
 
   const Button = ({ variant, ...props }) => React.createElement('button', props);
-  const { WebsiteAdSlots } = loadComponent('console/WebsiteAdSlots.tsx', {
+  const imports = {
     'next/link': { __esModule: true, default: props => React.createElement('a', props) },
     'next/navigation': { useRouter: () => ({}) },
     '../../lib/session': { sessionFetch: (url, init) => new Promise(resolve => requests.push({ url, init, resolve })) },
@@ -63,7 +63,10 @@ test('slot installation shows and copies only the current format and isolates em
     './ConsequentialConfirmDialog': { ConsequentialConfirmDialog: ({title,description,onOpenChange}) => React.createElement('div',{role:'dialog'},title,description,React.createElement('button',{onClick:()=>onOpenChange(false)},'Cancel')) },
     '../../lib/house-samples': { houseSampleCatalog: require('../src/data/house-samples.json') },
     './WebsiteAdSlots.module.css': {},
-  });
+    './SlotInstallation.module.css': {},
+  };
+  imports['./SlotInstallation'] = loadComponent('console/SlotInstallation.tsx', imports);
+  const { WebsiteAdSlots } = loadComponent('console/WebsiteAdSlots.tsx', imports);
   const root = createRoot(document.getElementById('root'));
   const site = '00000000-0000-4000-8000-000000000001';
   const ids = [2, 3, 4, 5, 6, 7].map(value => `00000000-0000-4000-8000-00000000000${value}`);

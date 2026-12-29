@@ -73,7 +73,7 @@ interface PublisherSlot {
 interface InstallationStatus {
   slotId: string;
   slotTagId: string;
-  status: 'rendered' | 'script_seen' | 'no_signals' | 'error';
+  status: 'rendered' | 'script_seen' | 'quiet' | 'no_signals' | 'error';
   lastPingAt?: string;
   diagnostics?: string;
 }
@@ -157,7 +157,7 @@ export default function PromoterSlotsPage() {
           [slotId]: {
             slotId,
             slotTagId: slots.find((slot) => slot.id === slotId)?.slotTagId || '',
-            status: json.data.isInstalled ? 'rendered' : json.data.serveCount > 0 ? 'script_seen' : 'no_signals',
+            status: json.data.isInstalled ? 'rendered' : json.data.serveCount > 0 ? 'script_seen' : json.data.changed === false ? 'quiet' : 'no_signals',
             lastPingAt: json.data.lastServedAt,
             diagnostics: json.data.diagnostic,
           },
@@ -305,6 +305,10 @@ export default function PromoterSlotsPage() {
                           ) : result.status === 'script_seen' ? (
                             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: '#3b82f6', fontWeight: 500, fontSize: '12px' }}>
                               <Clock style={{ width: 14, height: 14 }} /> Ad Request Detected
+                            </span>
+                          ) : result.status === 'quiet' ? (
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: 'var(--text-secondary)', fontWeight: 500, fontSize: '12px' }}>
+                              <Clock style={{ width: 14, height: 14 }} /> No ad views in the last 24 hours. Nothing was changed.
                             </span>
                           ) : (
                             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: '#f59e0b', fontWeight: 500, fontSize: '12px' }}>
