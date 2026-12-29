@@ -26,7 +26,8 @@ beforeEach(() => {
   const { window } = dom;
   const values = {
     window, document: window.document, HTMLElement: window.HTMLElement, Element: window.Element, Node: window.Node,
-    MutationObserver: window.MutationObserver, getComputedStyle: window.getComputedStyle.bind(window), IS_REACT_ACT_ENVIRONMENT: true,
+    MutationObserver: window.MutationObserver, NodeFilter: window.NodeFilter, HTMLInputElement: window.HTMLInputElement, Event: window.Event, CustomEvent: window.CustomEvent,
+    getComputedStyle: window.getComputedStyle.bind(window), IS_REACT_ACT_ENVIRONMENT: true,
   };
   previous = Object.fromEntries(Object.keys(values).map(name => [name, global[name]]));
   Object.assign(global, values);
