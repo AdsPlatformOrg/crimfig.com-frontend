@@ -1,20 +1,13 @@
 'use client';
-
-import React, { useState } from 'react';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../ui/card';
-import { Button } from '../ui/button';
+import { useId, useRef, useState } from 'react';
 import { Badge } from '../ui/badge';
+import { Button } from '../ui/button';
+import { ActionFeedback } from '../ui/action-feedback';
 import { sessionFetch } from '@/lib/session';
 import { ReasonFields, emptyReason, reasonText } from './ReasonFields';
-import { PlayCircle, PauseCircle, ShieldAlert, CheckCircle2, AlertTriangle } from 'lucide-react';
-
-interface SlotLifecycleProps {
-  slotId: string;
-  currentLifecycle: string;
-  installationStatus: string;
-  websitePolicy: string;
-  onUpdated?: () => void;
-}
+import { activationBlockers, canShowSponsorAds, slotStatus, type SlotSubject, type WebsiteSubject } from '@/lib/slot-status';
+import { DateTime } from '../../../../../shared/ui/datetime/DateTime';
+import styles from './AdminSlotPage.module.css';
 
 const SLOT_REASONS = [
   'The owner asked for this',
@@ -23,202 +16,153 @@ const SLOT_REASONS = [
   'The slot has invalid or suspicious traffic',
 ] as const;
 
-export function SlotLifecycleManagement({
-  slotId,
-  currentLifecycle,
-  installationStatus,
-  websitePolicy,
-  onUpdated,
-}: SlotLifecycleProps) {
-  const [target, setTarget] = useState<'active' | 'testing' | 'paused' | 'suspended' | null>(null);
-  const [reason, setReason] = useState(emptyReason);
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+const SPONSOR_REASONS = [
+  'A sponsor ad breaks our ad policies',
+  'A sponsor ad is misleading',
+  'The owner asked for this',
+] as const;
 
-  const isInstalled = installationStatus === 'verified';
-  const isPolicyApproved = websitePolicy === 'approved';
-  const canActivate = isInstalled && isPolicyApproved;
+type Target = 'active' | 'testing' | 'paused' | 'suspended';
+const stops: { target: Exclude<Target, 'active'>; label: string; effect: string; done: string }[] = [
+  { target: 'testing', label: 'Move to testing', effect: 'Only house ads show until the slot is turned on again.', done: 'The slot is in testing.' },
+  { target: 'paused', label: 'Pause', effect: 'No ads show. The owner can turn the slot on again.', done: 'The slot is paused.' },
+  { target: 'suspended', label: 'Suspend', effect: 'No ads show. Only staff can turn the slot on again.', done: 'The slot is suspended.' },
+];
 
-  async function handleTransition(lifecycle: 'active' | 'testing' | 'paused' | 'suspended') {
-    const text = reasonText(reason);
-    if (lifecycle !== 'active' && !text) return;
+type Feedback = { variant: 'success' | 'warning' | 'destructive'; title: string; detail?: string };
 
-    setSubmitting(true);
-    setError(null);
-    setSuccessMessage(null);
-
+/** Sends one staff change at a time and keeps its result on the page. */
+function useStaffAction(onUpdated?: () => void) {
+  const [busy, setBusy] = useState('');
+  const [feedback, setFeedback] = useState<Feedback>();
+  const lock = useRef(false);
+  async function run(name: string, path: string, body: Record<string, unknown> | undefined, result: (data: any) => Feedback) {
+    if (lock.current) return false;
+    lock.current = true;
+    setBusy(name);
+    setFeedback(undefined);
     try {
-      const res = await sessionFetch(`/api/v1/admin/ads/slots/${slotId}/lifecycle`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          targetLifecycle: lifecycle,
-          reason: lifecycle === 'active' ? undefined : text,
-        }),
+      const response = await sessionFetch(path, {
+        method: 'POST', ...(body ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}),
       });
-
-      const body = await res.json();
-      if (!res.ok) {
-        throw new Error(body.message || `HTTP ${res.status}`);
-      }
-
-      setSuccessMessage(body.data?.message || `Slot transitioned to ${lifecycle}`);
-      setTarget(null);
-      setReason(emptyReason);
-      if (onUpdated) onUpdated();
-    } catch (err: any) {
-      setError(err.message || 'Failed to update slot lifecycle.');
+      const json = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(json?.message || `The change was not saved (HTTP ${response.status}).`);
+      if (!json?.data) throw new Error('The server did not confirm this. Refresh the page before you try again.');
+      setFeedback(result(json.data));
+      onUpdated?.();
+      return true;
+    } catch (error) {
+      setFeedback({ variant: 'destructive', title: error instanceof Error ? error.message : 'This could not be confirmed. Refresh the page before you try again.' });
+      return false;
     } finally {
-      setSubmitting(false);
+      lock.current = false;
+      setBusy('');
+    }
+  }
+  return { busy, feedback, run };
+}
+
+function Result({ feedback }: { feedback?: Feedback }) {
+  return feedback ? <ActionFeedback variant={feedback.variant} title={feedback.title}>{feedback.detail}</ActionFeedback> : null;
+}
+
+/** Whether the slot can show ads: check its code, turn it on, or stop it. */
+export function SlotLifecycleManagement({ slot, website, onUpdated }: {
+  slot: SlotSubject; website?: WebsiteSubject; onUpdated?: () => void;
+}) {
+  const id = useId();
+  const { busy, feedback, run } = useStaffAction(onUpdated);
+  const [stop, setStop] = useState<typeof stops[number] | null>(null);
+  const [reason, setReason] = useState(emptyReason);
+  const active = slot.lifecycleStatus === 'active';
+  const blockers = active ? [] : activationBlockers(slot, website);
+  const text = reasonText(reason);
+  const base = `/api/v1/admin/ads/slots/${slot.id}`;
+
+  const checkCode = () => run('check', `${base}/check-installation`, undefined, data => data.isInstalled
+    ? { variant: 'success', title: 'The ad code is working.', detail: 'We found ad views on the website in the last 24 hours.' }
+    : { variant: 'warning', title: data.serveCount > 0 ? 'The website asked for an ad, but no ad view was recorded.' : 'No ad views in the last 24 hours.',
+      detail: 'Nothing was changed. Open the page that has the code, then check again.' });
+  async function change(target: Target, done: string, note?: string) {
+    if (await run(target, `${base}/lifecycle`, { targetLifecycle: target, ...(note ? { reason: note } : {}) }, () => ({ variant: 'success', title: done }))) {
+      setStop(null);
+      setReason(emptyReason);
     }
   }
 
-  return (
-    <Card className="tw:border-[var(--border-subtle)] tw:bg-[var(--bg-surface)]">
-      <CardHeader className="tw:p-4 tw:pb-2 tw:border-b tw:border-[var(--border-subtle)]">
-        <div className="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2">
-          <div>
-            <CardTitle className="tw:text-base tw:font-semibold tw:flex tw:items-center tw:gap-2">
-              <span>Slot Lifecycle Management</span>
-              <Badge
-                variant={currentLifecycle === 'active' ? 'success' : 'outline'}
-                style={{
-                  textTransform: 'uppercase',
-                  fontWeight: 700,
-                  fontSize: '11px',
-                }}
-              >
-                {currentLifecycle}
-              </Badge>
-            </CardTitle>
-            <CardDescription className="tw:text-xs tw:text-[var(--text-muted)] tw:mt-1">
-              Authorized staff transitions. Slot activation unlocks paid campaign delivery and logs an immutable audit event.
-            </CardDescription>
-          </div>
+  return <section className={`cf-surface ${styles.card}`} aria-labelledby={`${id}-title`}>
+    <h2 id={`${id}-title`} className="cf-section-title">Slot status</h2>
+    <dl className={styles.facts}>
+      <div><dt>Ads</dt><dd><Badge variant={active && !slot.retiredAt ? 'success' : 'secondary'}>{slotStatus(slot)}</Badge></dd></div>
+      <div><dt>Ad code</dt><dd>
+        <Badge variant={slot.installationStatus === 'verified' ? 'success' : 'secondary'}>{slot.installationStatus === 'verified' ? 'Found on website' : 'Not found yet'}</Badge>
+        {slot.installationCheckedAt && <span className="cf-muted"> Checked <DateTime value={slot.installationCheckedAt} time /></span>}
+      </dd></div>
+    </dl>
+    {slot.retiredAt ? <p className="cf-muted">The owner stopped this slot permanently. It cannot be turned on again.</p> : <>
+      <div className={styles.actions}>
+        {!active && <Button type="button" disabled={!!busy || blockers.length > 0} aria-describedby={blockers.length ? `${id}-blocked` : undefined}
+          onClick={() => void change('active', 'The slot is on.')}>{busy === 'active' ? 'Turning on…' : 'Activate slot'}</Button>}
+        {stops.filter(item => item.target !== slot.lifecycleStatus).map(item => <Button key={item.target} type="button" variant="outline" disabled={!!busy}
+          aria-expanded={stop === item} onClick={() => { setStop(item); setReason(emptyReason); }}>{item.label}</Button>)}
+      </div>
+      {blockers.length > 0 && <div id={`${id}-blocked`} className={styles.note}>
+        <p>You can activate this slot after this is fixed:</p>
+        <ul>{blockers.map(item => <li key={item}>{item}</li>)}</ul>
+      </div>}
+      {stop && <form className={styles.form} onSubmit={event => { event.preventDefault(); if (text) void change(stop.target, stop.done, text); }}>
+        <p><strong>{stop.label}.</strong> {stop.effect}</p>
+        <ReasonFields options={SLOT_REASONS} value={reason} onChange={setReason} />
+        <div className={styles.actions}>
+          <Button type="submit" variant="destructive" disabled={!!busy || !text}>{busy === stop.target ? 'Saving…' : `Confirm: ${stop.label.toLowerCase()}`}</Button>
+          <Button type="button" variant="outline" disabled={!!busy} onClick={() => setStop(null)}>Cancel</Button>
         </div>
-      </CardHeader>
+      </form>}
+      <div className={styles.check}>
+        <p className="cf-muted">Checking the code looks for ad views in the last 24 hours. If there are some, a slot that is waiting or in testing turns on when its website is approved. If there are none, nothing changes.</p>
+        <Button type="button" variant="outline" disabled={!!busy} onClick={() => void checkCode()}>{busy === 'check' ? 'Checking…' : 'Check ad code'}</Button>
+      </div>
+    </>}
+    <Result feedback={feedback} />
+  </section>;
+}
 
-      <CardContent style={{ padding: "1rem" }} className="tw:grid tw:gap-[1rem]">
-        {/* Prerequisite status checklist */}
-        <div className="tw:grid tw:gap-[0.625rem] tw:p-[0.875rem] tw:bg-[var(--bg-surface)] tw:border tw:border-[var(--border-subtle)] tw:rounded-lg tw:text-xs">
-          <div className="tw:font-semibold tw:text-[var(--text-primary)]">Activation Prerequisites Check:</div>
-          <div className="tw:grid tw:grid-cols-1 tw:sm:grid-cols-2 tw:gap-2">
-            <div className="tw:flex tw:items-center tw:gap-2">
-              {isPolicyApproved ? (
-                <CheckCircle2 size={14} className="tw:text-emerald-500" />
-              ) : (
-                <AlertTriangle size={14} className="tw:text-amber-500" />
-              )}
-              <span>Website Policy: <strong>{websitePolicy.toUpperCase()}</strong> ({isPolicyApproved ? 'Approved' : 'Pending Approval'})</span>
-            </div>
-            <div className="tw:flex tw:items-center tw:gap-2">
-              {isInstalled ? (
-                <CheckCircle2 size={14} className="tw:text-emerald-500" />
-              ) : (
-                <AlertTriangle size={14} className="tw:text-amber-500" />
-              )}
-              <span>Installation: <strong>{installationStatus.toUpperCase()}</strong> ({isInstalled ? 'Verified Embed' : 'Missing Telemetry'})</span>
-            </div>
-          </div>
-        </div>
+/** Staff can block the owner's own sponsor ads. Website approval allows them by default. */
+export function SlotSponsorReview({ slot, onUpdated }: { slot: SlotSubject; onUpdated?: () => void }) {
+  const id = useId();
+  const { busy, feedback, run } = useStaffAction(onUpdated);
+  const [blocking, setBlocking] = useState(false);
+  const [reason, setReason] = useState(emptyReason);
+  if (!canShowSponsorAds(slot.slotType) || slot.retiredAt) return null;
+  const blocked = slot.manualReviewStatus === 'rejected';
+  const text = reasonText(reason);
+  const sponsorOnly = slot.slotType === 'direct';
 
-        {/* Action Controls */}
-        <div className="tw:flex tw:flex-wrap tw:items-center tw:gap-2">
-          {currentLifecycle !== 'active' ? (
-            <Button
-              size="sm"
-              disabled={!canActivate || submitting}
-              onClick={() => void handleTransition('active')}
-              className="tw:bg-emerald-600 tw:hover:bg-emerald-700 tw:text-white tw:flex tw:items-center tw:gap-1.5"
-            >
-              <PlayCircle size={14} />
-              <span>Activate Slot</span>
-            </Button>
-          ) : (
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={submitting}
-              onClick={() => { setTarget('testing'); setReason(emptyReason); }}
-              className="tw:flex tw:items-center tw:gap-1.5 tw:text-amber-600 tw:border-amber-300 tw:hover:bg-amber-50"
-            >
-              <PauseCircle size={14} />
-              <span>Put in Testing Mode</span>
-            </Button>
-          )}
+  async function decide(decision: 'approved' | 'rejected', note?: string) {
+    const saved = await run(decision, `/api/v1/admin/ads/slots/${slot.id}/direct-review`, { decision, ...(note ? { reason: note } : {}) }, () => decision === 'rejected'
+      ? { variant: 'success', title: 'Sponsor ads are blocked.', detail: 'The owner can see your reason.' }
+      : { variant: 'success', title: 'Sponsor ads are allowed.', detail: sponsorOnly && slot.lifecycleStatus !== 'active' ? 'Activate the slot to show them.' : undefined });
+    if (saved) { setBlocking(false); setReason(emptyReason); }
+  }
 
-          {currentLifecycle !== 'paused' && (
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={submitting}
-              onClick={() => { setTarget('paused'); setReason(emptyReason); }}
-            >
-              Pause Delivery
-            </Button>
-          )}
-
-          {currentLifecycle !== 'suspended' && (
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={submitting}
-              onClick={() => { setTarget('suspended'); setReason(emptyReason); }}
-              className="tw:text-red-600 tw:border-red-200 tw:hover:bg-red-50"
-            >
-              <ShieldAlert size={14} />
-              <span>Suspend Slot</span>
-            </Button>
-          )}
-        </div>
-
-        {!canActivate && currentLifecycle !== 'active' && (
-          <p className="tw:text-xs tw:text-amber-600 tw:[[data-theme=dark]_&]:text-amber-400">
-            * To activate this slot for paid delivery, verified installation telemetry (serves and render beacons) and website policy approval are required.
-          </p>
-        )}
-
-        {/* Confirmation Form Sheet */}
-        {target && (
-          <div className="tw:mt-3 tw:p-3 tw:border tw:border-emerald-300 tw:[[data-theme=dark]_&]:border-emerald-800 tw:bg-emerald-50/40 tw:[[data-theme=dark]_&]:bg-emerald-950/20 tw:rounded-md tw:space-y-3">
-            <div className="tw:text-xs tw:font-semibold tw:text-emerald-900 tw:[[data-theme=dark]_&]:text-emerald-200">
-              Confirm Transition to: <span className="tw:uppercase">{target}</span>
-            </div>
-            <ReasonFields options={SLOT_REASONS} value={reason} onChange={setReason} />
-            <div className="tw:flex tw:items-center tw:gap-2">
-              <Button
-                size="sm"
-                disabled={submitting || !reasonText(reason)}
-                onClick={() => handleTransition(target)}
-                className="tw:bg-emerald-600 tw:hover:bg-emerald-700 tw:text-white"
-              >
-                {submitting ? 'Executing Transition...' : `Confirm & Transition to ${target.toUpperCase()}`}
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                disabled={submitting}
-                onClick={() => { setTarget(null); setReason(emptyReason); setError(null); }}
-              >
-                Cancel
-              </Button>
-            </div>
-          </div>
-        )}
-
-        {successMessage && (
-          <div className="tw:p-3 tw:bg-emerald-50 tw:border tw:border-emerald-200 tw:text-emerald-800 tw:rounded-md tw:text-xs">
-            {successMessage}
-          </div>
-        )}
-
-        {error && (
-          <div className="tw:p-3 tw:bg-red-50 tw:border tw:border-red-200 tw:text-red-800 tw:rounded-md tw:text-xs">
-            {error}
-          </div>
-        )}
-      </CardContent>
-    </Card>
-  );
+  return <section className={`cf-surface ${styles.card}`} aria-labelledby={`${id}-title`}>
+    <h2 id={`${id}-title`} className="cf-section-title">Sponsor ads</h2>
+    <p className="cf-muted">{blocked
+      ? <>Blocked{slot.reviewReason ? `. Reason: ${slot.reviewReason}` : '.'}</>
+      : 'Allowed. The owner can show ads from their own sponsors in this slot.'}</p>
+    <div className={styles.actions}>
+      {blocked
+        ? <Button type="button" variant="outline" disabled={!!busy} onClick={() => void decide('approved')}>{busy ? 'Saving…' : 'Allow sponsor ads'}</Button>
+        : <Button type="button" variant="outline" disabled={!!busy} aria-expanded={blocking} onClick={() => setBlocking(true)}>Block sponsor ads</Button>}
+    </div>
+    {blocking && !blocked && <form className={styles.form} onSubmit={event => { event.preventDefault(); if (text) void decide('rejected', text); }}>
+      <p>{sponsorOnly ? 'Sponsor ads stop, and the slot moves to testing if it is on.' : 'Sponsor ads stop. Network ads keep showing.'} The owner sees your reason.</p>
+      <ReasonFields options={SPONSOR_REASONS} value={reason} onChange={setReason} />
+      <div className={styles.actions}>
+        <Button type="submit" variant="destructive" disabled={!!busy || !text}>{busy ? 'Saving…' : 'Confirm: block sponsor ads'}</Button>
+        <Button type="button" variant="outline" disabled={!!busy} onClick={() => setBlocking(false)}>Cancel</Button>
+      </div>
+    </form>}
+    <Result feedback={feedback} />
+  </section>;
 }

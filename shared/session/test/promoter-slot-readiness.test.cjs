@@ -84,6 +84,13 @@ test('request-only installation uses the backend response contract and stays ren
  await m.button('Test Installation').props.onClick();await m.settle();
  assert.match(m.text(),/Ad Request Detected/);assert.doesNotMatch(m.text(),/Verified Rendered/);
 });
+test('a quiet installed slot says nothing changed, and a slot never seen still shows no signals',async()=>{
+ for(const [changed,shown,hidden] of [[false,/No ad views in the last 24 hours\. Nothing was changed\./,/No Signals/],[true,/No Signals/,/Nothing was changed/]]){
+  const m=await loaded({ok:true,json:async()=>({data:{isInstalled:false,serveCount:0,changed}})});
+  await m.button('Test Installation').props.onClick();await m.settle();
+  assert.match(m.text(),shown);assert.doesNotMatch(m.text(),hidden);
+ }
+});
 // Installation instructions and creation moved to canonical website-scoped components.
 // Run their real React/DOM regressions rather than asserting removed inline dialogs.
 require('../../../web/ads/test/plan0129-slots.test.cjs');
