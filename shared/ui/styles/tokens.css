@@ -44,7 +44,7 @@
   --color-info-bg: #dbeafe;
 
   /* Typography */
-  --font-primary: var(--font-poppins), Arial, Helvetica, sans-serif;
+  --font-primary: var(--font-poppins, Poppins), Arial, Helvetica, sans-serif;
   --text-display: 3rem;
   --text-h1: 2.25rem;
   --text-h2: 1.75rem;
