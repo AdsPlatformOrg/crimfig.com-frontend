@@ -117,7 +117,7 @@ export default function CampaignAdDetails() {
       {editable && <Card style={{ padding: 16 }}>
         <AdLiveContent campaign={campaign} ad={ad} open={openWording} onSaving={() => setWordingSaved(false)}
           onSaved={() => { setWordingSaved(true); setAttempt(value => value + 1); }} />
-        {newVersion && <p className="cf-field-hint">Your new version keeps its own wording, and uses it once approved.</p>}
+        {newVersion && newVersion.reviewStatus !== 'rejected' && <p className="cf-field-hint">Your new version keeps its own wording, and uses it once approved.</p>}
       </Card>}
       {wordingSaved && <ActionFeedback variant="success" title="Changes are live" />}
       {newVersion && <>

@@ -37,7 +37,7 @@ export function StackLiveSettings({ campaign, stackId, onSaving, onSaved }: {
   return <details>
     <summary style={{minHeight:44,cursor:'pointer'}}>Edit stack settings</summary>
     <p className="cf-field-hint">These changes go live when saved. Your ads keep running.</p>
-    <form style={{display:'grid',gap:12}} onSubmit={async event=>{
+    <form style={{display:'grid',gap:12,paddingBlock:12}} onSubmit={async event=>{
       event.preventDefault();
       if(lock.current)return;
       lock.current=true;setPending(true);setError('');setConflict('');onSaving();
