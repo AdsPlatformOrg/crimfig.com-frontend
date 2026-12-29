@@ -152,11 +152,11 @@ test('a rejected website shows the reason and can ask again; a suspended one can
   };
   await show(site);
   assert.match(ui.text(), /Reason: The website is not finished/);
-  await ui.click(ui.button('Request approval again'));
+  await ui.click(ui.button('Ask for approval again'));
   assert.ok(sent.some(item => item.path.endsWith('/submit-review') && item.method === 'POST'));
   for (const blocked of [{ policyStatus: 'suspended', isSuspended: true }, { isSuspended: true }, { policyStatus: 'approved' }, { policyStatus: 'pending_approval' }]) {
     await show({ ...site, ...blocked });
-    assert.equal(ui.button('Request approval again'), undefined);
-    assert.equal(ui.button('Request paid ad approval'), undefined);
+    assert.equal(ui.button('Ask for approval again'), undefined);
+    assert.equal(ui.button('Ask for approval'), undefined);
   }
 });
