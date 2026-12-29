@@ -7,7 +7,7 @@ import { RewardsHub } from './RewardsHub';
 import { BillingSupportHub } from './BillingSupportHub';
 import { billingData, resolveBank, saveBank } from '../../lib/billing-api';
 import { fundingReturn, fundingRequest, recoverFundingRequest, verifyFundingReference, startFunding, FundingStartError, loadTransactions } from '../../lib/funding-api';
-import { isAdsFundingContext, isAdsFundingEntry, readAdsFunding, saveAdsFunding, shouldReturnToAds } from '../../lib/ads-funding-return';
+import { adsFundingCampaign, adsReturnPath, isAdsFundingContext, isAdsFundingEntry, readAdsFunding, saveAdsFunding, shouldReturnToAds } from '../../lib/ads-funding-return';
 import { walletView } from '../../lib/wallet-view';
 import { sessionFetch } from '../../lib/session';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
@@ -147,8 +147,10 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const authBase = ecosystemOrigin('auth', process.env.NEXT_PUBLIC_AUTH_WEB_URL);
   const adsBase = ecosystemOrigin('ads', process.env.NEXT_PUBLIC_ADS_WEB_URL, authBase);
-  const adsBillingUrl = new URL('/billing', adsBase).href;
   const [showAdsReturn, setShowAdsReturn] = useState(false);
+  const [adsReturn, setAdsReturn] = useState('/billing');
+  const adsReturnUrl = new URL(adsReturn, adsBase).href;
+  const returnsToCampaign = adsReturn !== '/billing';
   useEffect(() => {
     if (!isMobileNavOpen) return;
     const compact = window.matchMedia('(max-width: 960px)');
@@ -271,14 +273,14 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
       const result = await request.promise;
       if (generation !== verificationGeneration.current) return;
       if (shouldReturnToAds(result.status, reference, readAdsFunding(window.sessionStorage))) {
-        window.location.replace(adsBillingUrl);
+        window.location.replace(new URL(adsReturnPath(readAdsFunding(window.sessionStorage)), adsBase).href);
         return;
       }
       setFundingCheck({ phase: result.status, reference });
       if (result.status === 'confirmed') { if(fundingIntent.current?.reference===reference){setFundAttemptUncertain(false);fundingIntent.current=null;} await refreshAccountData(); }
     } catch { if (generation === verificationGeneration.current) setFundingCheck({ phase: 'unavailable', reference }); }
     finally { if (inFlightVerification.current === request) inFlightVerification.current = null; }
-  }, [adsBillingUrl, refreshAccountData]);
+  }, [adsBase, refreshAccountData]);
   useEffect(()=>{
     if(fundingCheck.phase!=='pending'||!fundingCheck.reference)return;
     if(fundingPoll.current.reference!==fundingCheck.reference)fundingPoll.current={reference:fundingCheck.reference,attempts:0};
@@ -317,9 +319,10 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
     const adsFunding = readAdsFunding(window.sessionStorage);
     setShowAdsReturn(isAdsFundingContext(window.location.search, adsFunding));
     if (adsEntry) {
-      saveAdsFunding(window.sessionStorage, { requestId: null, reference: null });
+      saveAdsFunding(window.sessionStorage, { requestId: null, reference: null, campaign: adsFundingCampaign(window.location.search) });
       setIsFundOpen(true);
     }
+    setAdsReturn(adsReturnPath(readAdsFunding(window.sessionStorage)));
     const returned = fundingReturn(window.location.search);
     const request = fundingRequest(window.location.search);
     if(returned.kind==='invalid'){setFundingCheck({phase:'invalid',reference:null});return invalidateRequests;}
@@ -598,7 +601,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
           app="billing"
           groups={[{title:'',items:[{id:'back_to_ads_dashboard',label:'Back to Ads Dashboard',icon:ArrowLeft,href:`${adsBase}/dashboard`}]},{title:navCopy.workspaces,items:[{id:'workspace_wallet',label:navCopy.wallet,icon:Wallet,href:'/dashboard'},{id:'workspace_payouts',label:navCopy.payouts,icon:Building2,href:'/payouts'},{id:'workspace_rewards',label:navCopy.rewards,icon:Gift,href:'/rewards'}]}, ...(isBillingStaff ? [{title:'Administration',items:[{id:'billing_admin',label:'Billing admin',icon:ShieldCheck,href:'/admin'}]}] : []), ...currentBillingNavGroups, ...(showAdsReturn ? [{
             title: '',
-            items: [{ id: 'back_to_ads_billing', label: 'Back to Ads Billing & Wallet', icon: ArrowLeft, href: adsBillingUrl }],
+            items: [{ id: 'back_to_ads_billing', label: returnsToCampaign ? 'Back to your campaign' : 'Back to Ads Billing & Wallet', icon: ArrowLeft, href: adsReturnUrl }],
           }] : [])]}
           activeId={activeTab}
           onSelect={(id) => {
@@ -623,7 +626,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
 
         {/* Content Area */}
         <main style={{ maxWidth: '1200px', margin: '0 auto', padding: '32px 24px', flex: 1, width: '100%', display: 'flex', flexDirection: 'column', gap: '28px', minWidth: 0 }}>
-        
+        {showAdsReturn && returnsToCampaign && <Button asChild variant="outline" style={{ alignSelf: 'flex-start' }}><a href={adsReturnUrl}><ArrowLeft style={{ width: 16, height: 16 }} /> Back to your campaign</a></Button>}
         {loadError && <Alert variant="destructive"><AlertDescription>{loadError}</AlertDescription></Alert>}
         {(walletStatus === 'unavailable' || ledgerError) && <Alert variant="destructive" style={{ flexWrap: 'wrap' }}>
           <AlertDescription style={{ minWidth: 0, flex: '1 1 200px' }}>{walletStatus === 'unavailable' ? 'Wallet balance could not be loaded. ' : ''}{ledgerError}</AlertDescription>
@@ -875,7 +878,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
               <EmptyState
                 icon={CreditCard}
                 title="No Saved Cards Found"
-                description="Make your first deposit to securely save a debit or credit card for automatic recurring subscriptions."
+                description="You can save a card when you add money. Crimfig does not charge saved cards automatically."
                 actionLabel="Fund Wallet & Save Card"
                 onAction={openDeposit}
               />
