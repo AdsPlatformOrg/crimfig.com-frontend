@@ -38,6 +38,7 @@ const record = name => async (...args) => {
   return {};
 };
 const load = file => require('./fixtures/ui-components.cjs').loadSource(file, {
+  '../../../../../shared/ui/datetime/DateTime': { DateTime: ({ value }) => value },
   'lib/ads-api-client': { adsApi: () => ({
     details: async () => details, liveCreativeContent: record('content'), liveSettings: record('settings'),
     approvedAds: async () => staff, stopApprovedAd: record('stop'),
