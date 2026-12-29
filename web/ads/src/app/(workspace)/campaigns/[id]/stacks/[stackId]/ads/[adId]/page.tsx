@@ -11,6 +11,7 @@ import { ActionFeedback } from '@/components/ui/action-feedback';
 import { adsApi } from '@/lib/ads-api-client';
 import { ReplaceCreativeModal } from '@/components/console/ReplaceCreativeModal';
 import { ReviewStatusBadge } from '@/components/console/StatusBadges';
+import { rejectionReasonText } from '@/lib/campaign-next-step';
 import { creativeToReplace, isLiveCampaign, newVersionOf, type CampaignDetails } from '@/lib/campaign-editor';
 import styles from './page.module.css';
 
@@ -80,7 +81,7 @@ export default function CampaignAdDetails() {
       ]} campaignsHref={returnTo} />
       <h1 className="cf-page-title">{title}</h1>
       {rejected && (
-        <ActionFeedback variant="destructive" title="This ad was rejected" action={replaceButton}>{ad.rejectionReason}</ActionFeedback>
+        <ActionFeedback variant="destructive" title="This ad was rejected" action={replaceButton}>{rejectionReasonText(ad.rejectionReason)}</ActionFeedback>
       )}
       {ad.replacesCreativeId && (
         <ActionFeedback variant="info" title="This is a new version of another ad"
@@ -112,7 +113,7 @@ export default function CampaignAdDetails() {
               : 'Your current ad stays until this version is approved.'}</p>
             <dl>
               <dt>Review status</dt><dd><ReviewStatusBadge status={newVersion.reviewStatus} /></dd>
-              {newVersion.rejectionReason && <><dt>Reason</dt><dd>{newVersion.rejectionReason}</dd></>}
+              {newVersion.rejectionReason && <><dt>Reason</dt><dd>{rejectionReasonText(newVersion.rejectionReason)}</dd></>}
               <dt>Destination</dt><dd>{newVersion.destinationUrl}</dd>
             </dl>
             {withdrawError && <ActionFeedback variant="destructive" title={withdrawError} />}
