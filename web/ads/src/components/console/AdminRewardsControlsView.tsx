@@ -400,6 +400,9 @@ export function AdminRewardsControlsView() {
                       {sw.isLockedOff ? 'Locked OFF' : sw.enabled ? 'ON' : 'OFF'}
                     </Badge>
                   </div>
+                  {sw.key === 'paid_ads' && !sw.enabled && (
+                    <div style={{ fontSize: 13 }}>Turning this on starts charging advertisers for ads straight away.</div>
+                  )}
                   {feedback(`switch:${sw.key}`)}
                   {confirmation(`switch:${sw.key}`)}
                   {!sw.isLockedOff && !sw.enabled && data.actorCapabilities?.canTurnSwitchesOn === false && (
