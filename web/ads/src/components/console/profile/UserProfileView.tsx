@@ -182,7 +182,7 @@ export function UserProfileView() {
                 <span style={{ fontSize: '14px', fontWeight: 700, color: 'var(--text-primary)' }}>My Ad Campaigns</span>
                 <Layers size={18} color="var(--color-crimson)" />
               </div>
-              <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: 0 }}>Manage active campaigns, stacks, and ad creatives.</p>
+              <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: 0 }}>Manage active campaigns, ad groups, and ad creatives.</p>
             </Link>
           )}
         </div>

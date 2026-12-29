@@ -4,6 +4,7 @@ import React, { use } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { CampaignReadiness } from '../../../../../../components/console/DeliveryReadinessPanel';
+import { StaffApprovedAds } from '../../../../../../components/console/StaffApprovedAds';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
 
@@ -81,7 +82,7 @@ export default function AdminCampaignReadinessDetailPage({
                 textDecoration: 'none',
               }}
             >
-              <span>View Campaign Stacks</span>
+              <span>View Campaign Ad Groups</span>
             </Link>
           </div>
         </div>
@@ -91,6 +92,7 @@ export default function AdminCampaignReadinessDetailPage({
       <div style={{ marginTop: '20px' }}>
         <CampaignReadiness campaignId={campaignId} staff={true} />
       </div>
+      <StaffApprovedAds campaignId={campaignId} />
     </section>
   );
 }

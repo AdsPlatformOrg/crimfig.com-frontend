@@ -7,6 +7,7 @@ import { Select } from '@/components/ui/select';
 import { useRef, useState } from 'react';
 import { adsApi } from '../../lib/ads-api-client';
 import type { CampaignDetails } from '../../lib/campaign-editor';
+import { findSaveConflict, saveConflictText, type LiveField } from '../../lib/live-save';
 import { legacySchedule } from '../../lib/daily-schedule';
 import { ScheduleEditor } from './ScheduleEditor';
 import { LocationTargeting } from './LocationTargeting';
@@ -18,6 +19,13 @@ function list(value: unknown): string[] {
   }
   return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
 }
+
+const liveFields: LiveField[] = [
+  ['Campaign name', campaign => campaign.title], ['Internal description', campaign => campaign.description], ['Daily budget', campaign => campaign.dailyBudgetUsdCents],
+  ['Views per visitor per day', campaign => campaign.frequencyCapPerDay], ['Bid', campaign => [campaign.costPerClickUsdCents, campaign.costPerImpressionUsdCents]],
+  ['End date', campaign => campaign.endsAt], ['Schedule', campaign => campaign.schedule], ['Devices', campaign => list(campaign.targetDevices)],
+  ['Where your ads can appear', campaign => list(campaign.channels)], ['Locations', campaign => [campaign.geoMode, (campaign.geoLocations ?? []).map(place => place.id)]],
+];
 
 export function CampaignLiveSettings({ campaign, open, onOpenChange, onSaving, onSaved, children }: {
   campaign: CampaignDetails;
@@ -41,6 +49,8 @@ export function CampaignLiveSettings({ campaign, open, onOpenChange, onSaving, o
   const [endsAt,setEndsAt] = useState('');
   const [pending,setPending] = useState(false);
   const [error,setError] = useState('');
+  const [conflict,setConflict] = useState('');
+  const [base,setBase] = useState(campaign);
   const lock = useRef(false);
 
   async function save(event: React.FormEvent) {
@@ -49,10 +59,11 @@ export function CampaignLiveSettings({ campaign, open, onOpenChange, onSaving, o
     lock.current = true;
     setPending(true);
     setError('');
+    setConflict('');
     onSaving?.();
     try {
       await adsApi().liveSettings(campaign.id,{
-        requestId:crypto.randomUUID(),expectedRevision:campaign.contentRevision ?? 1,expectedUpdatedAt:campaign.updatedAt,
+        requestId:crypto.randomUUID(),expectedRevision:base.contentRevision ?? 1,expectedUpdatedAt:base.updatedAt,
         title,description,dailyBudgetUsd:daily === '' ? null : Number(daily),frequencyCapPerDay:frequency,
         ...(campaign.pricingModel === 'cpc' ? {costPerClickCents:bid} : {costPerImpressionCents:bid}),
         schedule,targetDevices:devices,channels:channels.filter((channel): channel is 'websites'|'individuals'|'mobile_apps' => ['websites','individuals','mobile_apps'].includes(channel)),geoMode:geo,locations:geo === 'targeted' ? locations : [],
@@ -60,6 +71,8 @@ export function CampaignLiveSettings({ campaign, open, onOpenChange, onSaving, o
       });
       await onSaved();
     } catch (failure) {
+      const found = await findSaveConflict(failure,base,liveFields);
+      if (found) {setBase(found.latest);setConflict(saveConflictText(found.changed));return;}
       setError(failure instanceof Error ? failure.message : 'Settings could not be saved. Reload the campaign before retrying.');
     } finally {
       lock.current = false;
@@ -102,6 +115,7 @@ export function CampaignLiveSettings({ campaign, open, onOpenChange, onSaving, o
         </Select>
       </Field>
       {geo === 'targeted' && <LocationTargeting value={locations} onChange={setLocations} disabled={pending} />}
+      {conflict && <ActionFeedback variant="warning" title="Not saved yet">{conflict}</ActionFeedback>}
       {error && <ActionFeedback variant="destructive" title="Settings could not be saved">{error}</ActionFeedback>}
       <Button type="submit" loading={pending} style={{justifySelf:'start'}}>{pending?'Saving…':'Save and go live'}</Button>
     </form>

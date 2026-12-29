@@ -119,7 +119,7 @@ test('creating a campaign submits every choice made in the wizard', async () => 
   await set(named('Description'), 'About it');
   await set(named('Category'), 'Travel');
   await click(button('Continue'));
-  await set(named('Ad stack 1 name'), 'Top');
+  await set(named('Ad group 1 name'), 'Top');
   await click(named('Selected Sizes'));
   await click(named(`${preset.width} × ${preset.height}`));
   await click(button('Upload image'));
@@ -202,17 +202,17 @@ test('campaign live settings send the edited values once', async () => {
 test('stack live settings send the edited values, and a failure keeps them', async () => {
   failing = action => action === 'stack';
   await open(files.liveStack, 'StackLiveSettings', { campaign, stackId: 'stack-1', onSaving() {}, onSaved: async () => {} });
-  await set(named('Stack name'), 'Footer');
+  await set(named('Ad group name'), 'Footer');
   await click(named('tablet'));
   await set(named('Locations'), 'global');
   await click(named('Round the Clock'));
-  await submit(named('Stack name').form);
+  await submit(named('Ad group name').form);
   const { requestId, ...body } = sent[0][3];
   assert.deepEqual(body, {
     expectedRevision: 3, expectedUpdatedAt: campaign.updatedAt, name: 'Footer', schedule: allDay, targetDevices: ['tablet'], geoMode: 'global', locations: [],
   });
   assert.match(alertText(), /could not be saved/);
-  assert.equal(named('Stack name').value, 'Footer');
+  assert.equal(named('Ad group name').value, 'Footer');
 });
 
 test('a new advert sends its image, sizes and link', async () => {
