@@ -181,8 +181,8 @@ test('only Close or Cancel dismisses the cropper, and zoom never changes the cro
   await pick();
   const dialog = () => document.querySelector('[role=dialog]');
   const canvas = () => document.querySelector('canvas').style.getPropertyValue('--crop-zoom');
-  await click(document.querySelector('.cf-crop-overlay'));
-  await React.act(async () => document.body.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })));
+  await click(document.querySelector('.backdrop'));
+  await React.act(async () => document.activeElement.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })));
   assert.ok(dialog());
   assert.equal(canvas(), '1');
   await click(document.querySelector('[aria-label="Zoom out"]'));
