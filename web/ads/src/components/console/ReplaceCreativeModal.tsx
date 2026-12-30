@@ -12,6 +12,7 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import type { AdType } from "../../lib/campaigns-api";
 import { Modal } from "../../../../../shared/ui/modal/Modal";
+import { REVIEW_TIME } from "../../lib/campaign-editor";
 
 interface CreativeToReplace {
   sizePolicy?:AdSizeMode;
@@ -134,8 +135,8 @@ export function ReplaceCreativeModal({
     >
       <ActionFeedback variant={creative.rejectionReason ? "warning" : "info"} title={creative.rejectionReason ? "Moderation Feedback" : "Reviewed first"}>
         {creative.rejectionReason ||
-          (creative.keepsRunning ? "Your current ad keeps running while the new version is reviewed. If the new version is rejected, your current ad stays."
-            : creative.live || creative.createInStack ? "We review this ad before it can run." : "Provide a compliant replacement creative for review.")}
+          (creative.keepsRunning ? `Your current ad keeps running while the new version is reviewed. ${REVIEW_TIME} If the new version is rejected, your current ad stays.`
+            : creative.live || creative.createInStack ? `We review this ad before it can run. ${REVIEW_TIME}` : "Provide a compliant replacement creative for review.")}
       </ActionFeedback>
 
       <AdSizePolicy value={sizePolicy} selected={allowedPresetIds} image={imageInfo} onChange={(mode,ids)=>{setSizePolicy(mode);setAllowedPresetIds(ids);}} />
