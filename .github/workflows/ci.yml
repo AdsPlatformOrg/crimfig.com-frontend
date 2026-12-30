@@ -41,6 +41,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           path: frontend
+          fetch-depth: 2 # The inline style check compares with the commit before.
 
       - name: Checkout backend contract source
         uses: actions/checkout@v4
@@ -86,6 +87,10 @@ jobs:
 
       - name: Lint
         run: pnpm run lint
+
+      - name: No new inline styles
+        if: github.event_name == 'pull_request' && github.base_ref == 'dev'
+        run: node --test scripts/check-inline-styles.test.mjs && node scripts/check-inline-styles.mjs HEAD^1
 
       - name: Typecheck
         run: pnpm run typecheck
