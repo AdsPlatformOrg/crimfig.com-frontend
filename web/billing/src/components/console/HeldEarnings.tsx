@@ -8,10 +8,9 @@ import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { Textarea } from '../ui/textarea';
+import css from './AdminPages.module.css';
 
 const usd = (cents: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(cents / 100);
-const stack = { display: 'flex', flexDirection: 'column', gap: 12 } as const, row = { display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' } as const;
-const quiet = { margin: 0, fontSize: 13, color: 'var(--text-secondary)' } as const;
 type Action = 'reject' | 'approve' | 'dismiss';
 const words: Record<Action, [string, string, string]> = {
   reject: ['Why should this be rejected?', 'Ask to reject', 'Asked. Another approver decides.'],
@@ -39,29 +38,29 @@ export function HeldEarnings({ onCount }: { onCount: (count: number) => void }) 
     } catch (e) { setError(e instanceof Error ? e.message : 'This could not be confirmed. Refresh to check.'); }
     finally { await load(); flight.current = false; setBusy(false); }
   };
-  return <Card style={{ marginBottom: 24 }}><CardHeader><div style={{ ...row, justifyContent: 'space-between' }}><CardTitle>Held earnings</CardTitle>
-    <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => { setError(null); setDone(null); void load(); }}>Refresh</Button></div></CardHeader><CardContent style={stack}>
-    <p style={quiet}>Earnings are released by themselves after 72 hours when every check passes. These did not pass. They are checked again every 30 minutes.</p>
+  return <Card className={css.section}><CardHeader><div className={`${css.row} ${css.spread}`}><CardTitle>Held earnings</CardTitle>
+    <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => { setError(null); setDone(null); void load(); }}>Refresh</Button></div></CardHeader><CardContent className={css.stack}>
+    <p className={css.quiet}>Earnings are released by themselves after 72 hours when every check passes. These did not pass. They are checked again every 30 minutes.</p>
     {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
     {done && <Alert variant="success"><AlertDescription>{done}</AlertDescription></Alert>}
-    {!items && !error && <p role="status" style={quiet}>Loading held earnings…</p>}
-    {items && !items.length && <p style={{ margin: 0 }}>No earnings need review.</p>}
-    {more && <p style={quiet}>Showing the 200 oldest.</p>}
-    {items && items.length > 0 && <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>{items.map(item => <li key={item.itemId} style={{ ...stack, gap: 8, padding: '16px 0', borderBottom: '1px solid var(--border-subtle)' }}>
-      <span style={{ overflowWrap: 'anywhere' }}><strong>{usd(item.earnedUsdCents)}</strong> for {item.promoter}{item.promoter !== item.promoterEmail && `, ${item.promoterEmail}`}</span>
-      <p style={{ margin: 0, overflowWrap: 'anywhere' }}>{heldReason(item.reason)}</p>
-      <p style={quiet}>Campaign: {item.campaign}. Hold ended <DateTime value={item.holdExpiresAt} time /></p>
-      {item.rejection && <p style={{ margin: 0, overflowWrap: 'anywhere' }}>Reason to reject: {item.rejection.reason}</p>}
-      {item.yours ? <p style={quiet}>This involves your own account, so someone else decides.</p>
+    {!items && !error && <p role="status" className={css.quiet}>Loading held earnings…</p>}
+    {items && !items.length && <p className={css.text}>No earnings need review.</p>}
+    {more && <p className={css.quiet}>Showing the 200 oldest.</p>}
+    {items && items.length > 0 && <ul className={css.list}>{items.map(item => <li key={item.itemId} className={css.entry}>
+      <span className={css.text}><strong>{usd(item.earnedUsdCents)}</strong> for {item.promoter}{item.promoter !== item.promoterEmail && `, ${item.promoterEmail}`}</span>
+      <p className={css.text}>{heldReason(item.reason)}</p>
+      <p className={css.quiet}>Campaign: {item.campaign}. Hold ended <DateTime value={item.holdExpiresAt} time /></p>
+      {item.rejection && <p className={css.text}>Reason to reject: {item.rejection.reason}</p>}
+      {item.yours ? <p className={css.quiet}>This involves your own account, so someone else decides.</p>
         : item.rejection?.preparedByYou ? <Badge variant="secondary">You asked to reject. Waiting for another approver.</Badge>
-        : open?.item.itemId === item.itemId ? <form onSubmit={send} style={{ ...stack, maxWidth: 480 }}>
-          {open.action === 'approve' ? <p style={{ margin: 0 }}><strong>{words.approve[0]}</strong></p>
+        : open?.item.itemId === item.itemId ? <form onSubmit={send} className={`${css.stack} ${css.narrow}`}>
+          {open.action === 'approve' ? <p className={css.text}><strong>{words.approve[0]}</strong></p>
             : <><label htmlFor="held-reason">{words[open.action][0]}</label><Textarea id="held-reason" required minLength={3} maxLength={200} autoFocus value={reason} disabled={busy} onChange={e => setReason(e.target.value)} /></>}
-          <p style={quiet}>This covers all of this promoter’s held earnings from this campaign budget.</p>
-          <div style={row}><Button type="button" variant="outline" disabled={busy} onClick={() => setOpen(null)}>Cancel</Button>
+          <p className={css.quiet}>This covers all of this promoter’s held earnings from this campaign budget.</p>
+          <div className={css.row}><Button type="button" variant="outline" disabled={busy} onClick={() => setOpen(null)}>Cancel</Button>
             <Button type="submit" variant={open.action === 'dismiss' ? 'default' : 'destructive'} loading={busy} disabled={busy || (open.action !== 'approve' && reason.trim().length < 3)}>{words[open.action][1]}</Button></div>
         </form>
-        : <div style={row}>{item.rejection ? <><Button type="button" variant="outline" disabled={busy} onClick={() => start(item, 'dismiss')}>Keep earnings</Button><Button type="button" variant="destructive" disabled={busy} onClick={() => start(item, 'approve')}>Approve rejection</Button></>
+        : <div className={css.row}>{item.rejection ? <><Button type="button" variant="outline" disabled={busy} onClick={() => start(item, 'dismiss')}>Keep earnings</Button><Button type="button" variant="destructive" disabled={busy} onClick={() => start(item, 'approve')}>Approve rejection</Button></>
           : <Button type="button" variant="outline" disabled={busy} onClick={() => start(item, 'reject')}>Reject</Button>}</div>}
     </li>)}</ul>}
   </CardContent></Card>;

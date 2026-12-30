@@ -5,6 +5,7 @@ import { Banknote, ShieldAlert } from 'lucide-react';
 import { FinancialPolicyPanel } from '../../components/console/FinancialPolicyPanel';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
+import css from '../../components/console/AdminPages.module.css';
 
 const links = [
   { href: '/admin/review', title: 'Money to review', text: 'Withdrawals waiting for approval, and earnings that failed a check.', icon: Banknote },
@@ -12,10 +13,10 @@ const links = [
 ];
 export default function BillingAdminPage() {
   return <>
-    <h1 style={{ margin: '0 0 16px', fontSize: 20, fontWeight: 700 }}>Overview</h1>
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: 16, marginBottom: 24 }}>{links.map(({ href, title, text, icon: Icon }) => <Card key={href}>
-      <CardHeader><CardTitle style={{ display: 'flex', alignItems: 'center', gap: 10 }}><Icon size={20} aria-hidden="true" />{title}</CardTitle></CardHeader>
-      <CardContent><p style={{ margin: '0 0 12px' }}>{text}</p><Button asChild variant="outline"><Link href={href}>Open {title}</Link></Button></CardContent></Card>)}</div>
+    <h1 className={css.heading}>Overview</h1>
+    <div className={css.cards}>{links.map(({ href, title, text, icon: Icon }) => <Card key={href}>
+      <CardHeader><CardTitle className={css.title}><Icon size={20} aria-hidden="true" />{title}</CardTitle></CardHeader>
+      <CardContent><p className={css.cardText}>{text}</p><Button asChild variant="outline"><Link href={href}>Open {title}</Link></Button></CardContent></Card>)}</div>
     <FinancialPolicyPanel />
   </>;
 }

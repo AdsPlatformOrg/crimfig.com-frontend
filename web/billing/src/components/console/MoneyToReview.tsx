@@ -4,6 +4,7 @@ import React, { useCallback, useState } from 'react';
 import { Button } from '../ui/button';
 import { HeldEarnings } from './HeldEarnings';
 import { WithdrawalRequests } from './WithdrawalRequests';
+import css from './AdminPages.module.css';
 
 const tabs = [['withdrawals', 'Withdrawals'], ['earnings', 'Held earnings']] as const;
 type Tab = typeof tabs[number][0];
@@ -15,8 +16,8 @@ export function MoneyToReview() {
     if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
     const next = tab === 'withdrawals' ? 'earnings' : 'withdrawals'; event.preventDefault(); setTab(next); document.getElementById(`tab-${next}`)?.focus();
   };
-  return <><h1 style={{ margin: '0 0 16px', fontSize: 20, fontWeight: 700 }}>Money to review</h1>
-    <div role="tablist" aria-label="Money to review" onKeyDown={move} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>{tabs.map(([id, label]) => <Button key={id} id={`tab-${id}`} role="tab" type="button" aria-selected={tab === id} aria-controls={`panel-${id}`} tabIndex={tab === id ? 0 : -1}
+  return <><h1 className={css.heading}>Money to review</h1>
+    <div role="tablist" aria-label="Money to review" onKeyDown={move} className={`${css.row} ${css.section}`}>{tabs.map(([id, label]) => <Button key={id} id={`tab-${id}`} role="tab" type="button" aria-selected={tab === id} aria-controls={`panel-${id}`} tabIndex={tab === id ? 0 : -1}
       variant={tab === id ? 'default' : 'outline'} onClick={() => setTab(id)}>{label}{counts[id] !== undefined && ` (${counts[id]})`}</Button>)}</div>
     <div role="tabpanel" id="panel-withdrawals" aria-labelledby="tab-withdrawals" hidden={tab !== 'withdrawals'}><WithdrawalRequests onCount={withdrawals} /></div>
     <div role="tabpanel" id="panel-earnings" aria-labelledby="tab-earnings" hidden={tab !== 'earnings'}><HeldEarnings onCount={earnings} /></div>
