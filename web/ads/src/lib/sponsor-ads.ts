@@ -24,11 +24,28 @@ export function imageFitsSlot(sizes: AdSize[], slot: SlotSizes): boolean {
     (slot.width == null || size.width <= slot.width) && (slot.height == null || size.height <= slot.height));
 }
 
+type DealProgress = Pick<SponsorAd, 'status' | 'startsAt' | 'endsAt' | 'targetImpressions' | 'deliveredImpressions'>;
+
+/** Why an active deal can no longer show, or null while it still can. */
+export function dealFinishedLabel(deal: DealProgress, now = Date.now()): 'Ended' | 'Target reached' | null {
+  if (deal.endsAt && Date.parse(deal.endsAt) <= now) return 'Ended';
+  return deal.targetImpressions > 0 && deal.deliveredImpressions >= deal.targetImpressions ? 'Target reached' : null;
+}
+
+/** The status shown in the deal list. */
+export function dealStatusLabel(deal: DealProgress, now = Date.now()): string {
+  if (deal.status === 'archived') return 'Archived';
+  const finished = dealFinishedLabel(deal, now);
+  if (finished) return finished;
+  if (deal.status !== 'active') return deal.status === 'paused' ? 'Paused' : 'Not running';
+  return deal.startsAt && Date.parse(deal.startsAt) > now ? 'Scheduled' : 'Active';
+}
+
 /** `ready` ads are the ones that can be chosen when someone opens a page with this slot. */
 export function sponsorAdState(ad: SponsorAd, slot: SlotSizes, now = Date.now()): { ready: boolean; label: string } {
   if (ad.status !== 'active') return { ready: false, label: ad.status === 'paused' ? 'Paused' : 'Not running' };
-  if (ad.endsAt && Date.parse(ad.endsAt) <= now) return { ready: false, label: 'Ended' };
-  if (ad.targetImpressions > 0 && ad.deliveredImpressions >= ad.targetImpressions) return { ready: false, label: 'Target reached' };
+  const finished = dealFinishedLabel(ad, now);
+  if (finished) return { ready: false, label: finished };
   if (ad.eligibleSizes && !imageFitsSlot(ad.eligibleSizes, slot)) return { ready: false, label: 'Image does not fit this slot' };
   if (ad.startsAt && Date.parse(ad.startsAt) > now) return { ready: false, label: 'Scheduled' };
   return { ready: true, label: 'Active' };

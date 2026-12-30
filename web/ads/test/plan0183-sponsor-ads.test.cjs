@@ -48,6 +48,18 @@ test('PLAN0183 image fit follows the slot sizes and limits', () => {
   for (const allowedPresetIds of ['[]', 'broken', '{}']) assert.equal(fits([rectangle], { allowedPresetIds }), false);
 });
 
+test('PLAN0218 the deal list names finished, scheduled and paused deals', () => {
+  const now = Date.parse('2026-12-30T12:00:00Z');
+  const label = patch => rules.dealStatusLabel(ad(patch), now);
+  assert.equal(label({}), 'Active');
+  assert.equal(label({ endsAt: '2026-12-30T12:00:00Z' }), 'Ended');
+  assert.equal(label({ status: 'paused', endsAt: '2026-12-29T12:00:00Z' }), 'Ended');
+  assert.equal(label({ targetImpressions: 5, deliveredImpressions: 5 }), 'Target reached');
+  assert.equal(label({ startsAt: '2026-12-31T12:00:00Z' }), 'Scheduled');
+  assert.equal(label({ status: 'paused' }), 'Paused');
+  assert.equal(label({ status: 'archived', endsAt: '2026-12-29T12:00:00Z' }), 'Archived');
+});
+
 test('PLAN0183 a slot lists its own and shared sponsor ads and explains the ones that are not showing', async () => {
   await fixture(async ({ requests, respond, imports, render, text }) => {
     const { AdStationSlotAds } = load('components/console/adstation/AdStationSlotAds.tsx', imports);

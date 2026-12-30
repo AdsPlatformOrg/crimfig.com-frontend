@@ -4,7 +4,7 @@ import { ActionFeedback } from '@/components/ui/action-feedback';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { sessionFetch } from '../../../lib/session';
-import { dealSlotIds, imageFitsSlot } from '../../../lib/sponsor-ads';
+import { dealSlotIds, dealStatusLabel, imageFitsSlot } from '../../../lib/sponsor-ads';
 import { Button } from '../../ui/button';
 import { Checkbox } from '../../ui/checkbox';
 import { Field } from '../../ui/field';
@@ -507,7 +507,7 @@ function PropertyWorkspace({ websiteId, websiteDomain, initialPreference, onClos
                 <p>{deal.destinationUrl}</p><p><DateTime value={deal.startsAt} time /> – {deal.endsAt? <DateTime value={deal.endsAt} time /> : 'No end date'}</p></details>
             </TableCell><TableCell>{deal.clientName}</TableCell>
             <TableCell>{deal.deliveredImpressions.toLocaleString()}{deal.targetImpressions > 0 && ' / ' + deal.targetImpressions.toLocaleString()}</TableCell>
-            <TableCell>{deal.deliveredClicks.toLocaleString()}</TableCell><TableCell>{deal.status}
+            <TableCell>{deal.deliveredClicks.toLocaleString()}</TableCell><TableCell>{dealStatusLabel(deal)}
               {deal.status !== 'archived' && <div className={styles.actions}>
                 <Button size="sm" variant="outline" disabled={pending || showDeal} onClick={() => editDeal(deal)}>Edit</Button>
                 {['active', 'paused'].includes(deal.status) && <Button size="sm" variant="outline" disabled={pending} onClick={() => setDealStatus(deal, deal.status === 'active' ? 'paused' : 'active')}>{deal.status === 'active' ? 'Pause' : 'Resume'}</Button>}
