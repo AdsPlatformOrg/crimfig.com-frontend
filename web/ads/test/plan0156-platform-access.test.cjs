@@ -36,9 +36,9 @@ test('requester cannot approve own proposal; a different reviewer needs a six-di
 });
 test('ambiguous proposal retries retain business identity and clear the MFA field',async()=>{
  const posts=[];await mount(async(url,options)=>{if(options?.method==='POST'){posts.push(JSON.parse(options.body));throw Error('Lost acknowledgement');}return url.includes('/accounts?')?search(url):result(overview());},async dom=>{
-  await click('Give access');await choose('ADA@example');const inputs=document.querySelectorAll('form input:not([name=staff-account])');await change(inputs[1],'Access for support lead');await change(inputs[2],'123456');
-  await React.act(async()=>document.querySelector('form').dispatchEvent(new dom.window.Event('submit',{bubbles:true,cancelable:true})));assert.equal(inputs[2].value,'');
-  await change(inputs[2],'654321');await React.act(async()=>document.querySelector('form').dispatchEvent(new dom.window.Event('submit',{bubbles:true,cancelable:true})));
+  await click('Give access');await choose('ADA@example');const inputs=document.querySelectorAll('form input:not([name=staff-account])');assert.equal([...document.querySelectorAll('form label')].some(label=>/reason/i.test(label.textContent)),false);await change(inputs[1],'123456');
+  await React.act(async()=>document.querySelector('form').dispatchEvent(new dom.window.Event('submit',{bubbles:true,cancelable:true})));assert.equal(inputs[1].value,'');
+  await change(inputs[1],'654321');await React.act(async()=>document.querySelector('form').dispatchEvent(new dom.window.Event('submit',{bubbles:true,cancelable:true})));
   assert.equal(posts.length,2);assert.equal(posts[0].requestId,posts[1].requestId);assert.equal(posts[0].targetUserId,other);assert.match(document.body.textContent,/request was not confirmed|Lost acknowledgement/);
  });
 });

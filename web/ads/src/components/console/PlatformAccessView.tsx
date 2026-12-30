@@ -31,6 +31,9 @@ import {
 import { MfaResetRequests } from "./MfaResetRequests";
 import { DateTime } from "../../../../../shared/ui/datetime/DateTime";
 import styles from "./PlatformAccess.module.css";
+/** The page asks for no reason. The server and history still need text, so this is saved. */
+const NO_REASON = "No reason asked";
+
 type Role = { key: string; label: string; scopes: string[] };
 type Account = {
   id: string;
@@ -134,7 +137,6 @@ export function PlatformAccessView() {
     [role, setRole] = useState("super_admin"),
     [scope, setScope] = useState("auth"),
     [action, setAction] = useState("grant"),
-    [reason, setReason] = useState(""),
     [code, setCode] = useState(""),
     [reviewCodes, setReviewCodes] = useState<Record<string, string>>({});
   const [mine, setMine] = useState<Authenticator>();
@@ -265,7 +267,7 @@ export function PlatformAccessView() {
         roleKey: role,
         scope,
         action,
-        reason: reason.trim(),
+        reason: NO_REASON,
       },
       fingerprint = JSON.stringify(details);
     if (!pending.current || pending.current.fingerprint !== fingerprint)
@@ -277,7 +279,6 @@ export function PlatformAccessView() {
         requestId: pending.current.id,
       });
       pending.current = undefined;
-      setReason("");
       setTarget("");
       setFormOpen(false);
       setTab("reviews");
@@ -505,7 +506,7 @@ export function PlatformAccessView() {
                           {roleName(proposal.role_key)} ·{" "}
                           {service(proposal.scope)}
                         </h3>
-                        <p>{proposal.reason}</p>
+                        {proposal.reason !== NO_REASON && <p>{proposal.reason}</p>}
                         <p>
                           Asked by {who(proposal.requested_by)}. Review by{" "}
                           <DateTime value={proposal.expires_at} time />.
@@ -825,15 +826,6 @@ export function PlatformAccessView() {
                   </div>
                 </>
               )}
-              <Field label="Reason">
-                <Input
-                  required
-                  minLength={3}
-                  maxLength={500}
-                  value={reason}
-                  onChange={(e) => setReason(e.target.value)}
-                />
-              </Field>
               <Field
                 label="Your authenticator code"
                 hint="The 6 digits showing in your app now. Each code works once."
