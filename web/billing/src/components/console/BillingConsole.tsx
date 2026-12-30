@@ -33,7 +33,7 @@ import { useDialog } from '../../lib/use-dialog';
 import { ConfirmEmailNotice } from '../../../../../shared/ui/confirm-email/ConfirmEmailNotice';
 import { useLanguage } from '../../../../../shared/ui/localization/LocalizationProvider';
 import { getBillingNavCopy } from '../../lib/billing-copy';
-import { TAB_PATHS, type BillingTab } from '../../lib/billing-tabs';
+import { SUBSCRIPTIONS_ON, TAB_PATHS, showSubscriptions, type BillingTab } from '../../lib/billing-tabs';
 import { ecosystemOrigin } from '../../../../../shared/ui/origins';
 import { EmptyState } from '../EmptyState';
 import { TableSkeleton, CardSkeleton } from '../LoadingStates';
@@ -167,6 +167,12 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
   // Real Collections
   const [cards, setCards] = useState<SavedCard[]>([]);
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
+  const [subscriptionsLoaded, setSubscriptionsLoaded] = useState(false);
+  const hasSubscriptions = subscriptionsLoaded && showSubscriptions(subscriptions.length, window.location.search);
+  // An old link or bookmark goes to Payment methods when there is nothing to manage.
+  useEffect(() => {
+    if (activeTab === 'subscriptions' && subscriptionsLoaded && !hasSubscriptions) router.replace(TAB_PATHS.cards);
+  }, [activeTab, subscriptionsLoaded, hasSubscriptions, router]);
   const [bankAccounts, setBankAccounts] = useState<BankAccount[]>([]);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
 
@@ -368,7 +374,8 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
         const plans = Object.values(catalog).flat() as any[];
         setAppPlans(plans);
         setSubscriptions(subs.map((item: any) => ({ ...item, priceUsd: item.priceUsdCents / 100, planName: plans.find(plan => plan.id === item.plan)?.name || item.plan, nextBillingDate: item.nextBillingDate || '' })));
-      } catch { setLoadError('Subscription data could not be loaded.'); }
+        setSubscriptionsLoaded(true);
+      } catch { setLoadError('Some billing data could not be loaded.'); }
     })();
     loadBillingData();
   }, []);
@@ -461,7 +468,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
         </Alert>
       )}
 
-      <BillingShell tab={activeTab} onAddMoney={openDeposit}>
+      <BillingShell subscriptions={hasSubscriptions} tab={activeTab} onAddMoney={openDeposit}>
         {showAdsReturn && <Button asChild variant="outline" className="tw:self-start"><a href={adsReturnUrl}><ArrowLeft style={{ width: 16, height: 16 }} /> {returnsToCampaign ? 'Back to your campaign' : 'Back to your Ads wallet'}</a></Button>}
         <ConfirmEmailNotice session={dashboardSession()} />
         {loadError && <Alert variant="destructive"><AlertDescription>{loadError}</AlertDescription></Alert>}
@@ -735,7 +742,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
         )}
 
         {/* TAB 3: SUBSCRIPTIONS */}
-        {activeTab === 'subscriptions' && (
+        {activeTab === 'subscriptions' && hasSubscriptions && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
             <div>
               <h2 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--text-primary)' }}>Active Subscriptions</h2>
@@ -754,7 +761,8 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
               {appPlans.map(plan => {
                 const isSubscribed = subscriptions.some(s => s.appSlug === plan.appSlug && s.status === 'active' && Date.parse(s.currentPeriodEnd) > Date.now());
                 // Only plans the server marks as on sale can be bought.
-                const forSale = plan.available === true;
+                const forSale = SUBSCRIPTIONS_ON && plan.available === true;
+                if (!SUBSCRIPTIONS_ON && !isSubscribed) return null;
                 return (
                   <div
                     key={plan.id}
@@ -887,7 +895,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
               <div>
                 <h2 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--text-primary)' }}>Transaction Ledger</h2>
-                <p style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>Immutable ledger records of funding, payouts, subscription charges, and reward redemptions.</p>
+                <p style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>Immutable ledger records of funding, payouts, charges, and reward redemptions.</p>
               </div>
             </div>
 

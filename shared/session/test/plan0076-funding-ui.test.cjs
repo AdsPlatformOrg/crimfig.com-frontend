@@ -19,7 +19,7 @@ function mount(file, dependencies, props = {}) {
     useCallback(fn, deps) { const i = cursor++; if (changed(slots[i]?.deps, deps)) slots[i] = {deps, fn}; return slots[i].fn; },
   };
   const exports = {};
-  const adsFunding = {}; const billingCopy = {}, billingTabs = {}; vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.resolve(__dirname, '../../../web/billing/src/lib/billing-tabs.ts'), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, { exports: billingTabs }); vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.resolve(__dirname, '../../../web/billing/src/lib/billing-copy.ts'), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, { exports: billingCopy });
+  const adsFunding = {}; const billingCopy = {}, billingTabs = {}; vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.resolve(__dirname, '../../../web/billing/src/lib/billing-tabs.ts'), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, { exports: billingTabs, URLSearchParams }); billingTabs.SUBSCRIPTIONS_ON = subscriptionsOn; vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.resolve(__dirname, '../../../web/billing/src/lib/billing-copy.ts'), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, { exports: billingCopy });
   const storage = props.storage || new Map();
   const helper = ts.transpileModule(fs.readFileSync(path.resolve(__dirname, '../../../web/billing/src/lib/ads-funding-return.ts'), 'utf8'), {
     compilerOptions: {module: ts.ModuleKind.CommonJS},
@@ -30,7 +30,7 @@ function mount(file, dependencies, props = {}) {
     if (name === 'react' || name === 'react/jsx-runtime') return react;
     if (name === '../../lib/ads-funding-return') return adsFunding; if (name === '../../lib/billing-copy') return billingCopy; if (name === '../../lib/billing-tabs') return billingTabs; if (name === '../../../../../shared/ui/localization/locale') return { publishedLocales: ['en', 'fr', 'es'] };
     if (name in dependencies) return dependencies[name];
-    if (name === 'next/navigation') return {useRouter: () => ({push(){}})};
+    if (name === 'next/navigation') return {useRouter: () => ({push(){}, replace: address => { replaced = address; }})};
     return new Proxy({}, {get: (_target, key) => String(key)});
   }, fetch: () => {throw Error('Raw cookie-only fetch is forbidden');}});
   component = Object.values(exports).find(value => typeof value === 'function');
@@ -49,11 +49,16 @@ function billing(overrides={},search='',bankDirectory,initialTab,storage,catalog
 }
 async function ready(app){app.render();await app.settle();await app.settle();}
 const deposit=app=>app.nodes().find(n=>typeof n.props.onClick==='function'&&text(n).trim()==='Fund Wallet'&&!n.props['aria-label']);
+let subscriptionsOn=false,replaced;
 test('only a plan the server marks as on sale can be bought; the others say Coming soon without a price',async()=>{
- const plan=(id,available)=>({id,appSlug:id,name:'Plan '+id,monthlyUsd:id==='on'?31:47,annualUsd:310,features:[],...(available===undefined?{}:{available})});
+ subscriptionsOn=true;const plan=(id,available)=>({id,appSlug:id,name:'Plan '+id,monthlyUsd:id==='on'?31:47,annualUsd:310,features:[],...(available===undefined?{}:{available})});
  const f=billing({},'',undefined,'subscriptions',undefined,{on:[plan('on',true)],off:[plan('off',false)],old:[plan('old')]});await ready(f.app);const page=text(f.app.render());
  assert.equal(f.app.nodes().filter(n=>typeof n.props.onClick==='function'&&text(n).trim()==='Review subscription').length,1);
- assert.equal(page.split('Coming soon').length-1,2);assert.ok(page.includes('$31'));assert.ok(!page.includes('$47'));f.app.unmount();
+ assert.equal(page.split('Coming soon').length-1,2);assert.ok(page.includes('$31'));assert.ok(!page.includes('$47'));f.app.unmount();subscriptionsOn=false;
+});
+test('with subscriptions off, no plan is shown, even one the server marks as on sale',async()=>{
+ const f=billing({},'',undefined,'subscriptions',undefined,{on:[{id:'on',appSlug:'on',name:'Plan on',monthlyUsd:31,annualUsd:310,features:[],available:true}]});await ready(f.app);const page=text(f.app.render());
+ assert.ok(!/Plan on|\$31|Active Subscriptions|Coming soon/.test(page));assert.equal(replaced,'/cards');f.app.unmount();
 });
 test('old unavailable recovery never blocks a fresh zero-balance account deposit',async()=>{
  const f=billing({},'?funding_request='+id);await ready(f.app);const open=deposit(f.app);assert.ok(open);assert.equal(Boolean(open.props.disabled),false);open.props.onClick();f.app.render();const pay=button(f.app,'Pay $50.00 USD');assert.ok(pay);assert.equal(Boolean(pay.props.disabled),false);pay.props.onClick();await ready(f.app);assert.equal(f.sends.length,1);assert.notEqual(f.sends[0].requestId,id);assert.ok(f.app.history().some(url=>url==='https://checkout.paystack.com/unit-test'));f.app.unmount();
