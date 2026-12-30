@@ -11,7 +11,7 @@
   --modal-edge: var(--border-subtle);
   --modal-side: 16px;
   position: fixed;
-  z-index: 1301;
+  z-index: 1300; /* Same as the backdrop, so a modal opened from a modal covers the first one. */
   inset: auto 0 var(--modal-keyboard, 0px);
   display: flex;
   flex-direction: column;

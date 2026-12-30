@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const { beforeEach, afterEach, test } = require('node:test');
 const React = require('react');
 const { JSDOM } = require('jsdom');
+const { modalBrowser, modalClosed } = require('./fixtures/modal-browser.cjs');
 
 const h = React.createElement;
 let dom, root, previous, pushed, requests, params, failing, overview, transactions, report;
@@ -16,6 +17,7 @@ beforeEach(() => {
   dom = new JSDOM('<div id="root"></div>', { url: 'https://ads.example.test/reports', pretendToBeVisual: true });
   const { window } = dom;
   const values = {
+    ...modalBrowser(window),
     window, document: window.document, HTMLElement: window.HTMLElement, Element: window.Element, Node: window.Node,
     getComputedStyle: window.getComputedStyle.bind(window), IS_REACT_ACT_ENVIRONMENT: true,
   };
@@ -37,6 +39,7 @@ beforeEach(() => {
 });
 afterEach(async () => {
   await React.act(async () => root.unmount());
+  await modalClosed();
   dom.window.close();
   for (const [name, value] of Object.entries(previous)) if (value === undefined) delete global[name]; else global[name] = value;
 });
@@ -46,7 +49,6 @@ const stubs = {
   'next/link': { __esModule: true, default: ({ children, ...props }) => h('a', props, children) },
   SessionGate: { useSessionSnapshot: () => ({ identityVersion: 1 }) },
   'shared/ui/origins': { ecosystemOrigin: () => 'https://billing.example.test' },
-  'lib/use-dialog': { useDialog: () => ({ current: null }) },
   'api-data': {
     arrayData: value => value,
     apiData: async url => {

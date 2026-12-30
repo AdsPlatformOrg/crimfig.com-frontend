@@ -12,9 +12,11 @@ export interface ModalProps extends ModalFrameProps {
   onSubmit?: React.FormEventHandler<HTMLFormElement>;
   /** There is unsaved work, so clicking the backdrop does not close the modal. */
   unsaved?: boolean;
+  /** Work that a stray key would lose, such as a crop: only the X and the buttons close it. */
+  buttonsOnly?: boolean;
 }
 
 /** For filling in a form, reading details or working on a picture. For one short question use MessageBox. */
-export function Modal({ size = 'medium', unsaved = false, ...props }: ModalProps) {
-  return <ModalFrame {...props} size={size} role="dialog" closeOnBackdrop={!unsaved} focusFirst="field" />;
+export function Modal({ size = 'medium', unsaved = false, buttonsOnly = false, ...props }: ModalProps) {
+  return <ModalFrame {...props} size={size} role="dialog" closeOnBackdrop={!unsaved && !buttonsOnly} closeOnEscape={!buttonsOnly} focusFirst="field" />;
 }
