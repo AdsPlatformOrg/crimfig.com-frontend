@@ -36,9 +36,9 @@ test('requester cannot approve own proposal; a different reviewer needs a six-di
 });
 test('ambiguous proposal retries retain business identity and clear the MFA field',async()=>{
  const posts=[];await mount(async(url,options)=>{if(options?.method==='POST'){posts.push(JSON.parse(options.body));throw Error('Lost acknowledgement');}return url.includes('/accounts?')?search(url):result(overview());},async dom=>{
-  await click('Give access');await choose('ADA@example');const inputs=document.querySelectorAll('form input:not([name=staff-account])');await change(inputs[1],'Access for support lead');await change(inputs[2],'123456');
-  await React.act(async()=>document.querySelector('form').dispatchEvent(new dom.window.Event('submit',{bubbles:true,cancelable:true})));assert.equal(inputs[2].value,'');
-  await change(inputs[2],'654321');await React.act(async()=>document.querySelector('form').dispatchEvent(new dom.window.Event('submit',{bubbles:true,cancelable:true})));
+  await click('Give access');await choose('ADA@example');const inputs=document.querySelectorAll('form input:not([name=staff-account])');assert.equal([...document.querySelectorAll('form label')].some(label=>/reason/i.test(label.textContent)),false);await change(inputs[1],'123456');
+  await React.act(async()=>document.querySelector('form').dispatchEvent(new dom.window.Event('submit',{bubbles:true,cancelable:true})));assert.equal(inputs[1].value,'');
+  await change(inputs[1],'654321');await React.act(async()=>document.querySelector('form').dispatchEvent(new dom.window.Event('submit',{bubbles:true,cancelable:true})));
   assert.equal(posts.length,2);assert.equal(posts[0].requestId,posts[1].requestId);assert.equal(posts[0].targetUserId,other);assert.match(document.body.textContent,/request was not confirmed|Lost acknowledgement/);
  });
 });
@@ -71,5 +71,12 @@ test('an authenticator still in its waiting period says so and sends nothing',as
  await mount(async url=>result(url.endsWith('/action-confirmations/status')?{authenticator:'waiting',readyFrom:'2099-01-01T00:00:00Z'}:overview()),async()=>{
   assert.match(document.body.textContent,/too new/);assert.match(document.body.textContent,/2099/);
   await click('Give access');assert.equal(document.querySelector('form button[type=submit]').disabled,true);
+ });
+});
+test('the approval time follows the backend, and none is shown when it sends none',async()=>{
+ for(const [minutes,text] of [[4320,'within 3 days'],[1440,'within 1 day'],[15,'within 15 minutes'],[undefined,null]])await mount(async(url,options)=>options?.method==='POST'?result({}):url.includes('/accounts?')?search(url):result({...overview(),proposalValidityMinutes:minutes}),async dom=>{
+  await click('Give access');const shown=document.querySelector('[role=dialog]').textContent;assert.ok(shown.includes(text?`approve this ${text}. You both need`:'approve this. You both need'),shown);
+  await choose('ADA@example');await React.act(async()=>document.querySelector('form').dispatchEvent(new dom.window.Event('submit',{bubbles:true,cancelable:true})));
+  assert.ok(document.body.textContent.includes(text?`must review it ${text}.`:'must review it.'));
  });
 });

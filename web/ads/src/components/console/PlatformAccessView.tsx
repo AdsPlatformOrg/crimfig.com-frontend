@@ -31,6 +31,9 @@ import {
 import { MfaResetRequests } from "./MfaResetRequests";
 import { DateTime } from "../../../../../shared/ui/datetime/DateTime";
 import styles from "./PlatformAccess.module.css";
+/** The page asks for no reason. The server and history still need text, so this is saved. */
+const NO_REASON = "No reason asked";
+
 type Role = { key: string; label: string; scopes: string[] };
 type Account = {
   id: string;
@@ -66,6 +69,7 @@ type Overview = {
   accounts?: Account[];
   grants: Grant[];
   requests: Proposal[];
+  proposalValidityMinutes?: number;
   audit: {
     id: string;
     target_user_id: string;
@@ -96,6 +100,17 @@ const words = (value: string) => {
 };
 const past = (value: string | null) =>
   Boolean(value) && new Date(value!).getTime() <= Date.now();
+/** " within 3 days", from the limit the backend reports. Empty when it reports none. */
+const within = (minutes?: number) => {
+  if (!minutes) return "";
+  const [size, unit] =
+    minutes % 1440 === 0
+      ? [minutes / 1440, "day"]
+      : minutes % 60 === 0
+        ? [minutes / 60, "hour"]
+        : [minutes, "minute"];
+  return ` within ${size} ${unit}${size === 1 ? "" : "s"}`;
+};
 const live = (grant: Grant) =>
   grant.state === "active" && !past(grant.expires_at);
 const requestState = (proposal: Proposal) =>
@@ -134,7 +149,6 @@ export function PlatformAccessView() {
     [role, setRole] = useState("super_admin"),
     [scope, setScope] = useState("auth"),
     [action, setAction] = useState("grant"),
-    [reason, setReason] = useState(""),
     [code, setCode] = useState(""),
     [reviewCodes, setReviewCodes] = useState<Record<string, string>>({});
   const [mine, setMine] = useState<Authenticator>();
@@ -265,7 +279,7 @@ export function PlatformAccessView() {
         roleKey: role,
         scope,
         action,
-        reason: reason.trim(),
+        reason: NO_REASON,
       },
       fingerprint = JSON.stringify(details);
     if (!pending.current || pending.current.fingerprint !== fingerprint)
@@ -277,13 +291,12 @@ export function PlatformAccessView() {
         requestId: pending.current.id,
       });
       pending.current = undefined;
-      setReason("");
       setTarget("");
       setFormOpen(false);
       setTab("reviews");
       setError("");
       setMessage(
-        "Change requested. A different Platform Admin must review it within 15 minutes.",
+        `Change requested. A different Platform Admin must review it${within(data?.proposalValidityMinutes)}.`,
       );
       await load();
     } catch (e) {
@@ -505,7 +518,7 @@ export function PlatformAccessView() {
                           {roleName(proposal.role_key)} ·{" "}
                           {service(proposal.scope)}
                         </h3>
-                        <p>{proposal.reason}</p>
+                        {proposal.reason !== NO_REASON && <p>{proposal.reason}</p>}
                         <p>
                           Asked by {who(proposal.requested_by)}. Review by{" "}
                           <DateTime value={proposal.expires_at} time />.
@@ -745,8 +758,9 @@ export function PlatformAccessView() {
                 {action === "grant" ? "Give access" : "Remove access"}
               </DialogTitle>
               <DialogDescription className="cf-muted">
-                Another admin must approve this within 15 minutes. You both
-                need two-step sign-in.
+                Another admin must approve this
+                {within(data?.proposalValidityMinutes)}. You both need two-step
+                sign-in.
               </DialogDescription>
             </div>
             <form
@@ -825,15 +839,6 @@ export function PlatformAccessView() {
                   </div>
                 </>
               )}
-              <Field label="Reason">
-                <Input
-                  required
-                  minLength={3}
-                  maxLength={500}
-                  value={reason}
-                  onChange={(e) => setReason(e.target.value)}
-                />
-              </Field>
               <Field
                 label="Your authenticator code"
                 hint="The 6 digits showing in your app now. Each code works once."
