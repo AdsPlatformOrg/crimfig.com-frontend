@@ -10,7 +10,7 @@ import { billingData, resolveBank, saveBank } from '../../lib/billing-api';
 import { fundingReturn, fundingRequest, recoverFundingRequest, verifyFundingReference, startFunding, FundingStartError, loadTransactions } from '../../lib/funding-api';
 import { adsFundingCampaign, adsReturnPath, isAdsFundingContext, isAdsFundingEntry, readAdsFunding, saveAdsFunding, shouldReturnToAds } from '../../lib/ads-funding-return';
 import { walletView } from '../../lib/wallet-view';
-import { sessionFetch } from '../../lib/session';
+import { dashboardSession, sessionFetch } from '../../lib/session';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -30,6 +30,7 @@ import {
   ArrowLeft
 } from 'lucide-react';
 import { useDialog } from '../../lib/use-dialog';
+import { ConfirmEmailNotice } from '../../../../../shared/ui/confirm-email/ConfirmEmailNotice';
 import { useLanguage } from '../../../../../shared/ui/localization/LocalizationProvider';
 import { getBillingNavCopy } from '../../lib/billing-copy';
 import { TAB_PATHS, type BillingTab } from '../../lib/billing-tabs';
@@ -462,6 +463,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
 
       <BillingShell tab={activeTab} onAddMoney={openDeposit}>
         {showAdsReturn && <Button asChild variant="outline" className="tw:self-start"><a href={adsReturnUrl}><ArrowLeft style={{ width: 16, height: 16 }} /> {returnsToCampaign ? 'Back to your campaign' : 'Back to your Ads wallet'}</a></Button>}
+        <ConfirmEmailNotice session={dashboardSession()} />
         {loadError && <Alert variant="destructive"><AlertDescription>{loadError}</AlertDescription></Alert>}
         {(walletStatus === 'unavailable' || ledgerError) && <Alert variant="destructive" style={{ flexWrap: 'wrap' }}>
           <AlertDescription style={{ minWidth: 0, flex: '1 1 200px' }}>{walletStatus === 'unavailable' ? 'Wallet balance could not be loaded. ' : ''}{ledgerError}</AlertDescription>
@@ -968,6 +970,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
                 {fundAttemptUncertain&&<><Button type="button" variant="outline" disabled={isProcessingPayment} onClick={()=>void handleFundSubmit(true)}>Retry same request</Button><Button type="button" variant="outline" disabled={isProcessingPayment} onClick={openDeposit}>Start a separate deposit</Button></>}
               </Alert>
             )}
+              <ConfirmEmailNotice session={dashboardSession()} reason="deposit">
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 <div>
                   <label htmlFor="billing-fund-amount" style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-primary)', display: 'block', marginBottom: '6px' }}>Deposit Amount (USD)</label>
@@ -1026,6 +1029,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
                   {isProcessingPayment ? 'Processing...' : `Pay $${fundAmountUsd.toFixed(2)} USD`}
                 </Button>
               </div>
+              </ConfirmEmailNotice>
           </div>
         </div>
       )}

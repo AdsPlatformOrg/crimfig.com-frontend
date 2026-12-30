@@ -69,6 +69,7 @@ export async function startFunding(amountUsd: number, saveCard: boolean, request
   let json: any;
   try { json = await res.json(); } catch { throw new FundingStartError('Payment initialization could not be confirmed. Review pending transactions.', true); }
   if (!res.ok) {
+    if (res.status === 403 && json?.code === 'EMAIL_NOT_CONFIRMED') throw new FundingStartError('Confirm your email before you add money. Nothing was charged.', false);
     if(res.status===503&&typeof json?.code==='string'&&Object.hasOwn(fundingSetupMessages,json.code))throw new FundingStartError(fundingSetupMessages[json.code],json?.fundingOutcome!=='not_started');
     throw new FundingStartError('Payment initialization could not be confirmed. Check the payment status before trying again.',
       ![400, 401, 403].includes(res.status), validFundingReference(json?.reference) ? json.reference : undefined);
