@@ -123,6 +123,23 @@ test('clicking outside closes a form only when nothing would be lost', async () 
   assert.deepEqual(closed, [false]);
 });
 
+test('closing returns to the named button when the opener lost focus while it worked', async () => {
+  document.activeElement.blur();
+  await open(modal(), { returnTo: { current: document.getElementById('opener') } });
+  await escape();
+  await wait();
+  assert.equal(document.activeElement.id, 'opener');
+});
+
+test('a buttons-only modal ignores Escape and clicks outside', async () => {
+  const { closed } = await open(modal(), { buttonsOnly: true });
+  await escape();
+  await clickOutside();
+  assert.deepEqual(closed, []);
+  await React.act(async () => button('Close').click());
+  assert.deepEqual(closed, [false]);
+});
+
 test('header and footer stay outside the scrolling body, and the footer button submits', async () => {
   let sent = 0;
   await open(modal(), { children: h('input'), message: h('p', { role: 'alert' }, 'Not saved'), onSubmit: event => { event.preventDefault(); sent += 1; } });
@@ -187,19 +204,13 @@ test('the confirm box cancels once, confirms once, and locks while it works', as
 // Modals written before the shared ones. PLAN-0193 moves them. Remove a line when its file moves; never add one.
 const NOT_MOVED_YET = [
   'web/ads/src/app/(workspace)/admin/websites/review/[websiteId]/page.tsx',
-  'web/ads/src/app/(workspace)/publisher/websites/[websiteId]/page.tsx',
-  'web/ads/src/app/how-to-use/HowToUseGuide.tsx',
   'web/ads/src/components/console/AdminHouseAdsView.tsx',
   'web/ads/src/components/console/AdminModerationQueue.tsx',
-  'web/ads/src/components/console/DeliveryReadinessPanel.tsx',
-  'web/ads/src/components/console/ImagePreparation.tsx',
   'web/ads/src/components/console/ModerationReviewDialog.tsx',
+  'web/ads/src/components/console/ImagePreparation.tsx',
   'web/ads/src/components/console/PlatformAccessView.tsx',
   'web/ads/src/components/console/ReplaceCreativeModal.tsx',
-  'web/ads/src/components/console/WordPressConnection.tsx',
   'web/ads/src/components/console/admin/AdminApiTestConsole.tsx',
-  'web/ads/src/components/console/billing/EscrowBreakdownDrawer.tsx',
-  'web/ads/src/components/console/promoter/PromoterWebsitesView.tsx',
   'web/ads/src/components/ui/dialog.tsx',
   'web/auth/src/app/(workspace)/profile/page.tsx',
   'web/billing/src/components/console/BillingConsole.tsx',
@@ -207,7 +218,7 @@ const NOT_MOVED_YET = [
 ];
 
 // Phone menus are navigation, not modals.
-const DRAWERS = ['web/ads/src/components/console/AdsConsoleShell.tsx', ...['ads', 'auth', 'billing'].map(app => `web/${app}/src/components/DashboardSidebar.tsx`)];
+const DRAWERS = ['shared/ui/frame/AppFrame.tsx', 'web/ads/src/components/console/AdsConsoleShell.tsx', ...['ads', 'auth', 'billing'].map(app => `web/${app}/src/components/DashboardSidebar.tsx`)];
 const ONE_OFF = /<Dialog(Panel|Content)\b|@radix-ui\/react-dialog|(\.|components)\/ui\/dialog['"]|\brole\s*[=:]\s*\{?\s*['"](alert)?dialog['"]/;
 
 test('new modals use the shared ones', () => {

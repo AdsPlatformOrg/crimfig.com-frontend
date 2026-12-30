@@ -1,6 +1,5 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import * as Dialog from '@radix-ui/react-dialog';
 import { Check, ChevronDown, CircleAlert, Clock, RefreshCw, Shield } from 'lucide-react';
 import { Button, Card, Input } from '../ui';
 import styles from './DeliveryReadinessPanel.module.css';
@@ -9,6 +8,7 @@ import { adsApi } from '../../lib/ads-api-client';
 import { isPassingReadinessStatus } from '../../lib/delivery-readiness-view';
 import { advertiserReadiness } from '../../lib/advertiser-readiness';
 import { DateTime } from '../../../../../shared/ui/datetime/DateTime';
+import { MessageBox } from '../../../../../shared/ui/modal/MessageBox';
 
 type Gate = {
   gateCode: string;
@@ -34,6 +34,7 @@ function VerifyEmailAction({ onReload }: { onReload?: () => void }) {
   const [state, setState] = useState<ResendState>('idle');
   const [message, setMessage] = useState('');
   const lock = useRef(false);
+  const button = useRef<HTMLButtonElement>(null);
   async function send() {
     if (lock.current) return;
     lock.current = true;
@@ -51,25 +52,23 @@ function VerifyEmailAction({ onReload }: { onReload?: () => void }) {
     } finally { lock.current = false; }
   }
   return <>
-    <Button variant="outline" disabled={state === 'sending'} onClick={() => void send()}>
+    <Button ref={button} variant="outline" disabled={state === 'sending'} onClick={() => void send()}>
       {state === 'sending' ? 'Sending email…' : 'Send verification email'}
     </Button>
     {state === 'failed' && <p role="alert">{message}</p>}
-    <Dialog.Root open={state === 'sent'} onOpenChange={open => { if (!open) setState('idle'); }}>
-      <Dialog.Portal>
-        <Dialog.Overlay className="cf-report-overlay" />
-        <Dialog.Content className="cf-report-dialog">
-          <Dialog.Title>Verification email sent</Dialog.Title>
-          <Dialog.Description>
-            Check your email inbox (and spam folder) and open the verification link. Then come back here and check again.
-          </Dialog.Description>
-          <div className="cf-mod-toolbar">
-            <Button variant="outline" onClick={() => setState('idle')}>Got it</Button>
-            {onReload && <Button onClick={() => { setState('idle'); onReload(); }}>Check again</Button>}
-          </div>
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+    <MessageBox
+      kind="result"
+      returnTo={button}
+      tone="success"
+      open={state === 'sent'}
+      onOpenChange={open => { if (!open) setState('idle'); }}
+      title="Verification email sent"
+      description="Check your email inbox (and spam folder) and open the verification link. Then come back here and check again."
+      footer={<>
+        <Button variant="outline" onClick={() => setState('idle')}>Got it</Button>
+        {onReload && <Button onClick={() => { setState('idle'); onReload(); }}>Check again</Button>}
+      </>}
+    />
   </>;
 }
 

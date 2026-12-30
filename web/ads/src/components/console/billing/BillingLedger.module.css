@@ -80,62 +80,30 @@
 }
 
 /* Reserved campaign funds panel */
-.overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: flex;
-  justify-content: flex-end;
-  background: rgba(23, 27, 42, 0.65);
-  backdrop-filter: blur(6px);
-}
-
-.drawer {
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 520px;
-  height: 100%;
-  padding: 32px 24px;
-  overflow-y: auto;
-  border-inline-start: 1px solid var(--border-subtle);
-  background: var(--bg-surface);
-  box-shadow: var(--shadow-xl);
-}
-
-.drawer h2,
-.drawer h3,
-.drawer h4,
-.drawer p,
-.drawer dl,
-.drawer dd {
+.funds h3,
+.funds h4,
+.funds p,
+.funds dl,
+.funds dd {
   margin: 0;
 }
 
-.drawer h2 {
-  font-size: 18px;
-}
-
-.drawer h3 {
+.funds h3 {
   margin-block: 24px 12px;
   font-size: 14px;
 }
 
-.drawer h4 {
+.funds h4 {
   min-width: 0;
   font-size: 14px;
   overflow-wrap: anywhere;
 }
 
-.drawerHeader,
 .reservationHeader,
 .amounts {
   display: flex;
   justify-content: space-between;
   gap: 12px;
-}
-
-.drawerHeader {
-  margin-bottom: 24px;
 }
 
 .reservationHeader {
