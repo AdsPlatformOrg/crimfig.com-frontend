@@ -199,6 +199,8 @@ export function LandingFooter({ onLaunchConsole }: LandingFooterProps) {
           </div>
 
           <LegalFooterLinks />
+          {/* A plain link, so the browser reports the change of # and the popup opens. */}
+          <a href={adsPreviewHref('/#cookie-settings', locale)} className="cf-cookie-settings-link">{copy('Cookie settings')}</a>
 
         </div>
       </div>
