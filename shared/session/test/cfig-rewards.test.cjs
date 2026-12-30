@@ -36,10 +36,8 @@ const navigation = compile("web/ads/src/lib/workspace-navigation.ts", {
   "lucide-react": new Proxy({}, { get: (_, key) => key }),
 });
 test("reward navigation requires financial grants and remains workspace-specific", () => {
-  const links = (groups) =>
-    groups
-      .flatMap((g) => g.items)
-      .flatMap((i) => [i.href, ...(i.children || []).map((c) => c.href)]);
+  const links = (items) =>
+    items.flatMap((i) => [i.href, ...(i.tabs || []).map((c) => c.href)]);
   assert.ok(
     !links(navigation.workspaceNavigation("admin", ["ads_reviewer"])).includes(
       "/admin/rewards/cfig",
