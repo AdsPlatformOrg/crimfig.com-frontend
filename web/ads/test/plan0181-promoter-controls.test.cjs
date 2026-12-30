@@ -155,7 +155,7 @@ test('a new slot asks only for a name and sizes, and sends one shared slot type'
   await set(named('Slot name'), ' Sidebar ');
   assert.equal(named('Share for Network ads'), undefined);
   assert.equal(has('AdStation Direct'), false);
-  await choose('Selected Sizes');
+  await choose('Choose sizes myself');
   assert.equal(button('Create ad slot').disabled, true, 'a selected-size slot needs a size');
   const boxes = [...document.querySelectorAll('input[type="checkbox"]')];
   await click(boxes[0]); await click(boxes[1]); await click(boxes[0]);

@@ -394,10 +394,10 @@ export function PromoterWebsitesView() {
                           type="button"
                           size="sm"
                           variant="secondary"
-                          onClick={() => router.push('/publisher/websites/'+site.id+'/slots')}
+                          onClick={() => router.push('/publisher/websites/'+site.id+'/slots/new')}
                         >
-                          <Code2 style={{ width: 13, height: 13 }} />
-                          Embed Code
+                          <Plus size={13} aria-hidden="true" />
+                          Create ad slot
                         </Button>
                       )}
                       <Button asChild size="sm" variant="outline">

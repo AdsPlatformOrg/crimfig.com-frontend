@@ -585,15 +585,15 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
           </Button>
           <Button type="button" variant="secondary" disabled={!isOwnershipVerified}
             aria-describedby={!isOwnershipVerified ? 'embed-ownership-required' : undefined}
-            onClick={() => router.push('/publisher/websites/' + websiteId + '/slots')}>
-            <Code2 aria-hidden="true" size={16} /> Get Embed Code
+            onClick={() => router.push('/publisher/websites/' + websiteId + '/slots/new')}>
+            <Plus aria-hidden="true" size={16} /> Create ad slot
           </Button>
         </div>
         <WordPressConnection key={websiteId} websiteId={websiteId} />
 
         {!isOwnershipVerified && (
           <p id="embed-ownership-required" style={{ margin: '8px 0 0', color: 'var(--text-secondary)', fontSize: '13px' }}>
-            Verify ownership with either method to unlock the embed code.
+            Verify ownership with either method, then you can create an ad slot.
           </p>
         )}
       </div>
@@ -614,23 +614,15 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
             size="sm"
             disabled={!isOwnershipVerified}
             aria-describedby={!isOwnershipVerified ? 'slot-ownership-required' : undefined}
-            onClick={() => router.push('/publisher/websites/'+websiteId+'/slots')}
-            style={{
-              backgroundColor: 'var(--color-crimson)',
-              color: '#FFFFFF',
-              fontWeight: 600,
-              fontSize: '12px',
-              borderRadius: '8px',
-              border: 'none',
-            }}
+            onClick={() => router.push('/publisher/websites/'+websiteId+'/slots/new')}
           >
-            <Plus style={{ width: 14, height: 14, marginRight: 4 }} /> Setup Ad Space
+            <Plus size={14} aria-hidden="true" /> Create ad slot
           </Button>
         </div>
 
         {!isOwnershipVerified && (
           <p id="slot-ownership-required" style={{ margin: '0 0 16px', fontSize: '13px', color: 'var(--text-secondary)' }}>
-            Verify website ownership to set up ad spaces and get embed code.
+            Verify your website first, then you can create an ad slot.
           </p>
         )}
 
@@ -653,19 +645,9 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
             <p style={{ margin: 0, fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)' }}>
               No ad slots configured on this website yet.
             </p>
-            <p style={{ margin: '4px 0 12px', fontSize: '12px', color: 'var(--text-muted)' }}>
-              Generate placement embed codes to monetize traffic on this domain.
+            <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>
+              Press Create ad slot to make your first one.
             </p>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              disabled={!isOwnershipVerified}
-              aria-describedby={!isOwnershipVerified ? 'slot-ownership-required' : undefined}
-              onClick={() => router.push('/publisher/websites/'+websiteId+'/slots')}
-            >
-              <Code2 style={{ width: 14, height: 14, marginRight: 6 }} /> Get Embed Snippet
-            </Button>
           </div>
         ) : (
           <Table>
@@ -707,10 +689,9 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
                       variant="ghost"
                       disabled={!isOwnershipVerified}
                       aria-describedby={!isOwnershipVerified ? 'slot-ownership-required' : undefined}
-                      onClick={() => router.push('/publisher/websites/'+websiteId+'/slots')}
-                      style={{ fontSize: '12px' }}
+                      onClick={() => router.push('/publisher/websites/'+websiteId+'/slots/'+slot.id)}
                     >
-                      <Code2 style={{ width: 13, height: 13, marginRight: 4 }} /> Embed Code
+                      <Code2 size={13} aria-hidden="true" /> Get code
                     </Button>
                   </TableCell>
                 </TableRow>
