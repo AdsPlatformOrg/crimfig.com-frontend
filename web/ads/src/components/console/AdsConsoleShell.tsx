@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { BriefcaseBusiness, Megaphone, Menu, Plus, Shield } from 'lucide-react';
 import { ThemeSwitcher } from '../ThemeSwitcher';
 import { AccountMenu } from '../../../../../shared/ui/account-menu';
+import { ConfirmEmailNotice } from '../../../../../shared/ui/confirm-email/ConfirmEmailNotice';
 import { LanguagePicker } from '../../../../../shared/ui/localization/LanguagePicker';
 import { publishedLocales } from '../../../../../shared/ui/localization/locale';
 import { ecosystemOrigin } from '../../../../../shared/ui/origins';
@@ -184,6 +185,7 @@ export function AdsConsoleShell({ children, role, activeNavId, pendingSession = 
                 minWidth: 0,
               }}
             >
+              {!pendingSession && <ConfirmEmailNotice session={dashboardSession()} />}
               {children}
             </main>
 

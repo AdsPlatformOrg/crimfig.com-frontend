@@ -40,6 +40,7 @@ test('Ads mobile navigation closes, releases its modal lock, and can reopen afte
     if (name === '../ThemeSwitcher') return { ThemeSwitcher: () => null };
     if (name.endsWith('/LanguagePicker')) return { LanguagePicker: () => null };
     if (name.endsWith('/account-menu')) return { AccountMenu: () => null };
+    if (name.endsWith('/ConfirmEmailNotice')) return { ConfirmEmailNotice: () => null };
     if (name === '../CrimFigLogo') return { CrimFigLogo: () => null };
     if (name === '../../lib/api-data') return { apiData: async () => ({ isStaff, roles: isStaff ? ['platform_admin'] : [] }) };
     if (name === '../../lib/session') return { dashboardSession: () => ({}) };

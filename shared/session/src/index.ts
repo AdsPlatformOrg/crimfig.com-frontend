@@ -17,6 +17,8 @@ export interface SessionSnapshot {
 export interface UserProfile {
   userId: string;
   email: string;
+  /** False until the person opens the link in their confirmation email. */
+  emailVerified?: boolean;
   preferredLocale?: string;
   /** IANA zone chosen in the account; null means automatic (this device). */
   timeZone?: string | null;
