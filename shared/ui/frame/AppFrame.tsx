@@ -1,8 +1,10 @@
 'use client';
 
 import * as React from 'react';
-import { Check, ChevronsUpDown, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
+import { Check, ChevronsUpDown, Menu, PanelLeftClose, PanelLeftOpen, Search, X } from 'lucide-react';
 import { activateDialog } from '../dialog';
+import { FindPage, useFindShortcut } from './FindPage';
+import type { FindGroup } from './pages';
 import { splitForPhone, type FrameItem, type FramePlace } from './menu';
 
 type LinkType = React.ElementType<React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }>;
@@ -18,6 +20,8 @@ export interface AppFrameProps {
   /** Only items this person may open, main pages first. */
   items: FrameItem[];
   activeId?: string;
+  /** Pages for Find a page. Only pages this person may open. */
+  find: FindGroup[];
   /** Main action for the top bar. Hidden on phones, where the page shows it. */
   action?: React.ReactNode;
   /** Language, account menu and similar. */
@@ -78,10 +82,12 @@ function useKeyboardOpen() {
 }
 
 /** The one menu and page frame for Ads, Billing, Account and Admin (PLAN-0209). It shows what it is given; each app and the server decide access. */
-export function AppFrame({ children, Link, logo, places, placeId, items, activeId, action, tools, footer, hidePhoneBar = false }: AppFrameProps) {
+export function AppFrame({ children, Link, logo, places, placeId, items, activeId, find, action, tools, footer, hidePhoneBar = false }: AppFrameProps) {
   const [narrow, setNarrow] = React.useState(false);
   const [switcher, setSwitcher] = React.useState(false);
   const [sheet, setSheet] = React.useState(false);
+  const [finding, setFinding] = React.useState(false);
+  const [mac, setMac] = React.useState(false);
   const switcherRoot = React.useRef<HTMLDivElement>(null);
   const switcherButton = React.useRef<HTMLButtonElement>(null);
   const sheetRef = React.useRef<HTMLDivElement>(null);
@@ -96,6 +102,8 @@ export function AppFrame({ children, Link, logo, places, placeId, items, activeI
   React.useEffect(() => {
     try { setNarrow(localStorage.getItem(STORAGE) === '1'); } catch { /* Storage can be blocked. The full menu is shown. */ }
   }, []);
+  React.useEffect(() => { setMac(/Mac|iPhone|iPad/.test(navigator.platform)); }, []);
+  useFindShortcut(() => setFinding(true));
   const toggleNarrow = () => {
     setNarrow(!narrow);
     try { localStorage.setItem(STORAGE, narrow ? '0' : '1'); } catch { /* The choice lasts until the page closes. */ }
@@ -173,7 +181,15 @@ export function AppFrame({ children, Link, logo, places, placeId, items, activeI
           <span className="tw:truncate">{place?.label}</span><ChevronsUpDown className="tw:size-4 tw:shrink-0 tw:text-ink-secondary" aria-hidden="true" />
         </button>
         <div className="tw:hidden tw:md:block">{logo}</div>
-        <div className="tw:flex-1" />
+        <div className="tw:flex-1 tw:lg:hidden" />
+        {/* The smallest phones have no room for it here, so it is in the Menu sheet. */}
+        <button type="button" onClick={() => setFinding(true)} aria-haspopup="dialog" aria-label="Find a page" aria-keyshortcuts="Control+K Meta+K"
+          className={`tw:hidden tw:h-11 tw:w-11 tw:shrink-0 tw:items-center tw:justify-center tw:gap-2 tw:rounded-control tw:p-0 tw:text-body tw:text-ink-secondary tw:hover:bg-sunken tw:min-[360px]:flex tw:lg:ms-4 tw:lg:w-60 tw:lg:justify-start tw:lg:border tw:lg:border-solid tw:lg:border-line tw:lg:px-3 ${button}`}>
+          <Search className="tw:size-5 tw:shrink-0" aria-hidden="true" />
+          <span className="tw:hidden tw:flex-1 tw:text-start tw:lg:block">Find a page</span>
+          <kbd className="tw:hidden tw:font-sans tw:text-caption tw:text-ink-secondary tw:lg:block">{mac ? '⌘ K' : 'Ctrl K'}</kbd>
+        </button>
+        <div className="tw:hidden tw:flex-1 tw:lg:block" />
         {action && <div className="tw:hidden tw:md:block">{action}</div>}
         {tools && <div className="tw:flex tw:shrink-0 tw:items-center tw:gap-2">{tools}</div>}
       </header>
@@ -211,6 +227,10 @@ export function AppFrame({ children, Link, logo, places, placeId, items, activeI
           <h2 id={`${id}-sheet`} className="tw:m-0 tw:text-section tw:font-semibold">Menu</h2>
           <button type="button" aria-label="Close menu" onClick={() => setSheet(false)} className={`tw:grid tw:size-11 tw:place-items-center tw:rounded-full tw:p-0 tw:hover:bg-sunken ${button}`}><X className="tw:size-5" aria-hidden="true" /></button>
         </div>
+        <button type="button" onClick={() => { setSheet(false); setFinding(true); }}
+          className={`tw:mt-1 tw:flex tw:min-h-12 tw:w-full tw:items-center tw:gap-3 tw:rounded-control tw:px-3 tw:text-start tw:text-body tw:font-medium tw:hover:bg-sunken tw:min-[360px]:hidden ${button}`}>
+          <Search className="tw:size-5 tw:shrink-0" aria-hidden="true" />Find a page
+        </button>
         {sheetItems.length > 0 && <nav aria-label={`More in ${place?.label ?? 'this app'}`}><ul className={`${list} tw:mt-1`}>
           {sheetItems.map(item => { const current = item.id === activeId; return <li key={item.id}>
             <Link href={item.href} aria-current={current ? 'page' : undefined} onClick={() => setSheet(false)}
@@ -224,5 +244,6 @@ export function AppFrame({ children, Link, logo, places, placeId, items, activeI
         </nav>
       </div>
     </div>}
+    <FindPage open={finding} onOpenChange={setFinding} groups={find} placeId={placeId} Link={Link} />
   </div>;
 }

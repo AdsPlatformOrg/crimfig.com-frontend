@@ -8,6 +8,7 @@ import { AccountMenu } from '../../../../../shared/ui/account-menu';
 import { ConfirmEmailNotice } from '../../../../../shared/ui/confirm-email/ConfirmEmailNotice';
 import { AppFrame } from '../../../../../shared/ui/frame/AppFrame';
 import type { FramePlace } from '../../../../../shared/ui/frame/menu';
+import { customerPages } from '../../../../../shared/ui/frame/pages';
 import { PLACES } from '../../../../../shared/ui/frame/places';
 import { LanguagePicker } from '../../../../../shared/ui/localization/LanguagePicker';
 import { publishedLocales } from '../../../../../shared/ui/localization/locale';
@@ -118,6 +119,14 @@ export function AdsConsoleShell({ children, role, activeNavId, pendingSession = 
     ...(isStaffUser || role === 'admin' ? [{ ...PLACES.admin, href: placeHref('admin') }] : []),
   ];
 
+  const adminPages = workspaceNavigation('admin', staffRoles, origins).flatMap(item => item.tabs
+    ? item.tabs.map(tab => ({ label: tab.label, href: tab.href, words: item.label }))
+    : [{ label: item.label, href: item.href }]);
+  const find = [
+    ...customerPages({ ads: '', billing: origins.billing, account: origins.auth }),
+    ...(isStaffUser && adminPages.length ? [{ id: 'admin', label: PLACES.admin.label, pages: adminPages }] : []),
+  ];
+
   const section = items.find(item => item.id === activeNavId || item.tabs?.some(tab => tab.id === activeNavId));
   const menu = items.map(item => item.id === 'admin_support' && supportUnread > 0 ? {
     ...item,
@@ -139,6 +148,7 @@ export function AdsConsoleShell({ children, role, activeNavId, pendingSession = 
       placeId={role}
       items={menu}
       activeId={section?.id}
+      find={find}
       action={action}
       hidePhoneBar={STEP_FORM.test(pathname)}
       tools={<>

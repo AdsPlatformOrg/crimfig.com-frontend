@@ -6,6 +6,7 @@ import { CircleHelp, Clock, CreditCard, Headphones, Landmark, Plus, Trophy, Wall
 import { AccountMenu } from '../../../../../shared/ui/account-menu';
 import { AppFrame } from '../../../../../shared/ui/frame/AppFrame';
 import { FrameTabs } from '../../../../../shared/ui/frame/FrameTabs';
+import { customerPages } from '../../../../../shared/ui/frame/pages';
 import { PLACES } from '../../../../../shared/ui/frame/places';
 import type { FrameItem } from '../../../../../shared/ui/frame/menu';
 import { LanguagePicker } from '../../../../../shared/ui/localization/LanguagePicker';
@@ -61,6 +62,10 @@ export function BillingShell({ children, tab, onAddMoney }: { children: React.Re
       placeId="billing"
       items={items}
       activeId={activeId}
+      find={[
+        ...customerPages({ ads, billing: '', account: auth }),
+        ...(isStaff ? [{ id: 'admin', label: PLACES.admin.label, pages: [{ label: 'Admin home', href: '/admin', words: 'staff' }] }] : []),
+      ]}
       action={tab === 'overview' || tab === 'cards' ? undefined
         : <Button type="button" variant="secondary" size="sm" onClick={onAddMoney}><Plus size={16} aria-hidden="true" />{copy.fundWallet}</Button>}
       tools={<>
