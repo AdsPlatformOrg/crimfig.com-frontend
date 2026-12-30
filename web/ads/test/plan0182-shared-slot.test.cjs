@@ -34,7 +34,7 @@ async function fixture(run) {
   const button = name => Array.from(document.querySelectorAll('button')).find(item => item.textContent === name);
   const click = name => React.act(async () => button(name).click());
   const switcher = load('components/console/adstation/AdStationSlotSwitch.tsx', {
-    '../../../lib/session': { sessionFetch }, '../../ui/button': { Button: native('button') }, '../../ui/action-feedback': feedback, '../ConsequentialConfirmDialog': { ConsequentialConfirmDialog: Dialog },
+    '../../../lib/session': { sessionFetch }, '../../../lib/sponsor-ads': load('lib/sponsor-ads.ts', {}), '../../ui/button': { Button: native('button') }, '../../ui/action-feedback': feedback, '../ConsequentialConfirmDialog': { ConsequentialConfirmDialog: Dialog },
   });
   const render = element => React.act(async () => root.render(element));
   try { await run({ requests, respond, button, click, render, switcher, sessionFetch }); }
@@ -53,7 +53,7 @@ test('PLAN0182 the switch reports refusals and unconfirmed saves, and retries wi
 
     await click('Turn on AdStation');
     await respond(requests[1], [
-      { status: 'active', slotId: null, campaignTitle: 'Everywhere' }, { status: 'paused', slotId: null, campaignTitle: 'Paused deal' },
+      { status: 'active', slotId: null, campaignTitle: 'Everywhere' }, { status: 'paused', slotId: null, campaignTitle: 'Paused deal' }, { status: 'active', slotId: null, campaignTitle: 'Ended deal', endsAt: '2026-01-01T00:00:00.000Z' },
       { status: 'active', slotId: 'slot-2', campaignTitle: 'Other slot' },
     ]);
     assert.match(document.querySelector('[role=dialog]').textContent, /can also show here: Everywhere\./);
