@@ -28,30 +28,11 @@
   gap: 20px;
   flex-wrap: wrap;
 }
-.cf-report-actions,
-.cf-report-tabs {
+.cf-report-actions {
   display: flex;
   gap: 12px;
   flex-wrap: wrap;
   align-items: center;
-}
-.cf-report-tabs {
-  border-bottom: 1px solid var(--border-subtle);
-  padding-bottom: 12px;
-}
-.cf-report-tabs a {
-  padding: 10px 12px;
-  min-height: 44px;
-  color: var(--text-primary);
-  text-decoration: none;
-}
-.cf-report-tabs a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.cf-report-tabs a[aria-current="page"] {
-  background: var(--badge-bg);
-  font-weight: 700;
 }
 .cf-report-panel {
   background: var(--bg-elevated);

@@ -62,7 +62,7 @@ test('a refresh that misses a service is a warning, not a success', async () => 
 
 test('only Platform Admins see the link', () => {
   const { workspaceNavigation } = loadSource('lib/workspace-navigation.ts');
-  const links = role => workspaceNavigation('admin', [role]).flatMap(group => group.items).map(item => item.href);
+  const links = role => workspaceNavigation('admin', [role]).flatMap(item => item.tabs ?? [item]).map(page => page.href);
   assert.ok(links('super_admin').includes('/admin/env-keys'));
   for (const role of ['ads_admin', 'ads_finance', 'ads_support']) assert.ok(!links(role).includes('/admin/env-keys'));
 });

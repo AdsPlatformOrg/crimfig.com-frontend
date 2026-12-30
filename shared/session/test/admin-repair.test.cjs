@@ -343,15 +343,15 @@ test("shared utilities preserve explicit workspace and reporting groups are nest
     "admin",
   );
   const admin = m.exports.workspaceNavigation("admin");
-  const house = admin.flatMap((g) => g.items).find((i) => i.id === "house");
-  assert.deepEqual(Array.from(house.children.map((i) => i.href)), [
+  const house = admin.find((i) => i.id === "house");
+  assert.deepEqual(Array.from(house.tabs.map((i) => i.href)), [
     "/admin/house-ads",
     "/admin/house-ads/performance",
   ]);
   for (const role of ["admin", "promoter"]) {
     const leaves = m.exports
       .workspaceNavigation(role)
-      .flatMap((g) => g.items.flatMap((i) => i.children || [i]));
+      .flatMap((i) => i.tabs || [i]);
     assert.ok(
       !leaves.some((i) =>
         ["/campaigns", "/billing", "/profile"].includes(i.href),
@@ -369,10 +369,10 @@ test("missing or insufficient grants do not expose admin reporting links", () =>
   assert.equal(m.exports.workspaceNavigation("admin", []).length, 0);
   const reviewer = m.exports
     .workspaceNavigation("admin", ["ads_reviewer"])
-    .flatMap((g) => g.items);
+    .flatMap((i) => [i, ...(i.tabs || [])]);
   assert.ok(reviewer.some((i) => i.id === "moderation"));
   assert.ok(
-    !reviewer.some((i) => i.id === "house" || i.id === "delivery_reports"),
+    !reviewer.some((i) => i.id === "house" || i.id === "click_audit"),
   );
 });
 test("theme footer control defaults light and persists the user choice", async () => {

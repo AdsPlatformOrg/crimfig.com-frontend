@@ -88,8 +88,10 @@ export function AppFrame({ children, Link, logo, places, placeId, items, activeI
   const keyboard = useKeyboardOpen();
   const id = React.useId();
   const place = places.find(entry => entry.id === placeId);
-  const { bar, more } = splitForPhone(items);
   const showBar = !hidePhoneBar && !keyboard;
+  const { bar, more } = splitForPhone(items);
+  // Without the bar, its pages are in the sheet, so every page can still be reached.
+  const sheetItems = showBar ? more : items;
 
   React.useEffect(() => {
     try { setNarrow(localStorage.getItem(STORAGE) === '1'); } catch { /* Storage can be blocked. The full menu is shown. */ }
@@ -105,6 +107,9 @@ export function AppFrame({ children, Link, logo, places, placeId, items, activeI
     document.addEventListener('pointerdown', outside);
     return () => document.removeEventListener('pointerdown', outside);
   }, [switcher]);
+
+  // Also closes when the browser's back button changes the page.
+  React.useEffect(() => { setSheet(false); setSwitcher(false); }, [activeId, placeId]);
 
   React.useEffect(() => {
     if (!sheet || !sheetRef.current) return;
@@ -206,8 +211,8 @@ export function AppFrame({ children, Link, logo, places, placeId, items, activeI
           <h2 id={`${id}-sheet`} className="tw:m-0 tw:text-section tw:font-semibold">Menu</h2>
           <button type="button" aria-label="Close menu" onClick={() => setSheet(false)} className={`tw:grid tw:size-11 tw:place-items-center tw:rounded-full tw:p-0 tw:hover:bg-sunken ${button}`}><X className="tw:size-5" aria-hidden="true" /></button>
         </div>
-        {more.length > 0 && <nav aria-label={`More in ${place?.label ?? 'this app'}`}><ul className={`${list} tw:mt-1`}>
-          {more.map(item => { const current = item.id === activeId; return <li key={item.id}>
+        {sheetItems.length > 0 && <nav aria-label={`More in ${place?.label ?? 'this app'}`}><ul className={`${list} tw:mt-1`}>
+          {sheetItems.map(item => { const current = item.id === activeId; return <li key={item.id}>
             <Link href={item.href} aria-current={current ? 'page' : undefined} onClick={() => setSheet(false)}
               className={`tw:flex tw:min-h-12 tw:items-center tw:gap-3 tw:rounded-control tw:px-3 tw:text-body tw:no-underline ${focus} ${tone(current)}`}>
               <item.icon className="tw:size-5 tw:shrink-0" aria-hidden="true" /><span className="tw:flex-1">{item.label}</span><Badge item={item} />

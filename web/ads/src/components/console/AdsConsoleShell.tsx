@@ -1,49 +1,47 @@
-import { workspaceNavigation } from '../../lib/workspace-navigation';
-import React, { useState, useEffect } from 'react';
+'use client';
+
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BriefcaseBusiness, Megaphone, Menu, Plus, Shield } from 'lucide-react';
-import { ThemeSwitcher } from '../ThemeSwitcher';
+import { CircleUserRound, Megaphone, Plus, Shield, Store, Wallet } from 'lucide-react';
 import { AccountMenu } from '../../../../../shared/ui/account-menu';
+import { AppFrame } from '../../../../../shared/ui/frame/AppFrame';
+import type { FramePlace } from '../../../../../shared/ui/frame/menu';
 import { LanguagePicker } from '../../../../../shared/ui/localization/LanguagePicker';
 import { publishedLocales } from '../../../../../shared/ui/localization/locale';
 import { ecosystemOrigin } from '../../../../../shared/ui/origins';
-import { CrimFigLogo } from '../CrimFigLogo';
-import { DashboardSidebar, type NavGroup } from '../DashboardSidebar';
 import { apiData } from '../../lib/api-data';
 import { dashboardSession, sessionFetch } from '../../lib/session';
+import { workspaceNavigation, type WorkspaceRole } from '../../lib/workspace-navigation';
+import { CrimFigLogo } from '../CrimFigLogo';
+import { ThemeSwitcher } from '../ThemeSwitcher';
 import { Button } from '../ui';
-import { Dialog, DialogOverlay, DialogPanel, DialogPortal, DialogTitle, DialogTrigger } from '../ui/dialog';
-import sidebar from '../DashboardSidebar.module.css';
+import { SectionTabs } from './SectionTabs';
 
 export interface AdsConsoleShellProps {
   children: React.ReactNode;
-  role: 'advertiser' | 'promoter' | 'admin';
+  role: WorkspaceRole;
+  /** The current page or tab. Empty when the page is not in a menu. */
   activeNavId: string;
   pendingSession?: boolean;
 }
 
+const HOME: Record<WorkspaceRole, string> = { advertiser: '/dashboard', promoter: '/publisher', admin: '/admin/overview' };
+const lastPageKey = (role: WorkspaceRole) => `crimfig:last-page:${role}`;
+// These have their own buttons at the bottom of the screen.
+const STEP_FORM = /^\/campaigns\/(new|[^/]+\/edit)$|\/(adverts|slots)\/new$|\/adstation\/setup$/;
+
+/** Ads' menu: Advertiser Studio, Publisher Hub and Admin, in the shared frame. */
 export function AdsConsoleShell({ children, role, activeNavId, pendingSession = false }: AdsConsoleShellProps) {
   const pathname = usePathname();
-  useEffect(() => { setIsMobileNavOpen(false); }, [pathname]);
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
-  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const [staffRoles, setStaffRoles] = useState<string[]>([]);
   const [isStaffUser, setIsStaffUser] = useState<boolean>(false);
   const [supportUnread, setSupportUnread] = useState(0);
-  const authBase = ecosystemOrigin('auth', process.env.NEXT_PUBLIC_AUTH_WEB_URL);
-  useEffect(() => {
-    const viewport = window.matchMedia('(max-width: 960px)');
-    const closeOnDesktop = () => {
-      if (!viewport.matches) setIsMobileNavOpen(false);
-    };
-    if (typeof viewport.addEventListener === 'function') {
-      viewport.addEventListener('change', closeOnDesktop);
-      return () => viewport.removeEventListener('change', closeOnDesktop);
-    }
-    viewport.addListener(closeOnDesktop);
-    return () => viewport.removeListener(closeOnDesktop);
-  }, []);
+  const [lastPages, setLastPages] = useState<Partial<Record<WorkspaceRole, string>>>({});
+  const origins = {
+    auth: ecosystemOrigin('auth', process.env.NEXT_PUBLIC_AUTH_WEB_URL),
+    billing: ecosystemOrigin('billing', process.env.NEXT_PUBLIC_BILLING_WEB_URL),
+  };
 
   useEffect(() => {
     if (pendingSession) return;
@@ -65,9 +63,8 @@ export function AdsConsoleShell({ children, role, activeNavId, pendingSession = 
     };
   }, [pendingSession]);
 
-  const groups = workspaceNavigation(role, staffRoles, ecosystemOrigin('billing', process.env.NEXT_PUBLIC_BILLING_WEB_URL));
-  const canReadSupport = role === 'admin' && !pendingSession &&
-    groups.some(group => group.items.some(item => item.id === 'admin_support'));
+  const items = workspaceNavigation(role, staffRoles, origins);
+  const canReadSupport = role === 'admin' && !pendingSession && items.some(item => item.id === 'admin_support');
   useEffect(() => {
     if (!canReadSupport) return;
     let request: AbortController | undefined;
@@ -96,131 +93,67 @@ export function AdsConsoleShell({ children, role, activeNavId, pendingSession = 
     };
   }, [canReadSupport]);
 
-  const currentNavGroups = canReadSupport && supportUnread > 0
-    ? groups.map(group => ({
-      ...group, items: group.items.map(item => item.id === 'admin_support' ? {
-        ...item,
-        badge: supportUnread > 99 ? '99+' : supportUnread,
-        badgeLabel: `${supportUnread} unread ${supportUnread === 1 ? 'message' : 'messages'}`,
-      } : item),
-    }))
-    : groups;
-
-  const workspaces: NavGroup = {
-    title: 'Switch workspace',
-    items: [
-      { id: 'workspace-advertiser', label: 'Advertiser Studio', href: '/dashboard', icon: Megaphone, active: role === 'advertiser' },
-      { id: 'workspace-promoter', label: 'Publisher Hub', href: '/publisher', icon: BriefcaseBusiness, active: role === 'promoter' },
-      ...((isStaffUser || role === 'admin') ? [
-        { id: 'workspace-admin', label: 'Admin Console', href: '/admin/overview', icon: Shield, active: role === 'admin' },
-      ] : []),
-    ],
+  // The switcher goes back to the menu page last open in each place, in this browser tab only.
+  useEffect(() => {
+    if (pendingSession) return;
+    try {
+      if (activeNavId) sessionStorage.setItem(lastPageKey(role), activeNavId);
+      setLastPages(Object.fromEntries((Object.keys(HOME) as WorkspaceRole[])
+        .map(place => [place, sessionStorage.getItem(lastPageKey(place)) ?? undefined])));
+    } catch { /* Storage can be blocked. The switcher opens each home page. */ }
+  }, [pendingSession, role, activeNavId]);
+  const placeHref = (place: WorkspaceRole) => {
+    if (place === role) return HOME[place];
+    const pages = workspaceNavigation(place, staffRoles, origins).flatMap((item): { id: string; href: string }[] => item.tabs ?? [item]);
+    return pages.find(page => page.id === lastPages[place])?.href ?? HOME[place];
   };
 
+  const places: FramePlace[] = [
+    { id: 'advertiser', label: 'Advertiser Studio', description: 'Run your ads', href: placeHref('advertiser'), icon: Megaphone },
+    { id: 'promoter', label: 'Publisher Hub', description: 'Earn from your website', href: placeHref('promoter'), icon: Store },
+    { id: 'billing', label: 'Billing', description: 'Wallet, payouts and rewards', href: `${origins.billing}/dashboard`, icon: Wallet },
+    { id: 'account', label: 'Account', description: 'Profile and security', href: `${origins.auth}/profile`, icon: CircleUserRound },
+    ...(isStaffUser || role === 'admin' ? [
+      { id: 'admin', label: 'Admin', description: 'Staff only', href: placeHref('admin'), icon: Shield },
+    ] : []),
+  ];
+
+  const section = items.find(item => item.id === activeNavId || item.tabs?.some(tab => tab.id === activeNavId));
+  const menu = items.map(item => item.id === 'admin_support' && supportUnread > 0 ? {
+    ...item,
+    badge: supportUnread > 99 ? '99+' : supportUnread,
+    badgeLabel: `${supportUnread} unread ${supportUnread === 1 ? 'message' : 'messages'}`,
+  } : item);
+
+  const action = role === 'advertiser' && !['/campaigns', '/campaigns/new'].includes(pathname)
+    ? <Button asChild size="sm"><Link href="/campaigns/new"><Plus size={16} aria-hidden="true" />New Campaign</Link></Button>
+    : role === 'promoter'
+      ? <Button asChild variant="secondary" size="sm"><Link href="/publisher/websites?action=new"><Plus size={16} aria-hidden="true" />Add Property</Link></Button>
+      : undefined;
+
   return (
-    <Dialog open={isMobileNavOpen} onOpenChange={setIsMobileNavOpen}>
-      <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: 'var(--bg-page)' }}>
-        <header style={{ borderBottom: '1px solid var(--border-subtle)', background: 'var(--bg-page)', position: 'sticky', top: 0, zIndex: 40 }}>
-          <div className="cf-console-row cf-ads-console-row">
-            <div className="cf-console-brand">
-              <DialogTrigger asChild>
-                <Button type="button" variant="outline" size="icon" className="cf-console-mobile-menu" aria-label="Open navigation menu">
-                  <Menu size={16} aria-hidden="true" />
-                </Button>
-              </DialogTrigger>
-              <CrimFigLogo variant="brand" app="Ads" href="/" />
-            </div>
-            <nav className="cf-workspace-nav" aria-label="Ads workspaces">
-              {workspaces.items.map(workspace => (
-                <Link key={workspace.id} href={workspace.href!} aria-current={workspace.active ? 'page' : undefined}>
-                  {workspace.label}
-                </Link>
-              ))}
-            </nav>
-            <div className="cf-console-actions">
-              {role === 'advertiser' && !['/campaigns', '/campaigns/new'].includes(pathname) && <Button asChild size="sm" className="cf-console-context-action"><Link href="/campaigns/new"><Plus size={16} aria-hidden="true" />New Campaign</Link></Button>}
-              {role === 'promoter' && <Button asChild variant="secondary" size="sm" className="cf-console-context-action"><Link href="/publisher/websites?action=new"><Plus size={16} aria-hidden="true" />Add Property</Link></Button>}
-              {publishedLocales.length > 1 && <LanguagePicker publishedOnly />}
-              {!pendingSession && <AccountMenu session={dashboardSession()} links={[{ label: 'Profile & Avatar', href: `${authBase}/profile` }, { label: 'Ads Settings', href: `/settings?workspace=${role}` }, { label: 'Account Security', href: `${authBase}/security` }]} />}
-            </div>
-          </div>
-        </header>
-
-        {/* Main Workspace Layout with DashboardSidebar Standard */}
-        <div style={{ display: 'flex', flex: 1, minHeight: 'calc(100vh - 71px)', position: 'relative' }}>
-          <div className={sidebar.desktop}>
-            <DashboardSidebar
-              groups={currentNavGroups}
-              activeId={activeNavId}
-              isCollapsed={isSidebarCollapsed}
-              onToggleCollapse={() => setIsSidebarCollapsed((previous) => !previous)}
-            />
-          </div>
-          <DialogPortal>
-            <DialogOverlay className={sidebar.overlay} />
-            <DialogPanel className={sidebar.drawer} aria-describedby={undefined}>
-              <DialogTitle className={sidebar.srOnly}>Ads navigation</DialogTitle>
-              <DashboardSidebar
-                groups={[workspaces, ...currentNavGroups]}
-                activeId={activeNavId}
-                onNavigate={() => setIsMobileNavOpen(false)}
-                mobile
-              />
-            </DialogPanel>
-          </DialogPortal>
-
-          {/* Page Content Slot */}
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-            <main
-              style={{
-                maxWidth: '1200px',
-                margin: '0 auto',
-                padding: '32px 24px',
-                flex: 1,
-                width: '100%',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '32px',
-                minWidth: 0,
-              }}
-            >
-              {children}
-            </main>
-
-            {/* Console Workspace Footer */}
-            <footer
-              style={{
-                borderTop: '1px solid var(--border-subtle)',
-                backgroundColor: 'var(--bg-surface)',
-                padding: '18px 24px',
-                marginTop: 'auto',
-              }}
-            >
-              <div
-                style={{
-                  maxWidth: '1200px',
-                  margin: '0 auto',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  flexWrap: 'wrap',
-                  gap: '16px',
-                  fontSize: '12px',
-                  color: 'var(--text-muted)',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>CrimFig Ads</span>
-                  <span>•</span>
-                  <span>© {new Date().getFullYear()} CrimFig Ecosystem</span>
-                </div>
-
-                <ThemeSwitcher showLabel labelPrefix="Theme:" />
-              </div>
-            </footer>
-          </div>
-        </div>
-      </div>
-    </Dialog>
+    <AppFrame
+      Link={Link}
+      logo={<CrimFigLogo variant="brand" app="Ads" href="/" />}
+      places={places}
+      placeId={role}
+      items={menu}
+      activeId={section?.id}
+      action={action}
+      hidePhoneBar={STEP_FORM.test(pathname)}
+      tools={<>
+        {publishedLocales.length > 1 && <LanguagePicker publishedOnly />}
+        {pendingSession
+          ? <span className="tw:size-11 tw:rounded-full tw:bg-sunken" aria-hidden="true" />
+          : <AccountMenu session={dashboardSession()} links={[{ label: 'Profile & Avatar', href: `${origins.auth}/profile` }, { label: 'Ads Settings', href: `/settings?workspace=${role}` }, { label: 'Account Security', href: `${origins.auth}/security` }]} />}
+      </>}
+      footer={<div className="tw:mx-auto tw:flex tw:max-w-[1200px] tw:flex-wrap tw:items-center tw:justify-between tw:gap-4 tw:text-caption tw:text-ink-secondary">
+        <span><strong className="tw:font-semibold tw:text-ink">CrimFig Ads</strong> © {new Date().getFullYear()} CrimFig Ecosystem</span>
+        <ThemeSwitcher showLabel labelPrefix="Theme:" />
+      </div>}
+    >
+      {section?.tabs && section.tabs.length > 1 && <SectionTabs label={section.label} tabs={section.tabs} activeId={activeNavId} />}
+      {children}
+    </AppFrame>
   );
 }
