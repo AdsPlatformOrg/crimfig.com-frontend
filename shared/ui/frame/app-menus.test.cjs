@@ -62,10 +62,11 @@ test('every Billing address opens and marks the right page', () => {
   }
 });
 
+// Team is left out until it works (PLAN-0210). Its page still opens from old links.
 test('Account has one menu, and every address marks the right page', () => {
   assert.deepEqual(menu(account('/profile')), [
     ['Profile', '/profile', false], ['Security', '/security', false], ['Devices', '/sessions', false], ['Connected apps', '/apps', false],
-    ['Team', '/org', false], ['Support', '/support', true], ['Help', `${ADS}/faq`, true],
+    ['Support', '/support', true], ['Help', `${ADS}/faq`, true],
   ]);
   for (const [address, current, tab] of [
     ['/profile', 'profile'], ['/security', 'security', 'security'], ['/dashboard', 'security', 'dashboard'], ['/sessions', 'sessions'],

@@ -242,7 +242,7 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
           {
             heading: '3. Functional Local Storage Preferences',
             paragraphs: [
-              'CrimFig apps store your chosen color theme (light or dark) and interface language preference locally in your browser so pages load consistently.',
+              'CrimFig apps store your chosen color theme (light or dark) and interface language preference locally in your browser so pages load consistently. CrimFig Ads also stores a simple marker that you are signed in, so its public pages can offer your dashboard. It contains no personal details and is removed when you sign out.',
             ],
           },
           {

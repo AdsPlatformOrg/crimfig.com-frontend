@@ -66,38 +66,43 @@
 }
 
 
+/* Phones: words first, so the cookie popup at the bottom does not cover them. Wider: words over the photo. */
 .cf-ads-hero {
   position: relative;
   isolation: isolate;
   display: grid;
-  align-items: end;
-  min-height: calc(100svh - 73px);
+  grid-template-rows: auto minmax(18rem, 1fr);
+  min-height: calc(100svh - 69px);
   overflow: hidden;
-  background: var(--bg-surface);
+  background: var(--bg-page);
 }
+.cf-ads-hero-photo { position: relative; }
 .cf-ads-hero img { object-fit: cover; object-position: 40% top; }
-@media (max-width: 860px) {
-  .cf-ads-hero { min-height: calc(100svh - 69px); }
-}
-@media (min-width: 48rem) {
-  .cf-ads-hero img { object-position: 50% top; }
-}
-.cf-ads-hero::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(transparent 48%, rgb(0 0 0 / 82%));
-  pointer-events: none;
-}
+.cf-ads-hero-copy { padding: 1.5rem 1.25rem 2rem; text-align: center; }
+.cf-ads-hero-copy p { max-width: 38rem; margin: .75rem auto 0; color: var(--text-secondary); line-height: 1.55; }
 .cf-ads-hero h1 {
-  z-index: 1;
-  margin: 0;
-  padding: 1.5rem 1rem clamp(2rem, 6vw, 4rem);
-  text-align: center;
-  color: var(--color-white, #fff);
+  max-width: 52rem;
+  margin: 0 auto;
   font-size: clamp(1.75rem, 5.4vw, 3.75rem);
   line-height: 1.1;
   letter-spacing: -.035em;
+  text-wrap: balance;
+}
+@media (min-width: 48rem) {
+  .cf-ads-hero { grid-template-rows: 1fr; align-items: end; min-height: calc(100svh - 73px); }
+  .cf-ads-hero-photo { position: absolute; inset: 0; z-index: -1; }
+  .cf-ads-hero-photo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent 25%, rgb(0 0 0 / 60%) 60%, rgb(0 0 0 / 88%));
+    pointer-events: none;
+  }
+  .cf-ads-hero img { object-position: 50% top; }
+  .cf-ads-hero-copy { padding-bottom: clamp(2rem, 6vw, 4rem); color: var(--color-white, #fff); }
+  .cf-ads-hero-copy p { color: inherit; }
+  .cf-ads-hero-copy .cf-button--outline { color: var(--color-white, #fff); background: rgb(0 0 0 / 35%); border-color: var(--color-white, #fff); }
+  .cf-ads-hero-copy .cf-button--outline:hover { background: rgb(0 0 0 / 60%); }
 }
 .cf-ads-dashboard {
   max-width: 58rem;
@@ -142,7 +147,7 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .cf-ads-hero h1,
+  .cf-ads-hero-copy,
   .cf-ads-about #who-we-are .cf-marketing-copy {
     animation: cf-ads-headline-enter 680ms cubic-bezier(.2,.7,.25,1) 120ms both;
   }
@@ -265,5 +270,7 @@
   to { opacity: 1; transform: none; }
 }
 .cf-cookie-settings-link { color: inherit; text-decoration: none; white-space: nowrap; }
-/* Long translations wrap, so the page (and the popup) never gets wider than a small phone. */
-.cf-ads-landing footer .cf-button--link { height: auto; white-space: normal; text-align: start; }
+.cf-footer-list h2 { margin: 0 0 .5rem; color: var(--text-primary); font-size: .875rem; font-weight: 600; }
+.cf-footer-list ul { display: grid; margin: 0; padding: 0; list-style: none; }
+.cf-footer-list a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text-secondary); font-size: .875rem; text-decoration: none; }
+.cf-footer-list a:hover { color: var(--color-crimson); text-decoration: underline; }
