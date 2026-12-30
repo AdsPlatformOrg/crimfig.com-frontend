@@ -47,7 +47,6 @@ export function customerPages({ ads, billing, account }: Record<'ads' | 'billing
       ['Payouts', '/payouts', 'withdraw withdrawal bank account'],
       ['Rewards', '/rewards', 'points cfig leaderboard'],
       ['Saved cards', '/cards', 'payment methods'],
-      ['Subscriptions', '/subscriptions', 'payment methods plan renew'],
       ['Support', '/support', 'contact message ticket'],
     ]),
     group('account', account, [

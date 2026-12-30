@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type Re
 import type { SessionSnapshot } from '@crimfig/session';
 import { dashboardSession as sessionClient, loginUrl } from '../lib/session';
 import { Button } from './ui/button';
+import { CrimFigLogo } from './CrimFigLogo';
+import { SessionNotice, SessionNoticePage } from '../../../../shared/ui/session-notice';
 
 const initialSnapshot: SessionSnapshot = Object.freeze({ status: 'idle', expiresAt: null, signOut: null });
 const getServerSnapshot = () => initialSnapshot;
@@ -35,7 +37,8 @@ function WorkspaceSkeleton() {
 export function SessionGate({ children, loadingShell, recoveryShell }: {
   children: ReactNode;
   loadingShell?: ReactNode;
-  recoveryShell?: (content: ReactNode) => ReactNode;
+  /** Gets the card without a logo, for inside the menu, and with one, for a page of its own. */
+  recoveryShell?: (content: ReactNode, plain: ReactNode) => ReactNode;
 }) {
   const { status, signOut, renewal, identityVersion } = useSessionSnapshot();
   const [automaticRetryUsed, setAutomaticRetryUsed] = useState(false);
@@ -78,26 +81,29 @@ export function SessionGate({ children, loadingShell, recoveryShell }: {
       lastFocused.current.focus({ preventScroll: true });
     }
   }, [authorized, retainDraft, identityVersion]);
-  const recovery = showRecovery && !signOut ? (
-    <section style={{ maxWidth: 460, width: '100%' }} aria-live="polite">
-      <h1>Unable to open your workspace</h1>
-      <p>Check your connection and try again.</p>
-      <Button type="button" onClick={retry}>Try again</Button>
-    </section>
-  ) : null;
+  const recovery = (logo?: ReactNode) => (
+    <SessionNotice
+      logo={logo}
+      title="We could not connect"
+      text="Check your connection and try again."
+      action={<Button type="button" onClick={retry}>Try again</Button>}
+    />
+  );
+  const recoveryWithLogo = recovery(<CrimFigLogo variant="brand" />);
   return <>
     {/* Never unmount a live form during renewal. Locked content is hidden and unfocusable. */}
     {(authorized || retainDraft) && <div key={identityVersion ?? 0} ref={retainedContent} hidden={!authorized} onFocusCapture={(event) => { lastFocused.current = event.target as HTMLElement; }}>{children}</div>}
     {!authorized && !showRecovery && (!signOut || signOut !== 'failed') && (loadingShell ?? <WorkspaceSkeleton />)}
-    {recovery && (recoveryShell ? recoveryShell(recovery) : (
-      <main style={{ minHeight: '100dvh', display: 'grid', placeItems: 'center', padding: 24, background: 'var(--bg-page)', color: 'var(--text-primary)' }}>
-        {recovery}
-      </main>
-    ))}
-    {signOut === 'failed' && <main style={{ minHeight: '100dvh', display: 'grid', placeItems: 'center', padding: 24, color: 'var(--text-primary)', background: 'var(--bg-page)' }}>
-      <section aria-live="polite"><h1>Sign-out could not be confirmed</h1>
-      <p>Your local session has closed, though your server session may still be active. Sign in again to continue safely.</p>
-      <a href={(() => { const target = new URL(loginUrl()); target.search = ''; return target.href; })()}>Go to Sign In</a></section>
-    </main>}
+    {showRecovery && !signOut && (recoveryShell
+      ? recoveryShell(recovery(), recoveryWithLogo)
+      : <SessionNoticePage>{recoveryWithLogo}</SessionNoticePage>)}
+    {signOut === 'failed' && <SessionNoticePage>
+      <SessionNotice
+        logo={<CrimFigLogo variant="brand" />}
+        title="We could not confirm you signed out"
+        text="You are signed out on this page, but your account may still be open on this device. Sign in again, then sign out."
+        action={<Button asChild><a href={(() => { const target = new URL(loginUrl()); target.search = ''; return target.href; })()}>Go to sign in</a></Button>}
+      />
+    </SessionNoticePage>}
   </>;
 }

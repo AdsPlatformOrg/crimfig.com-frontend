@@ -648,7 +648,7 @@ const CONNECTED_APPS_COPY: Partial<Record<Locale, ConnectedAppsCopy>> = {
     adsDesc: 'Full access to advertiser campaigns, creative assets, and publisher ad spaces.',
     adsLaunch: 'Launch Ads Portal',
     billingTitle: 'Billing & Escrow',
-    billingDesc: 'Manage wallet funding, bank payouts, subscription renewals, and publisher milestones.',
+    billingDesc: 'Manage wallet funding, bank payouts, and publisher milestones.',
     billingLaunch: 'Launch Billing Portal',
   },
   fr: {
@@ -672,7 +672,7 @@ const CONNECTED_APPS_COPY: Partial<Record<Locale, ConnectedAppsCopy>> = {
     adsDesc: 'Acceso completo a campañas de anunciantes, creatividades y espacios de editores.',
     adsLaunch: 'Abrir portal de Ads',
     billingTitle: 'Facturación y depósito',
-    billingDesc: 'Administra fondos de billetera, pagos bancarios y renovaciones de suscripción.',
+    billingDesc: 'Administra fondos de billetera y pagos bancarios.',
     billingLaunch: 'Abrir portal de Facturación',
   },
 };

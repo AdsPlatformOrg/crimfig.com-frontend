@@ -17,7 +17,7 @@ function load(file, dependencies = {}) {
   const { outputText } = ts.transpileModule(fs.readFileSync(path.join(web, file), 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.React, esModuleInterop: true },
   });
-  vm.runInNewContext(outputText, { exports, process: { env: {} }, require: name => {
+  vm.runInNewContext(outputText, { exports, URLSearchParams, process: { env: {} }, require: name => {
     if (name === 'react') return react;
     if (name.endsWith('/origins')) return { ecosystemOrigin: app => `https://staging-${app}.crimfig.com` };
     if (name.endsWith('/places')) return { PLACES: Object.fromEntries(['advertiser', 'promoter', 'billing', 'account', 'admin'].map(id => [id, { id, label: id }])) };
@@ -41,7 +41,7 @@ const places = frame => plain(frame.props.places.map(({ id, href }) => [id, href
 const tabs = frame => nodes(frame.children).find(node => node.type === 'FrameTabs')?.props;
 
 const ADS = 'https://staging-ads.crimfig.com', BILLING = 'https://staging-billing.crimfig.com', AUTH = 'https://staging-auth.crimfig.com';
-const billing = (tab, staff) => load('billing/src/components/console/BillingShell.tsx', { staff }).BillingShell({ children: null, tab, onAddMoney() {} });
+const billing = (tab, staff, subscriptions) => load('billing/src/components/console/BillingShell.tsx', { staff }).BillingShell({ children: null, tab, onAddMoney() {}, subscriptions });
 const account = (activePath, isStaff) => load('auth/src/components/AuthConsoleShell.tsx').AuthConsoleShell({ children: null, activePath, isStaff });
 
 test('Billing has one menu', () => {
@@ -57,7 +57,7 @@ test('every Billing address opens and marks the right page', () => {
     ['/dashboard', 'overview'], ['/transactions', 'transactions'], ['/payouts', 'bank_accounts'], ['/rewards', 'rewards'], ['/rewards/leaderboard', 'rewards'],
     ['/cards', 'payment_methods', 'cards'], ['/subscriptions', 'payment_methods', 'subscriptions'], ['/support', 'support'],
   ]) {
-    const frame = billing(tabForPath(address));
+    const frame = billing(tabForPath(address), false, true);
     assert.equal(frame.props.activeId, current, address);
     assert.equal(tabs(frame)?.activeId, tab, address);
   }
@@ -100,7 +100,7 @@ test('Find a page has every page in the customer menus, and each one exists', ()
   // Support and Help are listed once for Ads, under Advertiser Studio.
   for (const href of ads('advertiser')) assert.ok(hrefs('advertiser').includes(href), href);
   for (const href of ads('promoter').filter(href => !/^\/(support|how-to-use)/.test(href))) assert.ok(hrefs('promoter').includes(href), href);
-  for (const href of Object.values(TAB_PATHS)) assert.ok(hrefs('billing').includes(href), href);
+  for (const href of Object.values(TAB_PATHS).filter(href => href !== TAB_PATHS.subscriptions)) assert.ok(hrefs('billing').includes(href), href);
   // Team does not work yet, so it cannot be found (PLAN-0210). Nothing else outside the Account menu can be found either.
   const accountMenu = [...menu(account('/profile')).map(item => item[1]), '/dashboard'].filter(href => href.startsWith('/') && href !== '/org');
   assert.deepEqual(hrefs('account').sort(), accountMenu.sort());
@@ -154,4 +154,19 @@ test('in Ads, people who are not staff find no Admin page, and staff find only w
   assert.ok(found(ads(true, ['super_admin']), 'admin').includes('/admin/access'));
   assert.ok(found(ads(true, ['super_admin']), 'admin').includes(`${BILLING}/admin/security`));
   assert.ok(!found(ads(true, ['ads_admin']), 'admin').includes(`${BILLING}/admin/security`));
+});
+
+test('Subscriptions are hidden, except for someone who already has one or is finishing a payment', () => {
+  const { showSubscriptions, SUBSCRIPTIONS_ON } = load('billing/src/lib/billing-tabs.ts');
+  assert.equal(SUBSCRIPTIONS_ON, false);
+  assert.equal(showSubscriptions(0, ''), false);
+  assert.equal(showSubscriptions(0, '?tab=subscriptions'), false);
+  assert.equal(showSubscriptions(1, ''), true);
+  assert.equal(showSubscriptions(0, '?subscription_request=1'), true);
+  assert.equal(showSubscriptions(0, '?renewal_request=1'), true);
+  assert.equal(showSubscriptions(0, '', true), true);
+  assert.equal(tabs(billing('cards')), undefined);
+  assert.equal(tabs(billing('cards', false, true)).tabs.length, 2);
+  const groups = customerPages({ ads: '', billing: '', account: '' });
+  assert.deepEqual(plain(groups).flatMap(group => group.pages).filter(page => /subscription/i.test(JSON.stringify(page))), []);
 });
