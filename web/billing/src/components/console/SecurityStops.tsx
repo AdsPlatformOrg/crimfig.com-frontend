@@ -41,8 +41,8 @@ export function SecurityStops({ status, onChanged }: { status: SecurityStatus; o
   const shared = (request: SharedRequest | null, wanted: string, ask: string, next: Omit<Choice, 'requestId'>) => {
     if (!request) return button(ask, next);
     const mine = request.people.some(p => p.you);
-    return <><p className={css.text}>{mine ? 'You' : request.people[0].name} asked {wanted}. 1 of 2 approvals. Ends <DateTime value={request.expiresAt} time />.</p>
-      {mine ? <p className={css.quiet}>Waiting for another approver.</p> : button('Approve', { ...next, requestId: request.requestId }, 'default')}</>;
+    return <><p className={css.text}>{mine ? 'You' : request.people[0].name} asked {wanted}. {Math.min(request.people.length, 2)} of 2 approvals. Ends <DateTime value={request.expiresAt} time />.</p>
+      {mine && request.people.length < 2 ? <p className={css.quiet}>Waiting for another approver.</p> : button(mine ? 'Try again' : 'Approve', { ...next, requestId: request.requestId }, 'default')}</>;
   };
   const seen = (id: string | null, by: { you: boolean; name: string } | null) => by ? <p className={css.quiet}>Seen by {by.you ? 'you' : by.name}</p> : id && button('I have seen this', { action: 'acknowledge', resource: id, question: 'Confirm you have seen this? Withdrawals stay stopped.' });
   const calm = !status.stops.length && !status.problems.length && !status.unconfirmedPayouts && !status.lowBalanceSince;
