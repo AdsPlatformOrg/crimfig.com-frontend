@@ -6,7 +6,7 @@ export interface HeldEarning {
   holdExpiresAt: string; reason: string; yours: boolean; rejection: { draftId: string; reason: string; preparedByYou: boolean } | null;
 }
 const reasons: Record<string, string> = {
-  being_rejected: 'Someone asked to reject it.', promoter_suspended: 'The promoter is suspended or not active.', account_not_active: 'The promoter’s account is not active.',
+  being_rejected: 'Someone asked to reject it.', promoter_suspended: 'The publisher is suspended or not active.', account_not_active: 'The publisher’s account is not active.',
   clicks_held: 'Some clicks are held for traffic review.', invalid_clicks: 'Some of the activity was found invalid.',
 };
 export const heldReason = (reason: string) => reasons[reason] ?? 'Its records do not match.';

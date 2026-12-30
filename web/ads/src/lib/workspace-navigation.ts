@@ -3,6 +3,7 @@ import {
   BarChart3,
   UserCheck,
   ShieldCheck,
+  ShieldAlert,
   ArrowLeft,
   DollarSign,
   Menu,

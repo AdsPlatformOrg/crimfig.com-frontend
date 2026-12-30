@@ -56,7 +56,7 @@ export function HeldEarnings({ onCount }: { onCount: (count: number) => void }) 
         : open?.item.itemId === item.itemId ? <form onSubmit={send} className={`${css.stack} ${css.narrow}`}>
           {open.action === 'approve' ? <p className={css.text}><strong>{words.approve[0]}</strong></p>
             : <><label htmlFor="held-reason">{words[open.action][0]}</label><Textarea id="held-reason" required minLength={3} maxLength={200} autoFocus value={reason} disabled={busy} onChange={e => setReason(e.target.value)} /></>}
-          <p className={css.quiet}>This covers all of this promoter’s held earnings from this campaign budget.</p>
+          <p className={css.quiet}>This covers all of this publisher’s held earnings from this campaign budget.</p>
           <div className={css.row}><Button type="button" variant="outline" disabled={busy} onClick={() => setOpen(null)}>Cancel</Button>
             <Button type="submit" variant={open.action === 'dismiss' ? 'default' : 'destructive'} loading={busy} disabled={busy || (open.action !== 'approve' && reason.trim().length < 3)}>{words[open.action][1]}</Button></div>
         </form>
