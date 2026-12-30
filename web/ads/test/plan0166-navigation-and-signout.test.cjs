@@ -86,6 +86,8 @@ for (const app of ['ads', 'auth', 'billing']) {
       'react/jsx-runtime': require('react/jsx-runtime'),
       '@crimfig/session': session,
       './ui/button': { Button: (p) => React.createElement('button', p) },
+      './CrimFigLogo': {},
+      '../../../../shared/ui/session-notice': {},
       '../lib/session': {
         dashboardSession: () => stubClient,
         loginUrl: () => `https://auth.crimfig.com/login?return_to=https%3A%2F%2F${app}.crimfig.com%2Fdashboard`,

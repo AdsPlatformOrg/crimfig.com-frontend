@@ -41,6 +41,11 @@ async function checkGate(responses, check) {
     'react/jsx-runtime': require('react/jsx-runtime'),
     '../lib/session': { dashboardSession: () => client, loginUrl: () => login.href },
     './ui/button': { Button: (props) => React.createElement('button', props) },
+    './CrimFigLogo': { CrimFigLogo: () => null },
+    '../../../../shared/ui/session-notice': {
+      SessionNoticePage: ({ children }) => children,
+      SessionNotice: ({ title, action }) => React.createElement('section', {}, title, action),
+    },
   };
   vm.runInNewContext(outputText, {
     exports,
@@ -84,7 +89,7 @@ test('an outage keeps the workspace locked and offers manual recovery after one 
   await checkGate([503, 503, 200], async ({ container, redirects, timers, refreshes, runRetry }) => {
     assert.equal(container.textContent, 'Loading workspace');
     await runRetry();
-    assert.match(container.textContent, /Unable to open your workspace/);
+    assert.match(container.textContent, /We could not connect/);
     assert.doesNotMatch(container.textContent, /Private workspace/);
     assert.equal(timers.size, 0);
     assert.equal(refreshes(), 2);
