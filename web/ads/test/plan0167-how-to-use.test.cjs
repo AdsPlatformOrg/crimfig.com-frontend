@@ -81,13 +81,7 @@ test('Negative & Positive: HowToUseGuide rejects broken/missing local guide asse
       '../../components/ui/button': {
         Button: ({ children, ...p }) => React.createElement('button', p, children),
       },
-      '../../components/ui/dialog': {
-        Dialog: ({ open, children }) => (open ? React.createElement('div', { role: 'dialog' }, children) : null),
-        DialogContent: ({ children }) => React.createElement('div', {}, children),
-        DialogHeader: ({ children }) => React.createElement('div', {}, children),
-        DialogTitle: ({ children }) => React.createElement('h3', {}, children),
-        DialogDescription: ({ children }) => React.createElement('p', {}, children),
-      },
+      '../../../../../shared/ui/modal/Modal': require('./fixtures/dates.cjs')('shared/ui/modal/Modal'),
       '../../../../../shared/ui/origins': origins,
     });
 

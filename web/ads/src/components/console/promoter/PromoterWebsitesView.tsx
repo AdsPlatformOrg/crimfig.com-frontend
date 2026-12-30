@@ -21,13 +21,13 @@ import {
 import { apiData } from '../../../lib/api-data';
 import { websiteApproval } from '../../../lib/website-approval';
 import { loadWebsites, registerWebsite } from '../../../lib/campaigns-api';
-import { useDialog } from '../../../lib/use-dialog';
 import { EmptyState } from '../../EmptyState';
 import { TableSkeleton } from '../../LoadingStates';
 import { Button } from '../../ui/button';
 import { Field } from '../../ui/field';
 import { Input } from '../../ui/input';
 import { Badge } from '../../ui/badge';
+import { Modal } from '../../../../../../shared/ui/modal/Modal';
 import {
   Table,
   TableHeader,
@@ -82,14 +82,11 @@ export function PromoterWebsitesView() {
     setRegistrationError(null);
     setIsAddWebsiteOpen(false);
   };
-  const registrationDialog = useDialog(isAddWebsiteOpen, closeRegistration);
 
+  // Put the person back on the field to correct after a refusal.
   useEffect(() => {
-    const panel = registrationDialog.current;
-    if (registrationError && panel && !panel.contains(document.activeElement)) {
-      panel.querySelector<HTMLInputElement>('#promoter-website-domain')?.focus();
-    }
-  }, [registrationError, registrationDialog]);
+    if (registrationError) document.getElementById('promoter-website-domain')?.focus();
+  }, [registrationError]);
 
   // Ad Spaces Modal
 
@@ -418,89 +415,37 @@ export function PromoterWebsitesView() {
       )}
 
       {/* Modal: Add Website */}
-      {isAddWebsiteOpen && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 1000,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            backgroundColor: 'rgba(0, 0, 0, 0.6)',
-            backdropFilter: 'blur(4px)',
-            padding: '16px',
-          }}
+      <Modal
+        open={isAddWebsiteOpen}
+        onOpenChange={open => { if (!open) closeRegistration(); }}
+        title="Add a website"
+        closeLabel="Close website registration"
+        busy={isSubmitting}
+        unsaved={Boolean(newWebDomain)}
+        onSubmit={handleAddWebsite}
+        message={registrationError && <ActionFeedback variant="destructive" title={registrationError} />}
+        footer={<>
+          <Button type="button" variant="outline" onClick={closeRegistration} disabled={isSubmitting}>Cancel</Button>
+          <Button type="submit" loading={isSubmitting} disabled={isSubmitting || !newWebDomain}>
+            {isSubmitting ? 'Adding…' : 'Add website'}
+          </Button>
+        </>}
+      >
+        <Field
+          label="Website Domain or Root URL"
+          hint="Must be an HTTPS website domain without query parameters or sub-paths."
         >
-          <div
-            ref={registrationDialog}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="register-website-title"
-            tabIndex={-1}
-            className="theme-card"
-            style={{
-              width: '100%',
-              maxWidth: '480px',
-              maxHeight: 'calc(100dvh - 32px)',
-              overflowY: 'auto',
-              boxSizing: 'border-box',
-              padding: '28px',
-              borderRadius: '16px',
-              boxShadow: 'var(--shadow-xl)',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
-              <h3 id="register-website-title" style={{ fontSize: '18px', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
-                Add a website
-              </h3>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                onClick={closeRegistration}
-                disabled={isSubmitting}
-                aria-label="Close website registration"
-                style={{ fontSize: '20px' }}
-              >
-                ×
-              </Button>
-            </div>
-
-            <form onSubmit={handleAddWebsite} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              {registrationError && <ActionFeedback variant="destructive" title={registrationError} />}
-              <Field
-                label="Website Domain or Root URL"
-                hint="Must be an HTTPS website domain without query parameters or sub-paths."
-              >
-                <Input
-                  id="promoter-website-domain"
-                  type="text"
-                  placeholder="e.g. example.com or news.portal.org"
-                  value={newWebDomain}
-                  onChange={(e) => setNewWebDomain(e.target.value)}
-                  required
-                />
-              </Field>
-
-              <p className="cf-muted">Next, you choose how to confirm that you own it.</p>
-
-              <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end', marginTop: '12px' }}>
-                <Button type="button" variant="outline" onClick={closeRegistration} disabled={isSubmitting}>
-                  Cancel
-                </Button>
-                <Button
-                  type="submit"
-                  loading={isSubmitting}
-                  disabled={isSubmitting || !newWebDomain}
-                >
-                  {isSubmitting ? 'Adding…' : 'Add website'}
-                </Button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+          <Input
+            id="promoter-website-domain"
+            type="text"
+            placeholder="e.g. example.com or news.portal.org"
+            value={newWebDomain}
+            onChange={(e) => setNewWebDomain(e.target.value)}
+            required
+          />
+        </Field>
+        <p className="cf-muted">Next, you choose how to confirm that you own it.</p>
+      </Modal>
 
           </div>
   );

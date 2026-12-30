@@ -10,12 +10,12 @@ import {
   Pause,
   Play,
   ShieldCheck,
-  X,
 } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/tabs';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { ecosystemOrigin } from '../../../../../shared/ui/origins';
+import { Modal } from '../../../../../shared/ui/modal/Modal';
 
 export interface GuideStep {
   stepNumber: number;
@@ -555,71 +555,25 @@ export function HowToUseGuide() {
       </div>
 
       {expandedStep && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={expandedStep.title}
-          onClick={() => setExpandedStep(null)}
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 1400,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '1rem',
-            backgroundColor: 'rgba(15, 23, 42, 0.72)',
-            backdropFilter: 'blur(4px)',
-          }}
+        <Modal
+          open
+          onOpenChange={() => setExpandedStep(null)}
+          size="large"
+          title={expandedStep.title}
+          description={expandedStep.caption}
+          closeLabel="Close zoomed preview"
         >
-          <div
-            onClick={(e) => e.stopPropagation()}
+          <img
+            src={reducedMotion ? expandedStep.screenshotSrc : expandedStep.clipSrc}
+            alt={expandedStep.imageAlt}
             style={{
               width: '100%',
-              maxWidth: 'min(94vw, 64rem)',
-              maxHeight: '92vh',
-              overflowY: 'auto',
-              backgroundColor: 'var(--bg-page)',
-              borderRadius: '1rem',
+              height: 'auto',
+              borderRadius: '0.75rem',
               border: '1px solid var(--border-subtle)',
-              padding: '1.25rem',
-              boxShadow: '0 24px 48px rgba(15, 23, 42, 0.25)',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '0.875rem',
             }}
-          >
-            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '1rem' }}>
-              <div>
-                <h3 style={{ margin: 0, fontSize: '1.125rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-                  {expandedStep.title}
-                </h3>
-                <p style={{ margin: '0.25rem 0 0', fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
-                  {expandedStep.caption}
-                </p>
-              </div>
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                onClick={() => setExpandedStep(null)}
-                aria-label="Close zoomed preview"
-              >
-                <X size={16} aria-hidden="true" />
-              </Button>
-            </div>
-            <img
-              src={reducedMotion ? expandedStep.screenshotSrc : expandedStep.clipSrc}
-              alt={expandedStep.imageAlt}
-              style={{
-                width: '100%',
-                height: 'auto',
-                borderRadius: '0.75rem',
-                border: '1px solid var(--border-subtle)',
-              }}
-            />
-          </div>
-        </div>
+          />
+        </Modal>
       )}
     </main>
   );

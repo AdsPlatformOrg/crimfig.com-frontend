@@ -24,7 +24,7 @@ test('readiness refresh retains expansion, handles failure, and isolates a diffe
   const api = {deliveryReadiness:(id)=>new Promise((resolve,reject)=>requests.push({id,resolve,reject}))};
   const helpers = load('lib/delivery-readiness-view.ts',{});
   const {CampaignReadiness} = load('components/console/DeliveryReadinessPanel.tsx',{
-    '@radix-ui/react-dialog':{},'../ui':{Button:({children,variant,size,...props})=>React.createElement('button',props,children)},
+    '../ui':{Button:({children,variant,size,...props})=>React.createElement('button',props,children)},
     '../../lib/session':{},'../../lib/ads-api-client':{adsApi:()=>api},
     '../../lib/delivery-readiness-view':helpers,
     '../../lib/advertiser-readiness': load('lib/advertiser-readiness.ts', { './delivery-readiness-view': helpers }),'./DeliveryReadinessPanel.module.css':{default:{}},
