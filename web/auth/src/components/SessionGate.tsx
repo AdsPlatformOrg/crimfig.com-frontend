@@ -5,6 +5,8 @@ import type { SessionSnapshot } from '@crimfig/session';
 import { consentSession as sessionClient } from '../lib/consent';
 function loginUrl() { const url = new URL('/login', window.location.origin); url.searchParams.set('return_to', window.location.href); return url.href; }
 import { Button } from './ui/button';
+import { CrimFigLogo } from './CrimFigLogo';
+import { SessionNotice, SessionNoticePage } from '../../../../shared/ui/session-notice';
 
 const initialSnapshot: SessionSnapshot = Object.freeze({ status: 'idle', expiresAt: null, signOut: null });
 const getServerSnapshot = () => initialSnapshot;
@@ -43,12 +45,18 @@ export function SessionGate({ children }: { children: ReactNode }) {
   const retry = useCallback(() => { void sessionClient().bootstrap().catch(() => {}); }, []);
   useEffect(() => { if (sessionClient().getSnapshot().status === 'idle') retry(); }, [retry]);
   const authorized = status === 'authenticated' && !signOut;
+  const connectionLost = status === 'temporary-error' && !signOut;
   const retainDraft = hasAuthenticated.current && !signOut && status !== 'anonymous';
   useEffect(() => {
     if (signOut === 'complete' || signOut === 'remote') {
       window.location.replace(new URL('/login', window.location.origin).href);
+      return;
     }
-  }, [signOut]);
+    if (status === 'anonymous' && !signOut) {
+      // The sign-in page never sends people on by itself, so this cannot loop.
+      window.location.replace(loginUrl());
+    }
+  }, [status, signOut]);
   useEffect(() => {
     if (!retainDraft) lastFocused.current = null;
     if (authorized && lastFocused.current?.isConnected && retainedContent.current?.contains(lastFocused.current)) {
@@ -61,19 +69,22 @@ export function SessionGate({ children }: { children: ReactNode }) {
     {authorized && renewal === 'connection-error' && <div role="status" style={{ position: 'fixed', bottom: 16, left: 16, right: 16, zIndex: 60, padding: 12, border: '1px solid var(--border-subtle)', borderRadius: 8, background: 'var(--bg-elevated)', color: 'var(--text-primary)' }}>
       Connection interrupted. Your current session is still valid. <Button type="button" variant="outline" onClick={retry}>Retry connection</Button>
     </div>}
-    {!authorized && (status === 'idle' || status === 'loading' || signOut === 'pending' || signOut === 'complete' || signOut === 'remote') && <WorkspaceSkeleton />}
-    {!authorized && status !== 'idle' && status !== 'loading' && !signOut && <main style={{ minHeight: '100dvh', display: 'grid', placeItems: 'center', padding: 24, background: 'var(--bg-page)', color: 'var(--text-primary)' }}>
-      <section style={{ maxWidth: 460, width: '100%' }} aria-live="polite">
-        <h1>{status === 'temporary-error' ? 'Connection interrupted' : 'Sign in to continue'}</h1>
-        <p>{status === 'temporary-error' ? 'Connection temporarily unavailable. Your open form stays in this tab while we reconnect.' : 'Sign in with your CrimFig account to continue to this page.'}</p>
-        {status === 'temporary-error' && <Button type="button" onClick={retry}>Retry connection</Button>}
-        <p><a href={loginUrl()}>Sign in to continue</a></p>
-      </section>
-    </main>}
-    {signOut === 'failed' && <main style={{ minHeight: '100dvh', display: 'grid', placeItems: 'center', padding: 24, color: 'var(--text-primary)', background: 'var(--bg-page)' }}>
-      <section aria-live="polite"><h1>Sign-out could not be confirmed</h1>
-      <p>Your local session has closed, though your server session may still be active. Sign in again to continue safely.</p>
-      <a href="/login">Go to Sign In</a></section>
-    </main>}
+    {!authorized && !connectionLost && signOut !== 'failed' && <WorkspaceSkeleton />}
+    {connectionLost && <SessionNoticePage>
+      <SessionNotice
+        logo={<CrimFigLogo variant="brand" />}
+        title="We could not connect"
+        text={`Check your connection and try again.${retainDraft ? ' Anything you typed is still here.' : ''}`}
+        action={<Button type="button" onClick={retry}>Try again</Button>}
+      />
+    </SessionNoticePage>}
+    {signOut === 'failed' && <SessionNoticePage>
+      <SessionNotice
+        logo={<CrimFigLogo variant="brand" />}
+        title="We could not confirm you signed out"
+        text="You are signed out on this page, but your account may still be open on this device. Sign in again, then sign out."
+        action={<Button asChild><a href="/login">Go to sign in</a></Button>}
+      />
+    </SessionNoticePage>}
   </>;
 }

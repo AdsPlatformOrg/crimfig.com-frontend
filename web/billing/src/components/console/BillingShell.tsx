@@ -22,7 +22,7 @@ import { ThemeSwitcher } from '../ThemeSwitcher';
 import { Button } from '../ui/button';
 
 /** Billing's menu and page title, in the shared frame. */
-export function BillingShell({ children, tab, onAddMoney }: { children: React.ReactNode; tab: BillingTab; onAddMoney: () => void }) {
+export function BillingShell({ children, tab, onAddMoney, subscriptions = false }: { children: React.ReactNode; tab: BillingTab; onAddMoney: () => void; /** Shows the Subscriptions tab. */ subscriptions?: boolean }) {
   const { locale } = useLanguage();
   const copy = getBillingNavCopy(locale);
   const auth = ecosystemOrigin('auth', process.env.NEXT_PUBLIC_AUTH_WEB_URL);
@@ -79,7 +79,7 @@ export function BillingShell({ children, tab, onAddMoney }: { children: React.Re
     >
       {/* The Support page has its own title. */}
       {tab !== 'support' && <h1 className="tw:m-0 tw:text-title tw:font-bold tw:text-ink">{items.find(item => item.id === activeId)?.label}</h1>}
-      {activeId === 'payment_methods' && <FrameTabs Link={Link} label={copy.paymentMethods} activeId={tab} tabs={[
+      {activeId === 'payment_methods' && subscriptions && <FrameTabs Link={Link} label={copy.paymentMethods} activeId={tab} tabs={[
         { id: 'cards', label: copy.savedCards, href: TAB_PATHS.cards },
         { id: 'subscriptions', label: copy.subscriptions, href: TAB_PATHS.subscriptions },
       ]} />}
