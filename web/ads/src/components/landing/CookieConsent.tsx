@@ -58,34 +58,31 @@ export function CookieConsent() {
 
   if (!open) return null;
   return (
-    <>
-      <div className="cf-cookie-popup-dim" aria-hidden="true" />
-      <section className="cf-cookie-popup" aria-labelledby="cookie-popup-title">
-        <h2 id="cookie-popup-title" ref={title} tabIndex={-1}>{copy('Can we use advertising cookies?')}</h2>
-        <p>
-          {copy('Sadly, not the kind you eat. These help us see which of our ads work and show you CrimFig ads on other sites. Everything works the same if you say no.')}{' '}
-          <a href="/cookies">{copy('Read our Cookie Policy')}</a>
-        </p>
-        {details && (
-          <dl id="cookie-popup-details">
-            <div>
-              <dt>{copy('Essential')}<span>{copy('Always on')}</span></dt>
-              <dd>{copy('Keep you signed in and remember your theme and language.')}</dd>
-            </div>
-            <div>
-              <dt>{copy('Google advertising')}<span>{copy('Your choice')}</span></dt>
-              <dd>{copy('Only if you accept.')}</dd>
-            </div>
-          </dl>
-        )}
-        <div className="cf-cookie-popup-actions">
-          <Button className="cf-cookie-popup-answer" onClick={() => choose('accepted')}>{copy('Accept')}</Button>
-          <Button className="cf-cookie-popup-answer" onClick={() => choose('rejected')}>{copy('Reject')}</Button>
-          <Button variant="outline" aria-expanded={details} aria-controls={details ? 'cookie-popup-details' : undefined} onClick={() => setDetails(!details)}>
-            {copy(details ? 'Hide details' : 'See details')}
-          </Button>
-        </div>
-      </section>
-    </>
+    <section className="cf-cookie-popup" aria-labelledby="cookie-popup-title">
+      <h2 id="cookie-popup-title" ref={title} tabIndex={-1}>{copy('Can we use advertising cookies?')}</h2>
+      <p>
+        {copy('Sadly, not the kind you eat. They show us which of our ads work, and show you CrimFig ads on other sites. You can say no.')}{' '}
+        <a href="/cookies">{copy('Cookie Policy')}</a>{' '}
+        <button type="button" className="cf-cookie-popup-more" aria-expanded={details} aria-controls={details ? 'cookie-popup-details' : undefined} onClick={() => setDetails(!details)}>
+          {copy(details ? 'Hide details' : 'See details')}
+        </button>
+      </p>
+      {details && (
+        <dl id="cookie-popup-details">
+          <div>
+            <dt>{copy('Essential')}<span>{copy('Always on')}</span></dt>
+            <dd>{copy('Keep you signed in and remember your theme and language.')}</dd>
+          </div>
+          <div>
+            <dt>{copy('Google advertising')}<span>{copy('Your choice')}</span></dt>
+            <dd>{copy('Only if you accept.')}</dd>
+          </div>
+        </dl>
+      )}
+      <div className="cf-cookie-popup-actions">
+        <Button className="cf-cookie-popup-answer" onClick={() => choose('accepted')}>{copy('Accept')}</Button>
+        <Button className="cf-cookie-popup-answer" onClick={() => choose('rejected')}>{copy('Reject')}</Button>
+      </div>
+    </section>
   );
 }

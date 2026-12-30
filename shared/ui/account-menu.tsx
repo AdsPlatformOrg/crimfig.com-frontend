@@ -9,15 +9,18 @@ interface AccountSession {
 export interface AccountMenuProps {
   session: AccountSession;
   links: { label: string; href: string }[];
+  /** What signing out would erase. The person confirms before it happens. */
+  signOutWarning?: () => string | null;
 }
 
 /** Shared presentation only; each app supplies its existing session and real routes. */
-export function AccountMenu({ session, links }: AccountMenuProps) {
+export function AccountMenu({ session, links, signOutWarning }: AccountMenuProps) {
   const [open, setOpen] = useState(false);
   const [avatar, setAvatar] = useState<string | null>(null);
   const [imageFailed, setImageFailed] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(false);
+  const [warning, setWarning] = useState<string | null>(null);
   const busy = useRef(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -36,7 +39,7 @@ export function AccountMenu({ session, links }: AccountMenuProps) {
     return () => { active = false; window.removeEventListener('crimfig-profile-updated', load); };
   }, [session]);
   useEffect(() => {
-    if (!open) return;
+    if (!open) { setWarning(null); return; }
     items()[0]?.focus();
     const outside = (event: PointerEvent) => { if (!root.current?.contains(event.target as Node)) close(false); };
     document.addEventListener('pointerdown', outside);
@@ -45,6 +48,8 @@ export function AccountMenu({ session, links }: AccountMenuProps) {
 
   const signOut = async () => {
     if (busy.current) return;
+    const erases = warning ? null : signOutWarning?.();
+    if (erases) { setWarning(erases); return; }
     busy.current = true; setPending(true); setError(false);
     try { await session.logout(); close(); }
     catch { setError(true); }
@@ -75,9 +80,11 @@ export function AccountMenu({ session, links }: AccountMenuProps) {
       }}>
       {links.map(link => <a key={link.href} role="menuitem" tabIndex={-1} href={link.href} onClick={() => close(false)}>{link.label}</a>)}
       <div role="separator" className="cf-account-separator" />
+      {warning && <p role="alert">{warning}</p>}
       <button type="button" role="menuitem" tabIndex={-1} disabled={pending} onClick={() => { void signOut(); }}>
-        {pending ? 'Signing out…' : 'Sign out'}
+        {pending ? 'Signing out…' : warning ? 'Sign out and erase it' : 'Sign out'}
       </button>
+      {warning && !pending && <button type="button" role="menuitem" tabIndex={-1} onClick={() => close()}>Stay signed in</button>}
       {error && <p role="alert">Sign out could not be confirmed. Please try again.</p>}
     </div>
   </div>;

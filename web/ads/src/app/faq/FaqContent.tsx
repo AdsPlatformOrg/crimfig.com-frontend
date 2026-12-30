@@ -133,7 +133,7 @@ export function FaqContent() {
             .
           </p>
           <Link
-            href="/support"
+            href="/help"
             style={{
               display: 'inline-flex',
               alignItems: 'center',

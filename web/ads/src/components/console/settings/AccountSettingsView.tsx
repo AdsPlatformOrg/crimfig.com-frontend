@@ -2,11 +2,14 @@
 
 import React, { useEffect, useState } from 'react';
 import { Palette, ShieldAlert, LogOut } from 'lucide-react';
+import { signOutWarning } from '../../../lib/campaign-draft';
 import { dashboardSession } from '../../../lib/session';
 import { Button } from '@/components/ui/button';
 
 export function AccountSettingsView() {
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
+
+  const [warning, setWarning] = useState<string | null>(null);
 
   useEffect(() => {
     const active = document.documentElement.getAttribute('data-theme');
@@ -19,7 +22,11 @@ export function AccountSettingsView() {
     setTheme(next);
   };
 
-  const handleSignOut = () => { void dashboardSession().logout().catch(() => {}); };
+  const handleSignOut = () => {
+    const erases = warning ? null : signOutWarning();
+    if (erases) { setWarning(erases); return; }
+    void dashboardSession().logout().catch(() => {});
+  };
 
   return (
     <div style={{ maxWidth: '1000px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '24px' }}>
@@ -72,7 +79,8 @@ export function AccountSettingsView() {
         <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: 0 }}>
           Sign out and return to CrimFig sign-in.
         </p>
-        <div style={{ display: 'flex', justifyContent: 'flex-start' }}>
+        {warning && <p role="alert" className="tw:m-0 tw:text-label tw:text-ink">{warning}</p>}
+        <div className="tw:flex tw:flex-wrap tw:gap-3">
           <Button
             type="button"
             variant="destructive"
@@ -80,8 +88,9 @@ export function AccountSettingsView() {
             className="flex items-center gap-2"
           >
             <LogOut size={14} />
-            <span>Sign out</span>
+            <span>{warning ? 'Sign out and erase it' : 'Sign out'}</span>
           </Button>
+          {warning && <Button type="button" variant="outline" onClick={() => setWarning(null)}>Stay signed in</Button>}
         </div>
       </section>
     </div>

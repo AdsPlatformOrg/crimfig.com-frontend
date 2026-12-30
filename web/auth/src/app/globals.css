@@ -329,5 +329,9 @@ body {
 .auth-entry .cf-alert { margin-bottom:18px; font-size:14px; overflow-wrap:anywhere; }
 .auth-entry .cf-alert--success { color:#166534; background:#F0FDF4; }
 .auth-entry .cf-alert--destructive { color:#991B1B; background:#FEF2F2; }
+.auth-entry-help-link { text-align:center; margin:12px 0 0; }
+.auth-entry-actions a.cf-button--primary { color:#fff; }
+.auth-entry-actions { display:flex; flex-direction:column; gap:12px; }
+.auth-entry-actions .cf-alert { margin-bottom:6px; }
 .auth-entry-footer { text-align:center; border-top:1px solid var(--border-subtle); margin-top:24px; padding-top:20px; font-size:14px; }
 @media(max-width:480px){.auth-entry{padding:16px;align-items:flex-start;}.auth-entry .auth-entry-card{padding:24px 20px;}.auth-entry h1{font-size:20px !important;}}
