@@ -87,7 +87,7 @@ const SERVICES: Record<string, string> = {
   ads: "Ads",
   auth: "Accounts",
   billing: "Billing",
-  auth_finance: "Independent financial review",
+  auth_finance: "Withdrawal approvals",
 };
 const service = (scope: string) => SERVICES[scope] ?? scope;
 const words = (value: string) => {

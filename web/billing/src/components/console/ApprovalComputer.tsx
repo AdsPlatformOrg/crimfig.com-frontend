@@ -41,7 +41,7 @@ export function ApprovalComputer({ device, computers, overview, busy, onSetUp, o
   return <section aria-labelledby="approval-computer" style={{ ...stack, paddingBottom: 16, borderBottom: '1px solid var(--border-subtle)' }}>
     <div style={row}><h3 id="approval-computer" style={{ margin: 0, fontSize: 16 }}>This computer</h3><Badge variant="outline">{status}</Badge></div>
     {!overview && !registered && <p style={plain}>We could not check this computer. Refresh to try again.</p>}
-    {overview && !registered && !overview.canRequest && <p style={plain}>To use this computer, you need Platform Admin access for Independent financial review.</p>}
+    {overview && !registered && !overview.canRequest && <p style={plain}>To use this computer, you need Platform Admin access for Withdrawal approvals.</p>}
     {overview?.canRequest && !registered && !overview.registrationRunning && <Alert variant="warning"><AlertDescription>Computers cannot be registered right now. Nothing will be sent. Try again later.</AlertDescription></Alert>}
     {overview?.canRequest && !registered && !removing && own?.state !== 'approved' && overview.otherApprovers === 0 && <Alert variant="warning"><AlertDescription>Nobody can approve your computer yet. A second Platform Admin needs Billing access and an authenticator app that was set up at least 48 hours ago.</AlertDescription></Alert>}
     {overview?.canRequest && !device && <>
@@ -72,7 +72,7 @@ export function ApprovalComputer({ device, computers, overview, busy, onSetUp, o
     {registered && computers && !computers.canReview && <>
       <p style={plain}>Your account cannot approve yet. Check that:</p>
       <ul style={steps}><li>your authenticator app was set up at least 48 hours ago</li><li>your password and account did not change in the last 48 hours</li><li>your first computer was approved at least 48 hours ago</li>
-        <li>you have Platform Admin access for Independent financial review</li></ul>
+        <li>you have Platform Admin access for Withdrawal approvals</li></ul>
     </>}
   </section>;
 }

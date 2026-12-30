@@ -11,6 +11,7 @@ import { ecosystemOrigin } from '../../../../../shared/ui/origins';
 import { CrimFigLogo } from '../CrimFigLogo';
 import { DashboardSidebar, type NavGroup } from '../DashboardSidebar';
 import { apiData } from '../../lib/api-data';
+import { securityBadge, SecurityAlertBar, useSecurityWatch } from '../../../../../shared/ui/security-alert';
 import { dashboardSession, sessionFetch } from '../../lib/session';
 import { Button } from '../ui';
 import { Dialog, DialogOverlay, DialogPanel, DialogPortal, DialogTitle, DialogTrigger } from '../ui/dialog';
@@ -65,7 +66,13 @@ export function AdsConsoleShell({ children, role, activeNavId, pendingSession = 
     };
   }, [pendingSession]);
 
-  const groups = workspaceNavigation(role, staffRoles, ecosystemOrigin('billing', process.env.NEXT_PUBLIC_BILLING_WEB_URL));
+  const billingBase = ecosystemOrigin('billing', process.env.NEXT_PUBLIC_BILLING_WEB_URL);
+  const security = useSecurityWatch(sessionFetch, '/api/v1/ads/billing/security-status', role === 'admin' && !pendingSession && staffRoles.includes('super_admin'));
+  // The link needs Billing access. Someone without it sees neither the link nor the bar.
+  const groups = workspaceNavigation(role, staffRoles, billingBase).map(group => ({
+    ...group, items: group.items.filter(item => item.id !== 'security' || security.state !== 'none')
+      .map(item => item.id === 'security' ? { ...item, ...securityBadge(security.newCount) } : item),
+  }));
   const canReadSupport = role === 'admin' && !pendingSession &&
     groups.some(group => group.items.some(item => item.id === 'admin_support'));
   useEffect(() => {
@@ -120,6 +127,7 @@ export function AdsConsoleShell({ children, role, activeNavId, pendingSession = 
   return (
     <Dialog open={isMobileNavOpen} onOpenChange={setIsMobileNavOpen}>
       <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: 'var(--bg-page)' }}>
+        <SecurityAlertBar watch={security} href={`${billingBase}/admin/security`} />
         <header style={{ borderBottom: '1px solid var(--border-subtle)', background: 'var(--bg-page)', position: 'sticky', top: 0, zIndex: 40 }}>
           <div className="cf-console-row cf-ads-console-row">
             <div className="cf-console-brand">

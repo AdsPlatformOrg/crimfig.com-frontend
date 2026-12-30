@@ -9,7 +9,8 @@ export interface DeviceStore { read(): Promise<ReviewerDevice | null>; write(dev
 export type AdminAction = 'acknowledge' | 'freeze' | 'unfreeze' | 'resolve';
 export interface AdminActionProof { keyId: string; actorId: string; personId: string; action: AdminAction; resource: string; requestId: string; issuedAt: number; expiresAt: number; signature: string }
 
-const ACTION_LIFETIME_MS = 4 * 60 * 1000, CLOCK_ALLOWANCE_MS = 15_000;
+// Lifting a stop needs a second person, who has 30 minutes. The gateway refuses longer ones.
+const ACTION_LIFETIME_MS = 4 * 60 * 1000, SHARED_LIFETIME_MS = 30 * 60 * 1000, CLOCK_ALLOWANCE_MS = 15_000;
 const base64 = (bytes: ArrayBuffer) => btoa(String.fromCharCode(...new Uint8Array(bytes)));
 const base64url = (bytes: ArrayBuffer) => base64(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
@@ -64,7 +65,7 @@ export async function signReview(device: ReviewerDevice, stepUp: FinancialProof,
 }
 export async function signAdminAction(device: ReviewerDevice, input: { actorId: string; personId: string; action: AdminAction; resource: string; requestId?: string }, now = Date.now()): Promise<AdminActionProof> {
   const issuedAt = now - CLOCK_ALLOWANCE_MS, proof: AdminActionProof = { keyId: device.keyId, actorId: input.actorId, personId: input.personId, action: input.action,
-    resource: input.resource, requestId: input.requestId ?? crypto.randomUUID(), issuedAt, expiresAt: issuedAt + ACTION_LIFETIME_MS, signature: '' };
+    resource: input.resource, requestId: input.requestId ?? crypto.randomUUID(), issuedAt, expiresAt: issuedAt + (['unfreeze', 'resolve'].includes(input.action) ? SHARED_LIFETIME_MS : ACTION_LIFETIME_MS), signature: '' };
   proof.signature = await sign(device, ['financial-admin-action-v1', proof.keyId, proof.actorId, proof.personId, proof.action, proof.resource, proof.requestId, proof.issuedAt, proof.expiresAt]);
   return proof;
 }

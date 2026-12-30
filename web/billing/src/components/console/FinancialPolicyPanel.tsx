@@ -3,8 +3,6 @@
 import React, { useEffect, useState } from 'react';
 import { billingData } from '../../lib/billing-api';
 import { Card, CardContent, CardHeader, CardTitle, Button } from '../ui';
-import { WithdrawalRequests } from './WithdrawalRequests';
-import { WithdrawalIncidents } from './WithdrawalIncidents';
 
 import { PolicyView, financialPolicyFigures as figures, validateFinancialPolicy } from '../../lib/financial-policy';
 
@@ -32,7 +30,6 @@ export function FinancialPolicyPanel() {
   if (state === 'hidden') return null;
 
   return (<>
-    {(state === 'ready' || state === 'unavailable') && <WithdrawalRequests />}
     <Card style={{ marginBottom: 24 }}>
       <CardHeader>
         <CardTitle>Withdrawal limits and approvals</CardTitle>
@@ -69,8 +66,6 @@ export function FinancialPolicyPanel() {
               </summary>
               <p>Limits are reviewed in the versioned configuration file. Changes that loosen protections require independent approval. This page only displays the configuration; it cannot enable payouts.</p>
             </details>
-
-            <WithdrawalIncidents />
           </>
         )}
       </CardContent>

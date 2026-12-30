@@ -259,6 +259,13 @@ export function workspaceNavigation(
                 icon: CreditCard,
                 href: `${billingOrigin}/admin`,
               },
+              {
+                roles: ["super_admin"],
+                id: "security",
+                label: "Security",
+                icon: ShieldAlert,
+                href: `${billingOrigin}/admin/security`,
+              },
             ]
           : []),
       ],

@@ -62,7 +62,7 @@ import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { Input } from '../ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table';
-import { Menu } from 'lucide-react';
+import { Menu, ShieldAlert } from 'lucide-react';
 import { DateTime } from '../../../../../shared/ui/datetime/DateTime';
 
 interface SavedCard {
@@ -596,7 +596,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
       <div style={{ display: 'flex', flex: 1, minHeight: 'calc(100vh - 65px)', position: 'relative' }}>
         <DashboardSidebar
           app="billing"
-          groups={[{title:'',items:[{id:'back_to_ads_dashboard',label:'Back to Ads Dashboard',icon:ArrowLeft,href:`${adsBase}/dashboard`}]},{title:navCopy.workspaces,items:[{id:'workspace_wallet',label:navCopy.wallet,icon:Wallet,href:'/dashboard'},{id:'workspace_payouts',label:navCopy.payouts,icon:Building2,href:'/payouts'},{id:'workspace_rewards',label:navCopy.rewards,icon:Gift,href:'/rewards'}]}, ...(isBillingStaff ? [{title:'Administration',items:[{id:'billing_admin',label:'Billing admin',icon:ShieldCheck,href:'/admin'}]}] : []), ...currentBillingNavGroups, ...(showAdsReturn ? [{
+          groups={[{title:'',items:[{id:'back_to_ads_dashboard',label:'Back to Ads Dashboard',icon:ArrowLeft,href:`${adsBase}/dashboard`}]},{title:navCopy.workspaces,items:[{id:'workspace_wallet',label:navCopy.wallet,icon:Wallet,href:'/dashboard'},{id:'workspace_payouts',label:navCopy.payouts,icon:Building2,href:'/payouts'},{id:'workspace_rewards',label:navCopy.rewards,icon:Gift,href:'/rewards'}]}, ...(isBillingStaff ? [{title:'Administration',items:[{id:'billing_admin',label:'Billing admin',icon:ShieldCheck,href:'/admin'},{id:'money_to_review',label:'Money to review',icon:Wallet,href:'/admin/review'},{id:'security',label:'Security',icon:ShieldAlert,href:'/admin/security'}]}] : []), ...currentBillingNavGroups, ...(showAdsReturn ? [{
             title: '',
             items: [{ id: 'back_to_ads_billing', label: 'Back to Ads Billing & Wallet', icon: ArrowLeft, href: adsBillingUrl }],
           }] : [])]}

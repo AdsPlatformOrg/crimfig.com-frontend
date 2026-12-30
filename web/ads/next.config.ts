@@ -24,6 +24,9 @@ const nextConfig: NextConfig = {
       }, {
         source: '/api/v1/ads/billing/rewards/me',
         destination: billingUrl + '/api/v1/rewards/me',
+      }, {
+        source: '/api/v1/ads/billing/security-status',
+        destination: billingUrl + '/api/v1/admin/security/status',
       }] : []),
       {
         source: '/api/v1/auth/:path*',
