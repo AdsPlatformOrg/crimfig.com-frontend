@@ -9,7 +9,7 @@ import { Button, Input } from '@/components/ui';
 import { ActionFeedback } from '@/components/ui/action-feedback';
 import { Field } from '@/components/ui/field';
 import { adsApi } from '@/lib/ads-api-client';
-import type { CampaignDetails } from '@/lib/campaign-editor';
+import { REVIEW_TIME, type CampaignDetails } from '@/lib/campaign-editor';
 import { campaignsReturnHref, withCampaignReturnTo } from '@/lib/campaign-navigation';
 
 export default function NewAdvertPage() {
@@ -89,7 +89,7 @@ export default function NewAdvertPage() {
         <Field label="Destination URL">
           <Input type="url" value={destinationUrl} onChange={event => setDestinationUrl(event.target.value)} required />
         </Field>
-        <p className="cf-muted">We review new adverts before they can show.</p>
+        <p className="cf-muted">We review new adverts before they can show. {REVIEW_TIME}</p>
         <Button type="submit" loading={saving} disabled={saving || uploading || !asset || (policy !== 'dynamic' && presets.length === 0)} style={{ alignSelf: 'flex-start' }}>
           {saving ? 'Submitting…' : 'Submit new Advert for review'}
         </Button>

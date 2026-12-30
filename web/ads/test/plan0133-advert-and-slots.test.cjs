@@ -93,6 +93,7 @@ test('Negative-first & Valid: Add an Advert page enforces readiness, disables Co
     },
     '@/components/console/AdSizePolicy': { AdSizePolicy },
     '@/components/console/ImagePreparation': { ImagePreparation },
+    '@/lib/campaign-editor': { REVIEW_TIME: 'We usually finish a review within 1 business day.' },
     '@/components/ui/action-feedback': require('./fixtures/action-feedback.cjs'),
     '@/components/ui/field': require('./fixtures/ui-components.cjs'),
     '@/components/ui': {
