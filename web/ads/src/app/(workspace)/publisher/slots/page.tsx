@@ -1,0 +1,366 @@
+'use client';
+import { DeliveryReadinessPanel, type Readiness } from '../../../../components/console/DeliveryReadinessPanel';
+import {houseRewardEligibility} from '../../../../lib/cfig-format';
+
+import React, { useState, useEffect, useCallback } from 'react';
+import {useRouter} from 'next/navigation';
+import {
+  Layers,
+  Plus,
+  Copy,
+  Check,
+  ExternalLink,
+  Loader2,
+  CheckCircle2,
+  AlertCircle,
+  Clock,
+  RefreshCw,
+  Code2,
+} from 'lucide-react';
+import { sessionFetch } from '../../../../lib/session';
+import { Button } from '../../../../components/ui/button';
+import { Field } from '../../../../components/ui/field';
+import { Select } from '../../../../components/ui/select';
+import { Badge } from '../../../../components/ui/badge';
+import { Card } from '../../../../components/ui/card';
+import {
+  Table as ShadTable,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from '../../../../components/ui/table';
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+} from '../../../../components/ui/dropdown-menu';
+import { MoreVertical } from 'lucide-react';
+import { EmptyState } from '../../../../components/EmptyState';
+import { SetupGuide } from '../../../../components/console/SetupGuide';
+
+
+interface PromoterWebsite {
+  id: string;
+  domain: string;
+  url: string;
+  verificationStatus: string;
+  verificationExpiresAt?:string;
+  isSuspended?:boolean;
+  isActive?:boolean;
+  policyStatus?: string;
+  isVerified?: boolean;
+}
+
+interface PublisherSlot {
+  id: string;
+  websiteId: string;
+  name: string;
+  slotType: 'network' | 'consideration' | 'direct' | 'hybrid';
+  format: string;
+  slotTagId: string;
+  lifecycleStatus: 'installation_pending' | 'testing' | 'active' | 'paused' | 'suspended';
+  width?: number;
+  height?: number;
+  responsive?: boolean;
+  isActive: boolean;
+  createdAt: string;
+}
+
+interface InstallationStatus {
+  slotId: string;
+  slotTagId: string;
+  status: 'rendered' | 'script_seen' | 'quiet' | 'no_signals' | 'error';
+  lastPingAt?: string;
+  diagnostics?: string;
+}
+
+export default function PromoterSlotsPage() {
+  const router=useRouter();
+  const [websites, setWebsites] = useState<PromoterWebsite[]>([]);
+  const [selectedWebsite, setSelectedWebsite] = useState<PromoterWebsite | null>(null);
+  const [slots, setSlots] = useState<PublisherSlot[]>([]);
+  const [isLoadingWebsites, setIsLoadingWebsites] = useState(true);
+  const [isLoadingSlots, setIsLoadingSlots] = useState(false);
+
+  // Test Installation State
+  const [checkingSlotId, setCheckingSlotId] = useState<string | null>(null);
+  const [installationResults, setInstallationResults] = useState<Record<string, InstallationStatus>>({});
+
+  // Load Websites on mount
+  useEffect(() => {
+    loadWebsites();
+  }, []);
+
+  const loadWebsites = async () => {
+    try {
+      setIsLoadingWebsites(true);
+      const res = await sessionFetch('/api/v1/promoters/websites');
+      if (res.ok) {
+        const json = await res.json();
+        const list: PromoterWebsite[] = Array.isArray(json?.data) ? json.data : [];
+        setWebsites(list);
+        if (list.length > 0) {
+          setSelectedWebsite(list[0]);
+        }
+      }
+    } catch {
+      // Clean fallback
+    } finally {
+      setIsLoadingWebsites(false);
+    }
+  };
+
+  // Load Slots when selectedWebsite changes
+  const loadSlots = useCallback(async (websiteId: string) => {
+    try {
+      setIsLoadingSlots(true);
+      const res = await sessionFetch(`/api/v1/publisher/websites/${websiteId}/slots`);
+      if (res.ok) {
+        const json = await res.json();
+        setSlots(Array.isArray(json?.data) ? json.data : []);
+      }
+    } catch {
+      setSlots([]);
+    } finally {
+      setIsLoadingSlots(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (selectedWebsite?.id) {
+      loadSlots(selectedWebsite.id);
+    } else {
+      setSlots([]);
+    }
+  }, [selectedWebsite, loadSlots]);
+
+  // Load Embed Instructions
+  const handleOpenInstall = async (slot: PublisherSlot) => {
+    router.push('/publisher/websites/'+slot.websiteId+'/slots/'+slot.id);
+  };
+
+  // Check Installation Evidence
+  const handleCheckInstallation = async (slotId: string) => {
+    setCheckingSlotId(slotId);
+    try {
+      const res = await sessionFetch(`/api/v1/publisher/slots/${slotId}/check-installation`, {
+        method: 'POST',
+      });
+      const json = await res.json();
+      if (res.ok) {
+        setInstallationResults((prev) => ({
+          ...prev,
+          [slotId]: {
+            slotId,
+            slotTagId: slots.find((slot) => slot.id === slotId)?.slotTagId || '',
+            status: json.data.isInstalled ? 'rendered' : json.data.serveCount > 0 ? 'script_seen' : json.data.changed === false ? 'quiet' : 'no_signals',
+            lastPingAt: json.data.lastServedAt,
+            diagnostics: json.data.diagnostic,
+          },
+        }));
+      } else {
+        throw new Error(json.message || 'Installation check failed. Please retry.');
+      }
+    } catch (error) {
+      setInstallationResults((prev) => ({ ...prev, [slotId]: { slotId, slotTagId: '', status: 'error', diagnostics: error instanceof Error ? error.message : 'Installation check unavailable.' } }));
+    } finally {
+      setCheckingSlotId(null);
+    }
+  };
+
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', width: '100%', minWidth: 0, maxWidth: '1200px', margin: '0 auto' }}>
+      {/* Top Header */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>
+        <div>
+          <h1 style={{ fontSize: '24px', fontWeight: 700, color: 'var(--text-primary)', margin: 0, fontFamily: 'Poppins, sans-serif' }}>
+            CrimFig Ads Slots
+          </h1>
+          <p style={{ fontSize: '14px', color: 'var(--text-secondary)', margin: '4px 0 0 0' }}>
+            Create and install ad slots. Paid ads start after we approve your website.
+          </p>
+        </div>
+
+        {selectedWebsite && (
+          <Button
+            onClick={() => selectedWebsite && router.push('/publisher/websites/'+selectedWebsite.id+'/slots/new')}
+          >
+            <Plus style={{ width: 16, height: 16 }} />
+            Create CrimFig Ad Slot
+          </Button>
+        )}
+      </div>
+
+      {/* Website Selector Dropdown */}
+      <div style={{ padding: '16px', backgroundColor: 'var(--bg-elevated)', borderRadius: '10px', border: '1px solid var(--border-subtle)' }}>
+        {isLoadingWebsites ? (
+          <Loader2 style={{ width: 16, height: 16, animation: 'spin 1s linear infinite', color: 'var(--text-secondary)' }} />
+        ) : websites.length > 0 ? (
+          <div style={{ maxWidth: '24rem' }}>
+            <Field label="Selected Domain:">
+              <Select
+                value={selectedWebsite?.id || ''}
+                onChange={(e) => {
+                  const target = websites.find((w) => w.id === e.target.value);
+                  setSelectedWebsite(target || null);
+                }}
+              >
+                {websites.map((w) => (
+                  <option key={w.id} value={w.id}>
+                    {w.domain} ({w.verificationStatus})
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          </div>
+        ) : (
+          <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>No registered websites found. Add a website first.</span>
+        )}
+      </div>
+
+      {selectedWebsite&&<p className="text-sm">{houseRewardEligibility(selectedWebsite)}</p>}
+      {selectedWebsite && <SetupGuide website={{ id: selectedWebsite.id, domain: selectedWebsite.domain }} slots={slots.map((s) => ({ id: s.id, name: s.name, slotTagId: s.slotTagId }))} />}
+
+      {/* Slots List or Empty State */}
+      {isLoadingSlots ? (
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '48px' }}>
+          <Loader2 style={{ width: 28, height: 28, animation: 'spin 1s linear infinite', color: 'var(--color-crimson)' }} />
+        </div>
+      ) : slots.length === 0 ? (
+        <EmptyState
+          title="No Ad Slots Created Yet"
+          description="Create your first canonical CrimFig ad slot for this domain to generate an embed code snippet and start testing ad delivery."
+          icon={Layers}
+          actionLabel="Create CrimFig Ad Slot"
+          onAction={() => selectedWebsite && router.push('/publisher/websites/'+selectedWebsite.id+'/slots/new')}
+        />
+      ) : (
+        <Card style={{ overflow: 'hidden' }}>
+          <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+            <ShadTable style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px', minWidth: '700px' }}>
+              <TableHeader>
+                <TableRow style={{ backgroundColor: 'var(--bg-surface)', borderBottom: '1px solid var(--border-subtle)' }}>
+                  <TableHead style={{ padding: '12px 16px' }}>Slot Name</TableHead>
+                  <TableHead style={{ padding: '12px 16px' }}>Format</TableHead>
+                  <TableHead style={{ padding: '12px 16px' }}>Lifecycle Status</TableHead>
+                  <TableHead style={{ padding: '12px 16px' }}>Installation status</TableHead>
+                  <TableHead style={{ width: '140px', padding: '12px 16px', textAlign: 'right' }}>Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {slots.map((slot) => {
+                  const result = installationResults[slot.id];
+                  const isChecking = checkingSlotId === slot.id;
+
+                  return (
+                    <TableRow key={slot.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
+                      <TableCell style={{ padding: '12px 16px', verticalAlign: 'middle' }}>
+                        <div style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{slot.name}</div>
+                        <div style={{ fontFamily: 'monospace', fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
+                          {slot.slotTagId}
+                        </div>
+                      </TableCell>
+
+                      <TableCell style={{ padding: '12px 16px', verticalAlign: 'middle' }}>
+                        <Badge variant="outline" style={{ textTransform: 'uppercase', fontSize: '11px', fontWeight: 600 }}>
+                          {slot.format}
+                        </Badge>
+                      </TableCell>
+
+                      <TableCell style={{ padding: '12px 16px', verticalAlign: 'middle' }}>
+                        <Badge
+                          variant="outline"
+                          style={{
+                            backgroundColor:
+                              slot.lifecycleStatus === 'active'
+                                ? 'rgba(16, 185, 129, 0.15)'
+                                : slot.lifecycleStatus === 'testing'
+                                ? 'rgba(59, 130, 246, 0.15)'
+                                : 'rgba(148, 163, 184, 0.15)',
+                            color:
+                              slot.lifecycleStatus === 'active'
+                                ? '#10b981'
+                                : slot.lifecycleStatus === 'testing'
+                                ? '#3b82f6'
+                                : '#94a3b8',
+                            fontWeight: 600,
+                            textTransform: 'uppercase',
+                          }}
+                        >
+                          ● {slot.lifecycleStatus}
+                        </Badge>
+                      </TableCell>
+
+                      <TableCell style={{ padding: '12px 16px', verticalAlign: 'middle' }}>
+                        {result ? (
+                          result.status === 'rendered' ? (
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: '#10b981', fontWeight: 600, fontSize: '12px' }}>
+                              <CheckCircle2 style={{ width: 14, height: 14 }} /> Verified Rendered
+                            </span>
+                          ) : result.status === 'script_seen' ? (
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: '#3b82f6', fontWeight: 500, fontSize: '12px' }}>
+                              <Clock style={{ width: 14, height: 14 }} /> Ad Request Detected
+                            </span>
+                          ) : result.status === 'quiet' ? (
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: 'var(--text-secondary)', fontWeight: 500, fontSize: '12px' }}>
+                              <Clock style={{ width: 14, height: 14 }} /> No ad views in the last 24 hours. Nothing was changed.
+                            </span>
+                          ) : (
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: '#f59e0b', fontWeight: 500, fontSize: '12px' }}>
+                              <AlertCircle style={{ width: 14, height: 14 }} /> {result.status === 'error' ? result.diagnostics || 'Check unavailable' : 'No Signals'}
+                            </span>
+                          )
+                        ) : (
+                          <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Not tested yet</span>
+                        )}
+                      </TableCell>
+
+                      <TableCell style={{ padding: '12px 16px', textAlign: 'right', verticalAlign: 'middle' }}>
+                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', justifyContent: 'flex-end' }}>
+                          <Button
+                            onClick={() => handleOpenInstall(slot)}
+                            size="sm"
+                          >
+                            <Code2 style={{ width: 13, height: 13 }} />
+                            Code
+                          </Button>
+
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="icon" aria-label={`Actions for ${slot.name}`}>
+                                <MoreVertical style={{ width: 14, height: 14 }} />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem onClick={() => handleCheckInstallation(slot.id)} disabled={isChecking}>
+                                Test Installation
+                              </DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => handleOpenInstall(slot)}>
+                                View Embed Snippet
+                              </DropdownMenuItem>
+                              <DropdownMenuSeparator />
+                              <DropdownMenuItem onClick={() => navigator.clipboard.writeText(slot.slotTagId)}>
+                                Copy Tag ID
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </ShadTable>
+          </div>
+        </Card>
+      )}
+
+          </div>
+  );
+}
+

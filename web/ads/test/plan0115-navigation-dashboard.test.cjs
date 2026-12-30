@@ -56,7 +56,7 @@ test('Advertiser Studio uses Ads Console nomenclature with Dashboard and My Ad C
   assert.deepEqual(
     Array.from(adsConsole.items, (i) => i.label),
     ['Dashboard', 'My Ad Campaigns', 'Advertiser Rewards', 'Reports', 'Conversion Tracking',
-      'Billing & Wallet', 'User Profile', 'Settings', 'Notifications', 'Help & Support', 'FAQ'],
+      'Billing & Wallet', 'User Profile', 'Settings', 'Notifications', 'Help & Support', 'How to Use', 'FAQs'],
   );
 
   assert.deepEqual(Array.from(resolveWorkspaceContext('/dashboard')), ['advertiser', 'dashboard']);
@@ -65,16 +65,16 @@ test('Advertiser Studio uses Ads Console nomenclature with Dashboard and My Ad C
   assert.equal(workspaceNavigation('promoter').flatMap((group) => group.items).some((item) => item.id === 'advertiser_rewards'), false);
 });
 
-test('Promoter Hub hierarchy contains Overview, CrimFig Ad Network, and AdStation Control Center', () => {
+test('Publisher Hub hierarchy contains Overview, CrimFig Ad Network, and AdStation Control Center', () => {
   const { workspaceNavigation, resolveWorkspaceContext } = loadWorkspaceNavigation();
   const promoterGroups = workspaceNavigation('promoter');
   const titles = promoterGroups.map((g) => g.title);
 
-  assert.ok(titles.includes('Promoter Hub'));
+  assert.ok(titles.includes('Publisher Hub'));
   assert.ok(titles.includes('CrimFig Ad Network'));
   assert.ok(titles.includes('AdStation'));
 
-  const promoterHub = promoterGroups.find((g) => g.title === 'Promoter Hub');
+  const promoterHub = promoterGroups.find((g) => g.title === 'Publisher Hub');
   assert.deepEqual(
     Array.from(promoterHub.items, (i) => i.label),
     ['Overview'],
@@ -92,11 +92,11 @@ test('Promoter Hub hierarchy contains Overview, CrimFig Ad Network, and AdStatio
     ['Control Center', 'Choose a slot'],
   );
 
-  assert.deepEqual(Array.from(resolveWorkspaceContext('/promoter')), ['promoter', 'promoter_dashboard']);
-  assert.deepEqual(Array.from(resolveWorkspaceContext('/promoter/ad-network')), ['promoter', 'ad_network_dashboard']);
-  assert.deepEqual(Array.from(resolveWorkspaceContext('/promoter/ad-network/get-started')), ['promoter', 'ad_network_overview_guide']);
-  assert.deepEqual(Array.from(resolveWorkspaceContext('/promoter/adstation')), ['promoter', 'adstation']);
-  assert.deepEqual(Array.from(resolveWorkspaceContext('/promoter/adstation/setup')), ['promoter', 'adstation_setup']);
+  assert.deepEqual(Array.from(resolveWorkspaceContext('/publisher')), ['promoter', 'promoter_dashboard']);
+  assert.deepEqual(Array.from(resolveWorkspaceContext('/publisher/ad-network')), ['promoter', 'ad_network_dashboard']);
+  assert.deepEqual(Array.from(resolveWorkspaceContext('/publisher/ad-network/get-started')), ['promoter', 'ad_network_overview_guide']);
+  assert.deepEqual(Array.from(resolveWorkspaceContext('/publisher/adstation')), ['promoter', 'adstation']);
+  assert.deepEqual(Array.from(resolveWorkspaceContext('/publisher/adstation/setup')), ['promoter', 'adstation_setup']);
 });
 
 test('Advertiser navigation uses one group with regular spacing and one Billing & Wallet entry', () => {
@@ -137,12 +137,12 @@ test('Advertiser ConsoleDashboard renders 3 headline KPI cards with validClicks 
   assert.equal(/Observed clicks<\/span>/.test(dashSource), false);
 });
 
-test('ProtectedWorkspace uses 3 skeleton cards for /dashboard and 4 for /promoter', () => {
+test('ProtectedWorkspace uses 3 skeleton cards for /dashboard and 4 for /publisher', () => {
   const source = fs.readFileSync(
     path.resolve(__dirname, '../src/components/ProtectedWorkspace.tsx'),
     'utf8',
   );
-  assert.match(source, /pathname === ["']\/dashboard["'] \? 3 : pathname === ["']\/promoter["'] \? 4 : 0/);
+  assert.match(source, /pathname === ["']\/dashboard["'] \? 3 : pathname === ["']\/publisher["'] \? 4 : 0/);
 });
 
 test('PromoterDashboard, Affiliate gating, and AdStation gating UI enforce honest states', () => {

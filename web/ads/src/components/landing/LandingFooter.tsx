@@ -98,7 +98,7 @@ export function LandingFooter({ onLaunchConsole }: LandingFooterProps) {
           {/* Promoters Col */}
           <div>
             <h4 style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)', textTransform: 'uppercase', letterSpacing: '0.6px', margin: '0 0 16px' }}>
-              {copy("For Promoters")}
+              {copy("For Publishers")}
             </h4>
             <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px' }}>
               <li>

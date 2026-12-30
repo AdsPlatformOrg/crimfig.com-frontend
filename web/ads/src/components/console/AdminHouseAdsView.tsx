@@ -187,6 +187,7 @@ export function AdminHouseAdsView() {
   async function save(e: React.FormEvent) {
     e.preventDefault();
     if (mutationBusy.current) return;
+    if (form.adType === "image" && !form.imageUrl) { setFormError("Upload an image first."); return; }
     mutationBusy.current=true;
     setSaving(true);
     setFormError("");
@@ -318,10 +319,9 @@ export function AdminHouseAdsView() {
           Creatives
         </Link>
         <Link href="/admin/house-ads/performance">
-          Performance on promoter websites
+          Performance on publisher websites
         </Link>
       </nav>
-      <HouseSampleImport onImported={()=>void load()} />
       {error && (
         <div role="alert" className="cf-report-error">
           {error}{" "}
@@ -340,6 +340,7 @@ export function AdminHouseAdsView() {
         <div className="cf-report-panel">
           <h2>No house creatives configured</h2>
           <p>Add a creative to get started.</p>
+          {page === 1 && <HouseSampleImport onImported={()=>void load()} />}
         </div>
       )}
       {items && items.length > 0 && (
@@ -556,49 +557,14 @@ export function AdminHouseAdsView() {
               </details>
               </fieldset>
               <fieldset disabled={saving} className="cf-section cf-house-fieldset"><legend>Assets &amp; destination</legend>
-              <div className="cf-house-type-pills" role="group" aria-label="House ad format availability">
-                <span className="cf-house-type-pill cf-house-type-pill-active">Image Ads — Available</span>
-                <span className="cf-house-type-pill cf-house-type-pill-muted">Text Ads — Coming Soon</span>
-                <span className="cf-house-type-pill cf-house-type-pill-muted">Video Ads — Coming Soon</span>
-              </div>
               <div className="cf-house-field-grid tw:grid tw:gap-4 tw:md:grid-cols-2">
-                <label className="cf-house-field">
+                <label className="cf-house-field cf-house-field-full">
                   <span>Destination URL</span>
                   <Input required type="url" value={form.destinationUrl} onChange={event=>setForm({...form,destinationUrl:event.target.value})}/>
                 </label>
-                <label className="cf-house-field">
-                  <span>Ad type</span>
-                  <select className="cf-input"
-                    value={form.adType}
-                    onChange={(e) => setForm({ ...form, adType: e.target.value })}
-                  >
-                    <option value="image">Image</option>
-                    <option value="text" disabled>Text (Coming soon)</option>
-                    <option value="video" disabled>Video (Coming soon)</option>
-                  </select>
-                </label>
-                {form.adType !== "text" && (
-                  <label className="cf-house-field cf-house-field-full">
-                    <span>{form.adType === "image" ? "Image URL" : "Video URL"}</span>
-                    <Input
-                      type="url"
-                      required
-                      value={
-                        form.adType === "image" ? form.imageUrl : form.videoUrl
-                      }
-                      onChange={(e) =>
-                        setForm({
-                          ...form,
-                          [form.adType === "image" ? "imageUrl" : "videoUrl"]:
-                            e.target.value,
-                        })
-                      }
-                    />
-                  </label>
-                )}
                 {form.adType !== "text" && (
                   <label className="cf-house-field cf-house-field-full cf-house-upload-box">
-                    <span>Upload media (existing service size and type restrictions apply)</span>
+                    <span>{form.adType === "video" ? (form.videoUrl ? "Replace video" : "Upload video") : form.imageUrl ? "Replace image" : "Upload image"}</span>
                     <input
                       type="file"
                       accept={form.adType === "image" ? "image/*" : "video/*"}
@@ -612,7 +578,7 @@ export function AdminHouseAdsView() {
               </fieldset><fieldset disabled={saving} className="cf-section cf-house-fieldset"><legend>Specifications &amp; delivery</legend>
               <div className="cf-house-field-grid tw:grid tw:gap-4 tw:md:grid-cols-2">
                 <label className="cf-house-field">
-                  <span>Approved image preset</span>
+                  <span>Size</span>
                   <select
                     className="cf-input"
                     value={
@@ -637,50 +603,17 @@ export function AdminHouseAdsView() {
                         {p.label}
                       </option>
                     ))}
-                    <option value="custom">Custom dimensions ({form.width} × {form.height} px)</option>
+                    {/* Only an older ad can have a size outside the list. It keeps that size until another is chosen. */}
+                    {!HOUSE_IMAGE_PRESETS.some((p) => p.width === Number(form.width) && p.height === Number(form.height)) && (
+                      <option value="custom">Current size ({form.width} × {form.height} px)</option>
+                    )}
                   </select>
                 </label>
                 <label className="cf-house-field">
-                  <span>Format</span>
-                  <select className="cf-input"
-                    value={form.format}
-                    onChange={(e) => setForm({ ...form, format: e.target.value })}
-                  >
-                    {[
-                      "banner",
-                      "square",
-                      "interstitial",
-                      "card",
-                      "video",
-                      "any",
-                    ].map((v) => (
-                      <option key={v}>{v}</option>
-                    ))}
-                  </select>
+                  <span>Delivery priority</span>
+                  <Input type="number" required min={0} max={1000} value={form.priority}
+                    onChange={(e) => setForm({ ...form, priority: Number(e.target.value) })} />
                 </label>
-              </div>
-              <div className="cf-report-grid">
-                {(["width", "height", "priority"] as const).map((key) => (
-                  <label key={key} className="cf-house-field">
-                    <span>{key==='priority'?'Delivery priority':`${key==='width'?'Width':'Height'} (px)`}</span>
-                    <Input
-                      type="number"
-                      required
-                      min={key === "priority" ? 0 : 50}
-                      max={
-                        key === "priority"
-                          ? 1000
-                          : key === "width"
-                            ? 3840
-                            : 2160
-                      }
-                      value={form[key]}
-                      onChange={(e) =>
-                        setForm({ ...form, [key]: Number(e.target.value) })
-                      }
-                    />
-                  </label>
-                ))}
               </div>
               <label className="cf-house-checkbox">
                 <input

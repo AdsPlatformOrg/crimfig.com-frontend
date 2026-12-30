@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: 'AdStation Terms of Use | CrimFig Ads
 
 export default function AdStationTermsPage() {
   return <main className={styles.document}>
-    <Link href="/promoter/adstation">Back to AdStation</Link>
+    <Link href="/publisher/adstation">Back to AdStation</Link>
     <h1>AdStation Terms of Use</h1>
     <p>Version {directTermsVersion}</p>
     <section>

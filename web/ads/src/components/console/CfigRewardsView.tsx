@@ -253,9 +253,6 @@ function CfigOperations({ mode }: { mode: Mode }) {
             requires independent fraud clearance. Late or unresolved events do
             not move to the next day.
           </p>
-          <Button className={action} disabled>
-            Conversion unavailable
-          </Button>
           <p className="text-xs">
             Production activation, funding and conversion require separate
             authorization.
@@ -297,7 +294,7 @@ function CfigOperations({ mode }: { mode: Mode }) {
                 <p>Approved daily: {policy.dailyCapApprovedCfig} $cfig</p>
                 <p>TESTING: zero $cfig</p>
                 <p>
-                  Monthly per promoter: {policy.monthlyCapPerPromoterCfig} $cfig
+                  Monthly per publisher: {policy.monthlyCapPerPromoterCfig} $cfig
                 </p>
                 <p>
                   Platform monthly planning budget:{" "}

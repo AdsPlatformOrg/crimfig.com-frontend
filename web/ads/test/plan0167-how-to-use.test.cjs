@@ -50,7 +50,7 @@ async function withDom(url, run) {
   }
 }
 
-test('Negative & Positive: HowToUseGuide rejects broken/missing local guide assets and renders both Advertiser & Promoter steps cleanly', async () => {
+test('Negative & Positive: HowToUseGuide rejects broken/missing local guide assets and renders both Advertiser & Publisher steps cleanly', async () => {
   const publicDir = path.resolve(__dirname, '../public');
   const guideSource = path.resolve(__dirname, '../src/app/how-to-use/HowToUseGuide.tsx');
 
@@ -110,14 +110,16 @@ test('Negative & Positive: HowToUseGuide rejects broken/missing local guide asse
     await React.act(async () => root.render(React.createElement(HowToUseGuide)));
 
     assert.match(el.textContent, /How to Use CrimFig Ads/);
-    assert.match(el.textContent, /Advertisers pay; Promoters earn/);
+    assert.match(el.textContent, /Advertisers pay; Publishers earn/);
     assert.match(el.textContent, /Fund Your Advertising Wallet/);
     assert.match(el.textContent, /Fund Wallet/);
     assert.match(el.textContent, /Add an Advert/);
     assert.match(el.textContent, /Register & Verify Your Website/);
     assert.match(el.textContent, /\+ Add Website/);
     assert.match(el.textContent, /Create ad slot/);
-    assert.match(el.textContent, /Review fees and net payout/);
+    assert.match(el.textContent, /click Continue/);
+    assert.match(el.textContent, /Email me a code/);
+    assert.doesNotMatch(el.textContent, /Audience ratings|Love, Like, Dislike/i);
     assert.match(el.textContent, /Earn from eligible paid ad activity/);
     assert.doesNotMatch(el.textContent, /55%|30%|15%|55\/30\/15/);
     assert.match(el.textContent, /72-hour traffic-quality review window/);
@@ -125,7 +127,7 @@ test('Negative & Positive: HowToUseGuide rejects broken/missing local guide asse
   });
 });
 
-test('Ads workspace navigation links to /how-to-use in both Advertiser and Promoter hubs', () => {
+test('Ads workspace navigation links to /how-to-use in both Advertiser and Publisher hubs', () => {
   const nav = fs.readFileSync(path.resolve(__dirname, '../src/lib/workspace-navigation.ts'), 'utf8');
   const matches = nav.match(/id:\s*"how_to_use",\s*label:\s*"How to Use",\s*icon:\s*BookOpen,\s*href:\s*"\/how-to-use"/g);
   assert.equal(matches?.length, 2);

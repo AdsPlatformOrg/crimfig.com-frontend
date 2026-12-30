@@ -1,4 +1,5 @@
 import type { Locale } from '../../../../shared/ui/localization/locale';
+import type { AuthEntryProblem, PasswordRequirement } from './auth-entry';
 
 export type AuthEntryCopy = {
   signInTitle: string;
@@ -6,8 +7,6 @@ export type AuthEntryCopy = {
   signInSubtitle: string;
   signUpSubtitle: string;
   emailLabel: string;
-  phoneLabel: string;
-  optionalTag: string;
   passwordLabel: string;
   forgotPassword: string;
   signInButton: string;
@@ -18,8 +17,14 @@ export type AuthEntryCopy = {
   newToCrimFig: string;
   accountCreated: string;
   backToSignIn: string;
-  missingCredentials: string;
+  emailMissing: string;
+  emailInvalid: string;
+  passwordMissing: string;
+  newPasswordMissing: string;
   passwordGuidance: string;
+  passwordNeeds: string;
+  passwordRequirements: Record<PasswordRequirement, string>;
+  problems: Record<AuthEntryProblem, string>;
   genericError: string;
 };
 
@@ -29,8 +34,6 @@ const EN: AuthEntryCopy = {
   signInSubtitle: 'Welcome back to CrimFig.',
   signUpSubtitle: 'One account for the CrimFig ecosystem.',
   emailLabel: 'Email address',
-  phoneLabel: 'Phone number',
-  optionalTag: '(optional)',
   passwordLabel: 'Password',
   forgotPassword: 'Forgot password?',
   signInButton: 'Sign in',
@@ -39,10 +42,31 @@ const EN: AuthEntryCopy = {
   creatingAccountButton: 'Creating account…',
   alreadyHaveAccount: 'Already have an account?',
   newToCrimFig: 'New to CrimFig?',
-  accountCreated: 'Account created. Check your email to verify your address before signing in.',
+  accountCreated: 'Account created. You can sign in now. Check your email to verify your address.',
   backToSignIn: 'Back to sign in',
-  missingCredentials: 'Enter your email address and password.',
-  passwordGuidance: 'Use 8 to 128 characters with upper and lower case letters and a number.',
+  emailMissing: 'Enter your email address.',
+  emailInvalid: 'Enter a full email address, such as name@example.com.',
+  passwordMissing: 'Enter your password.',
+  newPasswordMissing: 'Choose a password.',
+  passwordGuidance: 'Use at least 8 characters, with an uppercase letter, a lowercase letter, a number and a special character such as ! or #.',
+  passwordNeeds: 'Your password still needs: {list}.',
+  passwordRequirements: {
+    length: 'at least 8 characters',
+    tooLong: '128 characters or fewer',
+    upper: 'an uppercase letter',
+    lower: 'a lowercase letter',
+    number: 'a number',
+    special: 'a special character, such as ! or #',
+  },
+  problems: {
+    credentials: 'The email address or password is incorrect. Check both and try again, or reset your password.',
+    suspended: 'This account is suspended. Contact support.',
+    exists: 'An account with this email address already exists. Sign in instead, or use another email address.',
+    rejected: 'We could not accept these details. Check your email address and password.',
+    limited: 'Too many attempts. Please wait before trying again.',
+    unavailable: 'The service is temporarily unavailable. Please try again.',
+    unconfirmed: 'This could not be confirmed. Please try again.',
+  },
   genericError: 'Unable to connect. Please try again.',
 };
 
@@ -52,8 +76,6 @@ const FR: AuthEntryCopy = {
   signInSubtitle: 'Bon retour sur CrimFig.',
   signUpSubtitle: 'Un seul compte pour l’écosystème CrimFig.',
   emailLabel: 'Adresse e-mail',
-  phoneLabel: 'Numéro de téléphone',
-  optionalTag: '(facultatif)',
   passwordLabel: 'Mot de passe',
   forgotPassword: 'Mot de passe oublié ?',
   signInButton: 'Se connecter',
@@ -62,10 +84,31 @@ const FR: AuthEntryCopy = {
   creatingAccountButton: 'Création du compte…',
   alreadyHaveAccount: 'Vous avez déjà un compte ?',
   newToCrimFig: 'Nouveau sur CrimFig ?',
-  accountCreated: 'Compte créé. Vérifiez votre e-mail pour confirmer votre adresse avant de vous connecter.',
+  accountCreated: 'Compte créé. Vous pouvez vous connecter. Consultez votre e-mail pour confirmer votre adresse.',
   backToSignIn: 'Retour à la connexion',
-  missingCredentials: 'Saisissez votre adresse e-mail et votre mot de passe.',
-  passwordGuidance: 'Utilisez 8 à 128 caractères avec majuscules, minuscules et un chiffre.',
+  emailMissing: 'Saisissez votre adresse e-mail.',
+  emailInvalid: 'Saisissez une adresse e-mail complète, comme nom@exemple.com.',
+  passwordMissing: 'Saisissez votre mot de passe.',
+  newPasswordMissing: 'Choisissez un mot de passe.',
+  passwordGuidance: 'Utilisez au moins 8 caractères, avec une majuscule, une minuscule, un chiffre et un caractère spécial comme ! ou #.',
+  passwordNeeds: 'Il manque à votre mot de passe : {list}.',
+  passwordRequirements: {
+    length: 'au moins 8 caractères',
+    tooLong: 'une longueur de 128 caractères maximum',
+    upper: 'une lettre majuscule',
+    lower: 'une lettre minuscule',
+    number: 'un chiffre',
+    special: 'un caractère spécial, comme ! ou #',
+  },
+  problems: {
+    credentials: 'L’adresse e-mail ou le mot de passe est incorrect. Vérifiez les deux et réessayez, ou réinitialisez votre mot de passe.',
+    suspended: 'Ce compte est suspendu. Contactez l’assistance.',
+    exists: 'Un compte existe déjà avec cette adresse e-mail. Connectez-vous ou utilisez une autre adresse.',
+    rejected: 'Ces informations n’ont pas été acceptées. Vérifiez votre adresse e-mail et votre mot de passe.',
+    limited: 'Trop de tentatives. Veuillez patienter avant de réessayer.',
+    unavailable: 'Le service est temporairement indisponible. Veuillez réessayer.',
+    unconfirmed: 'Impossible de confirmer. Veuillez réessayer.',
+  },
   genericError: 'Connexion impossible. Veuillez réessayer.',
 };
 
@@ -75,8 +118,6 @@ const ES: AuthEntryCopy = {
   signInSubtitle: 'Bienvenido de nuevo a CrimFig.',
   signUpSubtitle: 'Una sola cuenta para el ecosistema CrimFig.',
   emailLabel: 'Correo electrónico',
-  phoneLabel: 'Número de teléfono',
-  optionalTag: '(opcional)',
   passwordLabel: 'Contraseña',
   forgotPassword: '¿Olvidaste tu contraseña?',
   signInButton: 'Iniciar sesión',
@@ -85,10 +126,31 @@ const ES: AuthEntryCopy = {
   creatingAccountButton: 'Creando cuenta…',
   alreadyHaveAccount: '¿Ya tienes una cuenta?',
   newToCrimFig: '¿Nuevo en CrimFig?',
-  accountCreated: 'Cuenta creada. Revisa tu correo para verificar tu dirección antes de iniciar sesión.',
+  accountCreated: 'Cuenta creada. Ya puedes iniciar sesión. Revisa tu correo para verificar tu dirección.',
   backToSignIn: 'Volver a iniciar sesión',
-  missingCredentials: 'Ingresa tu correo electrónico y contraseña.',
-  passwordGuidance: 'Usa de 8 a 128 caracteres con mayúsculas, minúsculas y un número.',
+  emailMissing: 'Ingresa tu correo electrónico.',
+  emailInvalid: 'Ingresa un correo electrónico completo, como nombre@ejemplo.com.',
+  passwordMissing: 'Ingresa tu contraseña.',
+  newPasswordMissing: 'Elige una contraseña.',
+  passwordGuidance: 'Usa al menos 8 caracteres, con una mayúscula, una minúscula, un número y un carácter especial como ! o #.',
+  passwordNeeds: 'A tu contraseña le falta: {list}.',
+  passwordRequirements: {
+    length: 'al menos 8 caracteres',
+    tooLong: 'una longitud máxima de 128 caracteres',
+    upper: 'una letra mayúscula',
+    lower: 'una letra minúscula',
+    number: 'un número',
+    special: 'un carácter especial, como ! o #',
+  },
+  problems: {
+    credentials: 'El correo electrónico o la contraseña no son correctos. Revisa ambos e inténtalo de nuevo, o restablece tu contraseña.',
+    suspended: 'Esta cuenta está suspendida. Contacta con soporte.',
+    exists: 'Ya existe una cuenta con este correo electrónico. Inicia sesión o usa otro correo.',
+    rejected: 'No pudimos aceptar estos datos. Revisa tu correo electrónico y tu contraseña.',
+    limited: 'Demasiados intentos. Espera antes de volver a intentarlo.',
+    unavailable: 'El servicio no está disponible temporalmente. Inténtalo de nuevo.',
+    unconfirmed: 'No se pudo confirmar. Inténtalo de nuevo.',
+  },
   genericError: 'No se pudo conectar. Inténtalo de nuevo.',
 };
 
@@ -150,7 +212,8 @@ export function getForgotPasswordCopy(locale: Locale): ForgotPasswordCopy {
   return FORGOT_PASSWORD_COPY[locale] ?? FORGOT_PASSWORD_COPY.en!;
 }
 
-export type MfaChallengeCopy = Record<'title' | 'subtitle' | 'codeLabel' | 'codeHelp' | 'enterCode' | 'verify' | 'verifying' | 'loading' | 'expiredError' | 'lostAccess' | 'lostHelp' | 'requestReset' | 'resetRequested' | 'backToSignIn', string>;
+export type MfaChallengeCopy = Record<'title' | 'subtitle' | 'codeLabel' | 'codeHelp' | 'enterCode' | 'verify' | 'verifying' | 'loading' | 'expiredError' | 'lostAccess' | 'lostHelp' | 'requestReset' | 'resetRequested' | 'backToSignIn'
+  | 'emailSubtitle' | 'emailCodeLabel' | 'emailCodeHelp' | 'emailEnterCode' | 'emailSending' | 'emailSent' | 'emailSend' | 'emailResend' | 'useEmail' | 'useApp', string>;
 
 const MFA_CHALLENGE_COPY: Partial<Record<Locale, MfaChallengeCopy>> = {
   en: {
@@ -168,6 +231,16 @@ const MFA_CHALLENGE_COPY: Partial<Record<Locale, MfaChallengeCopy>> = {
     requestReset: 'Ask for a reset',
     resetRequested: 'Your request was sent. An administrator will check it is you before the reset.',
     backToSignIn: 'Back to sign in',
+    emailSubtitle: 'Enter the 6-digit code we emailed you.',
+    emailCodeLabel: '6-digit code',
+    emailCodeHelp: 'It can take a minute to arrive. Check your spam folder too.',
+    emailEnterCode: 'Enter the 6-digit code from the email.',
+    emailSending: 'Sending your code…',
+    emailSent: 'We sent a code to {email}.',
+    emailSend: 'Send me a code',
+    emailResend: 'Send a new code',
+    useEmail: 'Email me a code instead',
+    useApp: 'Use my authenticator app instead',
   },
   fr: {
     title: 'Saisissez votre code de connexion',
@@ -184,6 +257,16 @@ const MFA_CHALLENGE_COPY: Partial<Record<Locale, MfaChallengeCopy>> = {
     requestReset: 'Demander une réinitialisation',
     resetRequested: 'Votre demande a été envoyée. Un administrateur vérifiera votre identité avant la réinitialisation.',
     backToSignIn: 'Retour à la connexion',
+    emailSubtitle: 'Saisissez le code à 6 chiffres envoyé par e-mail.',
+    emailCodeLabel: 'Code à 6 chiffres',
+    emailCodeHelp: 'La réception peut prendre une minute. Vérifiez aussi vos courriers indésirables.',
+    emailEnterCode: 'Saisissez le code à 6 chiffres reçu par e-mail.',
+    emailSending: 'Envoi de votre code…',
+    emailSent: 'Nous avons envoyé un code à {email}.',
+    emailSend: 'M’envoyer un code',
+    emailResend: 'Envoyer un nouveau code',
+    useEmail: 'Recevoir un code par e-mail',
+    useApp: 'Utiliser mon application d’authentification',
   },
   es: {
     title: 'Ingresa tu código de acceso',
@@ -200,10 +283,21 @@ const MFA_CHALLENGE_COPY: Partial<Record<Locale, MfaChallengeCopy>> = {
     requestReset: 'Pedir un restablecimiento',
     resetRequested: 'Tu solicitud fue enviada. Un administrador comprobará que eres tú antes del restablecimiento.',
     backToSignIn: 'Volver a iniciar sesión',
+    emailSubtitle: 'Ingresa el código de 6 dígitos que te enviamos por correo.',
+    emailCodeLabel: 'Código de 6 dígitos',
+    emailCodeHelp: 'Puede tardar un minuto en llegar. Revisa también el correo no deseado.',
+    emailEnterCode: 'Ingresa el código de 6 dígitos del correo.',
+    emailSending: 'Enviando tu código…',
+    emailSent: 'Enviamos un código a {email}.',
+    emailSend: 'Enviarme un código',
+    emailResend: 'Enviar un código nuevo',
+    useEmail: 'Recibir un código por correo',
+    useApp: 'Usar mi aplicación de autenticación',
   },
 };
 
-export type MfaProblemCopy = Record<'expired' | 'code' | 'password' | 'limited' | 'exists' | 'restart' | 'unavailable', string>;
+export type MfaProblemCopy = Record<'expired' | 'code' | 'password' | 'limited' | 'exists' | 'restart' | 'unavailable'
+  | 'emailCode' | 'emailWait' | 'emailLimit' | 'emailNotSent' | 'emailUnavailable', string>;
 
 const MFA_PROBLEM_COPY: Partial<Record<Locale, MfaProblemCopy>> = {
   en: {
@@ -214,6 +308,11 @@ const MFA_PROBLEM_COPY: Partial<Record<Locale, MfaProblemCopy>> = {
     exists: 'Two-step sign-in is already on. Refresh this page.',
     restart: 'Setup expired. Start again.',
     unavailable: 'This could not be confirmed. Please try again.',
+    emailCode: 'That code is wrong or has expired. Use the newest email, or send a new code.',
+    emailWait: 'Wait a minute before asking for another code.',
+    emailLimit: 'You asked for too many codes. Wait 15 minutes, then try again.',
+    emailNotSent: 'We could not send your code. Wait a minute, then try again.',
+    emailUnavailable: 'This account cannot use an emailed code. Sign in again.',
   },
   fr: {
     expired: 'Votre session a expiré. Connectez-vous à nouveau.',
@@ -223,6 +322,11 @@ const MFA_PROBLEM_COPY: Partial<Record<Locale, MfaProblemCopy>> = {
     exists: 'La connexion en deux étapes est déjà activée. Actualisez cette page.',
     restart: 'La configuration a expiré. Recommencez.',
     unavailable: 'Impossible de confirmer. Veuillez réessayer.',
+    emailCode: 'Ce code est incorrect ou a expiré. Utilisez l’e-mail le plus récent ou envoyez un nouveau code.',
+    emailWait: 'Attendez une minute avant de demander un autre code.',
+    emailLimit: 'Vous avez demandé trop de codes. Attendez 15 minutes, puis réessayez.',
+    emailNotSent: 'Nous n’avons pas pu envoyer votre code. Attendez une minute, puis réessayez.',
+    emailUnavailable: 'Ce compte ne peut pas utiliser un code par e-mail. Connectez-vous à nouveau.',
   },
   es: {
     expired: 'Tu sesión expiró. Inicia sesión de nuevo.',
@@ -232,6 +336,11 @@ const MFA_PROBLEM_COPY: Partial<Record<Locale, MfaProblemCopy>> = {
     exists: 'La verificación en dos pasos ya está activada. Actualiza esta página.',
     restart: 'La configuración expiró. Empieza de nuevo.',
     unavailable: 'No se pudo confirmar. Inténtalo de nuevo.',
+    emailCode: 'Ese código es incorrecto o ha caducado. Usa el correo más reciente o envía un código nuevo.',
+    emailWait: 'Espera un minuto antes de pedir otro código.',
+    emailLimit: 'Pediste demasiados códigos. Espera 15 minutos e inténtalo de nuevo.',
+    emailNotSent: 'No pudimos enviar tu código. Espera un minuto e inténtalo de nuevo.',
+    emailUnavailable: 'Esta cuenta no puede usar un código por correo. Inicia sesión de nuevo.',
   },
 };
 
@@ -532,7 +641,7 @@ const CONNECTED_APPS_COPY: Partial<Record<Locale, ConnectedAppsCopy>> = {
     subtitle: 'Manage OAuth2 clients, API keys, and first-party CrimFig ecosystem portals linked to your identity.',
     connectedBadge: 'Connected',
     adsTitle: 'CrimFig Ads & Publishing',
-    adsDesc: 'Full access to advertiser campaigns, creative assets, and promoter ad spaces.',
+    adsDesc: 'Full access to advertiser campaigns, creative assets, and publisher ad spaces.',
     adsLaunch: 'Launch Ads Portal',
     billingTitle: 'Billing & Escrow',
     billingDesc: 'Manage wallet funding, bank payouts, subscription renewals, and publisher milestones.',
@@ -544,7 +653,7 @@ const CONNECTED_APPS_COPY: Partial<Record<Locale, ConnectedAppsCopy>> = {
     subtitle: 'Gérez les clients OAuth2, clés API et portails CrimFig liés à votre identité.',
     connectedBadge: 'Connecté',
     adsTitle: 'CrimFig Ads & Publishing',
-    adsDesc: 'Accès complet aux campagnes publicitaires, créations et espaces promoteurs.',
+    adsDesc: 'Accès complet aux campagnes publicitaires, créations et espaces éditeurs.',
     adsLaunch: 'Ouvrir le portail Ads',
     billingTitle: 'Facturation et séquestre',
     billingDesc: 'Gérez le financement du portefeuille, les virements bancaires et les renouvellements.',
@@ -556,7 +665,7 @@ const CONNECTED_APPS_COPY: Partial<Record<Locale, ConnectedAppsCopy>> = {
     subtitle: 'Administra clientes OAuth2, claves API y portales de CrimFig vinculados a tu identidad.',
     connectedBadge: 'Conectado',
     adsTitle: 'CrimFig Ads & Publishing',
-    adsDesc: 'Acceso completo a campañas de anunciantes, creatividades y espacios de promotores.',
+    adsDesc: 'Acceso completo a campañas de anunciantes, creatividades y espacios de editores.',
     adsLaunch: 'Abrir portal de Ads',
     billingTitle: 'Facturación y depósito',
     billingDesc: 'Administra fondos de billetera, pagos bancarios y renovaciones de suscripción.',

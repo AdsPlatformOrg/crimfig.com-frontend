@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AdminDataTable, ColumnDef } from '@/components/console/AdminDataTable';
 import { sessionFetch } from '@/lib/session';
+import { websiteApproval } from '@/lib/website-approval';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ShieldCheck, ArrowRight, ExternalLink, Globe, AlertTriangle } from 'lucide-react';
@@ -37,12 +38,12 @@ export function StaffWebsitesDataTable() {
   const router = useRouter();
   const [data, setData] = useState<AdminWebsiteRow[]>([]);
   const [sortBy, setSortBy] = useState('createdAt');
-  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
+  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
   const [total, setTotal] = useState<number>(0);
   const [page, setPage] = useState<number>(1);
   const [pageSize, setPageSize] = useState<number>(25);
   const [search, setSearch] = useState<string>('');
-  const [policyStatus, setPolicyStatus] = useState<string>('all');
+  const [policyStatus, setPolicyStatus] = useState<string>('pending_approval');
   const [verificationStatus, setVerificationStatus] = useState<string>('all');
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -124,14 +125,14 @@ export function StaffWebsitesDataTable() {
     {
       id: 'promoter',
       sortable: true,
-      header: 'Promoter',
+      header: 'Publisher',
       cell: row => (
         <div>
           <div style={{ fontWeight: 500, fontSize: '13px', color: 'var(--text-primary, #0F172A)' }}>
             {row.promoterEmail || 'Email unavailable'}
           </div>
           <div style={{ fontSize: '11px', color: 'var(--text-muted, #64748B)', fontFamily: 'monospace', marginTop: '2px' }}>
-            Promoter: {row.promoterId.slice(0, 8)}…
+            Publisher: {row.promoterId.slice(0, 8)}…
           </div>
         </div>
       ),
@@ -167,7 +168,7 @@ export function StaffWebsitesDataTable() {
     {
       id: 'policyStatus',
       sortable: true,
-      header: 'Suitability Policy',
+      header: 'Website approval',
       cell: row => {
         const isApproved = row.policyStatus === 'approved';
         const isPending = row.policyStatus === 'pending_approval' || row.policyStatus === 'testing';
@@ -191,7 +192,7 @@ export function StaffWebsitesDataTable() {
                   : 'var(--color-error, #EF4444)',
               }}
             >
-              {row.policyStatus.replaceAll('_', ' ').toUpperCase()}
+              {websiteApproval(row).label}
             </Badge>
             <span style={{ fontSize: '11px', color: 'var(--text-muted, #64748B)' }}>
               Rev {row.policyRevision} {row.reviewedAt && <>· <DateTime value={row.reviewedAt} /></>}
@@ -289,7 +290,7 @@ export function StaffWebsitesDataTable() {
       {/* Filter Row */}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginBottom: '16px', alignItems: 'center' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px' }}>
-          <span style={{ color: 'var(--text-muted, #64748B)', fontWeight: 500 }}>Policy Status:</span>
+          <span style={{ color: 'var(--text-muted, #64748B)', fontWeight: 500 }}>Website approval:</span>
           <select
             value={policyStatus}
             onChange={e => {
@@ -305,12 +306,12 @@ export function StaffWebsitesDataTable() {
               color: 'var(--text-primary, #0F172A)',
             }}
           >
-            <option value="all">All Policy Statuses</option>
+            <option value="all">All</option>
             <option value="approved">Approved</option>
-            <option value="pending_approval">Pending Approval</option>
-            <option value="testing">Testing</option>
-            <option value="unverified">Unverified</option>
-            <option value="rejected">Rejected</option>
+            <option value="pending_approval">Waiting for approval</option>
+            <option value="testing">House ads only</option>
+            <option value="unverified">Not sent for approval</option>
+            <option value="rejected">Not approved</option>
             <option value="suspended">Suspended</option>
           </select>
         </div>
@@ -366,8 +367,8 @@ export function StaffWebsitesDataTable() {
           setSearch(val);
           setPage(1);
         }}
-        searchPlaceholder="Search websites by domain, URL, or promoter email…"
-        emptyMessage="No promoter websites found matching your query."
+        searchPlaceholder="Search websites by domain, URL, or publisher email…"
+        emptyMessage={policyStatus === 'pending_approval' && !search.trim() ? 'No websites are waiting for approval.' : 'No publisher websites found matching your query.'}
       />
     </div>
   );

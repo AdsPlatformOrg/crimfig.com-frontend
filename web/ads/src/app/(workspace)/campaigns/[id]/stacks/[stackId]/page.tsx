@@ -4,7 +4,8 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { adsApi } from '@/lib/ads-api-client';
-import { creativeToReplace, isLiveCampaign, type CampaignDetails } from '@/lib/campaign-editor';
+import { creativeToReplace, currentAds, isLiveCampaign, newVersionOf, type CampaignDetails } from '@/lib/campaign-editor';
+import { reviewReason } from '@/lib/campaign-next-step';
 import { ReviewStatusBadge } from '@/components/console/StatusBadges';
 import { useCampaignTable } from '@/components/console/useCampaignTable';
 import { CampaignBreadcrumbs } from '@/components/console/CampaignBreadcrumbs';
@@ -78,7 +79,7 @@ export default function AdStackDetailPage() {
       setError(null);
       return true;
     } catch (err: any) {
-      if (!background) setError(err?.message || 'Failed to load stack details.');
+      if (!background) setError(err?.message || 'Failed to load ad group details.');
       return false;
     } finally {
       if (!background) setIsLoading(false);
@@ -93,7 +94,7 @@ export default function AdStackDetailPage() {
   if (isLoading) {
     return (
       <div style={{ padding: '32px 0', textAlign: 'center', color: 'var(--text-muted)' }}>
-        <p>Loading stack and creatives...</p>
+        <p>Loading ads…</p>
       </div>
     );
   }
@@ -106,9 +107,9 @@ export default function AdStackDetailPage() {
   }
 
   const stack = campaign.adStacks.find((s) => s.id === stackId);
-  const creatives = campaign.creatives.filter((c) => c.adStackId === stackId);
+  const creatives = currentAds(campaign.creatives).filter((c) => c.adStackId === stackId);
   const adPage = table.paginate(table.rows(creatives.filter(ad =>
-    reviewFilter === 'all' || (ad.reviewStatus || 'pending') === reviewFilter,
+    reviewFilter === 'all' || [ad, newVersionOf(campaign, ad)].some(item => item && (item.reviewStatus === 'pending_manager_approval' ? 'pending' : item.reviewStatus || 'pending') === reviewFilter),
   ), ad => ad.headline || 'Image ad', {
     format: ad => String(ad.adFormat ?? ad.adType ?? ''),
     review: ad => String(ad.reviewStatus ?? 'pending'),
@@ -126,7 +127,7 @@ export default function AdStackDetailPage() {
         campaignsHref={returnTo}
         items={[
           { label: campaign.title || 'Campaign', href: withCampaignReturnTo(`/campaigns/${campaign.id}`, returnTo) },
-          { label: stack?.name || 'Ad Stack' },
+          { label: stack?.name || 'Ad group' },
         ]}
       />
 
@@ -136,18 +137,18 @@ export default function AdStackDetailPage() {
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               <Layers style={{ width: 22, height: 22, color: 'var(--color-crimson)' }} />
-              <h1 style={{ fontSize: '20px', fontWeight: 700, margin: 0 }}>{stack?.name || 'Ad Stack'}</h1>
-              <ReviewStatusBadge status={stack?.reviewStatus} />
+              <h1 style={{ fontSize: '20px', fontWeight: 700, margin: 0 }}>{stack?.name || 'Ad group'}</h1>
+              <ReviewStatusBadge status={stack?.reviewStatus} draft={campaign.moderationStatus === 'draft'} />
             </div>
-            <p style={{ margin: '8px 0 0 0', fontSize: '13px', color: 'var(--text-muted)' }}>
-              Campaign: <strong>{campaign.title}</strong> · Geo Mode: <strong>{stack?.geoMode || 'inherit'}</strong> · Position: <strong>{stack?.position ?? 0}</strong>
+            <p style={{ margin: '8px 0 0 0', fontSize: '13px', color: 'var(--text-secondary)' }}>
+              Campaign: <strong>{campaign.title}</strong> · Locations: <strong>{stack?.geoMode === 'targeted' ? 'Selected locations' : stack?.geoMode === 'global' ? 'All countries' : 'Same as campaign'}</strong>
             </p>
           </div>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px' }}>
             <Badge variant="secondary">{totalCount ? `${approvedCount} of ${totalCount} ads approved` : 'No ads yet'}</Badge>
 
-            {live && stack?.position !== 1 && <Button variant="outline" disabled={actionPending} onClick={()=>setArchiveTarget('stack')}>Archive stack</Button>}
+            {live && stack?.position !== 1 && <Button variant="outline" disabled={actionPending} onClick={()=>setArchiveTarget('stack')}>Archive ad group</Button>}
             {live && stack && <Button onClick={() => router.push(withCampaignReturnTo('/campaigns/' + id + '/stacks/' + stackId + '/adverts/new', returnTo))}>Add an Advert</Button>}
             <Button
               variant="outline"
@@ -155,7 +156,7 @@ export default function AdStackDetailPage() {
               onClick={() => router.push(withCampaignReturnTo(`/campaigns/${campaign.id}`, returnTo))}
               style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
             >
-              <ArrowLeft style={{ width: 14, height: 14 }} /> Back to Stacks
+              <ArrowLeft style={{ width: 14, height: 14 }} /> Back to ad groups
             </Button>
           </div>
         </div>
@@ -166,16 +167,15 @@ export default function AdStackDetailPage() {
         <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-subtle)', display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'end' }}>
           <div style={{ flex: '1 1 260px' }}>
             <h2 style={{ fontSize: '15px', fontWeight: 700, margin: 0 }}>Ads</h2>
-            <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '4px 0 0 0' }}>
-              Each ad is reviewed independently. Only approved creatives deliver when the campaign is active.
+            <p style={{ fontSize: '12px', color: 'var(--text-secondary)', margin: '4px 0 0 0' }}>
+              We review each ad separately. Only approved ads show, and only while the campaign is on.
             </p>
           </div>
           {table.controls('ads')}
           <Field label="Review status">
             <Select value={reviewFilter} onChange={event => { setReviewFilter(event.target.value); table.resetPage(); }}>
               <option value="all">All statuses</option>
-              <option value="pending">Review 1</option>
-              <option value="pending_manager_approval">Review 2</option>
+              <option value="pending">{campaign.moderationStatus === 'draft' ? 'Not submitted' : 'In review'}</option>
               <option value="approved">Approved</option>
               <option value="rejected">Rejected</option>
             </Select>
@@ -197,12 +197,14 @@ export default function AdStackDetailPage() {
               {visibleCreatives.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={6} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
-                    {creatives.length ? 'No ads match these filters.' : 'No creatives found in this stack.'}
+                    {creatives.length ? 'No ads match these filters.' : 'No ads in this ad group yet.'}
                   </TableCell>
                 </TableRow>
               ) : (
                 visibleCreatives.map((ad) => {
                   const replacement = creativeToReplace(campaign, ad);
+                  const newVersion = newVersionOf(campaign, ad);
+                  const reason = reviewReason(campaign, ad);
 
                   return (
                     <TableRow key={ad.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
@@ -239,9 +241,9 @@ export default function AdStackDetailPage() {
                             {ad.bodyText}
                           </div>
                         )}
-                        {ad.rejectionReason && (
+                        {reason && (
                           <div className="cf-field-error">
-                            Rejection: {ad.rejectionReason}
+                            Not approved: {reason}
                           </div>
                         )}
                       </TableCell>
@@ -255,7 +257,13 @@ export default function AdStackDetailPage() {
 
                       {/* Review Status */}
                       <TableCell style={{ padding: '12px var(--cf-table-pad)', verticalAlign: 'middle' }}>
-                        <ReviewStatusBadge status={ad.reviewStatus} />
+                        <ReviewStatusBadge status={ad.reviewStatus} draft={campaign.moderationStatus === 'draft'} />
+                        {newVersion && (
+                          <div style={{ marginTop: '6px', fontSize: '12px', color: 'var(--text-muted)' }}>
+                            <Link style={{ color: 'var(--text-primary)', textDecoration: 'underline' }} href={withCampaignReturnTo(`/campaigns/${id}/stacks/${stackId}/ads/${ad.id}`, returnTo)}>New version</Link>{' '}
+                            <ReviewStatusBadge status={newVersion.reviewStatus} />
+                          </div>
+                        )}
                       </TableCell>
 
                       {/* Destination URL */}
@@ -285,13 +293,15 @@ export default function AdStackDetailPage() {
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             {replacement && <DropdownMenuItem onClick={() => setReplacementCreative(replacement)}>Replace Creative</DropdownMenuItem>}
-                            <DropdownMenuItem
+                            {live && ad.reviewStatus === 'approved' && <DropdownMenuItem onClick={() => router.push(withCampaignReturnTo(`/campaigns/${id}/stacks/${stackId}/ads/${ad.id}`, returnTo) + '#wording')}>Edit wording and sizes</DropdownMenuItem>}
+                            {live && newVersion && <DropdownMenuItem disabled={actionPending} onClick={() => void changeCreative(newVersion.id, 'archived')}>Withdraw new version</DropdownMenuItem>}
+                            {campaign.capabilities?.canEdit && <DropdownMenuItem
                               onClick={() => {
                                 router.push(`/campaigns/${campaign.id}/edit`);
                               }}
                             >
                               Edit in Campaign Editor
-                            </DropdownMenuItem>
+                            </DropdownMenuItem>}
                             {live && ad.reviewStatus === 'approved' && <>
                               <DropdownMenuItem disabled={actionPending} onClick={()=>void changeCreative(ad.id,ad.status==='active'?'paused':'active')}>
                                 {ad.status==='active'?'Pause creative':'Resume creative'}
@@ -328,12 +338,12 @@ export default function AdStackDetailPage() {
           onSaving={() => setSettingsResult(undefined)}
           onSaved={async () => setSettingsResult(await loadData(true) ? 'success' : 'warning')} />
         {settingsResult && <ActionFeedback variant={settingsResult} title={settingsResult === 'success'
-          ? 'Stack settings saved' : 'Stack settings saved. Details could not be refreshed.'} />}
+          ? 'Ad group settings saved' : 'Ad group settings saved. Details could not be refreshed.'} />}
       </Card>}
 
       {/* Replacement Modal if active */}
       <ConsequentialConfirmDialog open={archiveTarget!==null} onOpenChange={open=>{if(!open)setArchiveTarget(null);}}
-        title={archiveTarget==='stack'?"Archive stack?":"Archive creative?"} description="Archived items stop serving. A campaign with no approved active creatives will have no eligible ad to deliver."
+        title={archiveTarget==='stack'?"Archive ad group?":"Archive creative?"} description="Archived items stop serving. A campaign with no approved active creatives will have no eligible ad to deliver."
         confirmLabel="Archive creative" isPending={actionPending}
         onConfirm={async()=>{
           if(!archiveTarget || actionPending)return;
@@ -342,7 +352,7 @@ export default function AdStackDetailPage() {
           try {
             await adsApi().liveArchiveStack(id,stackId,{requestId:crypto.randomUUID(),expectedRevision:campaign.contentRevision??1,expectedUpdatedAt:campaign.updatedAt});
             router.push(withCampaignReturnTo(`/campaigns/${id}`,returnTo));
-          } catch(failure) {setArchiveTarget(null);setError(failure instanceof Error?failure.message:'Stack archive could not be confirmed.');}
+          } catch(failure) {setArchiveTarget(null);setError(failure instanceof Error?failure.message:'Ad group archive could not be confirmed.');}
           finally {setActionPending(false);}
         }} />
       {replacementCreative && (

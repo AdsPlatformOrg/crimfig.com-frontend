@@ -3,7 +3,6 @@ import {
   BarChart3,
   UserCheck,
   ShieldCheck,
-  ShieldAlert,
   ArrowLeft,
   DollarSign,
   Menu,
@@ -109,13 +108,13 @@ export function workspaceNavigation(
   // Promoter Nav Groups
   const promoterNavGroups: NavGroup[] = [
     {
-      title: "Promoter Hub",
+      title: "Publisher Hub",
       items: [
         {
           id: "promoter_dashboard",
           label: "Overview",
           icon: LayoutDashboard,
-          href: "/promoter",
+          href: "/publisher",
         },
       ],
     },
@@ -126,31 +125,31 @@ export function workspaceNavigation(
           id: "ad_network_dashboard",
           label: "Dashboard",
           icon: PanelsTopLeft,
-          href: "/promoter/ad-network",
+          href: "/publisher/ad-network",
         },
         {
           id: "websites",
           label: "Websites & Ad Slots",
           icon: Globe,
-          href: "/promoter/websites",
+          href: "/publisher/websites",
         },
         {
           id: "mobile_apps",
           label: "Mobile Apps",
           icon: Smartphone,
-          href: "/promoter/mobile-apps",
+          href: "/publisher/mobile-apps",
         },
         {
           id: "individuals",
           label: "Affiliate Links",
           icon: Share2,
-          href: "/promoter/individuals",
+          href: "/publisher/individuals",
         },
         {
           id: "ad_network_overview_guide",
           label: "Setup Guide",
           icon: BookOpen,
-          href: "/promoter/ad-network/get-started",
+          href: "/publisher/ad-network/get-started",
         },
         {
           id: "promoter_reports",
@@ -167,13 +166,13 @@ export function workspaceNavigation(
           id: "adstation",
           label: "Control Center",
           icon: SlidersHorizontal,
-          href: "/promoter/adstation",
+          href: "/publisher/adstation",
         },
         {
           id: "adstation_setup",
           label: "Choose a slot",
           icon: Plus,
-          href: "/promoter/adstation/setup",
+          href: "/publisher/adstation/setup",
         },
       ],
     },
@@ -184,13 +183,13 @@ export function workspaceNavigation(
           id: "quality",
           label: "Account Status",
           icon: ShieldCheck,
-          href: "/promoter/quality",
+          href: "/publisher/quality",
         },
         {
           id: "promoter_cfig",
           label: "Earn Points & $cfig",
           icon: DollarSign,
-          href: "/promoter/rewards",
+          href: "/publisher/rewards",
         },
         {
           id: "support",
@@ -412,7 +411,7 @@ export function workspaceNavigation(
             },
             {
               id: "admin_websites",
-              label: "Websites & Promoters",
+              label: "Websites & Publishers",
               icon: Globe,
               href: "/admin/websites",
             },
@@ -430,13 +429,6 @@ export function workspaceNavigation(
           label: "Traffic Quality",
           icon: ShieldCheck,
           href: "/admin/traffic-quality",
-        },
-        {
-          roles: ["super_admin", "ads_admin", "ads_finance"],
-          id: "admin_disputes",
-          label: "Traffic Adjustments",
-          icon: ShieldAlert,
-          href: "/admin/disputes",
         },
       ],
     },
@@ -487,7 +479,7 @@ export function resolveWorkspaceContext(
   const role: WorkspaceRole =
     path === "/admin" || path.startsWith("/admin/")
       ? "admin"
-      : path === "/promoter" || path.startsWith("/promoter/")
+      : path === "/publisher" || path.startsWith("/publisher/")
         ? "promoter"
         : [
               "/profile",
@@ -514,7 +506,7 @@ export function resolveWorkspaceContext(
     .sort((a, b) => (b.href?.length || 0) - (a.href?.length || 0))[0];
   if (
     role === "promoter" &&
-    (path === "/promoter/slots" || path.startsWith("/promoter/slots/"))
+    (path === "/publisher/slots" || path.startsWith("/publisher/slots/"))
   )
     return [role, "websites"];
   return [

@@ -17,6 +17,7 @@ import {Table,TableBody,TableCell,TableHead,TableHeader,TableRow} from '../ui/ta
 import {AdSizePolicy,type AdSizeMode} from './AdSizePolicy';
 import {AdStationSlotSwitch} from './adstation/AdStationSlotSwitch';
 import {AdStationSlotAds} from './adstation/AdStationSlotAds';
+import {SlotInstallation, useSlotEmbed} from './SlotInstallation';
 import styles from './WebsiteAdSlots.module.css';
 import { DateTime } from '../../../../../shared/ui/datetime/DateTime';
 
@@ -75,7 +76,7 @@ function slotNextStep(slot: Slot, website?: WebsiteStatus) {
 
 function ids(slot?:Slot):string[]{try{const value=JSON.parse(slot?.allowedPresetIds??'[]');return Array.isArray(value)?value:[];}catch{return [];}}
 export function WebsiteAdSlots({websiteId,slotId,mode='list'}:{websiteId:string;slotId?:string;mode?:'list'|'new'|'detail'}){
-  const router=useRouter(),base=`/promoter/websites/${websiteId}/slots`;
+  const router=useRouter(),base=`/publisher/websites/${websiteId}/slots`;
   const [snapshot,setSnapshot]=useState<Snapshot|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[query,setQuery]=useState(''),[status,setStatus]=useState('all'),[sort,setSort]=useState<'name'|'updatedAt'>('updatedAt');
   const [notice,setNotice]=useState(''),[busy,setBusy]=useState(false), [decision,setDecision]=useState<"pause"|"resume"|"duplicate"|"retire"|null>(null);
   const [installationOpen,setInstallationOpen]=useState(false);
@@ -138,6 +139,8 @@ export function WebsiteAdSlots({websiteId,slotId,mode='list'}:{websiteId:string;
       if (sequence.current !== current) return;
       setInstallationResult(json.data.isInstalled
         ? {variant:'success',title:'Installation verified.',detail:'We detected an ad displaying on your website.'}
+        : json.data.changed === false
+          ? {variant:'warning',title:json.data.serveCount > 0 ? 'Your website asked for an ad, but no ad view was recorded.' : 'No ad views in the last 24 hours.',detail:'Nothing was changed. Open the page with the ad, then check again.'}
         : json.data.serveCount > 0
           ? {variant:'warning',title:'We detected an ad request but haven’t detected an ad displaying yet.',detail:'Load the page with the ad, then check again.'}
           : {variant:'warning',title:'We haven’t detected an ad request yet.',detail:'Install the ad tag and load the page with the ad, then check again.'});
@@ -164,7 +167,7 @@ export function WebsiteAdSlots({websiteId,slotId,mode='list'}:{websiteId:string;
     return mutate('update',{lifecycleStatus:decision==='resume'?'active':'paused'});
   }
   return <section className={styles.page}>
-    <nav aria-label="Breadcrumb"><Link href={`/promoter/websites/${websiteId}`}>Website</Link> / <Link href={base}>Ad Slots</Link></nav>
+    <nav aria-label="Breadcrumb"><Link href={`/publisher/websites/${websiteId}`}>Website</Link> / <Link href={base}>Ad Slots</Link></nav>
     <header className={styles.header}>
       <div>
         <h1>{mode==='new'?'Create ad slot':mode==='detail'?slot?.name??'Ad slot':'Ad Slots'}</h1>
@@ -210,7 +213,7 @@ export function WebsiteAdSlots({websiteId,slotId,mode='list'}:{websiteId:string;
             <div><dt>Slot status</dt><dd><Badge variant="secondary">{statusLabel(slot.retiredAt?'retired':slot.lifecycleStatus)}</Badge></dd></div>
             <div><dt>Installation</dt><dd><Badge variant="secondary">{installationLabel(slot)}</Badge></dd></div>
           </dl>
-          {!slot.retiredAt&&websiteStep&&<p><strong>{websiteStep}.</strong> <Link href={`/promoter/websites/${websiteId}`}>View website status</Link></p>}
+          {!slot.retiredAt&&websiteStep&&<p><strong>{websiteStep}.</strong> <Link href={`/publisher/websites/${websiteId}`}>View website status</Link></p>}
           {!slot.retiredAt&&!installationResult&&slot.installationStatus!=='verified'&&
             <p>{slot.installationStatus==='missing'?'We haven’t detected an ad displaying yet. Load the page with the ad, then check again.':'Install the ad tag and load the page with the ad, then check installation.'}</p>}
           {installationResult&&<ActionFeedback variant={installationResult.variant} title={installationResult.title}>{installationResult.detail}</ActionFeedback>}
@@ -233,7 +236,7 @@ export function WebsiteAdSlots({websiteId,slotId,mode='list'}:{websiteId:string;
         <div id={installationId} hidden={!installationOpen} className={installationOpen ? styles.installationPanel : undefined}>
           {installationOpen&&<>
             <h2 tabIndex={-1} ref={installationHeading}>Installation instructions</h2>
-            <SlotInstallation key={slot.id} slotId={slot.id} slotTagId={slot.slotTagId} websiteId={websiteId} />
+            <OwnerSlotInstallation key={slot.id} slotId={slot.id} slotTagId={slot.slotTagId} websiteId={websiteId} />
           </>}
         </div>
         <section className={styles.settings} aria-labelledby={installationId+'-settings'}>
@@ -243,7 +246,7 @@ export function WebsiteAdSlots({websiteId,slotId,mode='list'}:{websiteId:string;
         {slot.slotType!=='consideration'&&<section className={styles.confirm} aria-labelledby={installationId+'-sponsors'}>
           <h2 id={installationId+'-sponsors'}>Sell this space to your own sponsors</h2>
           {slot.slotType==='network'?<p>AdStation is off. Turn it on to show your sponsor ads here alongside CrimFig Network ads. You keep the same code.</p>
-            :<p>AdStation is on. <Link href={`/promoter/adstation?websiteId=${websiteId}`}>Manage sponsor ads</Link></p>}
+            :<p>AdStation is on. <Link href={`/publisher/adstation?websiteId=${websiteId}`}>Manage sponsor ads</Link></p>}
           {sponsorAdsBlocked(slot)&&<ActionFeedback variant="warning" title="CrimFig blocked sponsor ads in this slot.">{slot.reviewReason} <a href="mailto:support@crimfig.com">Contact support</a> to request a review.</ActionFeedback>}
           {canSell(slot.slotType)&&<AdStationSlotAds websiteId={websiteId} slot={slot} />}
           <AdStationSlotSwitch key={slot.id+':'+slot.updatedAt} slot={slot} disabled={locked} onSaved={enabled=>{setNotice(enabled?'AdStation is on for this slot.':'AdStation is off for this slot.');void load();}} />
@@ -270,103 +273,10 @@ export function WebsiteAdSlots({websiteId,slotId,mode='list'}:{websiteId:string;
   </section>;
 }
 
-type SlotEmbed = {
-  sdkSnippet?: string;
-  slotSnippet?: string;
-  htmlSnippet?: string;
-  nextJsSnippet?: string;
-  consentInstructions?: string;
-};
-
-function SlotInstallation({slotId, slotTagId, websiteId}: {slotId: string; slotTagId: string; websiteId: string}) {
-  const [embed, setEmbed] = useState<SlotEmbed | null>(null);
-  const [error, setError] = useState('');
-  const [attempt, setAttempt] = useState(0);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    async function loadEmbed() {
-      try {
-        const response = await sessionFetch(`/api/v1/publisher/slots/${slotId}/embed`, {
-          cache: 'no-store',
-          signal: controller.signal,
-        });
-        const json = await response.json();
-        if (!response.ok || !json.data) {
-          throw new Error(json.message || 'Installation instructions unavailable.');
-        }
-        if (!controller.signal.aborted) setEmbed(json.data);
-      } catch (reason) {
-        if (!controller.signal.aborted) {
-          setError(reason instanceof Error ? reason.message : 'Installation instructions unavailable.');
-        }
-      }
-    }
-    void loadEmbed();
-    return () => controller.abort();
-  }, [slotId, attempt]);
-
-  const combinedHtml = embed?.sdkSnippet && embed.slotSnippet ? undefined : embed?.htmlSnippet;
-
-  return <section className={styles.installation}>
-    {error && <ActionFeedback variant="destructive" title={error} action={
-      <Button type="button" variant="outline" onClick={() => {
-        setError('');
-        setAttempt(current => current + 1);
-      }}>Retry installation instructions</Button>
-    } />}
-    {!embed && !error && <p role="status">Loading installation instructions…</p>}
-    {embed && <Tabs defaultValue="html">
-      <TabsList aria-label="Installation format" className={styles.installationTabs}>
-        <TabsTrigger value="html">HTML</TabsTrigger>
-        <TabsTrigger value="react">React / Next.js</TabsTrigger>
-        <TabsTrigger value="wordpress">WordPress</TabsTrigger>
-      </TabsList>
-      <TabsContent value="html">
-        <p>Load the SDK once per page. Place the slot markup where you want the ad to appear.</p>
-        {combinedHtml ? <InstallationSnippet label="HTML installation" code={combinedHtml} /> : <>
-          {embed.sdkSnippet ? <InstallationSnippet label="Page SDK" code={embed.sdkSnippet} /> : <p>Page SDK snippet unavailable.</p>}
-          {embed.slotSnippet ? <InstallationSnippet label="Slot markup" code={embed.slotSnippet} /> : <p>Slot markup snippet unavailable.</p>}
-        </>}
-        {embed.consentInstructions && <p>{embed.consentInstructions}</p>}
-      </TabsContent>
-      <TabsContent value="react">
-        {embed.nextJsSnippet ? <>
-          <p>Use this example with your application's existing CrimFigAdSlot component. Pass your visitor's measurement consent choice before mounting.</p>
-          <InstallationSnippet label="React / Next.js snippet" code={embed.nextJsSnippet} />
-        </> : <p>React / Next.js snippet unavailable.</p>}
-      </TabsContent>
-      <TabsContent value="wordpress">
-        <p>Connect the Crimfig Ads plugin in <Link href={`/promoter/websites/${encodeURIComponent(websiteId)}#wordpress-setup`}>WordPress setup for this website</Link>.</p>
-        <p>In WordPress, refresh slots under <strong>Settings → Crimfig Ads</strong>. Select this slot in the <strong>Crimfig Ad Slot</strong> block or paste the shortcode into a Shortcode block.</p>
-        {/^cf-slot-[a-z0-9-]{1,56}$/.test(slotTagId)
-          ? <InstallationSnippet label="WordPress shortcode" code={`[crimfig_ad slot="${slotTagId}"]`} />
-          : <p>A WordPress shortcode is unavailable for this slot.</p>}
-      </TabsContent>
-    </Tabs>}
-  </section>;
-}
-
-function InstallationSnippet({label, code}: {label: string; code: string}) {
-  const [message, setMessage] = useState('');
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(code);
-      setMessage('Copied.');
-    } catch {
-      setMessage('Could not copy. Select and copy the code manually.');
-    }
-  }
-
-  return <div className={styles.snippet}>
-    <div className={styles.snippetHeader}>
-      <h3>{label}</h3>
-      <Button type="button" variant="outline" size="sm" aria-label={`Copy ${label}`} onClick={() => void copy()}>Copy</Button>
-    </div>
-    <pre className={styles.code}><code>{code}</code></pre>
-    {message && <p role="status">{message}</p>}
-  </div>;
+function OwnerSlotInstallation({slotId, slotTagId, websiteId}: {slotId: string; slotTagId: string; websiteId: string}) {
+  const {embed, error, retry} = useSlotEmbed(`/api/v1/publisher/slots/${slotId}/embed`);
+  return <SlotInstallation embed={embed} error={error} onRetry={retry} slotTagId={slotTagId}
+    wordPressSetup={<>Connect the Crimfig Ads plugin in <Link href={`/publisher/websites/${encodeURIComponent(websiteId)}#wordpress-setup`}>WordPress setup for this website</Link>.</>} />;
 }
 
 function SlotForm({slot,busy,onSave}:{slot?:Slot;busy:boolean;onSave:(value:Record<string,unknown>)=>void}){

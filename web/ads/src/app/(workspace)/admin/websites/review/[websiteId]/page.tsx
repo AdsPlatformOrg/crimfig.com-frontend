@@ -5,6 +5,7 @@ import * as Dialog from '@radix-ui/react-dialog';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { sessionFetch } from '@/lib/session';
+import { websiteApproval } from '@/lib/website-approval';
 import { WebsitePolicyReview } from '@/components/console/WebsitePolicyReview';
 import { DeliveryReadinessPanel } from '@/components/console/DeliveryReadinessPanel';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
@@ -157,10 +158,7 @@ export default function AdminWebsiteDetailPage({
 
   useEffect(() => {
     let active = true;
-    setData((current: any) => {
-      if (!current) setLoading(true);
-      return current;
-    });
+    setLoading(true);
     setError(null);
 
     sessionFetch(`/api/v1/admin/ads/websites/${websiteId}`)
@@ -185,7 +183,8 @@ export default function AdminWebsiteDetailPage({
     };
   }, [websiteId, refreshCount]);
 
-  if (loading) {
+  // A refresh keeps the current details on screen.
+  if (loading && !data) {
     return (
       <section className="cf-moderation" aria-label="Loading website inspection">
         <p role="status">Loading website review details…</p>
@@ -250,7 +249,7 @@ export default function AdminWebsiteDetailPage({
               {website.domain}
             </h1>
             <p style={{ margin: 0, color: 'var(--text-muted, #64748B)', fontFamily: 'monospace', fontSize: '13px' }}>
-              URL: {website.url} · Promoter: {website.promoterEmail || website.promoterId}
+              URL: {website.url} · Publisher: {website.promoterEmail || website.promoterId}
             </p>
           </div>
 
@@ -291,20 +290,20 @@ export default function AdminWebsiteDetailPage({
             </span>
           </div>
           <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
-            {isOwnershipVerified ? renewalDue ? 'Ownership confirmed. An automatic recheck is due.' : 'Domain ownership confirmed.' : 'Requires promoter DNS/HTML token.'}
+            {isOwnershipVerified ? renewalDue ? 'Ownership confirmed. An automatic recheck is due.' : 'Domain ownership confirmed.' : 'Requires publisher DNS/HTML token.'}
           </div>
         </div>
 
         <div style={{ padding: '16px', backgroundColor: 'var(--bg-elevated)', borderRadius: '12px', border: '1px solid var(--border-subtle)' }}>
-          <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: 500 }}>Suitability Policy</div>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748B)', fontWeight: 500 }}>Website approval</div>
           <div style={{ marginTop: '6px', display: 'flex', alignItems: 'center', gap: '6px' }}>
             {isPolicyApproved ? <ShieldCheck size={18} color="var(--color-success, #10B981)" /> : <Clock size={18} color="var(--color-warning, #D97706)" />}
-            <span style={{ fontWeight: 700, fontSize: '15px', textTransform: 'capitalize' }}>
-              {website.isSuspended ? 'Deactivated' : ['testing', 'pending_approval', 'unverified'].includes(website.policyStatus) ? 'Pending' : website.policyStatus.replaceAll('_', ' ')}
+            <span style={{ fontWeight: 700, fontSize: '15px' }}>
+              {websiteApproval(website).label}
             </span>
           </div>
           <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
-            Policy Revision {website.policyRevision}
+            Revision {website.policyRevision}
           </div>
         </div>
 
@@ -492,12 +491,13 @@ export default function AdminWebsiteDetailPage({
         </Dialog.Portal>
       </Dialog.Root>
 
-      {/* Section 2: Reused Website Policy Review Form */}
+      {/* Section 2: The only place staff approve, reject or suspend a website */}
       <div style={{ marginBottom: '28px' }}>
         <WebsitePolicyReview
           websiteId={website.id}
           currentPolicy={website.policyStatus}
           policyRevision={website.policyRevision}
+          ownershipVerified={isOwnershipVerified}
           onSaved={() => setRefreshCount(v => v + 1)}
         />
       </div>

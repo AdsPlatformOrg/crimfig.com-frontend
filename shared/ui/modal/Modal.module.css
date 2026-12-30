@@ -1,0 +1,218 @@
+/* Unlayered on purpose, so an app's reset cannot remove this spacing. Phone first: a sheet from the bottom. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  background: rgba(15, 23, 42, 0.6);
+  animation: fade 160ms ease-out;
+}
+
+.panel {
+  --modal-edge: var(--border-subtle);
+  --modal-side: 16px;
+  position: fixed;
+  z-index: 1301;
+  inset: auto 0 var(--modal-keyboard, 0px);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  max-height: calc(100dvh - 24px - var(--modal-keyboard, 0px));
+  overflow: hidden;
+  border: 1px solid var(--modal-edge);
+  border-block-end: 0;
+  border-radius: 16px 16px 0 0;
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-xl);
+  color: var(--text-primary);
+  font-family: var(--font-primary);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  animation: rise 180ms ease-out;
+}
+
+.panel:focus {
+  outline: none;
+}
+
+/* In dark mode the subtle border is the same color as the panel. */
+:global([data-theme="dark"]) .panel {
+  --modal-edge: var(--border-hover);
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  flex-shrink: 0;
+  padding: 16px 4px 16px var(--modal-side);
+}
+
+.heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.description {
+  margin-block-start: 4px;
+  color: var(--text-secondary);
+}
+
+/* A 44px tap area around a small X. The negative margin lets it overlap the header
+   padding, so the X lines up with the title and does not make the header taller. */
+.close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  margin-block: -9px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.close:hover:not(:disabled) {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+.close:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-crimson) 38%, transparent);
+  outline-offset: -3px;
+}
+
+.close:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.form {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* The only part that scrolls. */
+.body {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  padding: 16px var(--modal-side);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-block-start: 1px solid var(--modal-edge);
+}
+
+.body[hidden] {
+  display: none;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* Always on screen. The last padding leaves room for a phone's home bar. */
+.footer {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px var(--modal-side) calc(12px + env(safe-area-inset-bottom, 0px));
+  border-block-start: 1px solid var(--modal-edge);
+}
+
+.footer > * {
+  flex: 1 1 auto;
+}
+
+.icon {
+  --modal-tone: var(--color-warning);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--modal-tone) 14%, transparent);
+  color: var(--modal-tone);
+}
+
+.danger { --modal-tone: var(--color-error); }
+.success { --modal-tone: var(--color-success); }
+.info { --modal-tone: var(--color-info); }
+
+/* Line the title and X up with the middle of the 40px icon. */
+.small .heading { padding-block-start: 8px; }
+.small .close { margin-block: -2px; }
+
+/* A message box has no line between the question and its details. */
+.small .body {
+  padding-block-start: 0;
+  border-block-start: 0;
+}
+
+@media (min-width: 641px) {
+  .panel {
+    --modal-side: 24px;
+    inset: 0;
+    width: calc(100% - 32px);
+    height: fit-content;
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    border-block-end: 1px solid var(--modal-edge);
+    border-radius: 16px;
+  }
+
+  .small { max-width: 440px; }
+  .medium { max-width: 560px; }
+  .large { max-width: 820px; }
+
+  .header { padding: 20px 8px 20px var(--modal-side); }
+  .small .header { padding-block-end: 16px; }
+  .body { padding-block: 20px; }
+  .small .body { padding-block-end: 24px; }
+
+  .footer {
+    justify-content: flex-end;
+    padding-block: 16px;
+  }
+
+  .footer > * { flex: 0 1 auto; }
+}
+
+@keyframes fade {
+  from { opacity: 0; }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(16px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop,
+  .panel {
+    animation: none;
+  }
+}

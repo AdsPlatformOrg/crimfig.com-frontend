@@ -18,7 +18,7 @@ export function LandingPartners({ onJoinAsPromoter }: LandingPartnersProps) {
       subtitle: 'Website ad placements',
       badge: 'Verified Ad Placements',
       description:
-        'Verify your website, choose ad categories and manage placements from the promoter console.',
+        'Verify your website, choose ad categories and manage placements from the publisher console.',
       ctaText: 'Partner Your Website',
     },
     {
@@ -38,7 +38,7 @@ export function LandingPartners({ onJoinAsPromoter }: LandingPartnersProps) {
       subtitle: 'Creator share links',
       badge: 'Performance Share Pool',
       description:
-        'Manage your promoter links and follow attributed activity from your creator workspace.',
+        'Manage your publisher links and follow attributed activity from your creator workspace.',
       ctaText: 'Join as a Creator',
     },
   ];

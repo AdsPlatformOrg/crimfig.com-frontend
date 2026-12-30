@@ -2,7 +2,23 @@ import { fundingRequest, fundingReturn, validFundingReference, validFundingReque
 
 const key = 'crimfig.ads-wallet-funding';
 
-type AdsFundingContext = { requestId: string | null; reference: string | null };
+type AdsFundingContext = { requestId: string | null; reference: string | null; campaign?: string };
+
+/** Only "new" or a campaign ID is accepted, so a link can never send someone to another address. */
+const validCampaign = (value: unknown): value is string => typeof value === 'string' &&
+  /^(new|[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i.test(value);
+
+export function adsFundingCampaign(search: string) {
+  const values = new URLSearchParams(search).getAll('campaign');
+  return values.length === 1 && validCampaign(values[0]) ? values[0] : undefined;
+}
+
+/** Where to go in Ads after the payment page: the campaign the person came from, or the wallet. */
+export function adsReturnPath(context: AdsFundingContext | null) {
+  const campaign = context?.campaign;
+  if (!validCampaign(campaign)) return '/billing';
+  return campaign === 'new' ? '/campaigns/new?step=budget' : `/campaigns/${campaign}/edit?step=budget`;
+}
 
 export function isAdsFundingEntry(search: string) {
   const query = new URLSearchParams(search);
@@ -26,7 +42,9 @@ export function readAdsFunding(storage: Storage): AdsFundingContext | null {
 
 export function saveAdsFunding(storage: Storage, context: AdsFundingContext) {
   try {
-    storage.setItem(key, JSON.stringify(context));
+    // Later steps of the same payment keep the campaign it started from.
+    const campaign = 'campaign' in context ? context.campaign : readAdsFunding(storage)?.campaign;
+    storage.setItem(key, JSON.stringify({ ...context, campaign }));
   } catch {
     // Funding can continue if storage is unavailable.
   }

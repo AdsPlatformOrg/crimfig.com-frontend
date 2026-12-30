@@ -47,7 +47,7 @@ test('slot installation shows and copies only the current format and isolates em
   });
 
   const Button = ({ variant, ...props }) => React.createElement('button', props);
-  const { WebsiteAdSlots } = loadComponent('console/WebsiteAdSlots.tsx', {
+  const imports = {
     'next/link': { __esModule: true, default: props => React.createElement('a', props) },
     'next/navigation': { useRouter: () => ({}) },
     '../../lib/session': { sessionFetch: (url, init) => new Promise(resolve => requests.push({ url, init, resolve })) },
@@ -63,7 +63,10 @@ test('slot installation shows and copies only the current format and isolates em
     './ConsequentialConfirmDialog': { ConsequentialConfirmDialog: ({title,description,onOpenChange}) => React.createElement('div',{role:'dialog'},title,description,React.createElement('button',{onClick:()=>onOpenChange(false)},'Cancel')) },
     '../../lib/house-samples': { houseSampleCatalog: require('../src/data/house-samples.json') },
     './WebsiteAdSlots.module.css': {},
-  });
+    './SlotInstallation.module.css': {},
+  };
+  imports['./SlotInstallation'] = loadComponent('console/SlotInstallation.tsx', imports);
+  const { WebsiteAdSlots } = loadComponent('console/WebsiteAdSlots.tsx', imports);
   const root = createRoot(document.getElementById('root'));
   const site = '00000000-0000-4000-8000-000000000001';
   const ids = [2, 3, 4, 5, 6, 7].map(value => `00000000-0000-4000-8000-00000000000${value}`);
@@ -131,7 +134,7 @@ test('slot installation shows and copies only the current format and isolates em
     await select(tab('WordPress'));
     assert.equal(tab('WordPress').getAttribute('aria-selected'), 'true');
     assert.deepEqual(codes(), ['[crimfig_ad slot="cf-slot-network-tag-1"]']);
-    assert.equal(document.querySelector('[href$="#wordpress-setup"]').getAttribute('href'), '/promoter/websites/' + site + '#wordpress-setup');
+    assert.equal(document.querySelector('[href$="#wordpress-setup"]').getAttribute('href'), '/publisher/websites/' + site + '#wordpress-setup');
     await React.act(async () => document.querySelector('[aria-label="Copy WordPress shortcode"]').click());
     assert.deepEqual(copied, [markup, '[crimfig_ad slot="cf-slot-network-tag-1"]']);
     await select(tab('React / Next.js'));
@@ -206,7 +209,7 @@ test('slot installation shows and copies only the current format and isolates em
       assert.doesNotMatch(document.body.textContent, /Ready to submit|Waiting for admin review/);
       assert.equal(/blocked sponsor ads in this slot\.\s*Unsafe sponsor/.test(document.body.textContent), blocked);
       assert.equal(/Share for Network ads/.test(document.body.textContent), share);
-      assert.equal(!!document.querySelector('a[href="/promoter/adstation?websiteId=' + site + '"]'), share);
+      assert.equal(!!document.querySelector('a[href="/publisher/adstation?websiteId=' + site + '"]'), share);
     }
   } finally {
     await React.act(async () => root.unmount());

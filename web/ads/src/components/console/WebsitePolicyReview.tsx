@@ -1,67 +1,78 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
-import { Button, Textarea } from "../ui";
+import { Button } from "../ui";
 import { ActionFeedback } from '../ui/action-feedback';
+import { websiteApproval } from "@/lib/website-approval";
 import { sessionFetch } from "@/lib/session";
+import { ReasonFields, emptyReason, reasonText } from "./ReasonFields";
 
-export function WebsitePolicyReview({ websiteId, currentPolicy, policyRevision, onSaved }: {
-  websiteId: string; currentPolicy: string; policyRevision?: number; onSaved: () => void;
+type Decision = "approved" | "rejected" | "testing" | "suspended";
+const STOP_ACTIONS: { decision: Exclude<Decision, "approved">; label: string; effect: string }[] = [
+  { decision: "rejected", label: "Reject", effect: "The website gets no paid ads. Its owner sees your reason and can ask again." },
+  { decision: "testing", label: "House ads only", effect: "The website shows only Crimfig house ads." },
+  { decision: "suspended", label: "Suspend", effect: "The website shows no ads at all. Its owner cannot ask again." },
+];
+const REASONS = [
+  "The website has too little original content",
+  "The website breaks our ad policies",
+  "The website does not open or is not finished",
+  "The website has invalid or suspicious traffic",
+] as const;
+const SAVED: Record<Decision, string> = {
+  approved: "Installed ad slots that were waiting are now on. Other slots turn on when their code is found.",
+  rejected: "Paid ads are off. The owner can see your reason.",
+  testing: "Only house ads can show.",
+  suspended: "All ads are off for this website.",
+};
+
+export function WebsitePolicyReview({ websiteId, currentPolicy, policyRevision, ownershipVerified, onSaved }: {
+  websiteId: string; currentPolicy: string; policyRevision?: number; ownershipVerified: boolean; onSaved: () => void;
 }) {
-  const [decision, setDecision] = useState("");
-  const [reason, setReason] = useState("");
-  const [confirmed, setConfirmed] = useState(false);
-  const [pending, setPending] = useState(false);
-  const [message, setMessage] = useState("");
+  const [stop, setStop] = useState<typeof STOP_ACTIONS[number] | null>(null);
+  const [reason, setReason] = useState(emptyReason);
+  const [pending, setPending] = useState<Decision | null>(null);
+  const [saved, setSaved] = useState<Decision | null>(null);
   const [error, setError] = useState("");
   const busy = useRef(false), live = useRef(true);
   useEffect(() => { live.current = true; return () => { live.current = false; }; }, []);
-  const valid = ["approved", "rejected", "testing", "suspended"].includes(decision) && reason.trim().length >= 10 && reason.length <= 1000 && confirmed;
-  async function submit(event: React.FormEvent) {
-    event.preventDefault();
-    if (busy.current || !valid) return;
-    busy.current = true; setPending(true); setError(""); setMessage("");
+  async function save(decision: Decision, text?: string) {
+    if (busy.current) return;
+    busy.current = true; setPending(decision); setError(""); setSaved(null);
     try {
       const response = await sessionFetch(`/api/v1/admin/ads/websites/${websiteId}/policy`, {
-        method: "POST", body: JSON.stringify({ decision, reason: reason.trim(), expectedRevision: policyRevision }),
+        method: "POST", body: JSON.stringify({ decision, reason: text, expectedRevision: policyRevision }),
         headers: { "Content-Type": "application/json" },
       });
-      if (!response.ok) throw Error(`Website review failed (HTTP ${response.status}). Request: ${response.headers.get("x-request-id") || "unavailable"}`);
+      if (!response.ok) throw Error(response.status === 409 ? "This website changed. Reload the page and check it again."
+        : `The decision was not saved (HTTP ${response.status}). Request: ${response.headers.get("x-request-id") || "unavailable"}`);
       const json = await response.json();
-      if (json?.data?.id !== websiteId || json?.data?.policyStatus !== decision) throw Error("The server did not confirm this website review. Refresh before retrying.");
-      if (live.current) { setMessage(`Review saved: ${decision}. Approval does not activate a slot or guarantee a paid ad.`); onSaved(); }
-    } catch (e) { if (live.current) setError(e instanceof Error ? e.message : "Website review unavailable"); }
-    finally { busy.current = false; if (live.current) setPending(false); }
+      if (json?.data?.id !== websiteId || json?.data?.policyStatus !== decision) throw Error("The server did not confirm this decision. Reload the page before you try again.");
+      if (live.current) { setSaved(decision); setStop(null); setReason(emptyReason); onSaved(); }
+    } catch (e) { if (live.current) setError(e instanceof Error ? e.message : "The decision was not saved."); }
+    finally { busy.current = false; if (live.current) setPending(null); }
   }
-  const choices = [
-    { value: "approved", label: "Approve for paid advertiser ads" },
-    { value: "rejected", label: "Reject for paid advertiser ads" },
-    { value: "testing", label: "Pending (House Ads only)" },
-    { value: "suspended", label: "Deactivated (No ads)" },
-  ];
-  const prefix = `website-review-${websiteId}`;
-  return <section id="website-suitability-review" className="cf-surface cf-dialog-section cf-section" style={{ paddingInline: 20 }} aria-label="Website suitability review">
-    <h2 className="cf-section-title">Website suitability review</h2>
-    <p className="cf-muted">Current policy: {currentPolicy === "testing" ? "Pending (House Ads only)" : currentPolicy === "suspended" ? "Deactivated (No ads)" : currentPolicy}. Ads staff review suitability. DNS TXT and HTML meta tags verify domain ownership.</p>
-    <form onSubmit={submit} className="cf-section">
-      <fieldset disabled={pending} className="cf-section" style={{ border: 0, padding: 0, margin: 0 }}>
-        <legend className="cf-form-label" style={{ padding: 0, marginBottom: 8 }}>Review decision</legend>
-        <div className="cf-form-group">
-          {choices.map(choice => (
-            <label key={choice.value} className="cf-form-label cf-surface" style={{ display: "flex", gap: 10, alignItems: "center", minHeight: 44, padding: "8px 12px" }}>
-              <input type="radio" name={prefix} value={choice.value} checked={decision === choice.value}
-                onChange={() => { setDecision(choice.value); setConfirmed(false); }} required />
-              {choice.label}
-            </label>
-          ))}
+  const text = reasonText(reason);
+  return <section id="website-suitability-review" className="cf-surface cf-dialog-section cf-section" style={{ padding: 20 }} aria-label="Website approval">
+    <h2 className="cf-section-title">Website approval</h2>
+    <p className="cf-muted">Now: {websiteApproval({ policyStatus: currentPolicy }).label}</p>
+    {currentPolicy !== "approved" && !ownershipVerified && <p id="website-approve-blocked">You can approve this website after its ownership is verified.</p>}
+    <div className="cf-report-actions">
+      {currentPolicy !== "approved" && <Button type="button" disabled={!!pending || !ownershipVerified} aria-describedby={ownershipVerified ? undefined : "website-approve-blocked"}
+        onClick={() => void save("approved")}>{pending === "approved" ? "Approving…" : "Approve website"}</Button>}
+      {STOP_ACTIONS.filter(action => action.decision !== currentPolicy).map(action => <Button key={action.decision} type="button" variant="outline" disabled={!!pending}
+        aria-expanded={stop === action} onClick={() => { setStop(action); setReason(emptyReason); setError(""); setSaved(null); }}>{action.label}</Button>)}
+    </div>
+    {stop && <form className="cf-section" onSubmit={event => { event.preventDefault(); if (text) void save(stop.decision, text); }}>
+      <fieldset disabled={!!pending} className="cf-section" style={{ border: 0, padding: 0, margin: 0 }}>
+        <legend className="cf-form-label" style={{ padding: 0, marginBottom: 8 }}>{stop.label}: {stop.effect}</legend>
+        <ReasonFields options={REASONS} value={reason} onChange={setReason} />
+        <div className="cf-report-actions">
+          <Button type="submit" variant="destructive" disabled={!!pending || !text}>{pending ? "Saving…" : `Confirm: ${stop.label.toLowerCase()}`}</Button>
+          <Button type="button" variant="outline" onClick={() => setStop(null)}>Cancel</Button>
         </div>
-        <div className="cf-form-group"><label className="cf-form-label" htmlFor={`${prefix}-reason`}>Review reason (10–1,000 characters)</label>
-          <Textarea id={`${prefix}-reason`} value={reason} onChange={e => setReason(e.target.value)} minLength={10} maxLength={1000} required />
-        </div>
-        <label className="cf-form-label"><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} required /> I have reviewed this website’s suitability and confirm this decision.</label>
-        <Button type="submit" style={{ alignSelf: "flex-start" }} disabled={pending || !valid}>{pending ? "Saving review…" : "Save suitability review"}</Button>
       </fieldset>
-      {error && <ActionFeedback variant="destructive" title={error} />}
-      {message && <ActionFeedback variant="success" title="Website review saved">{message}</ActionFeedback>}
-    </form>
+    </form>}
+    {error && <ActionFeedback variant="destructive" title={error} />}
+    {saved && <ActionFeedback variant="success" title={saved === "approved" ? "Website approved" : "Decision saved"}>{SAVED[saved]}</ActionFeedback>}
   </section>;
 }

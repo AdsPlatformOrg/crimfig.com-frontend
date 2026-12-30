@@ -44,7 +44,7 @@ export default function AdminTrafficQualityPage() {
     <header className={styles.heading}>
       <div>
         <h1 className="cf-page-title">Traffic Quality</h1>
-        <p className={styles.muted}>Suspicious clicks are held before anyone is paid. Promoters are not told.</p>
+        <p className={styles.muted}>Suspicious clicks are held before anyone is paid. Publishers are not told.</p>
       </div>
       <Button type="button" variant="outline" onClick={() => void refresh()} disabled={loading}>{loading ? 'Loading…' : 'Refresh'}</Button>
     </header>

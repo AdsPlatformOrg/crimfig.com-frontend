@@ -8,6 +8,7 @@ import { formatAuctionUsd } from '@/lib/auction-pricing';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { PaidAdsAnswer } from '@/components/console/PaidAdsStatus';
 import { DeliveryEvaluation } from '@/components/admin/delivery-evaluation';
 import {
   ArrowLeft,
@@ -118,17 +119,19 @@ export default function AuctionDecisionDetailPage({
     reasonCode?: string; billingHandoff?: { reserve: string; issue: string; elapsedMs: number };
   } | undefined;
   const billingActions: Record<string, [string, string]> = {
-    BILLING_ACCOUNT_INELIGIBLE: ['Account support', 'Check the advertiser and promoter account states in Billing.'],
+    PAID_ADS_OFF: ['Ads operations', 'Paid ads are switched off.'],
+    AUCTION_RULES_MISMATCH: ['Ads and Billing engineering', 'Ads and Billing are using different auction rules. Release both services.'],
+    BILLING_ACCOUNT_INELIGIBLE: ['Account support', 'Check the advertiser and publisher account states in Billing.'],
     BILLING_SUPPLY_INELIGIBLE: ['Supply operations', 'Inspect slot installation, ownership and website approval.'],
-    BILLING_TRAFFIC_RESTRICTED: ['Traffic operations', 'Review the active restriction in Traffic Adjustments.'],
+    BILLING_TRAFFIC_RESTRICTED: ['Traffic operations', 'Review the active restriction in Traffic Quality.'],
     BILLING_CAMPAIGN_INELIGIBLE: ['Campaign operations', 'Check the active campaign revision and approval in Campaign Readiness.'],
     BILLING_CREATIVE_INELIGIBLE: ['Campaign operations', 'Check the creative approval, format and slot compatibility.'],
     BILLING_CREATIVE_NOT_FOUND: ['Campaign operations', 'Check that the selected creative belongs to the campaign.'],
     BILLING_CREATIVE_INACTIVE: ['Campaign operations', 'Inspect the selected creative lifecycle.'],
     BILLING_CREATIVE_NOT_APPROVED: ['Campaign operations', 'Inspect the selected creative’s moderation state.'],
-    BILLING_CREATIVE_STACK_NOT_FOUND: ['Campaign operations', 'Inspect the creative’s stack association.'],
-    BILLING_CREATIVE_STACK_ARCHIVED: ['Campaign operations', 'Select a creative from an eligible stack.'],
-    BILLING_CREATIVE_STACK_MISMATCH: ['Campaign operations', 'Verify that the stack belongs to the selected campaign.'],
+    BILLING_CREATIVE_STACK_NOT_FOUND: ['Campaign operations', 'Inspect the creative’s ad group.'],
+    BILLING_CREATIVE_STACK_ARCHIVED: ['Campaign operations', 'Select a creative from an eligible ad group.'],
+    BILLING_CREATIVE_STACK_MISMATCH: ['Campaign operations', 'Verify that the ad group belongs to the selected campaign.'],
     BILLING_CREATIVE_FORMAT_MISMATCH: ['Campaign operations', 'Compare the selected creative and slot formats.'],
     BILLING_CREATIVE_VIDEO_DISABLED: ['Ads operations', 'Check the video release policy.'],
     BILLING_CREATIVE_SLOT_TYPES_INVALID: ['Supply operations', 'Correct the slot’s invalid creative type settings.'],
@@ -148,6 +151,11 @@ export default function AuctionDecisionDetailPage({
     BILLING_DECISION_BINDING_MISMATCH: ['Ads and Billing engineering', 'Compare the decision and reservation binding.'],
     BILLING_IDENTITY_CONFLICT: ['Billing operations', 'Reconcile the existing opportunity before considering a retry.'],
     BILLING_DEADLINE_INVALID: ['Ads and Billing engineering', 'Check the request deadline and service timing.'],
+  };
+  const paidAdsStopped: Record<string, string> = {
+    PAID_ADS_OFF: 'Paid ads were switched off.',
+    BILLING_NOT_CONFIGURED: 'Ads had no connection details for Billing.',
+    EVIDENCE_KEY_MISSING: 'Ads could not sign ad records.',
   };
   const billingAction = billingActions[billingFallback?.reasonCode ?? ''];
   const pricing = decision.pricingBreakdown;
@@ -304,6 +312,7 @@ export default function AuctionDecisionDetailPage({
               <div>
                 <span style={{ color: 'var(--text-muted)' }}>Recorded Outcome: </span>
                 <code style={{ fontWeight: 700, color: isPaid ? 'var(--color-success)' : 'var(--color-crimson)' }}>{primaryReason}</code>
+                {paidAdsStopped[primaryReason] && <span> {paidAdsStopped[primaryReason]}</span>}
               </div>
               <div>
                 <span style={{ color: 'var(--text-muted)' }}>Termination Stage: </span>
@@ -331,51 +340,11 @@ export default function AuctionDecisionDetailPage({
               )}
             </div>
 
-            {/* Live Current Platform Diagnostics (clearly delineated from historical record) */}
-            {decision.platformDiagnostics && (
-              <div
-                style={{
-                  marginTop: '8px',
-                  padding: '10px',
-                  borderRadius: '6px',
-                  backgroundColor: 'var(--bg-surface-elevated, rgba(0, 0, 0, 0.03))',
-                  border: '1px solid var(--border-subtle, rgba(0, 0, 0, 0.08))',
-                  fontSize: '11px',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-                  <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>
-                    Current Platform Readiness (Live):
-                  </span>
-                  <Badge variant="secondary" style={{ fontSize: '10px' }}>Server Live State</Badge>
-                </div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '4px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <span>Paid Serving Enabled (ADS_PAID_SERVING_ENABLED):</span>
-                    <strong>{decision.platformDiagnostics.checks?.servingRequested ? '✓ Enabled' : '✗ Disabled'}</strong>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <span>Paid Release Approved (ADS_PAID_RELEASE_ENABLED):</span>
-                    <strong>{decision.platformDiagnostics.checks?.releaseApproved ? '✓ Approved' : '✗ Approval Required'}</strong>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <span>Auction Policy Approval (ADS_AUCTION_POLICY_APPROVAL):</span>
-                    <strong>{decision.platformDiagnostics.checks?.policyApproved ? '✓ Valid' : '✗ Missing / Invalid JSON'}</strong>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <span>Billing Authority (INTERNAL_ECOSYSTEM_KEY & URL):</span>
-                    <strong>{decision.platformDiagnostics.checks?.billingAuthorityConfigured ? '✓ Configured' : '✗ Unset / Incomplete'}</strong>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <span>Evidence Key Secret (ADS_EVIDENCE_HASH_SECRET ≥32B):</span>
-                    <strong>{decision.platformDiagnostics.checks?.evidenceKeyConfigured ? '✓ Configured' : '✗ Invalid / <32 Bytes'}</strong>
-                  </div>
-                </div>
-                {decision.platformDiagnostics.blockers && decision.platformDiagnostics.blockers.length > 0 && (
-                  <div style={{ marginTop: '6px', color: 'var(--color-crimson)', fontWeight: 600 }}>
-                    Active Platform Blockers: {decision.platformDiagnostics.blockers.join(', ')}
-                  </div>
-                )}
+            {/* Current answer, separate from the historical record above */}
+            {decision.paidAds && (
+              <div style={{ marginTop: 8, padding: 12, borderRadius: 6, border: '1px solid var(--border-subtle)' }}>
+                <h4 style={{ margin: '0 0 8px', fontSize: 13, fontWeight: 700 }}>Can paid ads run now?</h4>
+                <PaidAdsAnswer status={decision.paidAds} />
               </div>
             )}
           </div>
@@ -523,13 +492,13 @@ export default function AuctionDecisionDetailPage({
           <h4>Selected Creative &amp; Compatibility</h4>
           <dl>
             <dt>Creative ID</dt><dd>{billingFallback.creativeId ?? 'Not recorded'}</dd>
-            <dt>Stack ID</dt><dd>{billingFallback.creativeCompatibility?.stackId ?? 'Not recorded'}</dd>
+            <dt>Ad group ID</dt><dd>{billingFallback.creativeCompatibility?.stackId ?? 'Not recorded'}</dd>
             <dt>Creative format</dt><dd>{billingFallback.creativeCompatibility?.format ?? 'Not recorded'}</dd>
             <dt>Slot format</dt><dd>{billingFallback.creativeCompatibility?.slotFormat ?? 'Not recorded'}</dd>
             <dt>Creative type</dt><dd>{billingFallback.creativeCompatibility?.type ?? 'Not recorded'}</dd>
             <dt>Status at selection</dt><dd>{billingFallback.creativeCompatibility?.status ?? 'Not recorded'}</dd>
             <dt>Approval at selection</dt><dd>{billingFallback.creativeCompatibility?.approval ?? 'Not recorded'}</dd>
-            <dt>Stack archived at selection</dt><dd>{typeof billingFallback.creativeCompatibility?.stackArchived === 'boolean' ? billingFallback.creativeCompatibility.stackArchived ? 'Yes' : 'No' : 'Not recorded'}</dd>
+            <dt>Ad group archived at selection</dt><dd>{typeof billingFallback.creativeCompatibility?.stackArchived === 'boolean' ? billingFallback.creativeCompatibility.stackArchived ? 'Yes' : 'No' : 'Not recorded'}</dd>
             <dt>Allowed type policy</dt><dd>{billingFallback.creativeCompatibility?.allowedTypeSource ?? 'Not recorded'}</dd>
             <dt>Allowed creative types</dt><dd>{billingFallback.creativeCompatibility?.allowedTypes?.join(', ') || (billingFallback.creativeCompatibility?.allowedTypes ? 'None' : 'Not recorded')}</dd>
             <dt>Campaign submission</dt><dd>{billingFallback.creativeCompatibility?.submissionId ?? 'Not recorded'}</dd>

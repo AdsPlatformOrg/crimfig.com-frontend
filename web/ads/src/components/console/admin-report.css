@@ -42,6 +42,12 @@
 .cf-report-tabs a {
   padding: 10px 12px;
   min-height: 44px;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+.cf-report-tabs a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .cf-report-tabs a[aria-current="page"] {
   background: var(--badge-bg);

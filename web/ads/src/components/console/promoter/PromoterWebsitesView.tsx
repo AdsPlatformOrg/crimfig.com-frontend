@@ -19,6 +19,7 @@ import {
   Clock,
 } from 'lucide-react';
 import { apiData } from '../../../lib/api-data';
+import { websiteApproval } from '../../../lib/website-approval';
 import { loadWebsites, registerWebsite } from '../../../lib/campaigns-api';
 import { useDialog } from '../../../lib/use-dialog';
 import { EmptyState } from '../../EmptyState';
@@ -26,7 +27,6 @@ import { TableSkeleton } from '../../LoadingStates';
 import { Button } from '../../ui/button';
 import { Field } from '../../ui/field';
 import { Input } from '../../ui/input';
-import { RadioGroup } from '../../ui/radio-group';
 import { Badge } from '../../ui/badge';
 import {
   Table,
@@ -67,12 +67,11 @@ export function PromoterWebsitesView() {
 
   // Search & Filter state
   const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'verified' | 'unverified' | 'policy_approved' | 'policy_pending'>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'verified' | 'unverified' | 'approved' | 'waiting'>('all');
 
   // Modals
   const [isAddWebsiteOpen, setIsAddWebsiteOpen] = useState(false);
   const [newWebDomain, setNewWebDomain] = useState('');
-  const [newWebMethod, setNewWebMethod] = useState<'html_file_and_meta_tag' | 'dns_txt'>('html_file_and_meta_tag');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittingReview, setSubmittingReview] = useState<string | null>(null);
   const [reviewMessage, setReviewMessage] = useState('');
@@ -118,10 +117,10 @@ export function PromoterWebsitesView() {
     try {
       setIsSubmitting(true);
       setRegistrationError(null);
-      await registerWebsite(newWebDomain, newWebMethod);
+      const site = await registerWebsite(newWebDomain);
       setIsAddWebsiteOpen(false);
       setNewWebDomain('');
-      fetchWebsites();
+      router.push(`/publisher/websites/${site.id}#ownership-verification`);
     } catch (err) {
       setRegistrationError(err instanceof Error ? err.message : 'Website registration could not be confirmed.');
     } finally {
@@ -136,10 +135,10 @@ export function PromoterWebsitesView() {
     setReviewMessage('');
     try {
       await apiData('/api/v1/promoters/websites/' + id + '/submit-review', { method: 'POST' });
-      setReviewMessage('Website sent for review.');
+      setReviewMessage('Website sent for approval.');
       await fetchWebsites();
     } catch (e) {
-      setActionError(e instanceof Error ? e.message : 'Review submission unavailable');
+      setActionError(e instanceof Error ? e.message : 'The website could not be sent for approval.');
     } finally {
       setSubmittingReview(null);
     }
@@ -156,8 +155,8 @@ export function PromoterWebsitesView() {
 
       if (statusFilter === 'verified') return site.isVerified;
       if (statusFilter === 'unverified') return !site.isVerified;
-      if (statusFilter === 'policy_approved') return site.policyStatus === 'approved';
-      if (statusFilter === 'policy_pending') return site.policyStatus === 'pending_approval' || site.policyStatus === 'testing';
+      if (statusFilter === 'approved') return site.policyStatus === 'approved';
+      if (statusFilter === 'waiting') return websiteApproval(site).state === 'pending_approval';
 
       return true;
     });
@@ -177,7 +176,7 @@ export function PromoterWebsitesView() {
             Registered Websites &amp; Ad Slots
           </h1>
           <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: '4px 0 0' }}>
-            Verify that you own your website, then request approval for paid ads. Websites in testing earn no $cfig.
+            Confirm that you own your website. We then check it for paid ads.
           </p>
         </div>
         <Button
@@ -222,8 +221,8 @@ export function PromoterWebsitesView() {
               { id: 'all', label: `All (${websites.length})` },
               { id: 'verified', label: `Verified (${websites.filter((w) => w.isVerified).length})` },
               { id: 'unverified', label: `Unverified (${websites.filter((w) => !w.isVerified).length})` },
-              { id: 'policy_approved', label: 'Policy Approved' },
-              { id: 'policy_pending', label: 'Policy Pending' },
+              { id: 'waiting', label: 'Waiting for approval' },
+              { id: 'approved', label: 'Approved' },
             ] as const
           ).map((filter) => {
             const active = statusFilter === filter.id;
@@ -284,7 +283,7 @@ export function PromoterWebsitesView() {
             <TableRow>
               <TableHead style={{ minWidth: '220px' }}>Website Domain</TableHead>
               <TableHead style={{ minWidth: '150px' }}>Ownership Status</TableHead>
-              <TableHead style={{ minWidth: '140px' }}>Policy Status</TableHead>
+              <TableHead style={{ minWidth: '140px' }}>Website approval</TableHead>
               <TableHead style={{ minWidth: '110px' }}><abbr title="Impressions" style={{ textDecoration: 'none' }}>Impr</abbr> | Clicks</TableHead>
               <TableHead style={{ minWidth: '160px' }}>Verification</TableHead>
               <TableHead style={{ minWidth: '180px', textAlign: 'right' }}>Actions</TableHead>
@@ -293,14 +292,14 @@ export function PromoterWebsitesView() {
           <TableBody>
             {filteredWebsites.map((site) => {
               const ownershipCurrent = site.isVerified;
-              const policyStatusUpper = (site.policyStatus || (site.isVerified ? 'testing' : 'unverified')).toUpperCase();
+              const approval = websiteApproval(site);
 
               return (
                 <TableRow key={site.id} className="hover:bg-muted/50 transition-colors">
                   <TableCell>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
                       <Link
-                        href={`/promoter/websites/${site.id}${site.isVerified ? "" : "#ownership-verification"}`}
+                        href={`/publisher/websites/${site.id}${site.isVerified ? "" : "#ownership-verification"}`}
                         style={{
                           fontWeight: 700,
                           fontSize: '14px',
@@ -347,19 +346,10 @@ export function PromoterWebsitesView() {
                   </TableCell>
                   <TableCell>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                      <Badge
-                        variant={site.policyStatus === 'approved' ? 'secondary' : 'destructive'}
-                        style={{
-                          width: 'fit-content',
-                          fontSize: '11px',
-                          ...(site.policyStatus === 'approved' ? {
-                            color: 'var(--color-success)',
-                            backgroundColor: 'var(--color-success-bg)',
-                          } : {}),
-                        }}
-                      >
-                        {policyStatusUpper}
-                      </Badge>
+                      <Badge variant={approval.variant} style={{ width: 'fit-content' }}>{approval.label}</Badge>
+                      {site.isVerified && !site.isSuspended && site.policyStatus === 'rejected' && (
+                        <Button asChild size="sm" variant="outline"><Link href={`/publisher/websites/${site.id}`}>See the reason</Link></Button>
+                      )}
                       {site.isVerified && site.policyStatus === 'testing' && (
                         <Button
                           type="button"
@@ -369,7 +359,7 @@ export function PromoterWebsitesView() {
                           loading={submittingReview === site.id}
                           onClick={() => void submitReview(site.id)}
                         >
-                          {submittingReview === site.id ? 'Submitting…' : 'Submit for policy review'}
+                          {submittingReview === site.id ? 'Sending…' : 'Ask for approval'}
                         </Button>
                       )}
                     </div>
@@ -407,14 +397,14 @@ export function PromoterWebsitesView() {
                           type="button"
                           size="sm"
                           variant="secondary"
-                          onClick={() => router.push('/promoter/websites/'+site.id+'/slots')}
+                          onClick={() => router.push('/publisher/websites/'+site.id+'/slots')}
                         >
                           <Code2 style={{ width: 13, height: 13 }} />
                           Embed Code
                         </Button>
                       )}
                       <Button asChild size="sm" variant="outline">
-                        <Link href={`/promoter/websites/${site.id}${ownershipCurrent ? '' : '#ownership-verification'}`}>
+                        <Link href={`/publisher/websites/${site.id}${ownershipCurrent ? '' : '#ownership-verification'}`}>
                           {ownershipCurrent ? 'View' : 'Verification steps'}
                         </Link>
                       </Button>
@@ -462,7 +452,7 @@ export function PromoterWebsitesView() {
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
               <h3 id="register-website-title" style={{ fontSize: '18px', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
-                Register Website Property
+                Add a website
               </h3>
               <Button
                 type="button"
@@ -493,16 +483,7 @@ export function PromoterWebsitesView() {
                 />
               </Field>
 
-              <RadioGroup
-                legend="Verification Method"
-                name="verification-method"
-                value={newWebMethod}
-                onValueChange={(method) => setNewWebMethod(method as typeof newWebMethod)}
-                options={[
-                  { value: 'html_file_and_meta_tag', label: 'HTML Meta Tag', hint: 'Add tag to <head>' },
-                  { value: 'dns_txt', label: 'DNS TXT Record', hint: 'Add TXT record in DNS' },
-                ]}
-              />
+              <p className="cf-muted">Next, you choose how to confirm that you own it.</p>
 
               <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end', marginTop: '12px' }}>
                 <Button type="button" variant="outline" onClick={closeRegistration} disabled={isSubmitting}>
@@ -513,7 +494,7 @@ export function PromoterWebsitesView() {
                   loading={isSubmitting}
                   disabled={isSubmitting || !newWebDomain}
                 >
-                  {isSubmitting ? 'Registering...' : 'Register Website'}
+                  {isSubmitting ? 'Adding…' : 'Add website'}
                 </Button>
               </div>
             </form>

@@ -5,6 +5,10 @@ import type { NextConfig } from 'next';
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   transpilePackages: ['@crimfig/api-client'],
+  // Emails, bookmarks and installed WordPress plugins still open the old Promoter addresses (PLAN-0203).
+  async redirects() {
+    return [{ source: '/promoter/:path*', destination: '/publisher/:path*', permanent: false }];
+  },
   async rewrites() {
     const backendUrl = backendOrigin('ads',process.env);
     const authUrl = backendOrigin('auth',process.env);

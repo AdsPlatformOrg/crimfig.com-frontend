@@ -21,6 +21,8 @@ interface CreativeToReplace {
   expectedRevision?: number;
   expectedUpdatedAt?: string;
   live?: boolean;
+  /** An approved version stays live while this one is reviewed. */
+  keepsRunning?: boolean;
   createInStack?: string;
   headline?: string | null;
   bodyText?: string | null;
@@ -201,9 +203,10 @@ export function ReplaceCreativeModal({
             gap: "20px",
           }}
         >
-          <ActionFeedback variant={creative.rejectionReason ? "warning" : "info"} title="Moderation Feedback">
+          <ActionFeedback variant={creative.rejectionReason ? "warning" : "info"} title={creative.rejectionReason ? "Moderation Feedback" : "Reviewed first"}>
             {creative.rejectionReason ||
-              (creative.live || creative.createInStack ? "This creative needs Review 1 and Review 2 before it can serve. Replacing a creative removes its current version from delivery." : "Provide a compliant replacement creative for review.")}
+              (creative.keepsRunning ? "Your current ad keeps running while the new version is reviewed. If the new version is rejected, your current ad stays."
+                : creative.live || creative.createInStack ? "We review this ad before it can run." : "Provide a compliant replacement creative for review.")}
           </ActionFeedback>
 
           <AdSizePolicy value={sizePolicy} selected={allowedPresetIds} image={imageInfo} onChange={(mode,ids)=>{setSizePolicy(mode);setAllowedPresetIds(ids);}} />

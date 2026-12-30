@@ -97,7 +97,7 @@ export function AdminApiTestConsole() {
     },
     {
       id: 'ads-promoters-me',
-      name: 'Promoter Profile & Website Status',
+      name: 'Publisher Profile & Website Status',
       category: 'ads',
       method: 'GET',
       route: '/api/v1/promoters/me',
