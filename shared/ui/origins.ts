@@ -15,3 +15,7 @@ export function ecosystemOrigin(app: 'auth' | 'ads' | 'billing', configured?: st
  if(!browser&&!selected&&process.env.NODE_ENV!=='production')return `http://localhost:${ports[app]}`;
  return `https://${app}.crimfig.com`;
 }
+/** The one public Help page. It needs no sign-in, so it also works for someone who cannot get in. */
+export function helpUrl() {
+ return `${ecosystemOrigin('ads', process.env.NEXT_PUBLIC_ADS_WEB_URL, process.env.NEXT_PUBLIC_AUTH_WEB_URL)}/help`;
+}

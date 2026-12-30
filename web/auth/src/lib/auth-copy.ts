@@ -17,6 +17,7 @@ export type AuthEntryCopy = {
   newToCrimFig: string;
   accountCreated: string;
   backToSignIn: string;
+  needHelp: string;
   emailMissing: string;
   emailInvalid: string;
   passwordMissing: string;
@@ -29,6 +30,7 @@ export type AuthEntryCopy = {
 };
 
 const EN: AuthEntryCopy = {
+  needHelp: 'Need help?',
   signInTitle: 'Sign in',
   signUpTitle: 'Create account',
   signInSubtitle: 'Welcome back to CrimFig.',
@@ -71,6 +73,7 @@ const EN: AuthEntryCopy = {
 };
 
 const FR: AuthEntryCopy = {
+  needHelp: 'Besoin d’aide ?',
   signInTitle: 'Se connecter',
   signUpTitle: 'Créer un compte',
   signInSubtitle: 'Bon retour sur CrimFig.',
@@ -119,6 +122,7 @@ const ES: AuthEntryCopy = {
   signUpSubtitle: 'Una sola cuenta para el ecosistema CrimFig.',
   emailLabel: 'Correo electrónico',
   passwordLabel: 'Contraseña',
+  needHelp: '¿Necesitas ayuda?',
   forgotPassword: '¿Olvidaste tu contraseña?',
   signInButton: 'Iniciar sesión',
   signingInButton: 'Iniciando sesión…',
@@ -165,6 +169,9 @@ export function getAuthEntryCopy(locale: Locale): AuthEntryCopy {
 }
 
 export type ForgotPasswordCopy = {
+  sendAgain: string;
+  rememberPassword: string;
+  failedError: string;
   title: string;
   subtitle: string;
   emailLabel: string;
@@ -177,34 +184,43 @@ export type ForgotPasswordCopy = {
 
 const FORGOT_PASSWORD_COPY: Partial<Record<Locale, ForgotPasswordCopy>> = {
   en: {
-    title: 'Reset Password',
-    subtitle: 'Enter your email to receive a password reset link',
-    emailLabel: 'EMAIL ADDRESS',
+    title: 'Reset your password',
+    subtitle: 'Enter your email and we will send you a link.',
+    emailLabel: 'Email address',
     emailPlaceholder: 'name@example.com',
-    sentMessage: 'If an account with this email exists, a password reset link has been sent. Please check your inbox.',
-    backToSignIn: 'Back to Sign In',
-    sending: 'Sending Link...',
-    sendLink: 'Send Reset Link',
+    sentMessage: 'If this email has a CrimFig account, we sent it a link. Check your inbox and spam folder.',
+    backToSignIn: 'Back to sign in',
+    sending: 'Sending…',
+    sendLink: 'Send link',
+    sendAgain: 'Send a new link',
+    rememberPassword: 'Remember your password?',
+    failedError: 'We could not send the link. Please try again.',
   },
   fr: {
     title: 'Réinitialiser le mot de passe',
     subtitle: 'Saisissez votre e-mail pour recevoir un lien de réinitialisation',
-    emailLabel: 'ADRESSE E-MAIL',
+    emailLabel: 'Adresse e-mail',
     emailPlaceholder: 'nom@exemple.com',
     sentMessage: 'Si un compte existe avec cet e-mail, un lien de réinitialisation a été envoyé. Veuillez vérifier votre boîte de réception.',
     backToSignIn: 'Retour à la connexion',
-    sending: 'Envoi du lien...',
+    sending: 'Envoi…',
     sendLink: 'Envoyer le lien',
+    sendAgain: 'Envoyer un nouveau lien',
+    rememberPassword: 'Vous vous souvenez de votre mot de passe ?',
+    failedError: 'Nous n’avons pas pu envoyer le lien. Veuillez réessayer.',
   },
   es: {
     title: 'Restablecer contraseña',
     subtitle: 'Ingresa tu correo para recibir un enlace de restablecimiento',
-    emailLabel: 'CORREO ELECTRÓNICO',
+    emailLabel: 'Correo electrónico',
     emailPlaceholder: 'nombre@ejemplo.com',
     sentMessage: 'Si existe una cuenta con este correo, se ha enviado un enlace de restablecimiento. Revisa tu bandeja de entrada.',
     backToSignIn: 'Volver a iniciar sesión',
-    sending: 'Enviando enlace...',
+    sending: 'Enviando…',
     sendLink: 'Enviar enlace',
+    sendAgain: 'Enviar un nuevo enlace',
+    rememberPassword: '¿Recuerdas tu contraseña?',
+    failedError: 'No pudimos enviar el enlace. Inténtalo de nuevo.',
   },
 };
 
@@ -446,6 +462,9 @@ export function getMfaChallengeCopy(locale: Locale): MfaChallengeCopy {
 }
 
 export type ResetPasswordCopy = {
+  confirmPasswordLabel: string;
+  save: string;
+  saving: string;
   title: string;
   subtitle: string;
   mismatchError: string;
@@ -458,34 +477,43 @@ export type ResetPasswordCopy = {
 
 const RESET_PASSWORD_COPY: Partial<Record<Locale, ResetPasswordCopy>> = {
   en: {
-    title: 'Create New Password',
-    subtitle: 'Set a secure password for your CrimFig account',
-    mismatchError: 'Passwords do not match',
-    missingTokenError: 'Missing or invalid reset token. Please request a new link.',
-    failedError: 'Password reset failed',
-    successMessage: 'Your password has been reset successfully. You can now log in with your new credentials.',
-    signInNow: 'Sign In Now',
-    newPasswordLabel: 'NEW PASSWORD',
+    title: 'Choose a new password',
+    subtitle: 'For your CrimFig account.',
+    mismatchError: 'The two passwords do not match.',
+    missingTokenError: 'This link does not work or has expired. Ask for a new one.',
+    failedError: 'We could not change your password. Please try again.',
+    successMessage: 'Your password is changed. You can sign in with it now.',
+    signInNow: 'Sign in',
+    newPasswordLabel: 'New password',
+    confirmPasswordLabel: 'New password again',
+    save: 'Save password',
+    saving: 'Saving…',
   },
   fr: {
     title: 'Créer un nouveau mot de passe',
     subtitle: 'Définissez un mot de passe sécurisé pour votre compte CrimFig',
     mismatchError: 'Les mots de passe ne correspondent pas',
-    missingTokenError: 'Jeton de réinitialisation manquant ou invalide. Veuillez demander un nouveau lien.',
+    missingTokenError: 'Ce lien ne fonctionne pas ou a expiré. Demandez-en un nouveau.',
     failedError: 'Échec de la réinitialisation du mot de passe',
     successMessage: 'Votre mot de passe a été réinitialisé avec succès. Vous pouvez maintenant vous connecter.',
     signInNow: 'Se connecter',
-    newPasswordLabel: 'NOUVEAU MOT DE PASSE',
+    newPasswordLabel: 'Nouveau mot de passe',
+    confirmPasswordLabel: 'Nouveau mot de passe, encore une fois',
+    save: 'Enregistrer le mot de passe',
+    saving: 'Enregistrement…',
   },
   es: {
     title: 'Crear nueva contraseña',
     subtitle: 'Establece una contraseña segura para tu cuenta de CrimFig',
     mismatchError: 'Las contraseñas no coinciden',
-    missingTokenError: 'Token de restablecimiento faltante o no válido. Solicita un nuevo enlace.',
+    missingTokenError: 'Este enlace no funciona o ha caducado. Solicita uno nuevo.',
     failedError: 'Error al restablecer la contraseña',
     successMessage: 'Tu contraseña se ha restablecido correctamente. Ya puedes iniciar sesión.',
     signInNow: 'Iniciar sesión',
-    newPasswordLabel: 'NUEVA CONTRASEÑA',
+    newPasswordLabel: 'Nueva contraseña',
+    confirmPasswordLabel: 'Repite la nueva contraseña',
+    save: 'Guardar contraseña',
+    saving: 'Guardando…',
   },
 };
 
