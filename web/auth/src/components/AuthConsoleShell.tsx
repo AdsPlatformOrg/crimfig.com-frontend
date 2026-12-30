@@ -67,7 +67,8 @@ export function AuthConsoleShell({ children, activePath = '/dashboard', isStaff 
       </div>}
     >
       {inSecurity && <FrameTabs Link={Link} label="Security" tabs={SECURITY_TABS} activeId={page} />}
-      {children}
+      {/* The pages centre themselves, so they need a full-width block around them. */}
+      <div className="tw:w-full tw:min-w-0">{children}</div>
     </AppFrame>
   );
 }

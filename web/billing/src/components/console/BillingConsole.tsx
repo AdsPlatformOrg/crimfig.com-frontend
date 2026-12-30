@@ -527,12 +527,12 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
                   </div>
                 </div>
 
-                <div style={{ display: 'flex', gap: '10px', marginTop: '8px' }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginTop: '8px' }}>
                   <Button
                     type="button"
                     disabled={walletStatus !== 'ready' || isProcessingPayment}
                     onClick={openDeposit}
-                    style={{ flex: 1 }}
+                    style={{ flex: '1 1 auto' }}
                   >
                     <ArrowDownLeft style={{ width: 16, height: 16 }} /> Fund Wallet
                   </Button>
@@ -541,7 +541,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
                     type="button"
                     variant="outline"
                     onClick={() => setIsWithdrawOpen(true)}
-                    style={{ flex: 1 }}
+                    style={{ flex: '1 1 auto' }}
                   >
                     <ArrowUpRight style={{ width: 16, height: 16 }} /> Withdraw to Bank
                   </Button>
