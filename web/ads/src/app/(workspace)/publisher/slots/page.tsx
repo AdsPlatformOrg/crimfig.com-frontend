@@ -191,7 +191,7 @@ export default function PromoterSlotsPage() {
             onClick={() => selectedWebsite && router.push('/publisher/websites/'+selectedWebsite.id+'/slots/new')}
           >
             <Plus style={{ width: 16, height: 16 }} />
-            Create CrimFig Ad Slot
+            Create ad slot
           </Button>
         )}
       </div>
@@ -234,9 +234,9 @@ export default function PromoterSlotsPage() {
       ) : slots.length === 0 ? (
         <EmptyState
           title="No Ad Slots Created Yet"
-          description="Create your first canonical CrimFig ad slot for this domain to generate an embed code snippet and start testing ad delivery."
+          description="Create your first ad slot for this website, then add its code to your page."
           icon={Layers}
-          actionLabel="Create CrimFig Ad Slot"
+          actionLabel="Create ad slot"
           onAction={() => selectedWebsite && router.push('/publisher/websites/'+selectedWebsite.id+'/slots/new')}
         />
       ) : (

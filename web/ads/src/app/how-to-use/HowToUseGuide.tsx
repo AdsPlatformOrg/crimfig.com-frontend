@@ -128,39 +128,39 @@ export const PROMOTER_GUIDE_STEPS: readonly GuideStep[] = [
   },
   {
     stepNumber: 2,
-    title: 'Create Responsive Ad Slots',
+    title: 'Create an Ad Slot',
     summary:
-      'Open your verified website, name your placement, choose Dynamic Ad Slot, and click Create ad slot.',
+      'An ad slot is a space for ads on your website. Open Websites, click Create ad slot beside your verified website, and give it a name.',
     checklist: [
-      'Enter a Slot name.',
-      'Keep Dynamic Ad Slot so ads fit your container.',
-      'Click Create ad slot.',
+      'Open Websites and click Create ad slot beside your website.',
+      'Enter a Slot name, such as Header.',
+      'Keep Automatic size (recommended), then click Create ad slot.',
     ],
     screenshotSrc: '/guides/promoter/02-create-ad-slot.png',
     clipSrc: '/guides/promoter/02-create-ad-slot.webp',
     imageAlt:
-      'CrimFig Publisher Create ad slot form showing Slot name, the Dynamic Ad Slot option, and Create ad slot button',
-    caption: 'Step 2 — Choose Dynamic Ad Slot and Create ad slot.',
-    actionLabel: 'Manage Ad Slots',
+      'CrimFig Publisher Create ad slot form showing Slot name, the Automatic size option, and Create ad slot button',
+    caption: 'Step 2 — Name your slot, keep Automatic size, and click Create ad slot.',
+    actionLabel: 'Open Websites',
     actionHref: '/publisher/websites',
   },
   {
     stepNumber: 3,
-    title: 'Copy Installation Snippet & Verify',
+    title: 'Add the Code & Check Installation',
     summary:
-      'Open Installation instructions, copy the snippet for HTML, React / Next.js, or WordPress, and check that it says Installation verified.',
+      'Your new slot opens with its code ready. Copy it, paste it into your website, open that page, then click Check installation.',
     checklist: [
-      'Pick the HTML, React / Next.js, or WordPress tab.',
-      'For HTML, copy Page SDK and Slot markup into your site.',
-      'Check that it says Installation verified.',
+      'Pick HTML, React / Next.js, or WordPress, and click Copy.',
+      'Paste it where you want the ad. The space must be at least 250 pixels wide. 300 or more is best.',
+      'Open that page on your website, then click Check installation. It should say Installation verified.',
     ],
     screenshotSrc: '/guides/promoter/03-install-embed.png',
     clipSrc: '/guides/promoter/03-install-embed.webp',
     imageAlt:
-      'CrimFig Publisher Installation instructions showing HTML, React / Next.js, and WordPress tabs, with Copy buttons for Page SDK and Slot markup',
-    caption: 'Step 3 — Copy snippet and verify installation.',
-    actionLabel: 'Open Setup Guide',
-    actionHref: '/publisher/ad-network/get-started',
+      'CrimFig Publisher ad slot page showing the Check installation button, the three steps, and the website code with its Copy button',
+    caption: 'Step 3 — Copy the code, add it to your website, and click Check installation.',
+    actionLabel: 'Open Websites',
+    actionHref: '/publisher/websites',
   },
   {
     stepNumber: 4,
@@ -293,6 +293,15 @@ export function HowToUseGuide() {
     const onChange = (event: MediaQueryListEvent) => setReducedMotion(event.matches);
     media.addEventListener?.('change', onChange);
     return () => media.removeEventListener?.('change', onChange);
+  }, []);
+
+  // Links ending in #publishers open the publisher steps.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const openLinkedTab = () => { if (window.location.hash === '#publishers') setRoleTab('promoter'); };
+    openLinkedTab();
+    window.addEventListener('hashchange', openLinkedTab);
+    return () => window.removeEventListener('hashchange', openLinkedTab);
   }, []);
 
   const billingHref = ecosystemOrigin(
