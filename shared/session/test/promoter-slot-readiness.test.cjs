@@ -72,7 +72,7 @@ function mount(reply,clipboard=async()=>{},readiness,instructions={},createSlot)
  api.render();return api;
 }
 async function loaded(reply,clipboard,readiness,instructions){const m=mount(reply,clipboard,readiness,instructions);for(let i=0;i<4;i++)await m.settle();return m;}
-test('legacy slot creation opens the canonical website-scoped form without posting a stale payload',async()=>{const m=await loaded({});m.button('Create CrimFig Ad Slot').props.onClick();assert.deepEqual(m.history,['/publisher/websites/site/slots/new']);});
+test('legacy slot creation opens the canonical website-scoped form without posting a stale payload',async()=>{const m=await loaded({});m.button('Create ad slot').props.onClick();assert.deepEqual(m.history,['/publisher/websites/site/slots/new']);});
 
 test('failed installation check shows its error without a verified badge',async()=>{
  const m=await loaded({ok:false,json:async()=>({message:'Evidence temporarily unavailable'})});

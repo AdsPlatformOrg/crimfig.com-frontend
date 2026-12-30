@@ -24,7 +24,7 @@ test('slot pages isolate website data, show failures honestly and create Dynamic
   try{
     await render({websiteId:first});await reply(0,200,[{id:first,websiteId:first,name:'Private first site slot',slotTagId:'tag-one',slotType:'network',allowedPresetIds:null,lifecycleStatus:'testing',installationStatus:'unchecked',updatedAt:'2026-11-21T00:00:00.000Z'}]);
     assert.match(document.body.textContent,/Private first site slot/);
-    assert.equal(document.querySelector('a[href$="/slots/new"]').textContent,'Add New Ad Slot');
+    assert.equal(document.querySelector('a[href$="/slots/new"]').textContent,'Create ad slot');
     assert.equal(document.querySelector('[role="tab"][aria-selected="true"]').textContent,'Current slots');
     await React.act(async()=>input.current.onChange({target:{value:'tag-one'}}));
     const activateTab = async label => {
@@ -41,25 +41,24 @@ test('slot pages isolate website data, show failures honestly and create Dynamic
     await reply(1,403,null);assert.match(document.querySelector('[role="alert"]').textContent,/Access denied/);
     assert.doesNotMatch(document.body.textContent,/No matching/);
     await render({websiteId:first,mode:'new'});await reply(2,200,[]);
-    const dynamic=Array.from(document.querySelectorAll('input[type="radio"]')).find(input=>input.closest('label').textContent==='Dynamic Ad Slot');assert.equal(dynamic.checked,true);
+    const dynamic=Array.from(document.querySelectorAll('input[type="radio"]')).find(input=>input.closest('label').textContent==='Automatic size (recommended)');assert.equal(dynamic.checked,true);
     assert.doesNotMatch(document.body.textContent,/Inventory mode|AdStation Direct/);
     await React.act(async()=>input.current.onChange({target:{value:'Article slot'}}));
     await React.act(async()=>document.querySelector('form').dispatchEvent(new dom.window.Event('submit',{bubbles:true,cancelable:true})));
     const creation=requests[3];assert.equal(creation.url,'/api/v1/publisher/slots/managed');assert.equal(creation.init.method,'POST');
     const payload=JSON.parse(creation.init.body);assert.equal(payload.slotType,'network');assert.deepEqual(payload.allowedPresetIds,[]);assert.deepEqual(payload.allowedAdTypes,['image']);assert.ok(payload.requestId);
-    await reply(3,200,{id:second});assert.equal(pushes[0],`/publisher/websites/${first}/slots/${second}`);
+    await reply(3,200,{id:second});assert.equal(pushes[0],`/publisher/websites/${first}/slots/${second}?created=1`);
     await React.act(async()=>input.current.onChange({target:{value:'Unconfirmed slot'}}));
     await React.act(async()=>document.querySelector('form').dispatchEvent(new dom.window.Event('submit',{bubbles:true,cancelable:true})));
     const uncertain=JSON.parse(requests[4].init.body);
     await reply(4,500,null);assert.equal(dom.window.localStorage.length,1);
-    await React.act(async()=>Array.from(document.querySelectorAll('button')).find(button=>button.textContent==='Reload slots').click());
-    await reply(5,200,[]);
+    assert.equal(input.current.value,'Unconfirmed slot','a failed save keeps the typed name');
     await React.act(async()=>input.current.onChange({target:{value:'Different slot'}}));
     await React.act(async()=>document.querySelector('form').dispatchEvent(new dom.window.Event('submit',{bubbles:true,cancelable:true})));
-    assert.equal(requests.length,6);assert.match(document.body.textContent,/earlier slot creation is unconfirmed/);
+    assert.equal(requests.length,5);assert.match(document.body.textContent,/earlier slot creation is unconfirmed/);
     await React.act(async()=>Array.from(document.querySelectorAll('button')).find(button=>button.textContent==='Finish saving this ad slot').click());
-    assert.equal(JSON.parse(requests[6].init.body).requestId,uncertain.requestId);
-    assert.equal(JSON.parse(requests[6].init.body).name,'Unconfirmed slot');
-    await reply(6,200,{id:second});assert.equal(dom.window.localStorage.length,0);
+    assert.equal(JSON.parse(requests[5].init.body).requestId,uncertain.requestId);
+    assert.equal(JSON.parse(requests[5].init.body).name,'Unconfirmed slot');
+    await reply(5,200,{id:second});assert.equal(dom.window.localStorage.length,0);
   }finally{await React.act(async()=>root.unmount());dom.window.close();Object.assign(global,prior);}
 });

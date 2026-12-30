@@ -65,19 +65,18 @@ test('website detail retries failed slots, ignores the previous website, and rep
     const buttonNamed = name => Array.from(container.querySelectorAll('button'))
       .find(button => button.textContent.trim() === name);
     await render('alpha');
-    assert.equal(buttonNamed('Setup Ad Space').disabled, true);
     const htmlProof=container.querySelector('[aria-label="HTML meta verification"]');
     const dnsProof=container.querySelector('[aria-label="DNS TXT verification"]');
-    const embed = () => Array.from(container.querySelectorAll('button'))
-      .find(button => button.textContent.includes('Get Embed Code'));
-    assert.equal(embed().disabled, true);
-    assert.match(document.getElementById(embed().getAttribute('aria-describedby')).textContent, /Verify ownership/);
-    await click(/Get Embed Code/);
+    // The same button name everywhere: beside the ownership checks and above the slot list.
+    const create = () => Array.from(container.querySelectorAll('button')).filter(button => button.textContent.trim() === 'Create ad slot');
+    assert.deepEqual(create().map(button => button.disabled), [true, true]);
+    for (const button of create()) assert.match(document.getElementById(button.getAttribute('aria-describedby')).textContent, /Verify/);
+    await click(/Create ad slot/);
     assert.deepEqual(navigation, []);
     const proofActions = Array.from(container.querySelectorAll('#ownership-verification button'))
-      .filter(button => /Verify Ownership|Get Embed Code/.test(button.textContent));
+      .filter(button => /Verify Ownership|Create ad slot/.test(button.textContent));
     assert.deepEqual(proofActions.map(button => button.textContent.trim()), [
-      'Verify Ownership via HTML', 'Verify Ownership via DNS TXT', 'Get Embed Code',
+      'Verify Ownership via HTML', 'Verify Ownership via DNS TXT', 'Create ad slot',
     ]);
     for (const action of proofActions) {
       assert.ok(dnsProof.compareDocumentPosition(action) & dom.window.Node.DOCUMENT_POSITION_FOLLOWING);
@@ -94,11 +93,9 @@ test('website detail retries failed slots, ignores the previous website, and rep
     assert.match(container.textContent, /Ownership confirmed. An automatic recheck is due/);
     assert.match(requests[3].url, /\/beta\/slots$/);
     await reply(3, 200, []);
-    assert.equal(embed().disabled, false);
-    assert.equal(buttonNamed('Setup Ad Space').disabled, false);
-    assert.equal(buttonNamed('Get Embed Snippet').disabled, false);
-    await click(/Get Embed Code/);
-    assert.deepEqual(navigation, ['/publisher/websites/beta/slots']);
+    assert.deepEqual(create().map(button => button.disabled), [false, false]);
+    await click(/Create ad slot/);
+    assert.deepEqual(navigation, ['/publisher/websites/beta/slots/new']);
     await reply(2, 500);
     assert.match(container.textContent, /No ad slots configured/);
     assert.doesNotMatch(container.textContent, /Ad slots could not be loaded|alpha\.example\.test/);
@@ -116,15 +113,13 @@ test('website detail retries failed slots, ignores the previous website, and rep
 
     await render('gamma');
     await reply(4, 200, []);
-    assert.equal(buttonNamed('Setup Ad Space').disabled, true);
-    assert.equal(buttonNamed('Get Embed Snippet').disabled, true);
-    await click(/Get Embed Snippet/);
+    assert.deepEqual(create().map(button => button.disabled), [true, true]);
 
     await render('delta');
     await reply(5, 200, [{ id: 'slot-one', name: 'Test slot', slotType: 'network' }]);
-    assert.equal(buttonNamed('Embed Code').disabled, true);
-    await click(/^\s*Embed Code\s*$/);
-    assert.deepEqual(navigation, ['/publisher/websites/beta/slots']);
+    assert.equal(buttonNamed('Get code').disabled, true);
+    await click(/^\s*Get code\s*$/);
+    assert.deepEqual(navigation, ['/publisher/websites/beta/slots/new']);
   } finally {
     await React.act(async () => root.unmount());
     dom.window.close();

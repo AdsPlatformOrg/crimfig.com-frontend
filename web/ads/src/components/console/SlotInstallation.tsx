@@ -22,6 +22,37 @@ export function wordPressShortcode(slotTagId: string) {
   return /^cf-slot-[a-z0-9-]{1,56}$/.test(slotTagId) ? `[crimfig_ad slot="${slotTagId}"]` : undefined;
 }
 
+/** A complete React component made from the slot's normal code, so it needs nothing else from CrimFig. */
+export function reactExample({ sdkSnippet, slotSnippet }: SlotEmbed) {
+  const src = sdkSnippet?.match(/\ssrc="([^"]+)"/)?.[1];
+  const tag = slotSnippet?.match(/<ins\s([^>]*)>/)?.[1];
+  const data = [...(tag ?? '').matchAll(/(data-[a-z-]+)="([^"]*)"/g)].map(([attribute]) => attribute);
+  if (!src || !data.some(attribute => attribute.startsWith('data-ad-slot='))) return undefined;
+  return `'use client';
+import { useEffect } from 'react';
+
+const SCRIPT = '${src}';
+
+export default function CrimFigAd() {
+  useEffect(() => {
+    if (document.querySelector(\`script[src="\${SCRIPT}"]\`)) return;
+    const script = document.createElement('script');
+    script.src = SCRIPT;
+    script.async = true;
+    script.crossOrigin = 'anonymous';
+    document.head.appendChild(script);
+  }, []);
+
+  return (
+    <ins
+      className="crimfig-pub-slot"
+      style={{ display: 'block', minHeight: 0 }}
+${data.map(attribute => `      ${attribute}`).join('\n')}
+    />
+  );
+}`;
+}
+
 /** Loads a slot's code. The owner and staff read it from different addresses. */
 export function useSlotEmbed(endpoint: string) {
   const [embed, setEmbed] = useState<SlotEmbed | null>(null);
@@ -53,7 +84,8 @@ export function useSlotEmbed(endpoint: string) {
 export function SlotInstallation({ embed, error, onRetry, slotTagId, wordPressSetup }: {
   embed: SlotEmbed | null; error: string; onRetry: () => void; slotTagId: string; wordPressSetup: ReactNode;
 }) {
-  const combinedHtml = embed?.sdkSnippet && embed.slotSnippet ? undefined : embed?.htmlSnippet;
+  const code = embed?.htmlSnippet ?? (embed?.sdkSnippet && embed.slotSnippet ? `${embed.slotSnippet}\n${embed.sdkSnippet}` : undefined);
+  const example = embed ? reactExample(embed) : undefined;
   const shortcode = wordPressShortcode(slotTagId);
 
   return <section className={styles.installation}>
@@ -68,18 +100,22 @@ export function SlotInstallation({ embed, error, onRetry, slotTagId, wordPressSe
         <TabsTrigger value="wordpress">WordPress</TabsTrigger>
       </TabsList>
       <TabsContent value="html">
-        <p>Load the SDK once per page. Place the slot markup where you want the ad to appear.</p>
-        {combinedHtml ? <InstallationSnippet label="HTML installation" code={combinedHtml} /> : <>
-          {embed.sdkSnippet ? <InstallationSnippet label="Page SDK" code={embed.sdkSnippet} /> : <p>Page SDK snippet unavailable.</p>}
-          {embed.slotSnippet ? <InstallationSnippet label="Slot markup" code={embed.slotSnippet} /> : <p>Slot markup snippet unavailable.</p>}
-        </>}
-        {embed.consentInstructions && <p>{embed.consentInstructions}</p>}
+        {code ? <InstallationSnippet label="Website code" code={code} /> : <p>The code is unavailable right now.</p>}
+        {(embed.sdkSnippet && embed.slotSnippet || embed.consentInstructions) && <details className={styles.more}>
+          <summary>More options</summary>
+          {embed.sdkSnippet && embed.slotSnippet && <>
+            <p>More than one ad on the same page? Add the script once, then add the slot code for each ad.</p>
+            <InstallationSnippet label="Script" code={embed.sdkSnippet} />
+            <InstallationSnippet label="Slot code" code={embed.slotSnippet} />
+          </>}
+          {embed.consentInstructions && <p>{embed.consentInstructions}</p>}
+        </details>}
       </TabsContent>
       <TabsContent value="react">
-        {embed.nextJsSnippet ? <>
-          <p>Use this example with your application's existing CrimFigAdSlot component. Pass your visitor's measurement consent choice before mounting.</p>
-          <InstallationSnippet label="React / Next.js snippet" code={embed.nextJsSnippet} />
-        </> : <p>React / Next.js snippet unavailable.</p>}
+        {example ? <>
+          <p>Save this as <strong>CrimFigAd.jsx</strong>, then put <code>{'<CrimFigAd />'}</code> where you want the ad to show.</p>
+          <InstallationSnippet label="React code" code={example} />
+        </> : <p>The React code is unavailable right now.</p>}
       </TabsContent>
       <TabsContent value="wordpress">
         <p>{wordPressSetup}</p>
