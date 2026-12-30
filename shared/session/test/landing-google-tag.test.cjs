@@ -149,7 +149,7 @@ test('Accept loads the tag once, is remembered, and Cookie settings reopens the 
     for (let i = 0; i < 2; i += 1) {
       await first.goTo('cookie-settings');
       assert.equal(first.shown(), true);
-      assert.equal(first.win.document.activeElement.textContent, 'Cookies on CrimFig');
+      assert.equal(first.win.document.activeElement.textContent, 'Can we use advertising cookies?');
       await first.press('Accept');
       assert.equal(first.win.location.hash, '');
       assert.equal(first.tags(), 1);
