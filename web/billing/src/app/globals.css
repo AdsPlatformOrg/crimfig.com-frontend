@@ -231,6 +231,8 @@ body {
 .cf-alert--destructive { border-color: #FCA5A5; background: var(--color-error-bg); color: #991B1B; }
 .cf-alert-title { margin: 0; font-size: 14px; font-weight: 700; line-height: 1.4; }
 .cf-alert-description { margin: 0; font-size: 13px; line-height: 1.5; }
+[data-theme="dark"] :is(.cf-alert--info, .cf-alert--success, .cf-alert--warning, .cf-alert--destructive) { background: var(--bg-elevated); }
+[data-theme="dark"] .cf-alert .cf-button--outline { border-color: var(--text-secondary); }
 [data-theme="dark"] .cf-alert--info { color: #BFDBFE; }
 [data-theme="dark"] .cf-alert--success { color: #BBF7D0; }
 [data-theme="dark"] .cf-alert--warning { color: #FDE68A; }

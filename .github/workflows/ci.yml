@@ -99,6 +99,9 @@ jobs:
       - name: Shared modals
         run: node --test web/ads/test/plan0193-shared-modals.test.cjs
 
+      - name: Email confirmation screens
+        run: node --test web/ads/test/plan0210-confirm-email.test.cjs
+
       - name: Build (affected packages)
         run: pnpm run build
 

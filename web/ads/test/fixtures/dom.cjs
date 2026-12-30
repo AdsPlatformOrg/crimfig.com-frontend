@@ -19,8 +19,8 @@ exports.page = function page(url) {
   const text = item => item.textContent.trim();
   const view = {
     window, settle, text: () => window.document.body.textContent,
-    async open(file, name, props, stubs) {
-      const Component = loadSource(file, stubs)[name];
+    async open(file, name, props, stubs, globals) {
+      const Component = loadSource(file, stubs, globals)[name];
       await React.act(async () => root.render(React.createElement(React.Suspense, null, React.createElement(Component, props))));
       await settle();
     },
@@ -44,4 +44,5 @@ exports.page = function page(url) {
   };
   return view;
 };
+exports.source = loadSource;
 exports.link = { __esModule: true, default: ({ children, ...rest }) => React.createElement('a', rest, children) };
