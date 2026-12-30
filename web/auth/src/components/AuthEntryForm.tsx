@@ -52,7 +52,7 @@ export function AuthEntryForm({mode}:{mode:'login'|'signup'}){
    const data=await authEntryResponse(response);if(!alive.current)return;
    if(signup){if(typeof data.userId!=='string'||!data.userId)throw new AuthEntryError('unconfirmed');setPassword('');setCreated(true);return;}
    const params=new URLSearchParams(window.location.search);
-   if(data.requiresMfa===true){saveMfaChallenge(data.mfaChallengeToken);window.location.assign(authEntryLink('/login',window.location.search).replace('/login','/mfa-challenge'));}
+   if(data.requiresMfa===true){saveMfaChallenge(data.mfaChallengeToken,data.signInMethods);window.location.assign(authEntryLink('/login',window.location.search).replace('/login','/mfa-challenge'));}
    else {if(data.requiresMfa!==false||typeof data.accessToken!=='string'||!data.accessToken)throw new AuthEntryError('unconfirmed');window.location.assign(loginDestination(params));}
   }catch(problem){
    if(!alive.current)return;

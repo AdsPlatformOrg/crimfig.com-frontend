@@ -127,7 +127,10 @@ test('header and footer stay outside the scrolling body, and the footer button s
   let sent = 0;
   await open(modal(), { children: h('input'), message: h('p', { role: 'alert' }, 'Not saved'), onSubmit: event => { event.preventDefault(); sent += 1; } });
   const body = panel().querySelector('.body');
-  assert.equal(body.firstElementChild.textContent, 'Not saved');
+  // Browsers do not scroll a fieldset laid out with flex, so the scrolling part must be the div around it.
+  assert.equal(body.tagName, 'DIV');
+  assert.equal(body.firstElementChild.tagName, 'FIELDSET');
+  assert.equal(body.querySelector('fieldset').firstElementChild.textContent, 'Not saved');
   assert.equal(body.contains(button('Save')), false);
   assert.equal(body.contains(button('Close')), false);
   await React.act(async () => button('Save').click());
