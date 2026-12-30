@@ -13,6 +13,7 @@ import { PLACES } from '../../../../../shared/ui/frame/places';
 import { LanguagePicker } from '../../../../../shared/ui/localization/LanguagePicker';
 import { publishedLocales } from '../../../../../shared/ui/localization/locale';
 import { ecosystemOrigin } from '../../../../../shared/ui/origins';
+import { securityBadge, SecurityAlertBar, useSecurityWatch } from '../../../../../shared/ui/security-alert';
 import { apiData } from '../../lib/api-data';
 import { dashboardSession, sessionFetch } from '../../lib/session';
 import { workspaceNavigation, type WorkspaceRole } from '../../lib/workspace-navigation';
@@ -66,7 +67,9 @@ export function AdsConsoleShell({ children, role, activeNavId, pendingSession = 
     };
   }, [pendingSession]);
 
-  const items = workspaceNavigation(role, staffRoles, origins);
+  const security = useSecurityWatch(sessionFetch, '/api/v1/ads/billing/security-status', role === 'admin' && !pendingSession && staffRoles.includes('super_admin'));
+  // The link needs Billing access. Someone without it sees neither the link nor the bar.
+  const items = workspaceNavigation(role, staffRoles, origins).filter(item => item.id !== 'security' || security.state !== 'none');
   const canReadSupport = role === 'admin' && !pendingSession && items.some(item => item.id === 'admin_support');
   useEffect(() => {
     if (!canReadSupport) return;
@@ -132,7 +135,7 @@ export function AdsConsoleShell({ children, role, activeNavId, pendingSession = 
     ...item,
     badge: supportUnread > 99 ? '99+' : supportUnread,
     badgeLabel: `${supportUnread} unread ${supportUnread === 1 ? 'message' : 'messages'}`,
-  } : item);
+  } : item.id === 'security' ? { ...item, ...securityBadge(security.newCount) } : item);
 
   const action = role === 'advertiser' && !['/campaigns', '/campaigns/new'].includes(pathname)
     ? <Button asChild size="sm"><Link href="/campaigns/new"><Plus size={16} aria-hidden="true" />New Campaign</Link></Button>
@@ -140,7 +143,8 @@ export function AdsConsoleShell({ children, role, activeNavId, pendingSession = 
       ? <Button asChild variant="secondary" size="sm"><Link href="/publisher/websites?action=new"><Plus size={16} aria-hidden="true" />Add Property</Link></Button>
       : undefined;
 
-  return (
+  return (<>
+    <SecurityAlertBar watch={security} href={`${origins.billing}/admin/security`} />
     <AppFrame
       Link={Link}
       logo={<CrimFigLogo variant="brand" app="Ads" href="/" />}
@@ -166,5 +170,5 @@ export function AdsConsoleShell({ children, role, activeNavId, pendingSession = 
       {section?.tabs && section.tabs.length > 1 && <SectionTabs label={section.label} tabs={section.tabs} activeId={activeNavId} />}
       {children}
     </AppFrame>
-  );
+  </>);
 }

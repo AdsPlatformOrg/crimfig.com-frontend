@@ -22,13 +22,14 @@ const stack = { display: 'flex', flexDirection: 'column', gap: 12 } as const, ro
 const quiet = { margin: 0, fontSize: 13, color: 'var(--text-secondary)' } as const;
 
 /** Administrators approve or refuse every withdrawal here. One authenticator code can approve several. */
-export function WithdrawalRequests() {
+export function WithdrawalRequests({ onCount }: { onCount?: (count: number) => void } = {}) {
   const [device, setDevice] = useState<ReviewerDevice | null>(null), [queue, setQueue] = useState<WithdrawalQueue | null>(null);
   const [computers, setComputers] = useState<ApprovalComputers | null>(null), [overview, setOverview] = useState<ComputerOverview | null>(null), [checked, setChecked] = useState(false);
   const [chosen, setChosen] = useState<string[]>([]), [started, setStarted] = useState<StartedApproval | null>(null), [code, setCode] = useState('');
   const [refusing, setRefusing] = useState<string | null>(null), [reason, setReason] = useState('');
   const [error, setError] = useState<string | null>(null), [done, setDone] = useState<string | null>(null), [skipped, setSkipped] = useState<(LeftOut & { name: string })[]>([]), [busy, setBusy] = useState(false);
   const flight = useRef(false), mounted = useRef(false);
+  const count = queue?.total; useEffect(() => { if (count !== undefined) onCount?.(count); }, [count, onCount]);
 
   const loadOverview = useCallback(async () => { const next = await loadComputers().catch(() => null); if (mounted.current) setOverview(next); }, []);
   const load = useCallback(async () => {

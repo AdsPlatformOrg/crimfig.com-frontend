@@ -58,13 +58,13 @@ test('Publisher Hub has eight menu items and keeps its other pages under the rig
 test('Admin keeps every page it had, with the same roles', () => {
   const { workspaceNavigation, resolveWorkspaceContext } = loadWorkspaceNavigation();
   const all = workspaceNavigation('admin', ['super_admin'], origins);
-  assert.deepEqual(labels(all), ['Home', 'Reviews', 'Support', 'Websites and slots', 'House ads', 'Ad checks', 'Reports', 'Rewards', 'Access', 'Billing admin', 'System']);
+  assert.deepEqual(labels(all), ['Home', 'Reviews', 'Support', 'Websites and slots', 'House ads', 'Ad checks', 'Reports', 'Rewards', 'Access', 'Billing admin', 'Security', 'System']);
   // Copied from the menu this one replaced.
   const ads = ['super_admin', 'ads_admin'], review = [...ads, 'ads_reviewer'], campaigns = [...review, 'ads_manager', 'ads_support'], finance = ['super_admin', 'ads_finance'];
   const reports = [...ads, 'ads_finance', 'ads_support', 'report_auditor', 'report_contact_reveal'];
   const before = {
     '/admin/overview': [...reports, 'ads_reviewer', 'ads_manager'], '/admin/access': ['super_admin'], '/admin/env-keys': ['super_admin'],
-    'https://billing.example.test/admin': ['super_admin'], '/admin/reports': reports, '/admin/rewards/controls': finance, '/admin/rewards/cfig': finance,
+    'https://billing.example.test/admin': ['super_admin'], 'https://billing.example.test/admin/security': ['super_admin'], '/admin/reports': reports, '/admin/rewards/controls': finance, '/admin/rewards/cfig': finance,
     '/admin/rewards/cfig/policies': finance, '/admin/rewards/cfig/reserve': finance, '/admin/moderation': campaigns, '/admin/campaigns/readiness': campaigns,
     '/admin/websites/review': review, '/admin/auction-logs': review, '/admin/adstation': ads, '/admin/house-ads': ads, '/admin/house-ads/performance': ads,
     '/admin/ad-feedback': ads, '/admin/click-audit': ads, '/admin/websites': ads, '/admin/ad-slots': ads, '/admin/traffic-quality': [...ads, 'ads_finance'],

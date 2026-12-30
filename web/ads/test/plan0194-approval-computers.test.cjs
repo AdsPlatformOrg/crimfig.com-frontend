@@ -50,7 +50,7 @@ test('each state says what happens next', () => screen(async page => {
 test('nothing is sent when it could not work', async () => {
   await screen(async page => { assert.match(page.text(), /cannot be registered right now/); assert.equal(page.button('Set up this computer').disabled, true); }, { registrationRunning: false });
   await screen(async page => assert.match(page.text(), /Nobody can approve your computer yet/), { otherApprovers: 0 });
-  await screen(async page => { assert.match(page.text(), /Independent financial review/); assert.equal(page.button('Set up this computer'), undefined); }, { canRequest: false });
+  await screen(async page => { assert.match(page.text(), /Withdrawal approvals/); assert.equal(page.button('Set up this computer'), undefined); }, { canRequest: false });
   await screen(async page => { assert.match(page.text(), /could not check this computer/); assert.equal(page.button('Set up this computer'), undefined); }, {}, { [base]: () => refused(500, 'raw') });
 });
 test('another admin approves with the key ID ending and a code, and a wrong try keeps the form', async () => {

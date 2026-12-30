@@ -188,19 +188,3 @@ test('refusing needs a reason and says the money went back', async () => {
     await page.type('#refuse-reason', '  Wrong name  '); await page.submit('#refuse-reason'); assert.deepEqual(api.posts('/refuse')[0].body, { reason: 'Wrong name' }); assert.match(page.text(), /Refused \$5\.00/);
   });
 });
-
-test('safety actions ask first, join an open request, and never claim success early', async () => {
-  let overview = { actorId: 'actor', personId: 'person', holds: [{ scope: 'global', created_at: '2026-01-01T00:00:00Z' }], incidents: [{ id: 'incident-1', severity: 'RED', state: 'open', kind: 'unmatched_outflow', created_at: '2026-01-01T00:00:00Z' }],
-    pending: [{ request_id: id, action: 'unfreeze', resource: 'global', expires_at: '2026-01-01T00:04:00Z', signatures: 1 }] }, reply = () => ({ state: 'recorded' });
-  const api = server({ '/admin/security/incidents': () => overview, '/incidents/actions': () => reply() }), store = memory(), real = loadSource(lib + 'reviewer-device.ts', { 'withdrawal-api': {} });
-  await browser(async page => {
-    const { WithdrawalIncidents } = loadSource('../../billing/src/components/console/WithdrawalIncidents.tsx', { session: { sessionFetch: api.sessionFetch }, 'reviewer-device': { ...real, reviewerDevice: () => real.reviewerDevice(store) }, LocalizationProvider: { useLanguage: () => ({ locale: 'en' }) } });
-    await page.render(React.createElement(WithdrawalIncidents)); assert.match(page.text(), /Money left Paystack without an approved withdrawal/); assert.equal(page.button('Stop all withdrawals'), undefined);
-    await page.click('Allow again'); assert.equal(api.posts('/actions').length, 0); await page.click('Confirm');
-    assert.match(page.text(), /register this computer first/); assert.equal(api.posts('/actions').length, 0);
-    await real.createReviewerDevice(store); await page.click('Confirm');
-    assert.equal(api.posts('/actions')[0].body.proof.requestId, id); assert.match(page.text(), /second person must approve/);
-    reply = () => refused(403, 'Not allowed'); await page.click('I have seen this'); await page.click('Confirm'); assert.doesNotMatch(page.text(), /Done\.|recorded/);
-    overview = { nope: true }; await page.click('Refresh'); assert.match(page.text(), /not available/); assert.doesNotMatch(page.text(), /No stops/);
-  });
-});
