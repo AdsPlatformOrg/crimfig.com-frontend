@@ -38,6 +38,7 @@ export const ADVERTISER_GUIDE_STEPS: readonly GuideStep[] = [
     summary:
       'Open Wallet in Advertiser Studio, click Fund Wallet, and deposit at least $5.00 USD via Paystack.',
     checklist: [
+      'Confirm your email first. You cannot add money until you do.',
       'Open Wallet from the Advertiser Studio menu.',
       'Click Fund Wallet and complete Paystack checkout.',
       'Check your Available wallet balance.',
