@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { sessionFetch } from '../../../lib/session';
+import { dealFinishedLabel } from '../../../lib/sponsor-ads';
 import { ActionFeedback } from '../../ui/action-feedback';
 import { Button } from '../../ui/button';
 import { ConsequentialConfirmDialog } from '../ConsequentialConfirmDialog';
@@ -63,7 +64,7 @@ export function AdStationSlotSwitch({ slot, disabled, onSaved }: {
       if (!Array.isArray(deals)) throw new Error('Your sponsor ads could not be checked. Try again.');
       if (alive.current) setDecision({
         enabled: true,
-        sharedAds: deals.filter(deal => deal.status === 'active' && !deal.slotId).map(deal => String(deal.campaignTitle)),
+        sharedAds: deals.filter(deal => deal.status === 'active' && !deal.slotId && !dealFinishedLabel(deal)).map(deal => String(deal.campaignTitle)),
       });
     });
   }
