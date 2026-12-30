@@ -38,8 +38,6 @@ export function LandingNavbar() {
           variant="brand"
           size={42}
           app="Auth"
-          appBadge="SSO"
-          subtext="Central Identity, Business Accounts & Security"
           href="/"
         />
 

@@ -4,7 +4,6 @@ import React, { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { LandingPage } from '../components/landing/LandingPage';
 import { CookieConsent } from '../components/landing/CookieConsent';
-import { googleTagLoaded } from '../lib/google-tag';
 
 export default function AdsRootPage() {
   const router = useRouter();
@@ -18,25 +17,10 @@ export default function AdsRootPage() {
     }
   }, [router]);
 
-  const open = (path: string) => {
-    if (googleTagLoaded()) window.location.assign(path);
-    else router.push(path);
-  };
-
   return (
     <>
     <CookieConsent />
-    <LandingPage
-      onLaunchConsole={(role, section) => {
-        if (role === 'promoter') {
-          if (section === 'individuals') open('/publisher/individuals');
-          else if (section === 'mobile_apps') open('/publisher/mobile-apps');
-          else open('/publisher');
-        } else {
-          open('/dashboard');
-        }
-      }}
-    />
+    <LandingPage />
     </>
   );
 }

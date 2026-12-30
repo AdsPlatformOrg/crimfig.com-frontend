@@ -41,3 +41,12 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+.checking {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 1.5rem;
+  background: var(--bg-page);
+  color: var(--text-secondary);
+}

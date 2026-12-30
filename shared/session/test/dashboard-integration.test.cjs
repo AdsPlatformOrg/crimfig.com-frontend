@@ -23,6 +23,7 @@ function load(relative, env = {}, extras = {}) {
     exports,
     require: (name) => {
       if (name === "./campaign-draft") return { clearCampaignDrafts: () => {} };
+      if (name === "./signed-in-hint") return { saveSignedInHint: () => {} };
       if(name.endsWith('/shared/ui/origins')||name.endsWith('/shared/ui/localization/locale')){const exports={};const source=fs.readFileSync(path.resolve(__dirname,'../../ui',name.split('/shared/ui/')[1]+'.ts'),'utf8');vm.runInNewContext(ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,{exports,URL,process:{env},window:extras.window});return exports;}
       assert.equal(name, "@crimfig/session");
       return extras.session || session;

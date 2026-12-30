@@ -38,6 +38,7 @@ export const ADVERTISER_GUIDE_STEPS: readonly GuideStep[] = [
     summary:
       'Open Wallet in Advertiser Studio, click Fund Wallet, and deposit at least $5.00 USD via Paystack.',
     checklist: [
+      'Confirm your email first. You cannot add money until you do.',
       'Open Wallet from the Advertiser Studio menu.',
       'Click Fund Wallet and complete Paystack checkout.',
       'Check your Available wallet balance.',
@@ -417,7 +418,7 @@ export function HowToUseGuide() {
           </h1>
           <p style={{ marginInline: 0, maxWidth: '48rem' }}>
             Use CrimFig Ads as an <strong>Advertiser</strong> to upload and run paid adverts, or as a{' '}
-            <strong>Publisher</strong> to place ad slots on your website or app so approved adverts can appear there.{' '}
+            <strong>Publisher</strong> to place ad slots on your website so approved adverts can appear there.{' '}
             <strong>Advertisers pay; Publishers earn.</strong>
           </p>
         </div>
@@ -458,7 +459,7 @@ export function HowToUseGuide() {
               Publishers earn
             </div>
             <p style={{ margin: 0, fontSize: '0.875rem', lineHeight: 1.55, color: 'var(--text-secondary)' }}>
-              Place ad slots on your website or app so adverts can be displayed on those spaces and earn from eligible advertising activity.
+              Place ad slots on your website so adverts can be displayed on those spaces and earn from eligible advertising activity.
             </p>
           </div>
         </section>

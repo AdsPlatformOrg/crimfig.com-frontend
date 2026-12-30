@@ -10,12 +10,12 @@ export const ADS_FAQ_ITEMS: readonly AdsFaqItem[] = [
   {
     question: '1. What is CrimFig Ads?',
     answer:
-      'CrimFig Ads is an advertising platform that helps businesses promote their products and services while allowing publishers, such as website owners and creators, to earn from eligible advertising activity.',
+      'CrimFig Ads is an advertising platform that helps businesses promote their products and services while allowing publishers, such as website owners, to earn from eligible advertising activity.',
   },
   {
     question: '2. How can I advertise on CrimFig?',
     answer:
-      'Create an account at crimfig.com, access the Ads Console, create your advertising campaign, upload your advert, set your budget and submit it for review.',
+      'Create a CrimFig account and confirm your email. In Advertiser Studio, create your campaign, upload your advert, set your budget and submit it for review.',
   },
   {
     question: '3. What is the minimum advertising budget?',
