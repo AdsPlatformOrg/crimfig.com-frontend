@@ -314,14 +314,6 @@ export function AdminHouseAdsView() {
           </Button>
         </div>
       </header>
-      <nav className="cf-report-tabs" aria-label="House Ads">
-        <Link href="/admin/house-ads" aria-current="page">
-          Creatives
-        </Link>
-        <Link href="/admin/house-ads/performance">
-          Performance on publisher websites
-        </Link>
-      </nav>
       {error && (
         <div role="alert" className="cf-report-error">
           {error}{" "}
