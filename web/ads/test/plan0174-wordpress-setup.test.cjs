@@ -87,22 +87,25 @@ test('WordPress setup exposes actions for the current state and reports failures
     assert.equal(document.querySelector('input'), null);
     assert.equal(button('Generate pairing code'), undefined);
     await click('Revoke access');
-    assert.ok(document.querySelector('[role="dialog"]'));
+    assert.ok(document.querySelector('[role="alertdialog"]'));
     assert.equal(requests.at(-1).init, undefined);
     await click('Cancel');
-    assert.equal(document.querySelector('[role="dialog"]'), null);
+    assert.equal(document.querySelector('[role="alertdialog"]'), null);
     await click('Revoke access');
     await click('Revoke WordPress access');
     assert.equal(requests.at(-1).init.method, 'DELETE');
     await fail('The service is unavailable.');
-    assert.match(document.querySelector('[role="dialog"] [role="alert"]').textContent, /revoke WordPress access/);
+    assert.match(document.querySelector('[role="alertdialog"] [role="alert"]').textContent, /revoke WordPress access/);
     await click('Revoke WordPress access');
     await reply(null);
-    assert.equal(document.querySelector('[role="dialog"]'), null);
+    assert.equal(document.querySelector('[role="alertdialog"]'), null);
     assert.ok(button('Generate pairing code'));
+    await require('./fixtures/modal-browser.cjs').modalClosed();
+    assert.equal(document.activeElement.tagName, 'SUMMARY');
     assert.match(document.body.textContent, /WordPress access revoked/);
   } finally {
     await React.act(async () => root.unmount());
+    await require('./fixtures/modal-browser.cjs').modalClosed();
     dom.window.close();
     for (const [key, descriptor] of previous) {
       if (descriptor) Object.defineProperty(global, key, descriptor);

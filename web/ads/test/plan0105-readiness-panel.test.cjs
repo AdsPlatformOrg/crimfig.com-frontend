@@ -18,7 +18,6 @@ function load(path, imports = {}) {
 }
 
 const { DeliveryReadinessPanel } = load('components/console/DeliveryReadinessPanel.tsx', {
-  '@radix-ui/react-dialog': {},
   '../ui': { Button: ({ children, variant, size, ...props }) => React.createElement('button', props, children) },
   '../../lib/session': {},
   '../../lib/ads-api-client': {},

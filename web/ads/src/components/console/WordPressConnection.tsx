@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, Download, Plug } from 'lucide-react';
-import * as Dialog from '@radix-ui/react-dialog';
 import { apiData } from '@/lib/api-data';
 import { Alert } from '@/components/ui/alert';
 import { ActionFeedback } from '@/components/ui/action-feedback';
@@ -12,6 +11,7 @@ import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import styles from './WordPressConnection.module.css';
 import { DateTime } from '../../../../../shared/ui/datetime/DateTime';
+import { MessageBox } from '../../../../../shared/ui/modal/MessageBox';
 
 type PairingCode = { code: string; expiresAt: string };
 type Connection = { connectedAt: string | null };
@@ -77,7 +77,8 @@ export function WordPressConnection({ websiteId }: { websiteId: string }) {
         setConnection({ connectedAt: null });
         setPairing(undefined);
         setConfirmDisconnect(false);
-        disclosure.current?.focus();
+        // The box holds focus until it has closed.
+        window.setTimeout(() => disclosure.current?.focus());
         setNotice({ variant: 'success', title: 'WordPress access revoked. Purge cached pages if they still show plugin placements.' });
       }
     } catch (cause) {
@@ -171,31 +172,26 @@ export function WordPressConnection({ websiteId }: { websiteId: string }) {
               <Button type="button" size="sm" variant="outline" disabled={Boolean(pending)} loading={pending === 'status'} onClick={() => void run('status')}>
                 {pending === 'status' ? 'Refreshing status…' : 'Refresh status'}
               </Button>
-              <Dialog.Root open={confirmDisconnect} onOpenChange={(open) => {
-                if (pending === 'revoke') return;
-                setConfirmDisconnect(open);
+              <Button type="button" size="sm" variant="ghost" disabled={Boolean(pending)} onClick={() => {
                 setError('');
-              }}>
-                <Dialog.Trigger asChild>
-                  <Button type="button" size="sm" variant="ghost" disabled={Boolean(pending)}>Revoke access</Button>
-                </Dialog.Trigger>
-                <Dialog.Portal>
-                  <Dialog.Overlay className={styles.overlay} />
-                  <Dialog.Content className={styles.dialog}>
-                    <Dialog.Title>Revoke WordPress access?</Dialog.Title>
-                    <Dialog.Description>This disconnects the WordPress plugin for this site. Purge cached pages afterward to clear old plugin placements.</Dialog.Description>
-                    {error && <Alert variant="destructive">{error}</Alert>}
-                    <div className={styles.actions}>
-                      <Dialog.Close asChild>
-                        <Button type="button" size="sm" variant="outline" disabled={Boolean(pending)}>Cancel</Button>
-                      </Dialog.Close>
-                      <Button type="button" size="sm" variant="destructive" loading={pending === 'revoke'} onClick={() => void run('revoke')}>
-                        {pending === 'revoke' ? 'Revoking…' : 'Revoke WordPress access'}
-                      </Button>
-                    </div>
-                  </Dialog.Content>
-                </Dialog.Portal>
-              </Dialog.Root>
+                setConfirmDisconnect(true);
+              }}>Revoke access</Button>
+              <MessageBox
+                open={confirmDisconnect}
+                onOpenChange={open => { setConfirmDisconnect(open); setError(''); }}
+                tone="danger"
+                busy={pending === 'revoke'}
+                title="Revoke WordPress access?"
+                description="This disconnects the WordPress plugin for this site. Purge cached pages afterward to clear old plugin placements."
+                footer={<>
+                  <Button type="button" variant="outline" disabled={Boolean(pending)} onClick={() => { setConfirmDisconnect(false); setError(''); }}>Cancel</Button>
+                  <Button type="button" variant="destructive" loading={pending === 'revoke'} onClick={() => void run('revoke')}>
+                    {pending === 'revoke' ? 'Revoking…' : 'Revoke WordPress access'}
+                  </Button>
+                </>}
+              >
+                {error && <Alert variant="destructive">{error}</Alert>}
+              </MessageBox>
             </div>
           </>
         )}

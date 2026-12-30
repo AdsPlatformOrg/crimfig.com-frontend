@@ -45,6 +45,7 @@ import {
 } from 'lucide-react';
 import { useDialog } from '../../lib/use-dialog';
 import { AccountMenu } from '../../../../../shared/ui/account-menu';
+import { ConfirmEmailNotice } from '../../../../../shared/ui/confirm-email/ConfirmEmailNotice';
 import { LanguagePicker } from '../../../../../shared/ui/localization/LanguagePicker';
 import { useLanguage } from '../../../../../shared/ui/localization/LocalizationProvider';
 import { publishedLocales } from '../../../../../shared/ui/localization/locale';
@@ -627,6 +628,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
         {/* Content Area */}
         <main style={{ maxWidth: '1200px', margin: '0 auto', padding: '32px 24px', flex: 1, width: '100%', display: 'flex', flexDirection: 'column', gap: '28px', minWidth: 0 }}>
         {showAdsReturn && returnsToCampaign && <Button asChild variant="outline" style={{ alignSelf: 'flex-start' }}><a href={adsReturnUrl}><ArrowLeft style={{ width: 16, height: 16 }} /> Back to your campaign</a></Button>}
+        <ConfirmEmailNotice session={dashboardSession()} />
         {loadError && <Alert variant="destructive"><AlertDescription>{loadError}</AlertDescription></Alert>}
         {(walletStatus === 'unavailable' || ledgerError) && <Alert variant="destructive" style={{ flexWrap: 'wrap' }}>
           <AlertDescription style={{ minWidth: 0, flex: '1 1 200px' }}>{walletStatus === 'unavailable' ? 'Wallet balance could not be loaded. ' : ''}{ledgerError}</AlertDescription>
@@ -1190,6 +1192,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
                 {fundAttemptUncertain&&<><Button type="button" variant="outline" disabled={isProcessingPayment} onClick={()=>void handleFundSubmit(true)}>Retry same request</Button><Button type="button" variant="outline" disabled={isProcessingPayment} onClick={openDeposit}>Start a separate deposit</Button></>}
               </Alert>
             )}
+              <ConfirmEmailNotice session={dashboardSession()} reason="deposit">
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 <div>
                   <label htmlFor="billing-fund-amount" style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-primary)', display: 'block', marginBottom: '6px' }}>Deposit Amount (USD)</label>
@@ -1248,6 +1251,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
                   {isProcessingPayment ? 'Processing...' : `Pay $${fundAmountUsd.toFixed(2)} USD`}
                 </Button>
               </div>
+              </ConfirmEmailNotice>
           </div>
         </div>
       )}

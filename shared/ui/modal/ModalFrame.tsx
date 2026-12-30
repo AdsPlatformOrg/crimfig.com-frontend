@@ -20,6 +20,8 @@ export interface ModalFrameProps {
   /** Locks the fields and stops the modal closing while a save is running. */
   busy?: boolean;
   closeLabel?: string;
+  /** The button to return to, for one that is disabled while it works and so has lost focus by the time the modal opens. */
+  returnTo?: React.RefObject<HTMLElement | null>;
 }
 
 interface InternalProps extends ModalFrameProps {
@@ -30,6 +32,7 @@ interface InternalProps extends ModalFrameProps {
   onSubmit?: React.FormEventHandler<HTMLFormElement>;
   /** Clicking the backdrop closes the modal only when this is true. */
   closeOnBackdrop: boolean;
+  closeOnEscape?: boolean;
   focusFirst: 'field' | 'action';
 }
 
@@ -61,8 +64,8 @@ function useKeyboardSpace(panel: HTMLElement | null) {
 
 /** Shared by Modal and MessageBox. Screens use those two, not this. */
 export function ModalFrame({
-  open, onOpenChange, title, description, children, footer, busy = false, closeLabel = 'Close',
-  size, role, icon, message, onSubmit, closeOnBackdrop, focusFirst,
+  open, onOpenChange, title, description, children, footer, busy = false, closeLabel = 'Close', returnTo,
+  size, role, icon, message, onSubmit, closeOnBackdrop, closeOnEscape = true, focusFirst,
 }: InternalProps) {
   const [panel, setPanel] = React.useState<HTMLDivElement | null>(null);
   const body = React.useRef<HTMLDivElement>(null);
@@ -122,12 +125,13 @@ export function ModalFrame({
           onOpenAutoFocus={focusStart}
           onCloseAutoFocus={event => {
             event.preventDefault();
-            if (opener.current?.isConnected) opener.current.focus();
+            const target = returnTo?.current ?? opener.current;
+            if (target?.isConnected) target.focus();
           }}
           onEscapeKeyDown={event => {
             // Escape closes an open list inside the modal first.
             const listOpen = (event.target as HTMLElement | null)?.matches?.('[role="combobox"][aria-expanded="true"]');
-            if (busy || listOpen) event.preventDefault();
+            if (busy || listOpen || !closeOnEscape) event.preventDefault();
           }}
           onInteractOutside={event => { if (busy || !closeOnBackdrop) event.preventDefault(); }}
         >

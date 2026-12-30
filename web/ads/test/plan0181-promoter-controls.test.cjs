@@ -5,6 +5,7 @@ const { join } = require('node:path');
 const { beforeEach, afterEach, test } = require('node:test');
 const React = require('react');
 const { JSDOM } = require('jsdom');
+const { modalBrowser, modalClosed } = require('./fixtures/modal-browser.cjs');
 
 const h = React.createElement;
 const siteId = '00000000-0000-4000-8000-000000000001';
@@ -30,6 +31,7 @@ beforeEach(() => {
   dom = new JSDOM('<div id="root"></div>', { url: 'https://ads.example.test/publisher', pretendToBeVisual: true });
   const { window } = dom;
   const values = {
+    ...modalBrowser(window),
     window, document: window.document, HTMLElement: window.HTMLElement, Element: window.Element, Node: window.Node,
     MutationObserver: window.MutationObserver, getComputedStyle: window.getComputedStyle.bind(window),
     requestAnimationFrame: window.requestAnimationFrame.bind(window), cancelAnimationFrame: window.cancelAnimationFrame.bind(window),
@@ -42,6 +44,7 @@ beforeEach(() => {
 });
 afterEach(async () => {
   await React.act(async () => root.unmount());
+  await modalClosed();
   dom.window.close();
   for (const [name, value] of Object.entries(previous)) if (value === undefined) delete global[name]; else global[name] = value;
 });
