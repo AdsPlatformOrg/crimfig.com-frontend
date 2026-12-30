@@ -153,9 +153,10 @@ test('Negative & Positive: Auth and Billing landing headers keep existing items 
   }
 });
 
-test('Ads, Auth, and Billing sidebars include FAQ near the bottom', () => {
+test('Help in Ads opens the guide, which links to the FAQ; Auth and Billing link to the FAQ', () => {
   const adsNav = fs.readFileSync(path.resolve(__dirname, '../src/lib/workspace-navigation.ts'), 'utf8');
-  assert.match(adsNav, /id:\s*"faq"[\s\S]*href:\s*"\/faq"/);
+  assert.match(adsNav, /label: "Help"[^\n]*href: "\/how-to-use"/);
+  assert.match(fs.readFileSync(path.resolve(__dirname, '../src/app/how-to-use/HowToUseGuide.tsx'), 'utf8'), /href="\/faq"/);
   const authShell = fs.readFileSync(path.resolve(__dirname, '../../auth/src/components/AuthConsoleShell.tsx'), 'utf8');
   assert.match(authShell, /id:\s*'faq'[\s\S]*href:\s*`\$\{adsBase\}\/faq`/);
   const billingConsole = fs.readFileSync(path.resolve(__dirname, '../../billing/src/components/console/BillingConsole.tsx'), 'utf8');

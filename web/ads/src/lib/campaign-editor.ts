@@ -25,11 +25,13 @@ type Creative=CampaignDetails['creatives'][number];
 /** Ads as the owner thinks of them. A waiting or rejected new version belongs to the ad it would replace. */
 export function currentAds(creatives:Creative[]) {return creatives.filter(ad=>!ad.replacesCreativeId);}
 export function newVersionOf(campaign:CampaignDetails,ad:Creative) {return campaign.creatives.find(item=>item.replacesCreativeId===ad.id);}
+/** How long a review takes. JED's promise (PLAN-0203): change it only if the review team cannot keep it. */
+export const REVIEW_TIME='We usually finish a review within 1 business day.';
 /** The promise shown beside Submit. Bonus credit is reserved again on every submission, so it never says "already reserved". */
 export function submitNotice({bonus,reserved}:{bonus:boolean;reserved:boolean}) {
-  if(bonus)return 'Submitting reserves your bonus credit and sends the campaign for review. Your ads can start running once it is approved.';
-  if(reserved)return 'Your budget is already reserved, so you won’t be charged again. Submitting sends the whole campaign for review. Your ads can start running once it is approved.';
-  return 'Submitting reserves your campaign budget and sends the campaign for review. Your ads can start running once it is approved.';
+  if(bonus)return `Submitting reserves your bonus credit and sends the campaign for review. ${REVIEW_TIME} Your ads can start running once it is approved.`;
+  if(reserved)return `Your budget is already reserved, so you won’t be charged again. Submitting sends the whole campaign for review. ${REVIEW_TIME} Your ads can start running once it is approved.`;
+  return `Submitting reserves your campaign budget and sends the campaign for review. ${REVIEW_TIME} Your ads can start running once it is approved.`;
 }
 /** What the replacement window needs. Any ad in a live campaign, or a rejected ad that is no longer part of a submission. */
 export function creativeToReplace(campaign:CampaignDetails,ad:CampaignDetails['creatives'][number]) {

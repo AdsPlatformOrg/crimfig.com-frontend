@@ -201,22 +201,6 @@ function CfigOperations({ mode }: { mode: Mode }) {
           Refresh
         </Button>
       </header>
-      {admin && (
-        <nav
-          aria-label="Rewards sections"
-          className="flex flex-wrap gap-4 text-sm"
-        >
-          <Link className="underline" href="/admin/rewards/cfig">
-            Review & finalization
-          </Link>
-          <Link className="underline" href="/admin/rewards/cfig/policies">
-            Policies
-          </Link>
-          <Link className="underline" href="/admin/rewards/cfig/reserve">
-            Funding status
-          </Link>
-        </nav>
-      )}
       <Card>
         <CardContent className="space-y-2 pt-5">
           <Badge>

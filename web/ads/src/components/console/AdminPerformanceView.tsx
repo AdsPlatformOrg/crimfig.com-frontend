@@ -226,26 +226,6 @@ export function AdminPerformanceView({
         </div>
       </div>
 
-      <nav aria-label="Performance report navigation" className="tw:flex tw:w-fit tw:max-w-full tw:flex-wrap tw:gap-[0.375rem] tw:rounded-lg tw:border tw:border-[var(--border-subtle)] tw:bg-[var(--bg-elevated)] tw:p-[0.375rem]">
-        {[
-          { label: "House Ads", path: "/admin/house-ads", active: kind === "creative" },
-          { label: "Performance", path: "/admin/house-ads/performance", active: kind === "house" },
-          { label: "Websites", path: "/admin/websites", active: kind === "websites" || kind === "website" || kind === "promoter" },
-          { label: "Ad Slots", path: "/admin/ad-slots", active: kind === "slots" },
-        ].map(({ label, path, active }) => (
-          <Link
-            key={path}
-            href={link(path)}
-            aria-current={active ? "location" : undefined}
-            className={`tw:inline-flex tw:min-h-11 tw:items-center tw:rounded-md tw:px-[0.875rem] tw:text-sm tw:font-medium tw:no-underline ${
-              active ? "tw:bg-[var(--color-crimson)] tw:text-white" : "tw:text-[var(--text-primary)] tw:hover:bg-[var(--bg-surface)]"
-            }`}
-          >
-            {label}
-          </Link>
-        ))}
-      </nav>
-
       {/* Filter Toolbar */}
       <Card className="tw:border-[var(--border-subtle)]">
         <CardContent style={{ padding: "1rem" }}>

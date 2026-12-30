@@ -66,14 +66,11 @@ function loadTsx(relPath, deps = {}) {
 test('PLAN-0154 Admin navigation exposes Program Switches & Reserves to super_admin/ads_finance only', () => {
   const { workspaceNavigation, resolveWorkspaceContext } = loadTsx('src/lib/workspace-navigation.ts', {});
   const adminNav = workspaceNavigation('admin', ['super_admin']);
-  const promoGroup = adminNav.find((g) => g.title === 'Promotional rewards');
-  assert.ok(promoGroup);
-  const ctrlItem = promoGroup.items.find((i) => i.href === '/admin/rewards/controls');
-  assert.ok(ctrlItem);
-  assert.equal(ctrlItem.label, 'Program Switches & Reserves');
+  const page = adminNav.find((item) => item.id === 'rewards').tabs.find((tab) => tab.href === '/admin/rewards/controls');
+  assert.equal(page.label, 'Program switches');
 
   const reviewerNav = workspaceNavigation('admin', ['ads_reviewer']);
-  assert.equal(reviewerNav.some((g) => g.title === 'Promotional rewards'), false);
+  assert.equal(reviewerNav.some((item) => item.id === 'rewards'), false);
   assert.deepStrictEqual([...resolveWorkspaceContext('/admin/rewards/controls')], ['admin', 'admin_rewards_controls']);
 });
 

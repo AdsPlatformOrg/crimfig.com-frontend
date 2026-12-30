@@ -123,6 +123,6 @@ test('Negative & Positive: HowToUseGuide rejects broken/missing local guide asse
 
 test('Ads workspace navigation links to /how-to-use in both Advertiser and Publisher hubs', () => {
   const nav = fs.readFileSync(path.resolve(__dirname, '../src/lib/workspace-navigation.ts'), 'utf8');
-  const matches = nav.match(/id:\s*"how_to_use",\s*label:\s*"How to Use",\s*icon:\s*BookOpen,\s*href:\s*"\/how-to-use"/g);
+  const matches = nav.match(/id: "how_to_use", label: "Help", icon: CircleHelp, href: "\/how-to-use"/g);
   assert.equal(matches?.length, 2);
 });
