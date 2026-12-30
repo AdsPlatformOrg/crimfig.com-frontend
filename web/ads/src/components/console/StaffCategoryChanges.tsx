@@ -71,13 +71,12 @@ export function StaffCategoryChanges() {
     <ConsequentialConfirmDialog open={Boolean(refusing)} onOpenChange={open => { if (!open) setRefusing(undefined); }}
       title="Reject this category?" confirmLabel="Reject" confirmVariant="destructive" isPending={pending} confirmDisabled={!reason}
       onConfirm={() => { if (refusing) void review(refusing, 'rejected'); }}
-      description={<div style={{ display: 'grid', gap: 12 }}>
-        <p style={{ margin: 0 }}>The campaign keeps running with its current category.</p>
+      description="The campaign keeps running with its current category.">
         <Field label="Reason shown to the advertiser"><Select value={reason} onChange={event => setReason(event.target.value)}>
           <option value="">Choose a reason</option>
           {queue?.reasons.map(item => <option key={item.code} value={item.code}>{item.label}</option>)}
         </Select></Field>
         <Field label="Note to the advertiser (optional)"><Textarea maxLength={2000} value={note} onChange={event => setNote(event.target.value)} /></Field>
-      </div>} />
+    </ConsequentialConfirmDialog>
   </section>;
 }
