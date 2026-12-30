@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { ShieldCheck, UserCheck, Key, Lock, ExternalLink, Smartphone, Clock } from 'lucide-react';
+import { ShieldCheck, Key, Lock } from 'lucide-react';
 import { Badge } from '../../../components/ui/badge';
 import { Card } from '../../../components/ui/card';
 import { getAuthDashboardCopy } from '../../../lib/auth-copy';
@@ -57,9 +57,7 @@ export default function AuthDashboardPage() {
               </div>
               <div>
                 <h3 style={{ fontSize: '16px', fontWeight: 700, margin: 0 }}>{copy.mfaTitle}</h3>
-                <Badge variant="outline" style={{ marginTop: '4px', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                  <Clock size={12} aria-hidden="true" /> {copy.comingSoon}
-                </Badge>
+                <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>{copy.mfaSub}</span>
               </div>
             </div>
             <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.5 }}>
@@ -84,11 +82,11 @@ export default function AuthDashboardPage() {
               </div>
             </div>
             <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.5 }}>
-              Seamlessly sign in to Ads Studio, Billing &amp; Escrow, and Creator Portals.
+              Use the same account for CrimFig Ads and CrimFig Billing.
             </p>
             <div style={{ display: 'flex', gap: '16px', marginTop: 'auto', paddingTop: '10px' }}>
               <Link href="/apps" style={{ fontSize: '13px', fontWeight: 600, color: 'var(--color-crimson)', textDecoration: 'none' }}>
-                Manage Authorizations →
+                See your apps →
               </Link>
             </div>
           </Card>

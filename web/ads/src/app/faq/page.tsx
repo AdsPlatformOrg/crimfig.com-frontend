@@ -3,7 +3,7 @@ import { AboutFooter, AboutNavigation } from '../about/AboutNavigation';
 import { FaqContent } from './FaqContent';
 
 export const metadata: Metadata = {
-  title: 'FAQ — CrimFig Ads',
+  title: 'Questions and answers — CrimFig Ads',
   description:
     'Frequently asked questions about advertising budgets, CPM and CPC pricing, publisher earnings, AdStation, and traffic protection on CrimFig Ads.',
 };

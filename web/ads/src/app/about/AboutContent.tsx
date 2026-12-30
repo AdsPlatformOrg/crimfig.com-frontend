@@ -16,10 +16,10 @@ const sections: Array<{
   {
     id: 'who-we-are',
     heading: 'Who We Are',
-    subtitle: 'We build tools that connect advertisers, publishers, and creators.',
+    subtitle: 'We connect businesses that want to advertise with websites that show ads.',
     image: 'about-team.webp',
     alt: 'Colleagues discussing a project around a table',
-    detail: 'CrimFig builds tools for advertisers, website publishers, and creators. We bring campaign management and promotion together so businesses can reach people through the websites and creators they follow.',
+    detail: 'CrimFig builds tools for advertisers and website owners. Businesses reach people on the websites they already visit, and the owners of those websites earn from the space.',
   },
   {
     id: 'what-we-do',
@@ -27,12 +27,12 @@ const sections: Array<{
     subtitle: 'We connect campaigns with places to run them.',
     image: 'about-marketing.webp',
     alt: 'A woman working on social media on a laptop',
-    detail: 'Advertisers create campaigns with their own creative, targeting, and budget. Publishers can set up ad placements on verified websites or share tracked links with their audiences. CrimFig Ads brings delivery and performance reporting into the same workspace.',
+    detail: 'Advertisers create campaigns with their own creative, targeting, and budget. Website owners add ad spaces to their verified websites. CrimFig Ads brings delivery and performance reporting into the same workspace.',
   },
   {
     id: 'better-connections',
     heading: 'Better connections.',
-    subtitle: 'CrimFig Ads gives businesses a place to build campaigns and publishers a place to manage placements. CrimFig Billing brings funding, escrow, and transaction history together.',
+    subtitle: 'CrimFig Ads gives businesses a place to build campaigns and publishers a place to manage placements. CrimFig Billing shows your wallet, campaign funds, and transaction history.',
     image: 'about-connections.webp',
     alt: 'Two colleagues collaborating at a laptop',
   },
@@ -42,15 +42,15 @@ const sections: Array<{
     subtitle: 'Control your budget and see how your campaign performs.',
     image: 'about-advertisers.webp',
     alt: 'A woman reviewing data on a laptop and taking notes',
-    detail: 'Use Advertiser Studio to build campaigns, set targeting and budgets, and submit creative for review. Once a campaign is running, you can follow delivery and spend. CrimFig Billing brings wallet funding, campaign escrow, and transaction history together.',
+    detail: 'Use Advertiser Studio to build campaigns, set targeting and budgets, and submit creative for review. Once a campaign is running, you can follow delivery and spend. CrimFig Billing brings your wallet, campaign funds, and transaction history together.',
   },
   {
     id: 'promoters',
     heading: 'Our Value for Publishers',
-    subtitle: 'Put your website or audience to work.',
+    subtitle: 'Put your website to work.',
     image: 'about-promoters.webp',
     alt: 'A creator setting up a smartphone on a ring-light tripod',
-    detail: 'Website publishers can verify their sites and manage placements in Publisher Hub. Creators and other publishers can share tracked links and see attributed activity. The workspace brings performance and earnings information together, so you can see what your placements or links are doing.',
+    detail: 'Website owners verify their sites and manage their ad spaces in Publisher Hub. It shows views, clicks and earnings together, so you can see what each space is doing.',
   },
 ];
 

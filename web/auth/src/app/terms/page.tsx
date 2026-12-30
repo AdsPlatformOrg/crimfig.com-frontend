@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { LegalDocumentPage } from '../../../../../shared/ui/legal/LegalPages';
 
 export const metadata: Metadata = {
-  title: 'Terms of Use â€” CRIMFIG Auth',
+  title: 'Terms of Use — CRIMFIG Auth',
   description: 'Terms of Use for CRIMFIG Identity, Ads, and Billing services.',
 };
 

@@ -19,8 +19,8 @@ const seoLogo = '/img/logo-seo.webp';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://billing.crimfig.com'),
-  title: 'CrimFig Billing — Wallets, Subscriptions & Payouts',
-  description: 'Manage your CrimFig multi-app wallet, saved cards, recurring subscriptions, and withdrawal bank accounts.',
+  title: 'CrimFig Billing: your wallet, payments and withdrawals',
+  description: 'Add money for your ads, see where it goes, and withdraw what you earn on CrimFig.',
   applicationName: 'CrimFig Billing',
   icons: {
     icon: [
@@ -33,14 +33,14 @@ export const metadata: Metadata = {
     ],
   },
   openGraph: {
-    title: 'CrimFig Billing — Wallets, Subscriptions & Payouts',
-    description: 'Manage your CrimFig multi-app wallet, saved cards, recurring subscriptions, and withdrawal bank accounts.',
+    title: 'CrimFig Billing: your wallet, payments and withdrawals',
+    description: 'Add money for your ads, see where it goes, and withdraw what you earn on CrimFig.',
     url: 'https://billing.crimfig.com',
     siteName: 'CrimFig Ecosystem',
     images: [
       {
         url: seoLogo,
-        alt: 'CrimFig Billing — Wallets, Subscriptions & Payouts',
+        alt: 'CrimFig Billing: your wallet, payments and withdrawals',
       },
     ],
     locale: 'en_US',
@@ -48,8 +48,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'CrimFig Billing — Wallets, Subscriptions & Payouts',
-    description: 'Manage your CrimFig multi-app wallet, saved cards, recurring subscriptions, and withdrawal bank accounts.',
+    title: 'CrimFig Billing: your wallet, payments and withdrawals',
+    description: 'Add money for your ads, see where it goes, and withdraw what you earn on CrimFig.',
     site: '@CrimFig',
     creator: '@CrimFig',
     images: [seoLogo],
