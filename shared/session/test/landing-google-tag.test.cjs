@@ -120,7 +120,9 @@ test('nothing loads from Google before an answer, after Reject, or when a saved 
   try {
     page.win.document.cookie = '_gcl_au=1; path=/; domain=crimfig.com';
     page.win.document.cookie = 'keep=1; path=/';
+    page.win.localStorage.setItem('_gcl_ls', '1');
     await page.press('Reject');
+    assert.equal(page.win.localStorage.getItem('_gcl_ls'), null);
     assert.equal(page.shown(), false);
     assert.equal(page.tags(), 0);
     assert.equal(page.choice(), 'rejected');

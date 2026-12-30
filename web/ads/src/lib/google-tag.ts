@@ -22,8 +22,11 @@ export function loadGoogleTag(): void {
 /** True once this page load has the tag. A full page load, not a route change, is then needed to drop it. */
 export const googleTagLoaded = (): boolean => document.getElementById(SCRIPT_ID) !== null;
 
-/** Deletes the advertising cookies Google set on this site, on whichever parent domain it chose. */
+/** Deletes what Google's advertising tag saved on this site: browser storage, and cookies on whichever parent domain it chose. */
 export function clearGoogleAdCookies(): void {
+  try {
+    for (const key of Object.keys(localStorage)) if (key.startsWith('_gcl')) localStorage.removeItem(key);
+  } catch { /* Storage is blocked, so nothing was saved there. */ }
   const parts = window.location.hostname.split('.');
   for (const cookie of document.cookie.split('; ')) {
     const name = cookie.split('=')[0];

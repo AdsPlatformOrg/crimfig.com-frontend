@@ -258,8 +258,8 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
             ],
             bullets: [
               'What they do: measure how our own ads perform, and let Google show you CrimFig ads on other sites.',
-              'Cookies used: _gcl_au and other cookies starting with _gcl on crimfig.com, kept for up to 90 days, and cookies Google sets on its own domains, such as doubleclick.net. Google explains how it uses this data at policies.google.com/technologies/partner-sites.',
-              'Changing your mind: choose Cookie settings at the bottom of the CrimFig Ads home page. If you reject, we delete the advertising cookies on crimfig.com. You can delete cookies on Google domains in your browser settings.',
+              'Cookies used: _gcl_au and other cookies starting with _gcl on crimfig.com, kept for up to 90 days, matching items in your browser storage (such as _gcl_ls), and cookies Google sets on its own domains, such as doubleclick.net. Google explains how it uses this data at policies.google.com/technologies/partner-sites.',
+              'Changing your mind: choose Cookie settings at the bottom of the CrimFig Ads home page. If you reject, we delete the advertising cookies and storage items on crimfig.com. You can delete cookies on Google domains in your browser settings.',
               'Your answer is saved in your browser, and we ask again after about six months.',
             ],
           },
