@@ -99,7 +99,9 @@ test('Find a page has every page in the customer menus, and each one exists', ()
   for (const href of ads('advertiser')) assert.ok(hrefs('advertiser').includes(href), href);
   for (const href of ads('promoter').filter(href => !/^\/(support|how-to-use)/.test(href))) assert.ok(hrefs('promoter').includes(href), href);
   for (const href of Object.values(TAB_PATHS)) assert.ok(hrefs('billing').includes(href), href);
-  for (const href of [...menu(account('/profile')).map(item => item[1]), '/dashboard'].filter(href => href.startsWith('/'))) assert.ok(hrefs('account').includes(href), href);
+  // Team does not work yet, so it cannot be found (PLAN-0210). Nothing else outside the Account menu can be found either.
+  const accountMenu = [...menu(account('/profile')).map(item => item[1]), '/dashboard'].filter(href => href.startsWith('/') && href !== '/org');
+  assert.deepEqual(hrefs('account').sort(), accountMenu.sort());
 
   const roots = { advertiser: 'ads', promoter: 'ads', billing: 'billing', account: 'auth' };
   for (const { id, pages } of plain(groups)) for (const { href } of pages) {

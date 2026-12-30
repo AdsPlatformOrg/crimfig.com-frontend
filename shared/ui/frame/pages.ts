@@ -56,7 +56,6 @@ export function customerPages({ ads, billing, account }: Record<'ads' | 'billing
       ['Security overview', '/dashboard', 'activity'],
       ['Devices', '/sessions', 'sessions sign out phone computer'],
       ['Connected apps', '/apps', 'access permissions'],
-      ['Team', '/org', 'organisation organization members invite'],
       ['Support', '/support', 'contact message ticket'],
     ]),
   ];
