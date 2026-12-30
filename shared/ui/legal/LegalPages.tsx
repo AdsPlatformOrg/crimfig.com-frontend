@@ -194,14 +194,14 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
               'Account & Identity Data: Email address, optional phone number, salted/hashed password credentials, and staff role assignments.',
               'Financial & Payout Data: Wallet ledger records, transaction references, and verified payout destination details. Card credentials are processed by PCI-DSS compliant processors (Paystack) and are never stored by CRIMFIG.',
               'Ad Delivery & Traffic Quality Telemetry: Hashed/minimized network signals, user-agent headers, viewability timings, and interaction checks used solely for GIVT/SIVT fraud filtering—never sold to third-party data brokers.',
-              'Advertising Data (only if you accept): When you accept advertising cookies on the CrimFig Ads home page, Google receives your IP address, browser details, the page address and an advertising cookie identifier.',
+              'Advertising Data (only if you accept): When you accept advertising cookies, Google receives your IP address, browser details, the page address and an advertising cookie identifier.',
             ],
           },
           {
             heading: '3. Data Protection & Optional Advertising Cookies',
             paragraphs: [
               `${CRIMFIG_ENTITY_NAME} uses TLS encryption in transit, hashed credentials, and role-scoped access controls. We do not sell your personal information.`,
-              'We use Google advertising cookies on the CrimFig Ads home page (ads.crimfig.com) only if you accept them. They measure how our own ads perform and let Google show you CrimFig ads on other sites. Our legal basis is your consent, and you can withdraw it at any time through Cookie settings at the bottom of that page. Google may process this data outside the UK. See our Cookie Policy for details.',
+              'We use Google advertising cookies on our public pages only if you accept them. They measure how our own ads perform and let Google show you CrimFig ads on other sites. Our legal basis is your consent, and you can withdraw it at any time through Cookie settings at the bottom of the CrimFig Ads home page (ads.crimfig.com). Google may process this data outside the UK. See our Cookie Policy for details.',
               'We do not load these cookies in signed-in workspaces, on sign-in or billing pages, or in ads shown on publisher websites.',
             ],
           },
@@ -254,12 +254,12 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
           {
             heading: '5. Optional Google Advertising Cookies',
             paragraphs: [
-              'The CrimFig Ads home page (ads.crimfig.com) asks whether you accept Google advertising cookies. Nothing is loaded from Google Ads unless you accept, and the site works the same if you reject.',
+              'We ask before using Google advertising cookies on our public pages. Nothing is loaded from Google Ads unless you accept, and the site works the same if you reject.',
             ],
             bullets: [
               'What they do: measure how our own ads perform, and let Google show you CrimFig ads on other sites.',
               'Cookies used: _gcl_au and other cookies starting with _gcl on crimfig.com, kept for up to 90 days, matching items in your browser storage (such as _gcl_ls), and cookies Google sets on its own domains, such as doubleclick.net. Google explains how it uses this data at policies.google.com/technologies/partner-sites.',
-              'Changing your mind: choose Cookie settings at the bottom of the CrimFig Ads home page. If you reject, we delete the advertising cookies and storage items on crimfig.com. You can delete cookies on Google domains in your browser settings.',
+              'Changing your mind: choose Cookie settings at the bottom of the CrimFig Ads home page (ads.crimfig.com). If you reject, we delete the advertising cookies and storage items on crimfig.com. You can delete cookies on Google domains in your browser settings.',
               'Your answer is saved in your browser, and we ask again after about six months.',
             ],
           },
