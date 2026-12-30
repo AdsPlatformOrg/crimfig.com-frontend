@@ -11,8 +11,8 @@ function load(file, dependencies = {}) {
   const exports = {};
   const react = {
     createElement: (type, props, ...children) => ({ type, props: props ?? {}, children }),
-    // The staff answer is the shell's only state.
-    useState: () => [dependencies.staff ?? false, () => {}], useEffect: () => {},
+    // The staff answer: a yes or no, and in Ads the roles too.
+    useState: initial => [Array.isArray(initial) ? dependencies.roles ?? [] : initial === false ? dependencies.staff ?? false : initial, () => {}], useEffect: () => {},
   };
   const { outputText } = ts.transpileModule(fs.readFileSync(path.join(web, file), 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.React, esModuleInterop: true },
@@ -24,6 +24,8 @@ function load(file, dependencies = {}) {
     if (name.endsWith('/frame/pages')) return load('../shared/ui/frame/pages.ts');
     if (name.endsWith('/localization/locale')) return { publishedLocales: ['en'] };
     if (name.endsWith('/LocalizationProvider')) return { useLanguage: () => ({ locale: 'en' }) };
+    if (name === 'next/navigation') return { usePathname: () => '/dashboard' };
+    if (name.endsWith('/workspace-navigation')) return load('ads/src/lib/workspace-navigation.ts');
     if (name.endsWith('/billing-copy')) return load('billing/src/lib/billing-copy.ts');
     if (name.endsWith('/billing-tabs')) return load('billing/src/lib/billing-tabs.ts');
     if (/session|consent/.test(name)) return { dashboardSession: () => ({}), consentSession: () => ({}) };
@@ -130,4 +132,20 @@ test('Find a page puts the best match and the current place first', () => {
   assert.equal(top('\u0052\u00e9ports'), 'advertiser Reports');
   assert.equal(top('zzz'), undefined);
   assert.equal(top('.*('), undefined);
+});
+
+test('in Ads, people who are not staff find no Admin page, and staff find only what their role allows', () => {
+  const ads = (staff, roles, role = 'advertiser') => load('ads/src/components/console/AdsConsoleShell.tsx', { staff, roles }).AdsConsoleShell({ children: null, role, activeNavId: '' });
+  // Not staff, the staff answer still missing, and roles without the server's yes.
+  for (const frame of [ads(false, []), ads(false, [], 'promoter'), ads(false, [], 'admin'), ads(false, ['super_admin']), ads(true, [])]) {
+    assert.equal(found(frame, 'admin'), null);
+    const pages = plain(frame.props.find).flatMap(group => group.pages);
+    assert.ok(pages.length > 20);
+    assert.deepEqual(pages.filter(page => page.href.includes('/admin')), []);
+    assert.equal(findPages(frame.props.find, 'admin', 'advertiser').length, 0);
+  }
+  assert.deepEqual(found(ads(true, ['report_auditor']), 'admin'), ['/admin/overview', '/admin/reports']);
+  assert.deepEqual(found(ads(true, ['ads_finance']), 'admin'), ['/admin/overview', '/admin/traffic-quality', '/admin/reports',
+    '/admin/rewards/controls', '/admin/rewards/cfig', '/admin/rewards/cfig/policies', '/admin/rewards/cfig/reserve']);
+  assert.ok(found(ads(true, ['super_admin']), 'admin').includes('/admin/access'));
 });
