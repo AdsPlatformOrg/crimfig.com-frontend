@@ -78,3 +78,34 @@ test('page titles have no garbled characters', () => {
     assert.doesNotMatch(fs.readFileSync(path.resolve(adsRoot, `../${app}/src/app/${page}/page.tsx`), 'utf8'), /â€/, `${app}/${page}`);
   }
 });
+
+test('the dashboard menu waits for the session, unless this browser signed in before', async () => {
+  const dom = new JSDOM('<div id="root"></div>', { url: 'https://ads.crimfig.com/dashboard' });
+  Object.assign(global, { window: dom.window, document: dom.window.document, IS_REACT_ACT_ENVIRONMENT: true });
+  Object.defineProperty(global, 'localStorage', { value: dom.window.localStorage, configurable: true, writable: true });
+  try {
+    const hint = compile(path.join(adsRoot, 'src/lib/signed-in-hint.ts'));
+    const { ProtectedWorkspace } = compile(path.join(adsRoot, 'src/components/ProtectedWorkspace.tsx'), {
+      'next/navigation': { usePathname: () => '/dashboard', useSearchParams: () => new URLSearchParams() },
+      './AdminGuard': { AdminGuard: ({ children }) => children },
+      './SessionGate': { SessionGate: ({ loadingShell }) => loadingShell },
+      './console/AdsConsoleShell': { AdsConsoleShell: ({ children }) => React.createElement('div', {}, React.createElement('nav', {}, 'Menu'), children) },
+      './WorkspaceLoading.module.css': { __esModule: true, default: {} },
+      '../lib/signed-in-hint': hint,
+      '../lib/workspace-navigation': { resolveWorkspaceContext: () => ['advertiser', 'dashboard'] },
+    });
+    const box = dom.window.document.getElementById('root');
+    const root = adsRequire('react-dom/client').createRoot(box);
+    await React.act(async () => root.render(React.createElement(ProtectedWorkspace)));
+    assert.equal(box.textContent, 'Checking your sign-in…');
+    await React.act(async () => hint.saveSignedInHint(true));
+    assert.match(box.textContent, /Menu/);
+    // The session turned out to be over: the menu goes at once, before the sign-in page opens.
+    await React.act(async () => hint.saveSignedInHint(false));
+    assert.doesNotMatch(box.textContent, /Menu/);
+    await React.act(async () => root.unmount());
+  } finally {
+    dom.window.close();
+    for (const key of ['window', 'document', 'localStorage', 'IS_REACT_ACT_ENVIRONMENT']) delete global[key];
+  }
+});
