@@ -36,9 +36,9 @@ export const ADVERTISER_GUIDE_STEPS: readonly GuideStep[] = [
     stepNumber: 1,
     title: 'Fund Your Advertising Wallet',
     summary:
-      'Open Billing & Wallet inside Ads, click Fund Wallet, and deposit at least $5.00 USD via Paystack.',
+      'Open Wallet in Advertiser Studio, click Fund Wallet, and deposit at least $5.00 USD via Paystack.',
     checklist: [
-      'Open Billing & Wallet from the Ads Console sidebar.',
+      'Open Wallet from the Advertiser Studio menu.',
       'Click Fund Wallet and complete Paystack checkout.',
       'Check your Available wallet balance.',
     ],
@@ -46,8 +46,8 @@ export const ADVERTISER_GUIDE_STEPS: readonly GuideStep[] = [
     clipSrc: '/guides/advertiser/01-wallet-funding.webp',
     imageAlt:
       'CrimFig Ads Wallet screen showing the available wallet balance, Fund Wallet button, and recent transactions',
-    caption: 'Step 1 — Click Fund Wallet in Billing & Wallet.',
-    actionLabel: 'Open Billing & Wallet',
+    caption: 'Step 1 — Click Fund Wallet on the Wallet page.',
+    actionLabel: 'Open Wallet',
     actionHref: '/billing',
   },
   {
@@ -111,9 +111,9 @@ export const PROMOTER_GUIDE_STEPS: readonly GuideStep[] = [
     stepNumber: 1,
     title: 'Register & Verify Your Website',
     summary:
-      'Open Websites & Ad Slots in Publisher Hub, click + Add Website, and verify via HTML Meta Tag or DNS TXT.',
+      'Open Websites in Publisher Hub, click + Add Website, and verify via HTML Meta Tag or DNS TXT.',
     checklist: [
-      'Open Websites & Ad Slots in Publisher Hub.',
+      'Open Websites in Publisher Hub.',
       'Click + Add Website and enter your domain.',
       'Verify ownership with HTML Meta Tag or DNS TXT.',
     ],
