@@ -3,6 +3,7 @@
 import React, { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { LandingPage } from '../components/landing/LandingPage';
+import { dropGoogleTagOnLeave, googleTagLoaded, loadGoogleTag } from '../lib/google-tag';
 
 export default function AdsRootPage() {
   const router = useRouter();
@@ -13,18 +14,26 @@ export default function AdsRootPage() {
     const params = new URLSearchParams(window.location.search);
     if (params.get('view') === 'console') {
       router.replace('/dashboard');
+      return;
     }
+    loadGoogleTag();
+    return dropGoogleTagOnLeave();
   }, [router]);
+
+  const open = (path: string) => {
+    if (googleTagLoaded()) window.location.assign(path);
+    else router.push(path);
+  };
 
   return (
     <LandingPage
       onLaunchConsole={(role, section) => {
         if (role === 'promoter') {
-          if (section === 'individuals') router.push('/publisher/individuals');
-          else if (section === 'mobile_apps') router.push('/publisher/mobile-apps');
-          else router.push('/publisher');
+          if (section === 'individuals') open('/publisher/individuals');
+          else if (section === 'mobile_apps') open('/publisher/mobile-apps');
+          else open('/publisher');
         } else {
-          router.push('/dashboard');
+          open('/dashboard');
         }
       }}
     />
