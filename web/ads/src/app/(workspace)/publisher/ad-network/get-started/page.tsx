@@ -29,7 +29,7 @@ export default function CrimFigAdNetworkGetStartedPage() {
               </div>
               <CardTitle style={{ fontSize: '16px', marginTop: '8px' }}>Setup an Ad Slot — On Website</CardTitle>
               <CardDescription style={{ fontSize: '12px' }}>
-                Register your domain, verify ownership, wait for policy approval, and embed your CrimFig Ad Network tag.
+                Add your website, verify it, create an ad slot and add its code. Paid ads start after we approve your website.
               </CardDescription>
             </CardHeader>
             <CardContent style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>

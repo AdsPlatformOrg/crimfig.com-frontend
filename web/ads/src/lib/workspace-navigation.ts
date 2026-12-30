@@ -68,7 +68,7 @@ const promoter = ({ billing }: AppOrigins): WorkspaceItem[] => [
   { id: "adstation", label: "AdStation", icon: SlidersHorizontal, href: "/publisher/adstation" },
   { id: "promoter_cfig", label: "Rewards", icon: Trophy, href: "/publisher/rewards" },
   { id: "support", label: "Support", icon: Headphones, href: "/support?workspace=promoter", low: true },
-  { id: "how_to_use", label: "Help", icon: CircleHelp, href: "/how-to-use", low: true },
+  { id: "how_to_use", label: "Help", icon: CircleHelp, href: "/how-to-use#publishers", low: true },
 ];
 
 const ADS = ["super_admin", "ads_admin"];

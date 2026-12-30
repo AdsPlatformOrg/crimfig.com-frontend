@@ -82,25 +82,23 @@ test('slot installation shows and copies only the current format and isolates em
   const tab = name => [...document.querySelectorAll('[role="tab"]')].find(element => element.textContent === name);
   const select = element => React.act(async () => element.dispatchEvent(new dom.window.MouseEvent('mousedown', { bubbles: true, button: 0 })));
   const action = text => [...document.querySelectorAll('button')].find(button => button.textContent === text);
-  const openInstallation = () => React.act(async () => action('Installation instructions').click());
+  const toggleInstallation = () => React.act(async () => action('Installation instructions').click());
   const codes = () => [...document.querySelectorAll('pre code')].map(element => element.textContent);
 
   try {
     await render(ids[0]);
     await reply(0, slots);
-    assert.equal(requests.length, 1);
-    assert.equal(action('Installation instructions').getAttribute('aria-expanded'), 'false');
+    assert.equal(requests.length, 2, 'the code is open while the slot still needs it');
+    assert.equal(action('Installation instructions').getAttribute('aria-expanded'), 'true');
+    assert.notEqual(document.activeElement.textContent, 'Installation instructions', 'opening the page does not move focus');
+    assert.match(document.body.textContent, /at least 250 pixels wide/);
     await React.act(async () => action('Stop ads permanently').click());
     assert.match(document.querySelector('[role="dialog"]').textContent, /Slot 0 will stop showing ads permanently/);
     await React.act(async () => action('Cancel').click());
-    assert.equal(requests.length, 1);
-    await openInstallation();
-    assert.equal(action('Installation instructions').getAttribute('aria-expanded'), 'true');
-    assert.equal(document.activeElement.textContent, 'Installation instructions');
+    assert.equal(requests.length, 2);
     assert.match(requests[1].url, new RegExp(`${ids[0]}/embed$`));
     await render(ids[1]);
     await reply(2, slots);
-    await openInstallation();
     assert.equal(requests[1].init.signal.aborted, true);
     await reply(1, { htmlSnippet: 'Other slot code' });
     assert.deepEqual(codes(), []);
@@ -109,12 +107,12 @@ test('slot installation shows and copies only the current format and isolates em
     assert.equal(document.querySelector('[role="alert"] .cf-alert-title').textContent, 'Embed denied');
     await React.act(async () => [...document.querySelectorAll('button')].find(button => button.textContent === 'Retry installation instructions').click());
     assert.match(requests[4].url, new RegExp(`${ids[1]}/embed$`));
-    const sdk = '<script defer src="/embed.js"></script>';
-    const markup = '<ins data-ad-slot="tag-1">\n</ins>';
-    const jsx = '<CrimFigAdSlot\n  slotTagId="tag-1"\n/>\n';
-    await reply(4, { sdkSnippet: sdk, slotSnippet: markup, htmlSnippet: markup + sdk, nextJsSnippet: jsx });
+    const sdk = '<script async crossorigin="anonymous" src="https://api.example.test/embed.js"></script>';
+    const markup = '<ins class="crimfig-pub-slot"\n  data-cf-consent="unknown"\n  data-ad-slot="tag-1">\n</ins>';
+    const full = markup + '\n' + sdk;
+    await reply(4, { sdkSnippet: sdk, slotSnippet: markup, htmlSnippet: full, nextJsSnippet: '<CrimFigAdSlot />' });
     assert.equal(document.querySelectorAll('[data-size-explorer]').length, 0, 'Dynamic hides the size explorer');
-    await React.act(async () => [...document.querySelectorAll('input[type="radio"]')].find(input => input.closest('label').textContent === 'Selected Sizes').click());
+    await React.act(async () => [...document.querySelectorAll('input[type="radio"]')].find(input => input.closest('label').textContent === 'Choose sizes myself').click());
     const sampleExplorers = document.querySelectorAll('[data-size-explorer]');
     assert.equal(sampleExplorers.length, 1);
     assert.ok(sampleExplorers[0].closest('form'));
@@ -127,43 +125,46 @@ test('slot installation shows and copies only the current format and isolates em
     assert.match(globalsCss, /\.cf-tabs-list\s*\{/);
     assert.match(globalsCss, /\.cf-tabs-trigger\[data-state="active"\]\s*\{/);
     assert.equal(tab('HTML').getAttribute('aria-selected'), 'true');
-    assert.deepEqual(codes(), [sdk, markup]);
-    await React.act(async () => document.querySelector('[aria-label="Copy Slot markup"]').click());
-    assert.deepEqual(copied, [markup]);
+    assert.deepEqual(codes(), [full, sdk, markup]);
+    assert.equal(document.querySelector('details').open, false, 'one box shows first');
+    await React.act(async () => document.querySelector('[aria-label="Copy Website code"]').click());
+    assert.deepEqual(copied, [full]);
     assert.equal(tab('WordPress').disabled, false);
     await select(tab('WordPress'));
     assert.equal(tab('WordPress').getAttribute('aria-selected'), 'true');
     assert.deepEqual(codes(), ['[crimfig_ad slot="cf-slot-network-tag-1"]']);
     assert.equal(document.querySelector('[href$="#wordpress-setup"]').getAttribute('href'), '/publisher/websites/' + site + '#wordpress-setup');
     await React.act(async () => document.querySelector('[aria-label="Copy WordPress shortcode"]').click());
-    assert.deepEqual(copied, [markup, '[crimfig_ad slot="cf-slot-network-tag-1"]']);
+    assert.deepEqual(copied, [full, '[crimfig_ad slot="cf-slot-network-tag-1"]']);
     await select(tab('React / Next.js'));
     assert.equal(requests.length, 5);
-    assert.deepEqual(codes(), [jsx]);
-    await React.act(async () => document.querySelector('[aria-label="Copy React / Next.js snippet"]').click());
-    assert.deepEqual(copied, [markup, '[crimfig_ad slot="cf-slot-network-tag-1"]', jsx]);
+    const [jsx] = codes();
+    // Complete on its own: it loads the normal script and needs no CrimFig component.
+    for (const part of ['export default function CrimFigAd', "const SCRIPT = 'https://api.example.test/embed.js'", "crossOrigin = 'anonymous'", 'data-ad-slot="tag-1"', 'data-cf-consent="unknown"']) assert.ok(jsx.includes(part), part);
+    assert.doesNotMatch(jsx, /CrimFigAdSlot/);
+    assert.equal(ts.transpileModule(jsx, { reportDiagnostics: true, compilerOptions: { jsx: ts.JsxEmit.ReactJSX } }).diagnostics.length, 0);
+    await React.act(async () => document.querySelector('[aria-label="Copy React code"]').click());
+    assert.deepEqual(copied, [full, '[crimfig_ad slot="cf-slot-network-tag-1"]', jsx]);
     clipboardBlocked = true;
-    await React.act(async () => document.querySelector('[aria-label="Copy React / Next.js snippet"]').click());
+    await React.act(async () => document.querySelector('[aria-label="Copy React code"]').click());
     assert.match(document.body.textContent, /Select and copy the code manually/);
     assert.deepEqual(codes(), [jsx]);
 
     await render(ids[2]);
     await reply(5, slots);
-    await openInstallation();
     await reply(6, { sdkSnippet: sdk, htmlSnippet: markup + sdk });
     assert.equal(tab('HTML').getAttribute('aria-selected'), 'true');
     assert.deepEqual(codes(), [markup + sdk]);
     await select(tab('React / Next.js'));
     assert.deepEqual(codes(), []);
-    assert.match(document.body.textContent, /React \/ Next.js snippet unavailable/);
+    assert.match(document.body.textContent, /React code is unavailable/);
     assert.equal(document.querySelector('[aria-label^="Copy"]'), null);
 
     await render(ids[3]);
     await reply(7, slots);
-    await openInstallation();
     await reply(8, { sdkSnippet: sdk });
-    assert.deepEqual(codes(), [sdk]);
-    assert.match(document.body.textContent, /Slot markup snippet unavailable/);
+    assert.deepEqual(codes(), []);
+    assert.match(document.body.textContent, /The code is unavailable right now/);
 
     await render(ids[4]);
     await reply(9, slots);
@@ -183,14 +184,15 @@ test('slot installation shows and copies only the current format and isolates em
     assert.match(document.body.textContent, /Waiting for admin website review/);
     assert.doesNotMatch(document.body.textContent, /Direct slot review|Not submitted/);
     await React.act(async () => action('Check installation').click());
-    assert.equal(requests[12].url, '/api/v1/publisher/slots/' + network.id + '/check-installation');
-    assert.equal(requests[12].init.method, 'POST');
-    await reply(12, { isInstalled: false, serveCount: 1 });
-    await reply(13, [{ ...network, installationStatus: 'missing' }], true, website);
+    assert.match(document.body.textContent, /We email you when your website is approved/);
+    assert.equal(requests[13].url, '/api/v1/publisher/slots/' + network.id + '/check-installation');
+    assert.equal(requests[13].init.method, 'POST');
+    await reply(13, { isInstalled: false, serveCount: 1 });
+    await reply(14, [{ ...network, installationStatus: 'missing' }], true, website);
     assert.match(document.body.textContent, /detected an ad request/);
     await React.act(async () => action('Check installation').click());
-    await reply(14, { isInstalled: true, serveCount: 2 });
-    await reply(15, [{ ...network, installationStatus: 'verified' }], true, website);
+    await reply(15, { isInstalled: true, serveCount: 2 });
+    await reply(16, [{ ...network, installationStatus: 'verified' }], true, website);
     assert.match(document.body.textContent, /Installation verified/);
     assert.match(document.body.textContent, /Waiting for admin website review/);
 
@@ -203,9 +205,9 @@ test('slot installation shows and copies only the current format and isolates em
       ['network', 'rejected', false, false],
     ].entries()) {
       await render(ids[5]);
-      await reply(16 + index * 2, []);
+      await reply(17 + index * 2, []);
       await render(direct.id);
-      await reply(17 + index * 2, [{ ...direct, slotType, manualReviewStatus, reviewReason: 'Unsafe sponsor' }], true, approvedSite);
+      await reply(18 + index * 2, [{ ...direct, slotType, manualReviewStatus, reviewReason: 'Unsafe sponsor' }], true, approvedSite);
       assert.doesNotMatch(document.body.textContent, /Ready to submit|Waiting for admin review/);
       assert.equal(/blocked sponsor ads in this slot\.\s*Unsafe sponsor/.test(document.body.textContent), blocked);
       assert.equal(/Share for Network ads/.test(document.body.textContent), share);

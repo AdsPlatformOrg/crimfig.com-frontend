@@ -54,7 +54,7 @@ test('staff copy the code, and one message for the client, from the staff addres
   assert.ok(sent.some(item => item.path === `/api/v1/admin/ads/slots/${slotId}/embed` && item.method === 'GET'));
   assert.equal(sent.some(item => item.path.includes('/publisher/')), false, 'never the owner address');
   assert.deepEqual([...ui.window.document.querySelectorAll('[role="tab"]')].map(item => item.textContent), ['HTML', 'React / Next.js', 'WordPress']);
-  await ui.click(ui.window.document.querySelector('[aria-label="Copy Slot markup"]'));
+  await ui.click(ui.window.document.querySelector('[aria-label="Copy Slot code"]'));
   assert.equal(copied[0], embed.slotSnippet);
   await ui.click(ui.button('Copy instructions for client'));
   for (const part of [embed.slotSnippet, embed.sdkSnippet, '[crimfig_ad slot="cf-slot-network-demo"]', 'news.example.test']) assert.ok(copied[1].includes(part), part);
