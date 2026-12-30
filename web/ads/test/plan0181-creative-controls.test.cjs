@@ -5,6 +5,7 @@ const { join } = require('node:path');
 const { beforeEach, afterEach, test } = require('node:test');
 const React = require('react');
 const { JSDOM } = require('jsdom');
+const { modalBrowser, modalClosed } = require('./fixtures/modal-browser.cjs');
 
 const h = React.createElement;
 const preset = require('../src/data/house-samples.json').assets[0];
@@ -22,6 +23,7 @@ beforeEach(() => {
   const context = { translate() {}, rotate() {}, drawImage() {} };
   window.HTMLCanvasElement.prototype.getContext = () => context;
   const values = {
+    ...modalBrowser(window),
     window, document: window.document, HTMLElement: window.HTMLElement, Element: window.Element, Node: window.Node,
     MutationObserver: window.MutationObserver, getComputedStyle: window.getComputedStyle.bind(window), IS_REACT_ACT_ENVIRONMENT: true,
     createImageBitmap: async () => ({ width: 1200, height: 900, close() {} }),
@@ -33,6 +35,7 @@ beforeEach(() => {
 });
 afterEach(async () => {
   await React.act(async () => root.unmount());
+  await modalClosed();
   dom.window.close();
   for (const [name, value] of Object.entries(previous)) if (value === undefined) delete global[name]; else global[name] = value;
 });
@@ -102,7 +105,7 @@ test('live replacements and additions use their own requests', async () => {
   assert.deepEqual(sent[0].slice(0, 3), ['live', 'campaign-1', 'cr-1']);
   await React.act(async () => root.render(null));
   await openModal({ createInStack: 'stack-1' });
-  assert.ok(document.querySelector('[role=dialog][aria-label="Add creative"]'));
+  assert.equal(document.querySelector('[role=dialog] h2').textContent, 'Add creative');
   await submit();
   assert.deepEqual([sent[1][0], sent[1][1], sent[1][2].adStackId], ['add', 'campaign-1', 'stack-1']);
 });
@@ -178,8 +181,8 @@ test('only Close or Cancel dismisses the cropper, and zoom never changes the cro
   await pick();
   const dialog = () => document.querySelector('[role=dialog]');
   const canvas = () => document.querySelector('canvas').style.getPropertyValue('--crop-zoom');
-  await click(document.querySelector('.cf-crop-overlay'));
-  await React.act(async () => document.body.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })));
+  await click(document.querySelector('.backdrop'));
+  await React.act(async () => document.activeElement.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })));
   assert.ok(dialog());
   assert.equal(canvas(), '1');
   await click(document.querySelector('[aria-label="Zoom out"]'));
