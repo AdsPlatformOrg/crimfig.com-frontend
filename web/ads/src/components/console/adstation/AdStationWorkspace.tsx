@@ -215,7 +215,7 @@ function PropertyWorkspace({ websiteId, websiteDomain, initialPreference, onClos
   const [starts, setStarts] = useState('');
   const [ends, setEnds] = useState('');
   const [archiveDeal, setArchiveDeal] = useState<Deal>();
-  const setupUrl = '/promoter/adstation/setup?websiteId=' + encodeURIComponent(websiteId ?? '');
+  const setupUrl = '/publisher/adstation/setup?websiteId=' + encodeURIComponent(websiteId ?? '');
 
   useEffect(() => {
     alive.current = true;
@@ -411,7 +411,7 @@ function PropertyWorkspace({ websiteId, websiteDomain, initialPreference, onClos
       <div className={styles.gates}>
         <div><h3>Website approval</h3>
           <Badge variant="outline" className={websiteApproved ? styles.success : websiteApproved === false ? styles.warning : undefined}>{loading ? 'Checking' : websiteApproved === null ? 'Unavailable' : websiteApproved ? 'Approved' : 'Action needed'}</Badge>
-          {websiteApproved === false && <Link className={styles.link} href={'/promoter/websites/' + websiteId}>View website status</Link>}
+          {websiteApproved === false && <Link className={styles.link} href={'/publisher/websites/' + websiteId}>View website status</Link>}
         </div>
         <div><h3>Slots with AdStation on</h3>
           <Badge variant="outline" className={liveSlots.length ? styles.success : undefined}>{loading ? 'Checking' : !slots ? 'Unavailable' : direct.length ? liveSlots.length + ' of ' + direct.length + ' live' : 'None yet'}</Badge>
@@ -430,7 +430,7 @@ function PropertyWorkspace({ websiteId, websiteDomain, initialPreference, onClos
         <TabsTrigger value="performance" disabled={imageBusy}>Performance</TabsTrigger>
       </TabsList>
       <TabsContent value="slots">
-        <div className={styles.actions}><Link className={styles.link} href={setupUrl}>Choose a slot</Link><Link className={styles.link} href="/promoter/websites">Websites &amp; Ad Slots</Link></div>
+        <div className={styles.actions}><Link className={styles.link} href={setupUrl}>Choose a slot</Link><Link className={styles.link} href="/publisher/websites">Websites &amp; Ad Slots</Link></div>
         {loading ? <p role="status">Loading slots…</p> : !slots ? <ActionFeedback variant="destructive" title="Slots could not be loaded."
           action={<Button variant="outline" size="sm" onClick={() => setRevision(value => value + 1)}>Try again</Button>} /> : slots.length === 0 ? <p>This website has no ad slots yet. Choose or create one to begin.</p> :
           <div className={styles.table}><Table><TableHeader><TableRow>
@@ -444,7 +444,7 @@ function PropertyWorkspace({ websiteId, websiteDomain, initialPreference, onClos
                 <p>Network share {deliveryModes.find(([mode]) => mode === (slot.adstationReadiness?.networkMode ?? slot.slotDeliveryPreference ?? preference))?.[1] ?? 'Unavailable'}</p>
               </div>}
             </TableCell><TableCell><div className={styles.actions}>
-              <Button asChild variant="outline" size="sm"><Link href={'/promoter/websites/' + websiteId + '/slots/' + slot.id}>Manage</Link></Button>
+              <Button asChild variant="outline" size="sm"><Link href={'/publisher/websites/' + websiteId + '/slots/' + slot.id}>Manage</Link></Button>
               <Button variant="outline" size="sm" onClick={() => void copy(slot)}>{copied === slot.id ? 'Copied' : 'Copy tag ID'}</Button>
               {slot.slotType === 'direct' && slot.adstationReadiness && <>
                 {slot.adstationReadiness.displayStatus !== 'Live' && <Button size="sm" disabled={pending || !slot.adstationReadiness.liveEligible} onClick={() => void mutate('/api/v1/publisher/slots/' + slot.id, { lifecycleStatus: 'active' }, 'PATCH', 'Slot is live.')}>Go Live</Button>}

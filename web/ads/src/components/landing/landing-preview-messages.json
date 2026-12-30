@@ -42,21 +42,21 @@
     "fr": "Performances de la campagne",
     "es": "Rendimiento de la campaña"
   },
-  "Join the promoter network.": {
-    "fr": "Rejoignez le réseau de promoteurs.",
-    "es": "Únete a la red de promotores."
+  "Join the publisher network.": {
+    "fr": "Rejoignez le réseau d’éditeurs.",
+    "es": "Únete a la red de editores."
   },
   "Place ads on your site or share tracked links with your audience.": {
     "fr": "Affichez des annonces sur votre site ou partagez des liens de suivi avec votre audience.",
     "es": "Coloca anuncios en tu sitio o comparte enlaces de seguimiento con tu audiencia."
   },
-  "Open Promoter Hub": {
-    "fr": "Ouvrir Promoter Hub",
-    "es": "Abrir Promoter Hub"
+  "Open Publisher Hub": {
+    "fr": "Ouvrir Publisher Hub",
+    "es": "Abrir Publisher Hub"
   },
-  "Promoter performance": {
-    "fr": "Performances des promoteurs",
-    "es": "Rendimiento de los promotores"
+  "Publisher performance": {
+    "fr": "Performances des éditeurs",
+    "es": "Rendimiento de los editores"
   },
   "Learn more.": {
     "fr": "En savoir plus.",
@@ -77,7 +77,7 @@
   "Performance Dashboard": {"fr":"Tableau de bord des performances","es":"Panel de rendimiento"},
   "Asset Formats & Specs": {"fr":"Formats et spécifications des fichiers","es":"Formatos y especificaciones de archivos"},
   "Billing & Escrow": {"fr":"Facturation et fonds sous séquestre","es":"Facturación y fondos en custodia"},
-  "For Promoters": {"fr":"Pour les promoteurs","es":"Para promotores"},
+  "For Publishers": {"fr":"Pour les éditeurs","es":"Para editores"},
   "Website Embed Codes": {"fr":"Codes d’intégration pour sites web","es":"Códigos de inserción para sitios web"},
   "Mobile App SDK Setup": {"fr":"Configuration du SDK pour applications mobiles","es":"Configuración del SDK para aplicaciones móviles"},
   "Creator Share Links": {"fr":"Liens de partage pour les créateurs","es":"Enlaces para compartir de creadores"},

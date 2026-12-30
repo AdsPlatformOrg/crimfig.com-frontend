@@ -319,7 +319,7 @@ export function AdminHouseAdsView() {
           Creatives
         </Link>
         <Link href="/admin/house-ads/performance">
-          Performance on promoter websites
+          Performance on publisher websites
         </Link>
       </nav>
       {error && (

@@ -1267,7 +1267,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
               <X style={{ width: 20, height: 20 }} />
             </Button>
 
-            <h3 style={{ fontSize: '20px', fontWeight: 700, color: 'var(--text-primary)' }}>Withdraw to Bank Account</h3>
+            <h3 style={{ fontSize: '20px', fontWeight: 700, color: 'var(--text-primary)', paddingRight: '32px' }}>Withdraw to Bank Account</h3>
             <p style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '20px' }}>
               Ask to withdraw to your bank. We check every request before we send it.
             </p>

@@ -81,7 +81,7 @@ test('staff can answer a ticket from the account audit', async () => {
   assert.match(view.text(), /news\.example: 70 to 50/);
 });
 
-test('promoters see only whether the account is active, even if an old API still sends a score', async () => {
+test('publishers see only whether the account is active, even if an old API still sends a score', async () => {
   const card = ['components/console/PromoterQualityCard.tsx', 'PromoterQualityCard'];
   const active = await mount(...card, () => ({ isSuspended: false, suspensionReason: null, trustScore: 41, invalidInteractions: 9, invalidRatePct: 30 }));
   assert.match(active.text(), /account is active/);

@@ -122,8 +122,8 @@ test('PLAN-0152 customer navigation, paused pages, account settings and read-onl
     assert.deepEqual(requests, ['/api/v1/promoters/profile/existing', '/api/v1/ecosystem/staff-status']);
     assert.equal(document.querySelector('img').src, avatar);
     assert.match(document.body.textContent, /Verified Session/);
-    assert.match(document.body.textContent, /Promoter profile: not registered/);
-    assert.equal(document.querySelector('a[href="/promoter/websites"]'), null);
+    assert.match(document.body.textContent, /Publisher profile: not registered/);
+    assert.equal(document.querySelector('a[href="/publisher/websites"]'), null);
   } finally {
     await React.act(async () => root.unmount());
     dom.window.close();

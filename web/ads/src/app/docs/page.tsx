@@ -4,7 +4,7 @@ import { AboutNavigation, AboutFooter } from '../about/AboutNavigation';
 
 export const metadata: Metadata = {
   title: 'CrimFig Ads documentation',
-  description: 'Get started with campaigns, website placements, and promoter links.',
+  description: 'Get started with campaigns, website placements, and publisher links.',
 };
 
 export default function AdsDocsPage() {
@@ -14,7 +14,7 @@ export default function AdsDocsPage() {
       <main className="cf-marketing-section">
         <div className="cf-marketing-copy" style={{ textAlign: 'left' }}>
           <h1>Ads documentation</h1>
-          <p>Get started as an advertiser or promoter.</p>
+          <p>Get started as an advertiser or publisher.</p>
           <section style={{ marginTop: '2.5rem' }}>
             <h2>Advertisers</h2>
             <ol>
@@ -25,12 +25,12 @@ export default function AdsDocsPage() {
             <Link href="/dashboard">Open Advertiser Studio</Link>
           </section>
           <section style={{ marginTop: '2.5rem' }}>
-            <h2>Promoters</h2>
+            <h2>Publishers</h2>
             <p>Website publishers can register a site, verify ownership, and set up placements. Creators can use tracked links to share campaigns and review attributed activity.</p>
             <ul>
               <li><Link href="/websites">Website publishing guide</Link></li>
               <li><Link href="/individuals">Creator promotion guide</Link></li>
-              <li><Link href="/promoter">Open Promoter Hub</Link></li>
+              <li><Link href="/publisher">Open Publisher Hub</Link></li>
             </ul>
           </section>
         </div>

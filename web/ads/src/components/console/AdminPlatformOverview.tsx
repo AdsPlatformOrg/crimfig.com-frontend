@@ -344,7 +344,7 @@ export function AdminPlatformOverview() {
               color: 'var(--text-secondary)',
             }}
           >
-            Live ecosystem telemetry for user signups, promoter websites, ad slot installation, and active campaigns.
+            Live ecosystem telemetry for user signups, publisher websites, ad slot installation, and active campaigns.
           </p>
         </div>
 
@@ -499,7 +499,7 @@ export function AdminPlatformOverview() {
                     <CheckCircle2 size={15} aria-hidden="true" style={{ color: 'var(--color-success)' }} />
                     <span>Websites w/ Ad Slots</span>
                   </CardDescription>
-                  <Badge variant="secondary">{data.websites.totalPromoters.toLocaleString()} Promoters</Badge>
+                  <Badge variant="secondary">{data.websites.totalPromoters.toLocaleString()} Publishers</Badge>
                 </div>
                 <CardTitle style={{ fontSize: 28, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
                   {data.websites.withSlotsCreated.toLocaleString()}
@@ -773,7 +773,7 @@ export function AdminPlatformOverview() {
                     </TableCell>
                     <TableCell style={{ textAlign: 'right' }}>
                       <Link href="/admin/websites" style={{ color: 'var(--color-crimson)', fontWeight: 600 }}>
-                        Websites &amp; Promoters
+                        Websites &amp; Publishers
                       </Link>
                     </TableCell>
                   </TableRow>
