@@ -1,4 +1,4 @@
-@layer theme, legacy, patterns, pages, utilities;
+@layer reset, theme, legacy, patterns, pages, utilities;
 @import "tailwindcss/theme.css" layer(theme) prefix(tw);
 @import "tailwindcss/utilities.css" layer(utilities) source(none) prefix(tw);
 @import "../components/console/admin-report.css" layer(legacy);
@@ -44,10 +44,13 @@
   }
 }
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+/* In the first layer, so it clears browser defaults without beating the spacing in the layers above it. */
+@layer reset {
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
 }
 
 body {

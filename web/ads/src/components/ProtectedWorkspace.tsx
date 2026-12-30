@@ -63,7 +63,7 @@ function WorkspaceContent({ children }: { children: ReactNode }) {
       {content}
     </AdsConsoleShell>
   );
-  const skeletonCards = pathname === "/dashboard" ? 3 : pathname === "/promoter" ? 4 : 0;
+  const skeletonCards = pathname === "/dashboard" ? 3 : pathname === "/publisher" ? 4 : 0;
   return (
     <SessionGate
       loadingShell={showPublicShell

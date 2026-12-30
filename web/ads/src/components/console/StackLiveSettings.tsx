@@ -2,14 +2,13 @@
 import { ActionFeedback } from '@/components/ui/action-feedback';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Field } from '@/components/ui/field';
-import { Select } from '@/components/ui/select';
 import { useRef, useState } from 'react';
 import { adsApi } from '../../lib/ads-api-client';
 import type { CampaignDetails } from '../../lib/campaign-editor';
 import { findSaveConflict, saveConflictText, type LiveField } from '../../lib/live-save';
 import { inherited, type DailySchedule } from '../../lib/daily-schedule';
 import { ScheduleEditor } from './ScheduleEditor';
-import { LocationTargeting } from './LocationTargeting';
+import { LiveLocationSetting, locationChange, useCountryTargeting } from './LiveLocationSetting';
 import { Button, Input } from '../ui';
 
 export function StackLiveSettings({ campaign, stackId, onSaving, onSaved }: {
@@ -24,6 +23,7 @@ export function StackLiveSettings({ campaign, stackId, onSaving, onSaved }: {
   const [devices,setDevices] = useState<string[]>(stack.settings?.targetDevices ?? []);
   const [geo,setGeo] = useState<'inherit'|'global'|'targeted'>(stack.settings?.geoMode === 'targeted' ? 'targeted' : stack.settings?.geoMode === 'global' ? 'global' : 'inherit');
   const [locations,setLocations] = useState((stack.settings?.locations ?? []).flatMap(place=>typeof place.id==='string'?[place.id]:[]));
+  const targeting = useCountryTargeting();
   const [error,setError] = useState('');
   const [conflict,setConflict] = useState('');
   const [base,setBase] = useState(campaign);
@@ -44,7 +44,7 @@ export function StackLiveSettings({ campaign, stackId, onSaving, onSaved }: {
       try {
         await adsApi().liveStackSettings(campaign.id,stackId,{
           requestId:crypto.randomUUID(),expectedRevision:base.contentRevision??1,expectedUpdatedAt:base.updatedAt,
-          name,schedule,targetDevices:devices,geoMode:geo,locations:geo==='targeted'?locations:[],
+          name,schedule,targetDevices:devices,...locationChange(targeting,geo,locations),
         });
         await onSaved();
       } catch(failure) {
@@ -62,10 +62,8 @@ export function StackLiveSettings({ campaign, stackId, onSaving, onSaved }: {
           <Checkbox key={device} label={device} checked={devices.includes(device)} onChange={event=>setDevices(previous=>event.target.checked?[...previous,device]:previous.filter(item=>item!==device))} />
         )}</div>
       </fieldset>
-      <Field label="Locations"><Select value={geo} onChange={event=>setGeo(event.target.value as typeof geo)}>
-        <option value="inherit">Inherit campaign locations</option><option value="global">All countries</option><option value="targeted">Selected locations</option>
-      </Select></Field>
-      {geo==='targeted' && <LocationTargeting value={locations} onChange={setLocations} disabled={pending} />}
+      <LiveLocationSetting targeting={targeting} modes={[['inherit','Inherit campaign locations'],['global','All countries'],['targeted','Selected locations']]} mode={geo} onModeChange={setGeo}
+        savedTargeted={stack.settings?.geoMode === 'targeted'} locations={locations} onLocationsChange={setLocations} disabled={pending} />
       {conflict && <ActionFeedback variant="warning" title="Not saved yet">{conflict}</ActionFeedback>}
       {error && <ActionFeedback variant="destructive" title="Ad group settings could not be saved">{error}</ActionFeedback>}
       <Button loading={pending} type="submit" style={{justifySelf:'start'}}>{pending?'Saving…':'Save ad group settings'}</Button>

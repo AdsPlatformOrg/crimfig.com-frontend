@@ -10,7 +10,7 @@ export const ADS_FAQ_ITEMS: readonly AdsFaqItem[] = [
   {
     question: '1. What is CrimFig Ads?',
     answer:
-      'CrimFig Ads is an advertising platform that helps businesses promote their products and services while allowing website owners and promoters to earn from eligible advertising activity.',
+      'CrimFig Ads is an advertising platform that helps businesses promote their products and services while allowing publishers, such as website owners and creators, to earn from eligible advertising activity.',
   },
   {
     question: '2. How can I advertise on CrimFig?',
@@ -32,12 +32,12 @@ export const ADS_FAQ_ITEMS: readonly AdsFaqItem[] = [
       "Website owners can register their websites, complete verification, create ad slots and integrate CrimFig's advertising code. They earn when qualifying paid advertisements generate valid billable activity.",
   },
   {
-    question: '6. How much do promoters and website owners earn?',
+    question: '6. How much do publishers earn?',
     answer:
-      'Promoter earnings depend on verified billable impressions and eligible clicks generated on their placements, campaign pricing, and traffic quality, subject to applicable policies and adjustments.',
+      'Publisher earnings depend on verified billable impressions and eligible clicks generated on their placements, campaign pricing, and traffic quality, subject to applicable policies and adjustments.',
   },
   {
-    question: '7. When can promoters withdraw their earnings?',
+    question: '7. When can publishers withdraw their earnings?',
     answer:
       'Eligible earnings generally become available after a 72-hour clearance period, subject to traffic-quality checks and withdrawal requirements.',
   },
@@ -49,7 +49,7 @@ export const ADS_FAQ_ITEMS: readonly AdsFaqItem[] = [
   {
     question: '9. How does CrimFig prevent invalid clicks and impressions?',
     answer:
-      'CrimFig uses advertising-event validation, duplicate detection, traffic-quality monitoring and ongoing reviews to identify invalid activity and protect advertisers and promoters.',
+      'CrimFig uses advertising-event validation, duplicate detection, traffic-quality monitoring and ongoing reviews to identify invalid activity and protect advertisers and publishers.',
   },
 ];
 
@@ -62,7 +62,7 @@ export function FaqContent() {
             CrimFig Ads — Frequently Asked Questions (FAQ)
           </h1>
           <p style={{ marginInline: 0, maxWidth: '42rem' }}>
-            Answers about running ad campaigns, pricing, promoter earnings, AdStation, and traffic quality on CrimFig Ads.
+            Answers about running ad campaigns, pricing, publisher earnings, AdStation, and traffic quality on CrimFig Ads.
           </p>
         </div>
 

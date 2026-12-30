@@ -11,5 +11,5 @@ export function AboutNavigation() {
 
 export function AboutFooter() {
   const router = useRouter();
-  return <LandingFooter onLaunchConsole={(role) => router.push(role === 'promoter' ? '/promoter' : '/dashboard')} />;
+  return <LandingFooter onLaunchConsole={(role) => router.push(role === 'promoter' ? '/publisher' : '/dashboard')} />;
 }

@@ -39,15 +39,16 @@ const record = name => async (...args) => {
 };
 const load = file => require('./fixtures/ui-components.cjs').loadSource(file, {
   '../../../../../shared/ui/datetime/DateTime': { DateTime: ({ value }) => value },
-  'lib/ads-api-client': { adsApi: () => ({
+  'ads-api-client': { adsApi: () => ({
     details: async () => details, liveCreativeContent: record('content'), liveSettings: record('settings'),
     approvedAds: async () => staff, stopApprovedAd: record('stop'),
   }) },
+  'lib/campaigns-api': { loadCreationCapabilities: async () => ({ geoTargetingEnabled: true }) },
   AdSizePolicy: { AdSizePolicy: ({ onChange }) => h('button', { type: 'button', onClick: () => onChange('selected', ['300x250']) }, 'Pick size') },
   ScheduleEditor: { ScheduleEditor: () => null },
   LocationTargeting: { LocationTargeting: () => null },
-  ConsequentialConfirmDialog: { ConsequentialConfirmDialog: ({ open, description, confirmLabel, confirmDisabled, onConfirm }) => open
-    ? h('div', { role: 'dialog' }, description, h('button', { type: 'button', disabled: confirmDisabled, onClick: onConfirm }, 'Confirm ' + confirmLabel)) : null },
+  ConsequentialConfirmDialog: { ConsequentialConfirmDialog: ({ open, description, children, confirmLabel, confirmDisabled, onConfirm }) => open
+    ? h('div', { role: 'dialog' }, description, children, h('button', { type: 'button', disabled: confirmDisabled, onClick: onConfirm }, 'Confirm ' + confirmLabel)) : null },
 });
 const button = name => [...document.querySelectorAll('button')].find(element => element.textContent.trim().startsWith(name));
 const click = element => React.act(async () => element.click());

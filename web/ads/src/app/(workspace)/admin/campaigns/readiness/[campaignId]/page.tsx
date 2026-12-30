@@ -67,7 +67,7 @@ export default function AdminCampaignReadinessDetailPage({
               <span>Inspect Auction Logs</span>
             </Link>
             <Link
-              href={`/admin/moderation?itemType=campaign&itemId=${encodeURIComponent(campaignId)}`}
+              href={`/admin/moderation/items?itemType=campaign&itemId=${encodeURIComponent(campaignId)}`}
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
