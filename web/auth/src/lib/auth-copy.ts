@@ -212,7 +212,8 @@ export function getForgotPasswordCopy(locale: Locale): ForgotPasswordCopy {
   return FORGOT_PASSWORD_COPY[locale] ?? FORGOT_PASSWORD_COPY.en!;
 }
 
-export type MfaChallengeCopy = Record<'title' | 'subtitle' | 'codeLabel' | 'codeHelp' | 'enterCode' | 'verify' | 'verifying' | 'loading' | 'expiredError' | 'lostAccess' | 'lostHelp' | 'requestReset' | 'resetRequested' | 'backToSignIn', string>;
+export type MfaChallengeCopy = Record<'title' | 'subtitle' | 'codeLabel' | 'codeHelp' | 'enterCode' | 'verify' | 'verifying' | 'loading' | 'expiredError' | 'lostAccess' | 'lostHelp' | 'requestReset' | 'resetRequested' | 'backToSignIn'
+  | 'emailSubtitle' | 'emailCodeLabel' | 'emailCodeHelp' | 'emailEnterCode' | 'emailSending' | 'emailSent' | 'emailSend' | 'emailResend' | 'useEmail' | 'useApp', string>;
 
 const MFA_CHALLENGE_COPY: Partial<Record<Locale, MfaChallengeCopy>> = {
   en: {
@@ -230,6 +231,16 @@ const MFA_CHALLENGE_COPY: Partial<Record<Locale, MfaChallengeCopy>> = {
     requestReset: 'Ask for a reset',
     resetRequested: 'Your request was sent. An administrator will check it is you before the reset.',
     backToSignIn: 'Back to sign in',
+    emailSubtitle: 'Enter the 6-digit code we emailed you.',
+    emailCodeLabel: '6-digit code',
+    emailCodeHelp: 'It can take a minute to arrive. Check your spam folder too.',
+    emailEnterCode: 'Enter the 6-digit code from the email.',
+    emailSending: 'Sending your code…',
+    emailSent: 'We sent a code to {email}.',
+    emailSend: 'Send me a code',
+    emailResend: 'Send a new code',
+    useEmail: 'Email me a code instead',
+    useApp: 'Use my authenticator app instead',
   },
   fr: {
     title: 'Saisissez votre code de connexion',
@@ -246,6 +257,16 @@ const MFA_CHALLENGE_COPY: Partial<Record<Locale, MfaChallengeCopy>> = {
     requestReset: 'Demander une réinitialisation',
     resetRequested: 'Votre demande a été envoyée. Un administrateur vérifiera votre identité avant la réinitialisation.',
     backToSignIn: 'Retour à la connexion',
+    emailSubtitle: 'Saisissez le code à 6 chiffres envoyé par e-mail.',
+    emailCodeLabel: 'Code à 6 chiffres',
+    emailCodeHelp: 'La réception peut prendre une minute. Vérifiez aussi vos courriers indésirables.',
+    emailEnterCode: 'Saisissez le code à 6 chiffres reçu par e-mail.',
+    emailSending: 'Envoi de votre code…',
+    emailSent: 'Nous avons envoyé un code à {email}.',
+    emailSend: 'M’envoyer un code',
+    emailResend: 'Envoyer un nouveau code',
+    useEmail: 'Recevoir un code par e-mail',
+    useApp: 'Utiliser mon application d’authentification',
   },
   es: {
     title: 'Ingresa tu código de acceso',
@@ -262,10 +283,21 @@ const MFA_CHALLENGE_COPY: Partial<Record<Locale, MfaChallengeCopy>> = {
     requestReset: 'Pedir un restablecimiento',
     resetRequested: 'Tu solicitud fue enviada. Un administrador comprobará que eres tú antes del restablecimiento.',
     backToSignIn: 'Volver a iniciar sesión',
+    emailSubtitle: 'Ingresa el código de 6 dígitos que te enviamos por correo.',
+    emailCodeLabel: 'Código de 6 dígitos',
+    emailCodeHelp: 'Puede tardar un minuto en llegar. Revisa también el correo no deseado.',
+    emailEnterCode: 'Ingresa el código de 6 dígitos del correo.',
+    emailSending: 'Enviando tu código…',
+    emailSent: 'Enviamos un código a {email}.',
+    emailSend: 'Enviarme un código',
+    emailResend: 'Enviar un código nuevo',
+    useEmail: 'Recibir un código por correo',
+    useApp: 'Usar mi aplicación de autenticación',
   },
 };
 
-export type MfaProblemCopy = Record<'expired' | 'code' | 'password' | 'limited' | 'exists' | 'restart' | 'unavailable', string>;
+export type MfaProblemCopy = Record<'expired' | 'code' | 'password' | 'limited' | 'exists' | 'restart' | 'unavailable'
+  | 'emailCode' | 'emailWait' | 'emailLimit' | 'emailNotSent' | 'emailUnavailable', string>;
 
 const MFA_PROBLEM_COPY: Partial<Record<Locale, MfaProblemCopy>> = {
   en: {
@@ -276,6 +308,11 @@ const MFA_PROBLEM_COPY: Partial<Record<Locale, MfaProblemCopy>> = {
     exists: 'Two-step sign-in is already on. Refresh this page.',
     restart: 'Setup expired. Start again.',
     unavailable: 'This could not be confirmed. Please try again.',
+    emailCode: 'That code is wrong or has expired. Use the newest email, or send a new code.',
+    emailWait: 'Wait a minute before asking for another code.',
+    emailLimit: 'You asked for too many codes. Wait 15 minutes, then try again.',
+    emailNotSent: 'We could not send your code. Wait a minute, then try again.',
+    emailUnavailable: 'This account cannot use an emailed code. Sign in again.',
   },
   fr: {
     expired: 'Votre session a expiré. Connectez-vous à nouveau.',
@@ -285,6 +322,11 @@ const MFA_PROBLEM_COPY: Partial<Record<Locale, MfaProblemCopy>> = {
     exists: 'La connexion en deux étapes est déjà activée. Actualisez cette page.',
     restart: 'La configuration a expiré. Recommencez.',
     unavailable: 'Impossible de confirmer. Veuillez réessayer.',
+    emailCode: 'Ce code est incorrect ou a expiré. Utilisez l’e-mail le plus récent ou envoyez un nouveau code.',
+    emailWait: 'Attendez une minute avant de demander un autre code.',
+    emailLimit: 'Vous avez demandé trop de codes. Attendez 15 minutes, puis réessayez.',
+    emailNotSent: 'Nous n’avons pas pu envoyer votre code. Attendez une minute, puis réessayez.',
+    emailUnavailable: 'Ce compte ne peut pas utiliser un code par e-mail. Connectez-vous à nouveau.',
   },
   es: {
     expired: 'Tu sesión expiró. Inicia sesión de nuevo.',
@@ -294,6 +336,11 @@ const MFA_PROBLEM_COPY: Partial<Record<Locale, MfaProblemCopy>> = {
     exists: 'La verificación en dos pasos ya está activada. Actualiza esta página.',
     restart: 'La configuración expiró. Empieza de nuevo.',
     unavailable: 'No se pudo confirmar. Inténtalo de nuevo.',
+    emailCode: 'Ese código es incorrecto o ha caducado. Usa el correo más reciente o envía un código nuevo.',
+    emailWait: 'Espera un minuto antes de pedir otro código.',
+    emailLimit: 'Pediste demasiados códigos. Espera 15 minutos e inténtalo de nuevo.',
+    emailNotSent: 'No pudimos enviar tu código. Espera un minuto e inténtalo de nuevo.',
+    emailUnavailable: 'Esta cuenta no puede usar un código por correo. Inicia sesión de nuevo.',
   },
 };
 
