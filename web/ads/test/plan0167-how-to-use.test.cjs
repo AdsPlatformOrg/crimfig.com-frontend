@@ -117,7 +117,9 @@ test('Negative & Positive: HowToUseGuide rejects broken/missing local guide asse
     assert.match(el.textContent, /Register & Verify Your Website/);
     assert.match(el.textContent, /\+ Add Website/);
     assert.match(el.textContent, /Create ad slot/);
-    assert.match(el.textContent, /Review fees and net payout/);
+    assert.match(el.textContent, /click Continue/);
+    assert.match(el.textContent, /Email me a code/);
+    assert.doesNotMatch(el.textContent, /Audience ratings|Love, Like, Dislike/i);
     assert.match(el.textContent, /Earn from eligible paid ad activity/);
     assert.doesNotMatch(el.textContent, /55%|30%|15%|55\/30\/15/);
     assert.match(el.textContent, /72-hour traffic-quality review window/);
