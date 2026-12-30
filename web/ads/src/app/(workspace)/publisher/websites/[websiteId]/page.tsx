@@ -6,7 +6,6 @@ import { ActionFeedback } from '@/components/ui/action-feedback';
 import React, { use, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import * as Dialog from '@radix-ui/react-dialog';
 import {
   Globe,
   ArrowLeft,
@@ -21,13 +20,12 @@ import {
   Layers,
   Clock,
   AlertTriangle,
-  CheckCircle2,
-  XCircle,
   X,
   FileCode,
 } from 'lucide-react';
 import { loadWebsites, verifyWebsite, type WebsiteProofMethod } from '@/lib/campaigns-api';
 import { sessionFetch } from '@/lib/session';
+import { MessageBox } from '../../../../../../../../shared/ui/modal/MessageBox';
 import { apiData } from '@/lib/api-data';
 import { websiteApproval } from '@/lib/website-approval';
 import { houseRewardEligibility } from '@/lib/cfig-format';
@@ -110,6 +108,7 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
 
   // Verification & Copy actions
   const verificationInFlight = useRef(false);
+  const verifyButton = useRef<HTMLButtonElement>(null);
   const [verifying, setVerifying] = useState<WebsiteProofMethod | null>(null);
   const [copiedToken, setCopiedToken] = useState<string | null>(null);
   const [verificationResultDialog, setVerificationResultDialog] = useState<{
@@ -246,7 +245,8 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
   };
 
 
-  if (loading) {
+  // A refresh keeps the page, so a check result and the button that opened it stay on screen.
+  if (loading && website?.id !== websiteId) {
     return (
       <div style={{ padding: '24px 0', display: 'flex', flexDirection: 'column', gap: '16px' }}>
         <p style={{ color: 'var(--text-secondary)', fontSize: '14px' }}>Loading website details...</p>
@@ -576,11 +576,11 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '16px' }}>
           <Button type="button" variant="outline" disabled={Boolean(verifying)} loading={verifying === 'html_meta'}
-            onClick={() => void handleTriggerVerification('html_meta')}>
+            onClick={event => { verifyButton.current = event.currentTarget; void handleTriggerVerification('html_meta'); }}>
             {verifying === 'html_meta' ? 'Checking HTML Meta Tag…' : 'Verify Ownership via HTML'}
           </Button>
           <Button type="button" variant="outline" disabled={Boolean(verifying)} loading={verifying === 'dns_txt'}
-            onClick={() => void handleTriggerVerification('dns_txt')}>
+            onClick={event => { verifyButton.current = event.currentTarget; void handleTriggerVerification('dns_txt'); }}>
             {verifying === 'dns_txt' ? 'Checking DNS TXT…' : 'Verify Ownership via DNS TXT'}
           </Button>
           <Button type="button" variant="secondary" disabled={!isOwnershipVerified}
@@ -760,68 +760,16 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
       )}
 
       {/* Dialog: Verification Check Result Confirmation */}
-      <Dialog.Root
+      <MessageBox
+        kind="result"
+        returnTo={verifyButton}
+        tone={verificationResultDialog.isVerified ? 'success' : 'danger'}
         open={verificationResultDialog.open}
-        onOpenChange={(open) => setVerificationResultDialog((prev) => ({ ...prev, open }))}
-      >
-        <Dialog.Portal>
-          <Dialog.Overlay
-            style={{
-              position: 'fixed',
-              inset: 0,
-              backgroundColor: 'rgba(0, 0, 0, 0.6)',
-              backdropFilter: 'blur(4px)',
-              zIndex: 1000,
-            }}
-          />
-          <Dialog.Content
-            style={{
-              position: 'fixed',
-              left: '50%',
-              top: '50%',
-              transform: 'translate(-50%, -50%)',
-              width: '90%',
-              maxWidth: '460px',
-              backgroundColor: 'var(--bg-surface, #FFFFFF)',
-              padding: '24px',
-              borderRadius: '16px',
-              boxShadow: 'var(--shadow-xl)',
-              zIndex: 1001,
-              border: '1px solid var(--border-subtle, #E2E8F0)',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
-              {verificationResultDialog.isVerified ? (
-                <CheckCircle2 style={{ width: 22, height: 22, color: 'var(--color-success, #059669)' }} />
-              ) : (
-                <XCircle style={{ width: 22, height: 22, color: 'var(--color-error, #DC2626)' }} />
-              )}
-              <Dialog.Title style={{ margin: 0, fontSize: '16px', fontWeight: 800, color: 'var(--text-primary)' }}>
-                {verificationResultDialog.isVerified ? 'Ownership Verified' : 'Verification Incomplete'}
-              </Dialog.Title>
-            </div>
-            <Dialog.Description style={{ margin: '0 0 20px', fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-              {verificationResultDialog.message}
-            </Dialog.Description>
-            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-              <Button
-                type="button"
-                onClick={() => setVerificationResultDialog((prev) => ({ ...prev, open: false }))}
-                style={{
-                  backgroundColor: verificationResultDialog.isVerified ? 'var(--color-success, #059669)' : 'var(--color-crimson)',
-                  color: '#FFFFFF',
-                  fontWeight: 700,
-                  fontSize: '12px',
-                  borderRadius: '8px',
-                  border: 'none',
-                }}
-              >
-                Done
-              </Button>
-            </div>
-          </Dialog.Content>
-        </Dialog.Portal>
-      </Dialog.Root>
+        onOpenChange={open => setVerificationResultDialog(prev => ({ ...prev, open }))}
+        title={verificationResultDialog.isVerified ? 'Ownership verified' : 'Verification incomplete'}
+        description={verificationResultDialog.message}
+        footer={<Button type="button" onClick={() => setVerificationResultDialog(prev => ({ ...prev, open: false }))}>Done</Button>}
+      />
 
           </div>
   );
