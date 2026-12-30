@@ -169,8 +169,6 @@ body {
 .cf-mobile-nav-panel { display: none; }
 .cf-mobile-nav-panel:not([hidden]) { display: flex; flex-direction: column; gap: 4px; padding: 8px 24px 20px; border-top: 1px solid var(--border-subtle); background: var(--bg-page); }
 .cf-mobile-nav-cta { width: 100%; margin-top: 6px; }
-.cf-dashboard-sidebar { flex-shrink: 0; }
-.cf-console-mobile-menu { display: none; }
 @media (max-width: 1000px) {
   .cf-site-header-inner { gap: 12px; }
   .cf-site-nav { gap: 12px; }
@@ -181,11 +179,6 @@ body {
   .cf-site-nav { display: none; }
   .cf-site-actions > .cf-button:not(.cf-mobile-menu-toggle) { display: none; }
   .cf-mobile-menu-toggle { display: inline-flex; }
-}
-@media (max-width: 960px) {
-  .cf-console-mobile-menu { display: inline-flex; }
-  .cf-dashboard-sidebar:not([data-mobile-open="true"]) { display: none !important; }
-  .cf-dashboard-sidebar[data-mobile-open="true"] { width: min(86vw, 300px) !important; min-width: min(86vw, 300px) !important; max-height: 100dvh; overflow-y: auto; }
 }
 @media (max-width: 420px) {
   .cf-site-header-inner { padding-inline: 12px; }
@@ -214,7 +207,5 @@ body {
     scroll-behavior: auto !important;
   }
 }
-
-@media (min-width:769px) and (max-width:1100px) { .cf-console-mobile-menu { display:inline-flex; } }
 
 .billing-payment-help{border:1px solid var(--border-subtle);border-radius:12px;padding:16px;font-size:14px}.billing-payment-help>summary{font-weight:600;cursor:pointer;min-height:44px;display:list-item;align-content:center}.billing-payment-help p{overflow-wrap:anywhere}.billing-payment-help>summary:focus-visible{outline:2px solid var(--color-crimson);outline-offset:3px}

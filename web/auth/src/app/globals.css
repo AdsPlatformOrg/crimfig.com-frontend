@@ -38,16 +38,19 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-a {
-  color: var(--color-crimson-light);
-  text-decoration: none;
-  font-weight: 500;
-  transition: color 0.2s ease;
-}
+/* In a layer, so tw: classes on a link win. */
+@layer legacy {
+  a {
+    color: var(--color-crimson-light);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.2s ease;
+  }
 
-a:hover {
-  color: #ff4d6d;
-  text-decoration: underline;
+  a:hover {
+    color: #ff4d6d;
+    text-decoration: underline;
+  }
 }
 
 /* ─── Card & Glass Styles ──────────────────────────────────────────────────── */
@@ -278,10 +281,6 @@ a:hover {
 .cf-site-nav-link:hover, .cf-site-nav-link:focus-visible { color: var(--color-crimson); text-decoration: none; }
 .cf-site-actions { display: flex; align-items: center; gap: 10px; }
 .cf-mobile-menu-toggle { display: none; }
-.auth-mobile-menu-toggle { display: none; }
-.auth-desktop-sidebar { display: none; }
-.cf-dashboard-sidebar { flex-shrink: 0; }
-.auth-console-main { flex: 1; min-width: 0; padding: 32px 24px; }
 .cf-mobile-nav-panel { display: none; }
 .cf-mobile-nav-panel:not([hidden]) { display: flex; flex-direction: column; gap: 4px; padding: 8px 24px 20px; border-top: 1px solid var(--border-subtle); background: var(--bg-page); }
 .cf-mobile-nav-cta { width: 100%; margin-top: 6px; }
@@ -296,33 +295,9 @@ a:hover {
   .cf-site-actions > .cf-button:not(.cf-mobile-menu-toggle) { display: none; }
   .cf-mobile-menu-toggle { display: inline-flex; }
 }
-@media (max-width: 899px) {
-  .auth-mobile-menu-toggle { display: inline-flex; }
-  .auth-desktop-sidebar[data-open="true"] { position: fixed; inset: 0 auto 0 0; z-index: 1001; display: block; width: 260px; background: var(--bg-elevated); }
-  .cf-dashboard-sidebar:not([data-mobile-open="true"]) { display: none !important; }
-  .cf-dashboard-sidebar[data-mobile-open="true"] { width: min(86vw, 300px) !important; min-width: min(86vw, 300px) !important; max-height: 100dvh; overflow-y: auto; }
-  .auth-console-main { padding: 24px 16px; }
-}
-@media (min-width: 900px) {
-  .auth-desktop-sidebar { display: block; }
-}
 @media (max-width: 420px) {
   .cf-site-header-inner { padding-inline: 12px; }
   .cf-mobile-nav-panel:not([hidden]) { padding-inline: 16px; }
-}
-
-@media (max-width: 520px) {
-  .auth-header-controls {
-    width: 100%;
-    justify-content: flex-end;
-    gap: 8px !important;
-  }
-  .auth-switch-account {
-    padding: 6px 10px !important;
-  }
-  .auth-switch-account-label {
-    display: none;
-  }
 }
 
 /* Login/signup own their light surface without changing the saved console theme. */

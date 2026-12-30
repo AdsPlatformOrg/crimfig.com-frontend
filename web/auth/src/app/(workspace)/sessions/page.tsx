@@ -64,7 +64,7 @@ export default function SessionsPage() {
             {copy.remoteDesc}
           </p>
           <div>
-            <Button type="button" variant="outline" size="sm" disabled aria-disabled="true">
+            <Button type="button" variant="outline" size="sm" className="tw:whitespace-normal!" disabled aria-disabled="true">
               <LogOut size={14} aria-hidden="true" />
               <span>{copy.signOutAll}</span>
             </Button>
