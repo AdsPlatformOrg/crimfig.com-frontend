@@ -2,6 +2,10 @@
  * This is the only place to define or change them. Do not redefine them in an app's globals.css. */
 
 :root {
+  /* Current page in the menus */
+  --nav-current-bg: #fdf0f3;
+  --nav-current-text: #a80f32;
+
   /* Brand Colours */
   --color-crimson: #d4143a;
   --color-crimson-dark: #a80f32;
@@ -112,6 +116,9 @@
 }
 
 [data-theme="dark"] {
+  --nav-current-bg: #3a1626;
+  --nav-current-text: #fda4b8;
+
   --bg-page: #0b0f19;
   --bg-surface: #131b2e;
   --bg-elevated: #1e293b;
