@@ -9,12 +9,13 @@ const postcss = require('postcss');
 const src = path.resolve(__dirname, '../src');
 const parse = file => postcss.parse(fs.readFileSync(path.join(src, file), 'utf8'));
 const globals = parse('app/globals.css');
+const tokens = parse('../../../shared/ui/styles/tokens.css');
 const reflow = parse('components/console/WorkspaceReflow.module.css');
 const variants = ['info', 'success', 'warning', 'destructive'];
 
 const customProperties = selector => {
   const values = {};
-  globals.walkRules(rule => {
+  for (const sheet of [tokens, globals]) sheet.walkRules(rule => {
     if (rule.selector === selector) rule.each(node => { if (node.prop?.startsWith('--')) values[node.prop] = node.value; });
   });
   return values;
