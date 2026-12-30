@@ -26,7 +26,7 @@ export function wordPressShortcode(slotTagId: string) {
 export function reactExample({ sdkSnippet, slotSnippet }: SlotEmbed) {
   const src = sdkSnippet?.match(/\ssrc="([^"]+)"/)?.[1];
   const tag = slotSnippet?.match(/<ins\s([^>]*)>/)?.[1];
-  const data = [...(tag ?? '').matchAll(/(data-[a-z-]+)="([^"]*)"/g)].map(([attribute]) => attribute);
+  const data = tag?.match(/data-[a-z-]+="[^"]*"/g) ?? [];
   if (!src || !data.some(attribute => attribute.startsWith('data-ad-slot='))) return undefined;
   return `'use client';
 import { useEffect } from 'react';
