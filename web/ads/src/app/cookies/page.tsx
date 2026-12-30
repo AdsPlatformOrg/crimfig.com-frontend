@@ -3,7 +3,7 @@ import { LegalDocumentPage } from '../../../../../shared/ui/legal/LegalPages';
 
 export const metadata: Metadata = {
   title: 'Cookie & Session Policy â€” CRIMFIG Ads',
-  description: 'Strictly essential cookies and local storage used by CRIMFIG Ads.',
+  description: 'Essential cookies, local storage and optional advertising cookies used by CRIMFIG Ads.',
 };
 
 export default function AdsCookiesPage() {
