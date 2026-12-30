@@ -204,7 +204,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
   const bankDialog = useDialog(isAddBankOpen, () => setIsAddBankOpen(false));
 
   // Available Ecosystem App Plans
-  const [appPlans, setAppPlans] = useState<Array<{ id: string; appSlug: string; name: string; monthlyUsd: number; annualUsd: number; features: string[] }>>([]);
+  const [appPlans, setAppPlans] = useState<Array<{ id: string; appSlug: string; name: string; monthlyUsd: number; annualUsd: number; features: string[]; available?: boolean }>>([]);
 
   const [walletStatus, setWalletStatus] = useState<'loading' | 'ready' | 'unavailable'>('loading');
   const [ledgerError, setLedgerError] = useState<string | null>(null);
@@ -753,6 +753,8 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))', gap: '16px' }}>
               {appPlans.map(plan => {
                 const isSubscribed = subscriptions.some(s => s.appSlug === plan.appSlug && s.status === 'active' && Date.parse(s.currentPeriodEnd) > Date.now());
+                // Only plans the server marks as on sale can be bought.
+                const forSale = plan.available === true;
                 return (
                   <div
                     key={plan.id}
@@ -778,17 +780,18 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
                             Active
                           </Badge>
                         )}
+                        {!isSubscribed && !forSale && <Badge variant="outline">Coming soon</Badge>}
                       </div>
                       <h3 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--text-primary)' }}>{plan.name}</h3>
-                      <div style={{ fontSize: '24px', fontWeight: 800, color: 'var(--text-primary)', margin: '8px 0' }}>
+                      {(isSubscribed || forSale) && <div style={{ fontSize: '24px', fontWeight: 800, color: 'var(--text-primary)', margin: '8px 0' }}>
                         ${plan.monthlyUsd} <span style={{ fontSize: '13px', fontWeight: 500, color: 'var(--text-muted)' }}>/ month</span>
-                      </div>
+                      </div>}
                       <ul style={{ paddingLeft: '18px', fontSize: '12px', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '4px', margin: 0 }}>
                         {plan.features.map((f, i) => <li key={i}>{f}</li>)}
                       </ul>
                     </div>
 
-                    <Button
+                    {(isSubscribed || forSale) && <Button
                       type="button"
                       disabled={isSubscribed}
                       onClick={() => setCheckoutPlan(plan)}
@@ -796,7 +799,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
                       style={{ width: '100%' }}
                     >
                       {isSubscribed ? 'Subscribed' : 'Review subscription'}
-                    </Button>
+                    </Button>}
                   </div>
                 );
               })}
