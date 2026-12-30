@@ -59,7 +59,7 @@ const click = element => React.act(async () => element.click());
 test('every campaign state has one clear message', async () => {
   const cases = [
     [make({ status: 'draft', moderationStatus: 'draft', capabilities: { canEdit: true } }), /Finish your campaign/],
-    [make(), /We are reviewing your campaign.*first of two checks.*do not need to do anything/],
+    [make(), /We are reviewing your campaign.*first of two checks\. We usually finish a review within 1 business day\. You do not need to do anything/],
     [make({ moderationStatus: 'pending_manager_approval' }), /second of two checks/],
     [make({ status: 'rejected', moderationStatus: 'rejected' }), /Your campaign was not approved/],
     [make({ status: 'draft', moderationStatus: 'draft', submissionIntentId: 'i1' }), /could not confirm your submission.*Check submission/],

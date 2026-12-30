@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from 'react';
 import Link from 'next/link';
-import type { CampaignDetails } from '@/lib/campaign-editor';
+import { REVIEW_TIME, type CampaignDetails } from '@/lib/campaign-editor';
 import { reviewReason, type CampaignState } from '@/lib/campaign-next-step';
 import { campaignsReturnHref, withCampaignReturnTo } from '@/lib/campaign-navigation';
 import { ActionFeedback } from '../ui/action-feedback';
@@ -22,7 +22,7 @@ export function CampaignNextStep({ campaign, state, returnTo }: {
     draft: { variant: 'info', title: 'Finish your campaign', text: 'Your ads will not run until you submit the campaign and we approve it.' },
     review: {
       variant: 'info', title: 'We are reviewing your campaign',
-      text: <>This is the {second ? 'second' : 'first'} of two checks. You do not need to do anything. Your ads can start
+      text: <>This is the {second ? 'second' : 'first'} of two checks. {REVIEW_TIME} You do not need to do anything. Your ads can start
         {campaign.startsAt && new Date(campaign.startsAt) > new Date() ? <> on <DateTime value={campaign.startsAt} time /></> : ''} once we approve the campaign. Come back to this page to see the result.</>,
     },
     rejected: { variant: 'destructive', title: 'Your campaign was not approved', text: 'Your ads are not running. Choose “Fix and resubmit” to make changes and send it for a new review.' },

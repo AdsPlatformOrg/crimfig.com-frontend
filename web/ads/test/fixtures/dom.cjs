@@ -14,13 +14,15 @@ exports.page = function page(url) {
   };
   const previous = Object.fromEntries(Object.keys(values).map(name => [name, global[name]]));
   Object.assign(global, values);
+  // Node 20 has no navigator of its own, and React needs one while it loads.
+  if (!('navigator' in global)) global.navigator = window.navigator;
   let root = require('react-dom/client').createRoot(window.document.getElementById('root'));
   const settle = () => React.act(async () => { await new Promise(done => setTimeout(done, 5)); });
   const text = item => item.textContent.trim();
   const view = {
     window, settle, text: () => window.document.body.textContent,
-    async open(file, name, props, stubs) {
-      const Component = loadSource(file, stubs)[name];
+    async open(file, name, props, stubs, globals) {
+      const Component = loadSource(file, stubs, globals)[name];
       await React.act(async () => root.render(React.createElement(React.Suspense, null, React.createElement(Component, props))));
       await settle();
     },
@@ -44,4 +46,5 @@ exports.page = function page(url) {
   };
   return view;
 };
+exports.source = loadSource;
 exports.link = { __esModule: true, default: ({ children, ...rest }) => React.createElement('a', rest, children) };

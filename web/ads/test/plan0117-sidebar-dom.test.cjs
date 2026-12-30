@@ -42,6 +42,7 @@ test('Ads phone menu, switcher, page tabs and staff link work, and the menu clos
     if (name === '../ThemeSwitcher') return { ThemeSwitcher: () => null };
     if (name.endsWith('/LanguagePicker')) return { LanguagePicker: () => null };
     if (name.endsWith('/account-menu')) return { AccountMenu: () => null };
+    if (name.endsWith('/ConfirmEmailNotice')) return { ConfirmEmailNotice: () => null };
     if (name === '../CrimFigLogo') return { CrimFigLogo: () => null };
     if (name === '../../lib/api-data') return { apiData: async () => ({ isStaff, roles: isStaff ? ['super_admin'] : [] }) };
     if (name === '../../lib/session') return { dashboardSession: () => ({}), sessionFetch: async () => ({ ok: true, json: async () => ({ data: { count: 3 } }) }) };

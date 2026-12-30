@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { CircleUserRound, Megaphone, Plus, Shield, Store, Wallet } from 'lucide-react';
 import { AccountMenu } from '../../../../../shared/ui/account-menu';
+import { ConfirmEmailNotice } from '../../../../../shared/ui/confirm-email/ConfirmEmailNotice';
 import { AppFrame } from '../../../../../shared/ui/frame/AppFrame';
 import type { FramePlace } from '../../../../../shared/ui/frame/menu';
 import { LanguagePicker } from '../../../../../shared/ui/localization/LanguagePicker';
@@ -152,6 +153,7 @@ export function AdsConsoleShell({ children, role, activeNavId, pendingSession = 
         <ThemeSwitcher showLabel labelPrefix="Theme:" />
       </div>}
     >
+      {!pendingSession && <ConfirmEmailNotice session={dashboardSession()} />}
       {section?.tabs && section.tabs.length > 1 && <SectionTabs label={section.label} tabs={section.tabs} activeId={activeNavId} />}
       {children}
     </AppFrame>

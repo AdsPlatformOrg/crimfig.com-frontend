@@ -6,7 +6,7 @@ const ts = require('typescript');
 
 const src = join(__dirname, '../../src');
 
-function loader(stubs = {}) {
+function loader(stubs = {}, globals = {}) {
   const cache = new Map();
   return function load(file) {
     if (cache.has(file)) return cache.get(file);
@@ -28,7 +28,7 @@ function loader(stubs = {}) {
     runInNewContext(outputText.replaceAll('import.meta.url', '""'), {
       exports, require: requireSource, window, document, crypto, process, navigator: window?.navigator, console,
       AbortController, URLSearchParams, FormData, URL, File, DOMException, Error, createImageBitmap: global.createImageBitmap,
-      fetch: async () => ({ ok: false }), setTimeout, clearTimeout, setInterval, clearInterval, get localStorage() { return window?.localStorage; }, HTMLElement: window?.HTMLElement,
+      fetch: async () => ({ ok: false }), setTimeout, clearTimeout, setInterval, clearInterval, get localStorage() { return window?.localStorage; }, HTMLElement: window?.HTMLElement, Event: window?.Event, ...globals,
     });
     return exports;
   };
@@ -37,4 +37,4 @@ function loader(stubs = {}) {
 const load = loader();
 module.exports = Object.assign({}, ...['button', 'input', 'textarea', 'field', 'select', 'checkbox', 'radio-group', 'switch']
   .map(name => load(join(src, 'components/ui', name + '.tsx'))));
-module.exports.loadSource = (file, stubs) => loader(stubs)(join(src, file));
+module.exports.loadSource = (file, stubs, globals) => loader(stubs, globals)(join(src, file));
