@@ -6,6 +6,7 @@ import { CircleHelp, Headphones, KeyRound, LayoutGrid, Smartphone, UserRound, Us
 import { AccountMenu } from '../../../../shared/ui/account-menu';
 import { AppFrame } from '../../../../shared/ui/frame/AppFrame';
 import { FrameTabs } from '../../../../shared/ui/frame/FrameTabs';
+import { customerPages } from '../../../../shared/ui/frame/pages';
 import { PLACES } from '../../../../shared/ui/frame/places';
 import type { FrameItem } from '../../../../shared/ui/frame/menu';
 import { LanguagePicker } from '../../../../shared/ui/localization/LanguagePicker';
@@ -57,6 +58,10 @@ export function AuthConsoleShell({ children, activePath = '/dashboard', isStaff 
       placeId="account"
       items={items}
       activeId={inSecurity ? 'security' : page}
+      find={[
+        ...customerPages({ ads, billing, account: '' }),
+        ...(isStaff ? [{ id: 'admin', label: PLACES.admin.label, pages: [{ label: 'Admin home', href: '/admin', words: 'staff' }] }] : []),
+      ]}
       tools={<>
         {publishedLocales.length > 1 && <LanguagePicker publishedOnly />}
         <AccountMenu session={consentSession()} links={[{ label: 'Profile & Avatar', href: '/profile' }, { label: 'Account Security', href: '/security' }, { label: 'Switch Account', href: '/login' }]} />

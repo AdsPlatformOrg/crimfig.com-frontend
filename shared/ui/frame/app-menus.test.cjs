@@ -20,7 +20,8 @@ function load(file, dependencies = {}) {
   vm.runInNewContext(outputText, { exports, process: { env: {} }, require: name => {
     if (name === 'react') return react;
     if (name.endsWith('/origins')) return { ecosystemOrigin: app => `https://staging-${app}.crimfig.com` };
-    if (name.endsWith('/frame/places')) return { PLACES: Object.fromEntries(['advertiser', 'promoter', 'billing', 'account', 'admin'].map(id => [id, { id }])) };
+    if (name.endsWith('/places')) return { PLACES: Object.fromEntries(['advertiser', 'promoter', 'billing', 'account', 'admin'].map(id => [id, { id, label: id }])) };
+    if (name.endsWith('/frame/pages')) return load('../shared/ui/frame/pages.ts');
     if (name.endsWith('/localization/locale')) return { publishedLocales: ['en'] };
     if (name.endsWith('/LocalizationProvider')) return { useLanguage: () => ({ locale: 'en' }) };
     if (name.endsWith('/billing-copy')) return load('billing/src/lib/billing-copy.ts');
@@ -81,4 +82,52 @@ test('the switcher keeps to the same environment and shows Admin to staff only',
   assert.deepEqual(places(account('/profile', false)), expected('account'));
   assert.deepEqual(places(billing('overview', true)), [...expected('billing'), ['admin', '/admin']]);
   assert.deepEqual(places(account('/profile', true)), [...expected('account'), ['admin', '/admin']]);
+});
+
+const { customerPages, findPages } = load('../shared/ui/frame/pages.ts');
+const found = (frame, id) => plain(frame.props.find.find(group => group.id === id)?.pages.map(page => page.href) ?? null);
+
+test('Find a page has every page in the customer menus, and each one exists', () => {
+  const groups = customerPages({ ads: '', billing: '', account: '' });
+  const hrefs = id => plain(groups.find(group => group.id === id).pages.map(page => page.href));
+  const { workspaceNavigation } = load('ads/src/lib/workspace-navigation.ts');
+  const { TAB_PATHS } = load('billing/src/lib/billing-tabs.ts');
+  const ads = place => plain(workspaceNavigation(place).flatMap(item => item.tabs ?? [item]).map(page => page.href));
+  // Support and Help are listed once for Ads, under Advertiser Studio.
+  for (const href of ads('advertiser')) assert.ok(hrefs('advertiser').includes(href), href);
+  for (const href of ads('promoter').filter(href => !/^\/(support|how-to-use)/.test(href))) assert.ok(hrefs('promoter').includes(href), href);
+  for (const href of Object.values(TAB_PATHS)) assert.ok(hrefs('billing').includes(href), href);
+  for (const href of [...menu(account('/profile')).map(item => item[1]), '/dashboard'].filter(href => href.startsWith('/'))) assert.ok(hrefs('account').includes(href), href);
+
+  const roots = { advertiser: 'ads', promoter: 'ads', billing: 'billing', account: 'auth' };
+  for (const { id, pages } of plain(groups)) for (const { href } of pages) {
+    const page = href.split('?')[0], app = path.join(web, roots[id], 'src/app');
+    assert.ok(fs.readdirSync(app, { recursive: true }).some(file => file.replaceAll('\\', '/').replace(/\([^/]+\)\//g, '') === `${page.slice(1)}/page.tsx`)
+      || id === 'billing', `${roots[id]} ${href}`);
+  }
+});
+
+test('Find a page keeps to the same environment and shows Admin to staff only', () => {
+  assert.equal(found(billing('overview', false), 'admin'), null);
+  assert.equal(found(account('/profile', false), 'admin'), null);
+  assert.deepEqual(found(billing('overview', true), 'admin'), ['/admin']);
+  assert.deepEqual(found(account('/profile', true), 'admin'), ['/admin']);
+  assert.equal(found(billing('overview'), 'billing')[0], '/dashboard');
+  assert.equal(found(billing('overview'), 'account')[0], `${AUTH}/profile`);
+  assert.equal(found(account('/profile'), 'advertiser')[0], `${ADS}/dashboard`);
+});
+
+test('Find a page puts the best match and the current place first', () => {
+  const groups = customerPages({ ads: 'ads', billing: 'billing', account: '' });
+  const top = (query, place = 'advertiser') => { const [group] = findPages(groups, query, place); return group && `${group.id} ${group.pages[0].label}`; };
+  assert.equal(top(''), 'advertiser Home');
+  assert.equal(top('', 'account'), 'account Profile');
+  assert.equal(top('withdraw'), 'billing Payouts');
+  assert.equal(top('rew'), 'advertiser Rewards');
+  assert.equal(top('rew', 'promoter'), 'promoter Rewards');
+  assert.equal(top('billing rewards'), 'billing Rewards');
+  assert.equal(top('  2FA '), 'account Password and 2FA');
+  assert.equal(top('\u0052\u00e9ports'), 'advertiser Reports');
+  assert.equal(top('zzz'), undefined);
+  assert.equal(top('.*('), undefined);
 });
