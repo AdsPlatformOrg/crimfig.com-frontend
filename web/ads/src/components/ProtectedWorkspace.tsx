@@ -84,7 +84,7 @@ function WorkspaceContent({ children }: { children: ReactNode }) {
       loadingShell={showPublicShell
         ? renderPendingShell(<WorkspaceLoading cardCount={skeletonCards} />, <p role="status">Checking your sign-in…</p>)
         : <WorkspaceLoading />}
-      recoveryShell={showPublicShell ? (content) => renderPendingShell(content) : undefined}
+      recoveryShell={showPublicShell ? renderPendingShell : undefined}
     >
       {role === "admin" || isAdminPath ? (
         <AdminGuard key={pathname}>{workspace}</AdminGuard>
