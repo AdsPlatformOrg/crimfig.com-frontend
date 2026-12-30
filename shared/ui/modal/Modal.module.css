@@ -109,17 +109,12 @@
 
 /* The only part that scrolls. */
 .body {
-  display: flex;
   flex: 1 1 auto;
-  flex-direction: column;
-  gap: 16px;
   min-width: 0;
   min-height: 0;
-  margin: 0;
   padding: 16px var(--modal-side);
   overflow-y: auto;
   overscroll-behavior: contain;
-  border: 0;
   border-block-start: 1px solid var(--modal-edge);
 }
 
@@ -127,8 +122,14 @@
   display: none;
 }
 
-.body > * {
-  flex-shrink: 0;
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
 /* Always on screen. The last padding leaves room for a phone's home bar. */
