@@ -209,7 +209,6 @@ const NOT_MOVED_YET = [
   'web/ads/src/components/console/ModerationReviewDialog.tsx',
   'web/ads/src/components/console/ImagePreparation.tsx',
   'web/ads/src/components/console/PlatformAccessView.tsx',
-  'web/ads/src/components/console/ReplaceCreativeModal.tsx',
   'web/ads/src/components/console/admin/AdminApiTestConsole.tsx',
   'web/ads/src/components/ui/dialog.tsx',
   'web/auth/src/app/(workspace)/profile/page.tsx',
