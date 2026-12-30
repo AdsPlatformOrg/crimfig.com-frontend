@@ -1,16 +1,15 @@
 "use client";
-import { useEffect, useId, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import ReactCrop, { type PercentCrop } from "react-image-crop";
 import "react-image-crop/dist/ReactCrop.css";
-import { ImagePlus, RotateCw, RotateCcw, X } from "lucide-react";
+import { ImagePlus, RotateCw, RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
 import { ActionFeedback } from "@/components/ui/action-feedback";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { MediaPreview } from "../MediaPreview";
-import { useDialog } from "../../lib/use-dialog";
+import { Modal } from "../../../../../shared/ui/modal/Modal";
 import { adsApi } from '../../lib/ads-api-client';
 import {houseSampleCatalog} from '../../lib/house-samples';
 import { sourceCrop, centeredSelection } from "../../lib/crop-coordinates";
@@ -39,6 +38,8 @@ const RATIOS = [
   ["Billboard - 970x250", 3.88],
   ["Custom W:H", -1],
 ] as const;
+// 100% fits the whole image in the window.
+const ZOOM = { min: 50, max: 300, step: 25 };
 let releaseActiveSource: (() => void) | undefined;
 export interface PreparedImageAsset {
   assetId: string;
@@ -78,9 +79,9 @@ export function ImagePreparation({
     mimeType?: string;
   };
 }) {
-  const id = useId(),
-    input = useRef<HTMLInputElement>(null),
-    stage = useRef<HTMLCanvasElement>(null);
+  const input = useRef<HTMLInputElement>(null),
+    workspace = useRef<HTMLDivElement>(null),
+    replaceButton = useRef<HTMLButtonElement>(null);
   const bitmap = useRef<ImageBitmap | null>(null),
     surface = useRef<HTMLCanvasElement | null>(null),
     controller = useRef<AbortController | null>(null),
@@ -89,13 +90,16 @@ export function ImagePreparation({
     busy = useRef(false),
     releaseRef = useRef<(() => void) | null>(null);
   const [open, setOpen] = useState(false),
+    // State, not a ref: the modal adds the canvas after the first render, and the picture is drawn then.
+    [stage, setStage] = useState<HTMLCanvasElement | null>(null),
     [source, setSource] = useState<SourceInfo | null>(null),
     [saved, setSaved] = useState<PreparedImageAsset | null>(null),
     [dragging, setDragging] = useState(false);
   const [ratioChoice, setRatioChoice] = useState(6 / 5),
     [customW, setCustomW] = useState(1),
     [customH, setCustomH] = useState(1),
-    [rotation, setRotation] = useState(0);
+    [rotation, setRotation] = useState(0),
+    [zoom, setZoom] = useState(100);
 
   const [selection, setSelection] = useState<PercentCrop>({
       unit: "%",
@@ -122,7 +126,6 @@ export function ImagePreparation({
     customW: number;
     customH: number;
   } | null>(null);
-  const panel = useDialog(open, cancel);
   const ratio =
     ratioChoice === -1
       ? customW / customH
@@ -184,7 +187,7 @@ export function ImagePreparation({
   );
   // Rotate only when the source/orientation changes, never for crop dragging or resizing.
   useEffect(() => {
-    if (!open || !bitmap.current || !stage.current) return;
+    if (!open || !bitmap.current || !stage) return;
     const b = bitmap.current,
       c = document.createElement("canvas");
     c.width = rotation % 180 ? b.height : b.width;
@@ -206,11 +209,21 @@ export function ImagePreparation({
       setSelection(centeredSelection(c.width, c.height, ratio));
       geometry.current = { bitmap: b, rotation, ratio };
     }
-    const target = stage.current;
-    target.width = c.width;
-    target.height = c.height;
-    target.getContext("2d")?.drawImage(c, 0, 0);
-  }, [source, rotation, open, ratio, validRatio]);
+    stage.width = c.width;
+    stage.height = c.height;
+    stage.getContext("2d")?.drawImage(c, 0, 0);
+  }, [stage, source, rotation, open, ratio, validRatio]);
+
+  // Keep the selection in view when the zoom changes.
+  useEffect(() => {
+    const view = workspace.current,
+      selected = view?.querySelector(".ReactCrop__crop-selection");
+    if (!view || !selected) return;
+    const outer = view.getBoundingClientRect(),
+      inner = selected.getBoundingClientRect();
+    view.scrollLeft += inner.left + inner.width / 2 - outer.left - outer.width / 2;
+    view.scrollTop += inner.top + inner.height / 2 - outer.top - outer.height / 2;
+  }, [zoom]);
 
   async function select(file?: File) {
     if (!file || busy.current) return;
@@ -277,6 +290,7 @@ export function ImagePreparation({
         height: info.height,
       });
       setRotation(0);
+      setZoom(100);
       setStatus(
         "Drag the selection or resize its corners. Arrow keys adjust the focused selection.",
       );
@@ -470,193 +484,205 @@ export function ImagePreparation({
   }
   const url = saved?.cdnUrl || currentUrl,
     specs = saved || currentSpecs;
-  const dialog =
-    open && typeof document !== "undefined"
-      ? createPortal(
-          <div
-            className="cf-crop-overlay"
-            onClick={(e) => {
-              e.stopPropagation();
-              if (e.target === e.currentTarget) cancel();
-            }}
-          >
-            <div
-              ref={panel}
-              className="cf-crop-dialog"
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby={`${id}-title`}
-              aria-describedby={`${id}-hint`}
-              tabIndex={-1}
+  const dialog = (
+    <Modal
+      open={open}
+      onOpenChange={next => { if (!next) cancel(); }}
+      size="large"
+      title="Crop image"
+      description="Move the selection. Drag its corners to resize."
+      closeLabel="Close image cropper"
+      buttonsOnly
+      returnTo={replaceButton}
+      footer={<>
+        <Button type="button" variant="outline" onClick={cancel}>
+          {working ? "Cancel processing" : "Cancel"}
+        </Button>
+        <Button
+          type="button"
+          onClick={() => void confirmImage()}
+          loading={working}
+          disabled={
+            working ||
+            !source ||
+            !validRatio ||
+            selection.width <= 0 ||
+            selection.height <= 0
+          }
+        >
+          {working ? "Preparing image..." : "Use image"}
+        </Button>
+      </>}
+    >
+      {source && (
+        <>
+          <div className="cf-crop-toolbar">
+            <Field label="Crop ratio">
+              <Select
+                value={ratioChoice}
+                onChange={(e) =>
+                  setRatioChoice(Number(e.target.value))
+                }
+                disabled={working}
+              >
+                {RATIOS.filter(([,value])=>!approvedSizesOnly||value<=0||houseSampleCatalog.assets.some(preset=>Math.abs(preset.width/preset.height-value)<=.01)).map(([name, value]) => (
+                  <option key={name} value={value}>
+                    {name}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <span className="cf-crop-source">Source ratio {((rotation % 180 ? source.height / source.width : source.width / source.height)).toFixed(2)}:1</span>
+            {ratioChoice === -1 && (
+              <>
+                <Field label="Custom width">
+                  <Input
+                    type="number"
+                    min=".01"
+                    step="any"
+                    value={customW}
+                    onChange={(e) =>
+                      setCustomW(Number(e.target.value))
+                    }
+                    disabled={working}
+                  />
+                </Field>
+                <Field label="Custom height">
+                  <Input
+                    type="number"
+                    min=".01"
+                    step="any"
+                    value={customH}
+                    onChange={(e) =>
+                      setCustomH(Number(e.target.value))
+                    }
+                    disabled={working}
+                  />
+                </Field>
+              </>
+            )}
+            <Button
+              type="button"
+              variant="outline"
+              disabled={working}
+              onClick={() => setRotation((r) => (r + 90) % 360)}
             >
-              <header className="cf-crop-header">
-                <div>
-                  <h2 id={`${id}-title`}>Crop image</h2>
-                  <p id={`${id}-hint`}>
-                    Move the selection. Drag its corners to resize.
-                  </p>
-                </div>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Close image cropper"
-                  onClick={cancel}
-                >
-                  <X size={20} />
-                </Button>
-              </header>
-              <div className="cf-crop-body">
-                {source && (
-                  <>
-                    <div className="cf-crop-toolbar">
-                      <Field label="Crop ratio">
-                        <Select
-                          value={ratioChoice}
-                          onChange={(e) =>
-                            setRatioChoice(Number(e.target.value))
-                          }
-                          disabled={working}
-                        >
-                          {RATIOS.filter(([,value])=>!approvedSizesOnly||value<=0||houseSampleCatalog.assets.some(preset=>Math.abs(preset.width/preset.height-value)<=.01)).map(([name, value]) => (
-                            <option key={name} value={value}>
-                              {name}
-                            </option>
-                          ))}
-                        </Select>
-                      </Field>
-                      <span className="cf-crop-source">Source ratio {((rotation % 180 ? source.height / source.width : source.width / source.height)).toFixed(2)}:1</span>
-                      {ratioChoice === -1 && (
-                        <>
-                          <Field label="Custom width">
-                            <Input
-                              type="number"
-                              min=".01"
-                              step="any"
-                              value={customW}
-                              onChange={(e) =>
-                                setCustomW(Number(e.target.value))
-                              }
-                              disabled={working}
-                            />
-                          </Field>
-                          <Field label="Custom height">
-                            <Input
-                              type="number"
-                              min=".01"
-                              step="any"
-                              value={customH}
-                              onChange={(e) =>
-                                setCustomH(Number(e.target.value))
-                              }
-                              disabled={working}
-                            />
-                          </Field>
-                        </>
-                      )}
-                      <Button
-                        type="button"
-                        variant="outline"
-                        disabled={working}
-                        onClick={() => setRotation((r) => (r + 90) % 360)}
-                      >
-                        <RotateCw size={16} />
-                        Rotate
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        disabled={working}
-                        onClick={() => {
-                          setRotation(0);
-                          if (surface.current && validRatio)
-                            setSelection(
-                              centeredSelection(
-                                surface.current.width,
-                                surface.current.height,
-                                ratio,
-                              ),
-                            );
-                        }}
-                      >
-                        <RotateCcw size={16} />
-                        Reset
-                      </Button>
-                    </div>
-                    <p className="cf-crop-placement-hint" aria-live="polite">
-                      {validRatio
-                        ? ratio >= 3
-                          ? "Crops at 3:1 or wider are prepared as banner media, including mobile banner and leaderboard presets."
-                          : "Crops below 3:1 are prepared as card/feed media, including square, portrait, landscape and rectangle presets."
-                        : "Enter a valid crop ratio to see matching placement types."}{" "}
-                      Publisher slots can restrict which image sizes they accept.
-                    </p>
-                    {!validRatio && (
-                      <ActionFeedback variant="destructive" title={approvedSizesOnly?'Choose a ratio matching an approved display size.':'Enter a positive width and height with a ratio no greater than 50:1.'} />
-                    )}
-                    <div className="cf-crop-workspace">
-                      <ReactCrop
-                        crop={selection}
-                        onChange={(_, percent) => setSelection(percent)}
-                        aspect={validRatio ? ratio : 1}
-                        disabled={working || !validRatio}
-                        keepSelection
-                        ruleOfThirds
-                        minWidth={16}
-                        minHeight={16}
-                      >
-                        <canvas
-                          ref={stage}
-                          aria-label="Source image with adjustable crop selection"
-                        />
-                      </ReactCrop>
-                    </div>
-                    <details className="cf-crop-options">
-                      <summary>Output options and image details</summary>
-                      <p>
-                        {source.width}x{source.height}px source -{" "}
-                        {(source.size / 1000000).toFixed(2)} MB. Encoder quality
-                        stays at {IMAGE_QUALITY.toFixed(2)}; dimensions reduce automatically. The
-                        source stays in this browser.
-                      </p>
-                      <p>
-                        Placement eligibility also depends on output dimensions
-                        and the publisher's byte cap.
-                      </p>
-                    </details>
-                  </>
-                )}
-                {error
-                  ? <ActionFeedback variant="destructive" title={error}>{status}</ActionFeedback>
-                  : <p role="status">
-                      {status}
-                      {working && progress ? ` ${progress}%` : ""}
-                    </p>}
-              </div>
-              <footer className="cf-crop-footer">
-                <Button type="button" variant="outline" onClick={cancel}>
-                  {working ? "Cancel processing" : "Cancel"}
-                </Button>
-                <Button
-                  type="button"
-                  onClick={() => void confirmImage()}
-                  loading={working}
-                  disabled={
-                    working ||
-                    !source ||
-                    !validRatio ||
-                    selection.width <= 0 ||
-                    selection.height <= 0
-                  }
-                >
-                  {working ? "Preparing image..." : "Use image"}
-                </Button>
-              </footer>
-            </div>
-          </div>,
-          document.body,
-        )
-      : null;
+              <RotateCw size={16} />
+              Rotate
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={working}
+              onClick={() => {
+                setRotation(0);
+                setZoom(100);
+                if (surface.current && validRatio)
+                  setSelection(
+                    centeredSelection(
+                      surface.current.width,
+                      surface.current.height,
+                      ratio,
+                    ),
+                  );
+              }}
+            >
+              <RotateCcw size={16} />
+              Reset
+            </Button>
+          </div>
+          {!validRatio && (
+            <ActionFeedback variant="destructive" title={approvedSizesOnly?'Choose a ratio matching an approved display size.':'Enter a positive width and height with a ratio no greater than 50:1.'} />
+          )}
+          <div className="cf-crop-zoom" role="group" aria-label="Image zoom">
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              aria-label="Zoom out"
+              disabled={working || zoom <= ZOOM.min}
+              onClick={() => setZoom((z) => Math.max(ZOOM.min, z - ZOOM.step))}
+            >
+              <ZoomOut size={18} />
+            </Button>
+            <input
+              type="range"
+              aria-label="Zoom"
+              aria-valuetext={`${zoom}%`}
+              min={ZOOM.min}
+              max={ZOOM.max}
+              step={ZOOM.step}
+              value={zoom}
+              disabled={working}
+              onChange={(e) => setZoom(Number(e.target.value))}
+            />
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              aria-label="Zoom in"
+              disabled={working || zoom >= ZOOM.max}
+              onClick={() => setZoom((z) => Math.min(ZOOM.max, z + ZOOM.step))}
+            >
+              <ZoomIn size={18} />
+            </Button>
+            <span className="cf-crop-zoom-value">{zoom}%</span>
+            <Button type="button" variant="ghost" disabled={working || zoom === 100} onClick={() => setZoom(100)}>
+              Fit
+            </Button>
+          </div>
+          <div className="cf-crop-workspace" ref={workspace}>
+            <ReactCrop
+              crop={selection}
+              onChange={(_, percent) => setSelection(percent)}
+              aspect={validRatio ? ratio : 1}
+              disabled={working || !validRatio}
+              keepSelection
+              ruleOfThirds
+              minWidth={16}
+              minHeight={16}
+            >
+              <canvas
+                ref={setStage}
+                style={{
+                  "--crop-aspect": rotation % 180 ? source.height / source.width : source.width / source.height,
+                  "--crop-zoom": zoom / 100,
+                } as CSSProperties}
+                aria-label="Source image with adjustable crop selection"
+              />
+            </ReactCrop>
+          </div>
+          <p className="cf-crop-placement-hint" aria-live="polite">
+            {validRatio
+              ? ratio >= 3
+                ? "Crops at 3:1 or wider are prepared as banner media, including mobile banner and leaderboard presets."
+                : "Crops below 3:1 are prepared as card/feed media, including square, portrait, landscape and rectangle presets."
+              : "Enter a valid crop ratio to see matching placement types."}{" "}
+            Publisher slots can restrict which image sizes they accept.
+          </p>
+          <details className="cf-crop-options">
+            <summary>Output options and image details</summary>
+            <p>
+              {source.width}x{source.height}px source -{" "}
+              {(source.size / 1000000).toFixed(2)} MB. Encoder quality
+              stays at {IMAGE_QUALITY.toFixed(2)}; dimensions reduce automatically. The
+              source stays in this browser.
+            </p>
+            <p>
+              Placement eligibility also depends on output dimensions
+              and the publisher's byte cap.
+            </p>
+          </details>
+        </>
+      )}
+      {error
+        ? <ActionFeedback variant="destructive" title={error}>{status}</ActionFeedback>
+        : <p role="status" className="cf-crop-status">
+            {status}
+            {working && progress ? ` ${progress}%` : ""}
+          </p>}
+    </Modal>
+  );
   return (
     <div className="cf-image-picker">
       <input
@@ -697,6 +723,7 @@ export function ImagePreparation({
               </Button>
             )}
             <Button
+              ref={replaceButton}
               type="button"
               variant="outline"
               disabled={working}

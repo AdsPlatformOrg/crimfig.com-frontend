@@ -11,7 +11,8 @@ import {
   resolveWorkspaceContext,
   type WorkspaceRole,
 } from "../lib/workspace-navigation";
-import { Suspense } from "react";
+import { Suspense, useSyncExternalStore } from "react";
+import { readSignedInHint, watchSignedInHint } from "../lib/signed-in-hint";
 
 function WorkspaceLoading({ cardCount = 0 }: { cardCount?: number }) {
   return (
@@ -29,6 +30,22 @@ function WorkspaceLoading({ cardCount = 0 }: { cardCount?: number }) {
         <div className={styles.chart} />
       </div>
     </div>
+  );
+}
+
+/** Shown until the session is known. Only people who signed in on this browser see the menu that early. */
+function PendingFrame({ role, activeNavId, children, plain }: {
+  role: WorkspaceRole;
+  activeNavId: string;
+  children: ReactNode;
+  plain: ReactNode;
+}) {
+  const signedInBefore = useSyncExternalStore(watchSignedInHint, readSignedInHint, () => false);
+  if (!signedInBefore) return <main className={styles.checking}>{plain}</main>;
+  return (
+    <AdsConsoleShell role={role} activeNavId={activeNavId} pendingSession>
+      {children}
+    </AdsConsoleShell>
   );
 }
 
@@ -58,18 +75,16 @@ function WorkspaceContent({ children }: { children: ReactNode }) {
   // Safe Guarding: The ENTIRE /admin subtree requires AdminGuard
   const isAdminPath = pathname === "/admin" || pathname.startsWith("/admin/");
   const showPublicShell = role !== "admin" && !isAdminPath;
-  const renderPendingShell = (content: ReactNode) => (
-    <AdsConsoleShell role={role} activeNavId={activeNavId} pendingSession>
-      {content}
-    </AdsConsoleShell>
+  const renderPendingShell = (content: ReactNode, plain = content) => (
+    <PendingFrame role={role} activeNavId={activeNavId} plain={plain}>{content}</PendingFrame>
   );
-  const skeletonCards = pathname === "/dashboard" ? 3 : pathname === "/promoter" ? 4 : 0;
+  const skeletonCards = pathname === "/dashboard" ? 3 : pathname === "/publisher" ? 4 : 0;
   return (
     <SessionGate
       loadingShell={showPublicShell
-        ? renderPendingShell(<WorkspaceLoading cardCount={skeletonCards} />)
+        ? renderPendingShell(<WorkspaceLoading cardCount={skeletonCards} />, <p role="status">Checking your sign-in…</p>)
         : <WorkspaceLoading />}
-      recoveryShell={showPublicShell ? renderPendingShell : undefined}
+      recoveryShell={showPublicShell ? (content) => renderPendingShell(content) : undefined}
     >
       {role === "admin" || isAdminPath ? (
         <AdminGuard key={pathname}>{workspace}</AdminGuard>

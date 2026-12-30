@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { LegalDocumentPage } from '../../../../../shared/ui/legal/LegalPages';
 
 export const metadata: Metadata = {
-  title: 'Refund, Escrow & Payout Policy â€” CRIMFIG Billing',
+  title: 'Refund, Escrow & Payout Policy — CRIMFIG Billing',
   description: 'Wallet refund processing, escrow release, fees, and chargeback recovery terms for CRIMFIG.',
 };
 

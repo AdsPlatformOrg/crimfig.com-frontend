@@ -5,6 +5,7 @@ const { join } = require('node:path');
 const { beforeEach, afterEach, test } = require('node:test');
 const React = require('react');
 const { JSDOM } = require('jsdom');
+const { modalBrowser, modalClosed } = require('./fixtures/modal-browser.cjs');
 
 const h = React.createElement;
 const siteId = '00000000-0000-4000-8000-000000000001';
@@ -24,12 +25,13 @@ const slot = {
 };
 const confirmed = Object.fromEntries(['script_present', 'sdk_executed', 'slot_request_received', 'creative_rendered', 'measurement_received', 'setup_complete']
   .map(key => [key, { status: 'confirmed' }]));
-let dom, root, previous, requests, registered, failing;
+let dom, root, previous, requests, registered, opened, failing, checkResult;
 
 beforeEach(() => {
-  dom = new JSDOM('<div id="root"></div>', { url: 'https://ads.example.test/promoter', pretendToBeVisual: true });
+  dom = new JSDOM('<div id="root"></div>', { url: 'https://ads.example.test/publisher', pretendToBeVisual: true });
   const { window } = dom;
   const values = {
+    ...modalBrowser(window),
     window, document: window.document, HTMLElement: window.HTMLElement, Element: window.Element, Node: window.Node,
     MutationObserver: window.MutationObserver, getComputedStyle: window.getComputedStyle.bind(window),
     requestAnimationFrame: window.requestAnimationFrame.bind(window), cancelAnimationFrame: window.cancelAnimationFrame.bind(window),
@@ -37,11 +39,12 @@ beforeEach(() => {
   };
   previous = Object.fromEntries(Object.keys(values).map(name => [name, global[name]]));
   Object.assign(global, values);
-  requests = []; registered = []; failing = () => false;
+  requests = []; registered = []; opened = []; failing = () => false;
   root = require('react-dom/client').createRoot(document.getElementById('root'));
 });
 afterEach(async () => {
   await React.act(async () => root.unmount());
+  await modalClosed();
   dom.window.close();
   for (const [name, value] of Object.entries(previous)) if (value === undefined) delete global[name]; else global[name] = value;
 });
@@ -52,6 +55,7 @@ const responses = path => {
   if (path.endsWith('/setup-checks')) return { id: 'check-1', challenge: 'abc', sdkUrl: 'https://ads.example.test/sdk.js', expiresAt: '2027-01-01T00:00:00Z' };
   if (path.includes('/setup-checks/')) return { id: 'check-1', slotCodeUnlocked: true, expired: false, states: confirmed, instances: [], coverage: '' };
   if (path.endsWith('/embed')) return { htmlSnippet: '<div data-slot="header"></div>\n<script src="sdk.js"></script>' };
+  if (path.endsWith('/check-installation')) return checkResult;
   if (path.endsWith('/managed')) return { id: slotId };
   if (path.endsWith('/placements')) return [{ id: 'link-1', shareLink: 'https://ads.example.test/r/1', campaign: { title: 'Spring' } }];
   return [];
@@ -69,12 +73,12 @@ async function open(file, name, props) {
   };
   const Page = require('./fixtures/ui-components.cjs').loadSource(file, {
     'next/link': { __esModule: true, default: ({ children, ...rest }) => h('a', rest, children) },
-    'next/navigation': { useRouter: () => ({ push() {} }) },
+    'next/navigation': { useRouter: () => ({ push: path => opened.push(path) }) },
     'lib/session': { sessionFetch, dashboardSession: () => ({ getProfile: async () => ({ userId: 'owner' }) }) },
     'lib/api-data': { apiData },
     'lib/campaigns-api': {
       loadWebsites: () => apiData('/api/v1/promoters/websites'),
-      registerWebsite: async (...args) => { registered.push(args); if (failing('register')) throw new Error('Domain refused'); },
+      registerWebsite: async (...args) => { registered.push(args); if (failing('register')) throw new Error('Domain refused'); return { id: siteId }; },
     },
     CrimfigAdSlot: { generateCrimfigVerifyMetaTag: token => token },
     WordPressConnection: { WordPressConnection: () => null },
@@ -102,8 +106,8 @@ const files = {
   websites: 'components/console/promoter/PromoterWebsitesView.tsx',
   links: 'components/console/promoter/PromoterIndividualsView.tsx',
   apps: 'components/console/promoter/PromoterMobileAppsView.tsx',
-  slots: 'app/(workspace)/promoter/slots/page.tsx',
-  detail: 'app/(workspace)/promoter/websites/[websiteId]/page.tsx',
+  slots: 'app/(workspace)/publisher/slots/page.tsx',
+  detail: 'app/(workspace)/publisher/websites/[websiteId]/page.tsx',
   adSlots: 'components/console/WebsiteAdSlots.tsx',
   guide: 'components/console/SetupGuide.tsx',
   wordpress: 'components/console/WordPressConnection.tsx',
@@ -118,19 +122,19 @@ test('website search and status filters narrow the same list', async () => {
   assert.deepEqual([has('one.example.test'), has('two.example.test')], [true, false]);
 });
 
-test('registering a website sends the domain and method, and a refusal keeps the entry', async () => {
+test('adding a website asks only for the domain and opens its page, and a refusal keeps the entry', async () => {
   await open(files.websites, 'PromoterWebsitesView');
   await choose('Add Website');
-  assert.equal(button('Register Website').disabled, true);
+  assert.equal(button('Add website').disabled, true);
   await set(named('Website Domain or Root URL'), 'new.example.test');
   failing = path => path === 'register';
   await submit(named('Website Domain or Root URL').form);
   assert.match(alertText(), /refused|could not be confirmed/);
   assert.equal(named('Website Domain or Root URL').value, 'new.example.test');
   failing = () => false;
-  await choose('DNS TXT Record');
   await submit(named('Website Domain or Root URL').form);
-  assert.deepEqual(registered, [['new.example.test', 'html_file_and_meta_tag'], ['new.example.test', 'dns_txt']]);
+  assert.deepEqual(registered, [['new.example.test'], ['new.example.test']]);
+  assert.deepEqual(opened, [`/publisher/websites/${siteId}#ownership-verification`]);
   assert.equal(document.querySelector('[role="dialog"]'), null);
 });
 
@@ -174,6 +178,20 @@ test('saving a slot sends only what changed, and clearing delivery sends null', 
   assert.deepEqual(body, { name: 'Header', slotDeliveryPreference: null, expectedUpdatedAt: slot.updatedAt });
 });
 
+test('an installation check says whether anything changed', async () => {
+  for (const [result, shown] of [
+    [{ isInstalled: false, changed: false, serveCount: 0 }, 'No ad views in the last 24 hours.'],
+    [{ isInstalled: false, changed: false, serveCount: 2 }, 'Your website asked for an ad, but no ad view was recorded.'],
+    [{ isInstalled: false, changed: true, serveCount: 0 }, 'We haven’t detected an ad request yet.'],
+  ]) {
+    checkResult = result;
+    await open(files.adSlots, 'WebsiteAdSlots', { websiteId: siteId, slotId, mode: 'detail' });
+    await click(button('Check installation'));
+    assert.ok(has(shown), shown);
+    assert.equal(has('Nothing was changed.'), !result.changed);
+  }
+});
+
 test('failed links and apps can be retried', async () => {
   for (const [file, name, path, loaded] of [
     [files.links, 'PromoterIndividualsView', '/api/v1/placements', 'Spring'],
@@ -202,8 +220,6 @@ test('failures use the shared message, and choices expose their state', async ()
   await open(files.websites, 'PromoterWebsitesView');
   await choose('Unverified');
   assert.deepEqual([...document.querySelectorAll('[aria-label="Status"] [aria-pressed="true"]')].map(item => item.textContent), ['Unverified (1)']);
-  await choose('Add Website');
-  assert.equal(document.querySelector('[role="radiogroup"] input:checked').value, 'html_file_and_meta_tag');
 });
 
 test('these screens have no hand-built form controls', () => {

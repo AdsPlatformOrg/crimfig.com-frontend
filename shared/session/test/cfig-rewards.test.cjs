@@ -36,10 +36,8 @@ const navigation = compile("web/ads/src/lib/workspace-navigation.ts", {
   "lucide-react": new Proxy({}, { get: (_, key) => key }),
 });
 test("reward navigation requires financial grants and remains workspace-specific", () => {
-  const links = (groups) =>
-    groups
-      .flatMap((g) => g.items)
-      .flatMap((i) => [i.href, ...(i.children || []).map((c) => c.href)]);
+  const links = (items) =>
+    items.flatMap((i) => [i.href, ...(i.tabs || []).map((c) => c.href)]);
   assert.ok(
     !links(navigation.workspaceNavigation("admin", ["ads_reviewer"])).includes(
       "/admin/rewards/cfig",
@@ -52,12 +50,12 @@ test("reward navigation requires financial grants and remains workspace-specific
   );
   assert.ok(
     links(navigation.workspaceNavigation("promoter")).includes(
-      "/promoter/rewards",
+      "/publisher/rewards",
     ),
   );
   assert.ok(
     !links(navigation.workspaceNavigation("advertiser")).includes(
-      "/promoter/rewards",
+      "/publisher/rewards",
     ),
   );
 });
@@ -195,7 +193,7 @@ test("unknown and malformed amounts never become cash or zero", () => {
   assert.equal(format.formatCfig("-1"), "Unavailable");
   assert.equal(format.formatCfig("1.25"), "Unavailable");
 });
-test("promoter page reads owner endpoints only and leaves conversion disabled", async () => {
+test("publisher page reads owner endpoints only and leaves conversion disabled", async () => {
   const calls = [];
   const ui = mount("promoter", async (url) => {
     calls.push(url);
@@ -271,7 +269,7 @@ test("ownership verification and suitability approval remain distinct; testing c
       { ...site, policyStatus: "pending_approval" },
       at,
     ),
-    /waiting for review/,
+    /waiting for approval/,
   );
 });
 test("House badge progress remains visible when monetary earning is zero and conversion stays disabled", async () => {

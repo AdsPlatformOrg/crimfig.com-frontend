@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { LegalDocumentPage } from '../../../../../shared/ui/legal/LegalPages';
 
 export const metadata: Metadata = {
-  title: 'Cookie & Session Policy â€” CRIMFIG Auth',
+  title: 'Cookie & Session Policy — CRIMFIG Auth',
   description: 'Strictly essential cookies and local storage used by CRIMFIG Auth.',
 };
 

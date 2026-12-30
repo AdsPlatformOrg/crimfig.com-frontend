@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef, useState } from 'react';
-import { ArrowRight, Menu, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { CrimFigLogo } from '../CrimFigLogo';
@@ -9,27 +9,24 @@ import { Button } from '../ui/button';
 import { LanguagePicker } from '../../../../../shared/ui/localization/LanguagePicker';
 import { useLanguage } from '../../../../../shared/ui/localization/LocalizationProvider';
 import { adsPreviewHref, usePreviewCopy } from './usePreviewCopy';
-
-interface LandingNavbarProps {
-  onLaunchConsole: (defaultRole?: 'advertiser' | 'promoter') => void;
-}
+import { useEntryLinks } from './useEntryLinks';
 
 const links = [
   { href: '/', label: 'home' },
   { href: '/about', label: 'about' },
 ] as const;
 
-export function LandingNavbar({ onLaunchConsole }: LandingNavbarProps) {
+export function LandingNavbar() {
   const t = useTranslations('common');
   const { locale } = useLanguage();
   const copy = usePreviewCopy();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
-  const launchConsole = () => {
-    setMobileMenuOpen(false);
-    onLaunchConsole('advertiser');
-  };
+  const entry = useEntryLinks();
+  const actions = entry.signedIn
+    ? [{ href: entry.dashboard, label: copy('Open dashboard'), primary: true }]
+    : [{ href: entry.signIn, label: copy('Sign in'), primary: false }, { href: entry.signUp, label: copy('Create account'), primary: true }];
 
   return (
     <header
@@ -46,8 +43,6 @@ export function LandingNavbar({ onLaunchConsole }: LandingNavbarProps) {
           href={adsPreviewHref('/', locale)} variant="brand"
           size={42}
           app="Ads"
-          appBadge="Network"
-          subtext={copy('Performance Advertising & 3-Tier Publishing')}
         />
 
         <nav className="cf-site-nav" aria-label={copy('Main navigation')}>
@@ -57,7 +52,7 @@ export function LandingNavbar({ onLaunchConsole }: LandingNavbarProps) {
             </Link>
           ))}
           <Link href={adsPreviewHref('/how-to-use', locale)} className="cf-site-nav-link">
-            How to Use
+            {copy('How to Use')}
           </Link>
           <Link href={adsPreviewHref('/faq', locale)} className="cf-site-nav-link">
             FAQs
@@ -66,10 +61,9 @@ export function LandingNavbar({ onLaunchConsole }: LandingNavbarProps) {
 
         <div className="cf-site-actions">
           <LanguagePicker desktopOnly />
-          <Button onClick={launchConsole} size="sm">
-            <span>{t('launch')}</span>
-            <ArrowRight size={16} aria-hidden="true" />
-          </Button>
+          {actions.map((action) => (
+            <Button key={action.label} asChild variant={action.primary ? 'default' : 'outline'} size="sm"><a href={action.href}>{action.label}</a></Button>
+          ))}
           <Button
             ref={menuButtonRef}
             className="cf-mobile-menu-toggle"
@@ -110,7 +104,7 @@ export function LandingNavbar({ onLaunchConsole }: LandingNavbarProps) {
             className="cf-site-nav-link"
             onClick={() => setMobileMenuOpen(false)}
           >
-            How to Use
+            {copy('How to Use')}
           </Link>
           <Link
             href={adsPreviewHref('/faq', locale)}
@@ -119,9 +113,9 @@ export function LandingNavbar({ onLaunchConsole }: LandingNavbarProps) {
           >
             FAQs
           </Link>
-          <Button onClick={launchConsole} className="cf-mobile-nav-cta">
-            {t('launch')} <ArrowRight size={16} aria-hidden="true" />
-          </Button>
+          {actions.map((action) => (
+            <Button key={action.label} asChild variant={action.primary ? 'default' : 'outline'} className="cf-mobile-nav-cta"><a href={action.href}>{action.label}</a></Button>
+          ))}
       </nav>
     </header>
   );

@@ -65,11 +65,9 @@ test('PLAN-0152 customer navigation, paused pages, account settings and read-onl
   const root = createRoot(document.getElementById('root'));
   try {
     // 1. workspaceNavigation omits /disputes
-    const { workspaceNavigation } = loadTsx('src/lib/workspace-navigation.ts', {
-      '../components/DashboardSidebar': {},
-    });
+    const { workspaceNavigation } = loadTsx('src/lib/workspace-navigation.ts');
     for (const role of ['advertiser', 'promoter']) {
-      const items = workspaceNavigation(role).flatMap((group) => group.items);
+      const items = workspaceNavigation(role);
       assert.equal(items.some((item) => item.href === '/disputes' || item.id === 'disputes'), false);
     }
 
@@ -122,8 +120,8 @@ test('PLAN-0152 customer navigation, paused pages, account settings and read-onl
     assert.deepEqual(requests, ['/api/v1/promoters/profile/existing', '/api/v1/ecosystem/staff-status']);
     assert.equal(document.querySelector('img').src, avatar);
     assert.match(document.body.textContent, /Verified Session/);
-    assert.match(document.body.textContent, /Promoter profile: not registered/);
-    assert.equal(document.querySelector('a[href="/promoter/websites"]'), null);
+    assert.match(document.body.textContent, /Publisher profile: not registered/);
+    assert.equal(document.querySelector('a[href="/publisher/websites"]'), null);
   } finally {
     await React.act(async () => root.unmount());
     dom.window.close();

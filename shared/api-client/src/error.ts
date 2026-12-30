@@ -5,6 +5,7 @@ const messages: Record<string, string> = {
   CONFLICT: 'This request conflicts with the current state. Refresh its status before trying again.',
   STALE_REVISION: 'This item changed. Reload its current version before saving again.',
   BUDGET_REJECTED: 'Your wallet cannot reserve this campaign budget. Check your balance or choose a smaller budget.',
+  LOCATION_TARGETING_UNAVAILABLE: 'Choosing countries is not available yet. Select all countries.',
   RATE_LIMITED: 'Too many requests. Please try again later.', PAYLOAD_TOO_LARGE: 'The upload is too large.',
   SERVICE_UNAVAILABLE: 'The service could not confirm this request. Check its status before retrying.',
   INTERNAL_ERROR: 'The service could not complete this request.',
@@ -24,7 +25,7 @@ export class ApiError extends Error {
 }
 export function responseError(operation: string, method: string, path: string, status: number, body: unknown, headerId?: string | null) {
   const data = body && typeof body === 'object' ? body as Record<string, unknown> : {};
-  const allowed = status === 409 ? ['CONFLICT', 'STALE_REVISION', 'BUDGET_REJECTED'] : [statusCodes[status] || 'INTERNAL_ERROR'];
+  const allowed = status === 409 ? ['CONFLICT', 'STALE_REVISION', 'BUDGET_REJECTED'] : status === 400 ? ['VALIDATION_FAILED', 'LOCATION_TARGETING_UNAVAILABLE'] : [statusCodes[status] || 'INTERNAL_ERROR'];
   const code = typeof data.code === 'string' && allowed.includes(data.code) ? data.code : statusCodes[status] || 'INTERNAL_ERROR';
   const validId=(id:unknown):id is string=>typeof id === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id);
   const requestId = validId(data.requestId) ? data.requestId : validId(headerId) ? headerId : undefined;

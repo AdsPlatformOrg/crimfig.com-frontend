@@ -66,38 +66,43 @@
 }
 
 
+/* Phones: words first, so the cookie popup at the bottom does not cover them. Wider: words over the photo. */
 .cf-ads-hero {
   position: relative;
   isolation: isolate;
   display: grid;
-  align-items: end;
-  min-height: calc(100svh - 73px);
+  grid-template-rows: auto minmax(18rem, 1fr);
+  min-height: calc(100svh - 69px);
   overflow: hidden;
-  background: var(--bg-surface);
+  background: var(--bg-page);
 }
+.cf-ads-hero-photo { position: relative; }
 .cf-ads-hero img { object-fit: cover; object-position: 40% top; }
-@media (max-width: 860px) {
-  .cf-ads-hero { min-height: calc(100svh - 69px); }
-}
-@media (min-width: 48rem) {
-  .cf-ads-hero img { object-position: 50% top; }
-}
-.cf-ads-hero::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(transparent 48%, rgb(0 0 0 / 82%));
-  pointer-events: none;
-}
+.cf-ads-hero-copy { padding: 1.5rem 1.25rem 2rem; text-align: center; }
+.cf-ads-hero-copy p { max-width: 38rem; margin: .75rem auto 0; color: var(--text-secondary); line-height: 1.55; }
 .cf-ads-hero h1 {
-  z-index: 1;
-  margin: 0;
-  padding: 1.5rem 1rem clamp(2rem, 6vw, 4rem);
-  text-align: center;
-  color: var(--color-white, #fff);
+  max-width: 52rem;
+  margin: 0 auto;
   font-size: clamp(1.75rem, 5.4vw, 3.75rem);
   line-height: 1.1;
   letter-spacing: -.035em;
+  text-wrap: balance;
+}
+@media (min-width: 48rem) {
+  .cf-ads-hero { grid-template-rows: 1fr; align-items: end; min-height: calc(100svh - 73px); }
+  .cf-ads-hero-photo { position: absolute; inset: 0; z-index: -1; }
+  .cf-ads-hero-photo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent 25%, rgb(0 0 0 / 60%) 60%, rgb(0 0 0 / 88%));
+    pointer-events: none;
+  }
+  .cf-ads-hero img { object-position: 50% top; }
+  .cf-ads-hero-copy { padding-bottom: clamp(2rem, 6vw, 4rem); color: var(--color-white, #fff); }
+  .cf-ads-hero-copy p { color: inherit; }
+  .cf-ads-hero-copy .cf-button--outline { color: var(--color-white, #fff); background: rgb(0 0 0 / 35%); border-color: var(--color-white, #fff); }
+  .cf-ads-hero-copy .cf-button--outline:hover { background: rgb(0 0 0 / 60%); }
 }
 .cf-ads-dashboard {
   max-width: 58rem;
@@ -142,7 +147,7 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .cf-ads-hero h1,
+  .cf-ads-hero-copy,
   .cf-ads-about #who-we-are .cf-marketing-copy {
     animation: cf-ads-headline-enter 680ms cubic-bezier(.2,.7,.25,1) 120ms both;
   }
@@ -212,3 +217,60 @@
   color: #fff;
 }
 .cf-ads-about #who-we-are .cf-marketing-copy p { color: inherit; }
+
+/* Cookie popup on the Ads landing page. Under the menu (z-index 50), over the page. */
+.cf-cookie-popup-dim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgb(0 0 0 / 45%);
+  pointer-events: none;
+}
+.cf-cookie-popup {
+  position: fixed;
+  inset: auto .75rem .75rem;
+  z-index: 41;
+  max-width: 60rem;
+  max-height: calc(100dvh - 6rem);
+  margin-inline: auto;
+  overflow-y: auto;
+  padding: 1.25rem;
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border-radius: 1.5rem;
+  box-shadow: var(--shadow-lg);
+  font-family: var(--font-primary);
+}
+.cf-cookie-popup h2 { margin: 0; font-size: 1.125rem; font-weight: 600; line-height: 1.35; }
+.cf-cookie-popup h2:focus { outline: none; }
+.cf-cookie-popup p { margin: .5rem 0 0; color: var(--text-secondary); font-size: .9375rem; line-height: 1.55; }
+.cf-cookie-popup p a { color: var(--text-primary); text-decoration: underline; }
+.cf-cookie-popup dl { display: grid; gap: .75rem; margin: 1rem 0 0; font-size: .875rem; }
+.cf-cookie-popup dl div { padding: .75rem 1rem; background: var(--bg-surface); border-radius: 1rem; }
+.cf-cookie-popup dt { display: flex; justify-content: space-between; gap: .75rem; font-weight: 600; }
+.cf-cookie-popup dt span { color: var(--text-secondary); font-size: .8125rem; font-weight: 500; }
+.cf-cookie-popup dd { margin: .25rem 0 0; color: var(--text-secondary); font-size: .8125rem; line-height: 1.5; }
+.cf-cookie-popup-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .625rem; margin-top: 1.25rem; }
+.cf-cookie-popup-actions .cf-button { min-height: 44px; padding-inline: 1.25rem; border-color: var(--text-primary); border-radius: 999px; box-shadow: none; }
+.cf-cookie-popup-actions .cf-button:last-child { grid-column: 1 / -1; }
+/* Both answers look the same on purpose: refusing must be as easy as accepting. */
+.cf-cookie-popup-actions .cf-cookie-popup-answer,
+.cf-cookie-popup-actions .cf-cookie-popup-answer:hover:not(:disabled) { color: var(--bg-elevated); background: var(--text-primary); }
+.cf-cookie-popup-actions .cf-cookie-popup-answer:hover:not(:disabled) { opacity: .88; }
+@media (min-width: 48rem) {
+  .cf-cookie-popup { inset: auto 1.5rem 2rem; padding: 1.5rem; }
+  .cf-cookie-popup dl { grid-template-columns: 1fr 1fr; }
+  .cf-cookie-popup-actions { display: flex; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cf-cookie-popup { animation: cf-cookie-popup-enter 320ms cubic-bezier(.2,.7,.25,1) both; }
+}
+@keyframes cf-cookie-popup-enter {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+.cf-cookie-settings-link { color: inherit; text-decoration: none; white-space: nowrap; }
+.cf-footer-list h2 { margin: 0 0 .5rem; color: var(--text-primary); font-size: .875rem; font-weight: 600; }
+.cf-footer-list ul { display: grid; margin: 0; padding: 0; list-style: none; }
+.cf-footer-list a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text-secondary); font-size: .875rem; text-decoration: none; }
+.cf-footer-list a:hover { color: var(--color-crimson); text-decoration: underline; }

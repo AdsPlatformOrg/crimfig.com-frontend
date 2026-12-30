@@ -6,12 +6,10 @@ import Link from 'next/link';
 import { Button } from '../ui/button';
 import { LandingNavbar } from './LandingNavbar';
 import { LandingFooter } from './LandingFooter';
-import { usePreviewCopy } from './usePreviewCopy';
+import { useLanguage } from '../../../../../shared/ui/localization/LocalizationProvider';
+import { adsPreviewHref, usePreviewCopy } from './usePreviewCopy';
+import { useEntryLinks } from './useEntryLinks';
 import type previewMessages from './landing-preview-messages.json';
-
-interface LandingPageProps {
-  onLaunchConsole: (role?: 'advertiser' | 'promoter', section?: string) => void;
-}
 
 const campaignMetrics = [
   ['Campaign spend', '$840.00'],
@@ -22,7 +20,6 @@ const promoterMetrics = [
   ['Sample earnings', '$284.50'],
   ['Impressions', '64,200'],
   ['Clicks', '1,926'],
-  ['Acquisitions', '84'],
 ] as const;
 
 function DashboardPreview({ title, metrics, trend }: {
@@ -51,24 +48,35 @@ function DashboardPreview({ title, metrics, trend }: {
   );
 }
 
-export function LandingPage({ onLaunchConsole }: LandingPageProps) {
+export function LandingPage() {
   const copy = usePreviewCopy();
+  const entry = useEntryLinks();
+  const { locale } = useLanguage();
   return (
     <div className="cf-marketing cf-ads-landing">
-      <LandingNavbar onLaunchConsole={() => onLaunchConsole('advertiser')} />
+      <LandingNavbar />
       <MarketingReveal>
         <section className="cf-ads-hero">
-          <Image src="/img/marketing/creator-hero.webp" alt={copy('Smiling creator filming with a phone and ring light')} fill sizes="100vw" priority />
-          <h1>{copy('Advertise with precision.')}</h1>
+          <div className="cf-ads-hero-copy">
+            <h1>{copy('Advertise on real websites, or earn from yours.')}</h1>
+            <p>{copy('CrimFig puts your ads on approved websites, and pays website owners for valid views and clicks.')}</p>
+            <div className="cf-marketing-actions">
+              <Button asChild size="lg"><a href={entry.advertise}>{copy('Advertise')}</a></Button>
+              <Button asChild size="lg" variant="outline"><a href={entry.earn}>{copy('Earn from my website')}</a></Button>
+            </div>
+          </div>
+          <div className="cf-ads-hero-photo">
+            <Image src="/img/marketing/creator-hero.webp" alt={copy('Smiling creator filming with a phone and ring light')} fill sizes="100vw" priority />
+          </div>
         </section>
 
         <section id="what-we-do" className="cf-marketing-section cf-marketing-section--surface">
           <div className="cf-marketing-frame" data-ads-reveal>
             <div className="cf-marketing-copy">
-              <h2>{copy('Performance That Delivers.')}</h2>
-              <p>{copy('See how your ads perform and where your budget goes.')}</p>
+              <h2>{copy('See what your budget does.')}</h2>
+              <p>{copy('Start from $5. Follow the views, the clicks and every dollar spent.')}</p>
               <div className="cf-marketing-actions">
-                <Button onClick={() => onLaunchConsole('advertiser')}>{copy('Start advertising')}</Button>
+                <Button asChild><a href={entry.advertise}>{copy('Start advertising')}</a></Button>
               </div>
             </div>
             <DashboardPreview title={copy('Campaign performance')} metrics={campaignMetrics} trend="M0 132 L100 104 L200 115 L300 72 L400 82 L500 48 L600 24" />
@@ -78,22 +86,23 @@ export function LandingPage({ onLaunchConsole }: LandingPageProps) {
         <section id="partners" className="cf-marketing-section">
           <div className="cf-marketing-frame" data-ads-reveal>
             <div className="cf-marketing-copy">
-              <h2>{copy('Join the promoter network.')}</h2>
-              <p>{copy('Place ads on your site or share tracked links with your audience.')}</p>
+              <h2>{copy('Earn from your website.')}</h2>
+              <p>{copy('Add your website, get it approved, then place the ad code. You earn from valid views and clicks.')}</p>
               <div className="cf-marketing-actions">
-                <Button variant="outline" onClick={() => onLaunchConsole('promoter')}>{copy('Open Promoter Hub')}</Button>
+                <Button asChild variant="outline"><a href={entry.earn}>{copy('Earn from my website')}</a></Button>
               </div>
             </div>
-            <DashboardPreview title={copy('Promoter performance')} metrics={promoterMetrics} trend="M0 142 L100 124 L200 92 L300 101 L400 63 L500 71 L600 35" />
+            <DashboardPreview title={copy('Publisher performance')} metrics={promoterMetrics} trend="M0 142 L100 124 L200 92 L300 101 L400 63 L500 71 L600 35" />
           </div>
         </section>
 
         <section id="learn" className="cf-marketing-section cf-marketing-section--surface cf-ads-learn">
           <div className="cf-marketing-frame" data-ads-reveal>
             <div className="cf-marketing-copy">
-              <h2>{copy('Learn more.')}</h2>
+              <h2>{copy('New to CrimFig?')}</h2>
+              <p>{copy('See every step, with pictures.')}</p>
               <div className="cf-marketing-actions">
-                <Button asChild variant="outline"><Link href="/docs">{copy('Read the docs')}</Link></Button>
+                <Button asChild variant="outline"><Link href={adsPreviewHref('/how-to-use', locale)}>{copy('How to Use')}</Link></Button>
               </div>
             </div>
             <div className="cf-marketing-visual">
@@ -102,7 +111,7 @@ export function LandingPage({ onLaunchConsole }: LandingPageProps) {
           </div>
         </section>
       </MarketingReveal>
-      <LandingFooter onLaunchConsole={onLaunchConsole} />
+      <LandingFooter />
     </div>
   );
 }

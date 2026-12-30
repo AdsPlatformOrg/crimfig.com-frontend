@@ -1,0 +1,27 @@
+/* Unlayered on purpose, so an app's reset cannot remove this spacing. */
+.notice {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.text {
+  flex: 1 1 220px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.text p {
+  margin: 4px 0 0;
+}
+
+.text .result:empty {
+  display: none;
+}
+
+.text .result {
+  font-weight: 600;
+}
+
+.send {
+  flex-shrink: 0;
+}

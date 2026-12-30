@@ -1,5 +1,5 @@
 /* PLAN-0074: compact moderation controls, scoped to this workspace. */
-.cf-moderation {font-size:14px;line-height:1.5;min-width:0;display:grid;gap:16px;color:var(--text-primary)}
+.cf-moderation {font-size:14px;line-height:1.5;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;color:var(--text-primary)}
 .cf-moderation p {margin:4px 0;overflow-wrap:anywhere}
 .cf-mod-eyebrow,.cf-mod-meta {font-size:12px;color:var(--text-secondary)}
 .cf-mod-eyebrow {font-weight:600;text-transform:uppercase}
@@ -46,10 +46,6 @@
 .cf-house-field-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .cf-house-field {display:flex;flex-direction:column;gap:6px;min-width:0;font-size:.8125rem;font-weight:600;color:var(--text-primary)}
 .cf-house-field-full {grid-column:1 / -1}
-.cf-house-type-pills {display:flex;flex-wrap:wrap;gap:8px}
-.cf-house-type-pill {display:inline-flex;align-items:center;padding:6px 12px;border-radius:9999px;font-size:.75rem;font-weight:600;border:1px solid var(--border-subtle)}
-.cf-house-type-pill-active {background:rgba(212,20,58,.1);color:var(--color-crimson);border-color:rgba(212,20,58,.3)}
-.cf-house-type-pill-muted {background:var(--bg-elevated);color:var(--text-muted)}
 .cf-house-optional-copy {border:1px dashed var(--border-subtle);border-radius:var(--radius-md);padding:10px 14px;background:var(--bg-elevated)}
 .cf-house-optional-copy summary {cursor:pointer;font-size:.8125rem;font-weight:600;color:var(--text-secondary);user-select:none}
 .cf-house-upload-box input[type=file] {padding:10px 12px;border:1px dashed var(--border-subtle);border-radius:var(--radius-md);background:var(--bg-elevated);cursor:pointer}

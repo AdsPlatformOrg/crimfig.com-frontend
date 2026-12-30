@@ -93,6 +93,7 @@ test('Negative-first & Valid: Add an Advert page enforces readiness, disables Co
     },
     '@/components/console/AdSizePolicy': { AdSizePolicy },
     '@/components/console/ImagePreparation': { ImagePreparation },
+    '@/lib/campaign-editor': { REVIEW_TIME: 'We usually finish a review within 1 business day.' },
     '@/components/ui/action-feedback': require('./fixtures/action-feedback.cjs'),
     '@/components/ui/field': require('./fixtures/ui-components.cjs'),
     '@/components/ui': {
@@ -127,7 +128,7 @@ test('Negative-first & Valid: Add an Advert page enforces readiness, disables Co
     await React.act(async () => {
       root.render(React.createElement(NewAdvertPage));
     });
-    assert.match(rootEl.textContent, /This stack is unavailable for new adverts\./);
+    assert.match(rootEl.textContent, /This ad group is unavailable for new adverts\./);
     assert.equal(rootEl.querySelector('form'), null);
 
     // Prepare approved live campaign
@@ -260,6 +261,7 @@ test('WebsiteAdSlots hides placement limits and omits dimensions when creating o
     '@/components/ui/checkbox': require('./fixtures/ui-components.cjs'),
     '@/components/ui/field': require('./fixtures/ui-components.cjs'),
     '@/components/ui/select': require('./fixtures/ui-components.cjs'),
+    './SlotInstallation': {},
     './WebsiteAdSlots.module.css': { default: {} },
   };
 

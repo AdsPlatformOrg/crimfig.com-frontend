@@ -6,10 +6,10 @@ const Module = require('node:module');
 const ts = require('typescript');
 const { JSDOM } = require('jsdom');
 
-test('Ads mobile navigation closes, releases its modal lock, and can reopen after navigation and resize', async () => {
+test('Ads phone menu, switcher, page tabs and staff link work, and the menu closes after navigation and resize', async () => {
   const dom = new JSDOM('<main id="root"></main>', { url: 'https://staging-ads.crimfig.com/dashboard' });
   const { window } = dom;
-  const globals = ['window', 'document', 'navigator', 'HTMLElement', 'HTMLInputElement', 'HTMLButtonElement', 'Element', 'Node', 'NodeFilter', 'MutationObserver', 'CustomEvent', 'Event', 'MouseEvent', 'FocusEvent', 'getComputedStyle', 'IS_REACT_ACT_ENVIRONMENT'];
+  const globals = ['window', 'document', 'navigator', 'HTMLElement', 'HTMLInputElement', 'HTMLButtonElement', 'Element', 'Node', 'NodeFilter', 'MutationObserver', 'CustomEvent', 'Event', 'MouseEvent', 'FocusEvent', 'HTMLIFrameElement', 'localStorage', 'sessionStorage', 'getComputedStyle', 'IS_REACT_ACT_ENVIRONMENT'];
   const previous = new Map(globals.map(key => [key, Object.getOwnPropertyDescriptor(global, key)]));
   for (const key of globals) {
     const value = key === 'window' ? window : key === 'IS_REACT_ACT_ENVIRONMENT' ? true :
@@ -30,19 +30,22 @@ test('Ads mobile navigation closes, releases its modal lock, and can reopen afte
 
   let pathname = '/dashboard';
   let isStaff = false;
+  let search = '';
+  window.Element.prototype.getClientRects = () => [{}];
   const viewport = new window.EventTarget();
-  viewport.matches = true;
+  viewport.matches = false;
   window.matchMedia = () => viewport;
   Module._load = function (name, parent, isMain) {
     if (name.endsWith('.module.css')) return new Proxy({}, { get: (_, key) => key === '__esModule' ? false : key });
-    if (name === 'next/navigation') return { usePathname: () => pathname };
+    if (name === 'next/navigation') return { usePathname: () => pathname, useSearchParams: () => new URLSearchParams(search) };
     if (name === 'next/link') return React.forwardRef(({ children, ...props }, ref) => React.createElement('a', { ...props, ref }, children));
     if (name === '../ThemeSwitcher') return { ThemeSwitcher: () => null };
     if (name.endsWith('/LanguagePicker')) return { LanguagePicker: () => null };
     if (name.endsWith('/account-menu')) return { AccountMenu: () => null };
+    if (name.endsWith('/ConfirmEmailNotice')) return { ConfirmEmailNotice: () => null };
     if (name === '../CrimFigLogo') return { CrimFigLogo: () => null };
-    if (name === '../../lib/api-data') return { apiData: async () => ({ isStaff, roles: isStaff ? ['platform_admin'] : [] }) };
-    if (name === '../../lib/session') return { dashboardSession: () => ({}) };
+    if (name === '../../lib/api-data') return { apiData: async () => ({ isStaff, roles: isStaff ? ['super_admin'] : [] }) };
+    if (name === '../../lib/session') return { dashboardSession: () => ({}), sessionFetch: async () => ({ ok: true, json: async () => ({ data: { count: 3 } }) }) };
     if (name === '@/lib/utils') return load.call(this, path.resolve(__dirname, '../src/lib/utils.ts'), parent, isMain);
     return load.call(this, name, parent, isMain);
   };
@@ -57,51 +60,64 @@ test('Ads mobile navigation closes, releases its modal lock, and can reopen afte
 
   try {
     const { AdsConsoleShell } = require('../src/components/console/AdsConsoleShell.tsx');
-    const render = (pendingSession = true) => React.act(async () => root.render(React.createElement(AdsConsoleShell, {
-      role: 'advertiser', activeNavId: 'dashboard', pendingSession,
+    const render = (props = {}) => React.act(async () => root.render(React.createElement(AdsConsoleShell, {
+      role: 'advertiser', activeNavId: 'dashboard', pendingSession: true, ...props,
     })));
+    const $ = selector => window.document.querySelector(selector);
+    const hrefs = selector => [...window.document.querySelectorAll(`${selector} a`)].map(link => link.getAttribute('href'));
+    const bar = 'nav[aria-label="Main pages"]';
+    const menuButton = () => $(`${bar} button`);
+
     await render();
-    const trigger = window.document.querySelector('[aria-label="Open navigation menu"]');
-    trigger.focus();
-    await click(trigger);
-    assert.equal(dialog().querySelector('[aria-label="Collapse sidebar"]'), null);
-    assert.equal(dialog().querySelector('a[href="/dashboard"]').getAttribute('aria-current'), 'page');
-    assert.ok(dialog().querySelector('a[href="/promoter"]'));
-    assert.equal(dialog().querySelector('a[href="/admin/overview"]'), null);
-    await React.act(async () => window.document.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+    assert.deepEqual(hrefs(bar), ['/dashboard', '/campaigns', '/reports', '/billing']);
+    assert.equal($(`${bar} a[aria-current="page"]`).getAttribute('href'), '/dashboard');
+    menuButton().focus();
+    await click(menuButton());
+    assert.ok(dialog().querySelector('a[href="/publisher"]'));
+    assert.equal(dialog().querySelector('a[href="/admin/overview"]'), null, 'no Admin before the server confirms it');
+    await React.act(async () => window.document.activeElement.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
     await settle();
     assert.equal(dialog(), null);
-    assert.equal(window.document.activeElement, trigger);
-    assert.notEqual(window.document.body.style.pointerEvents, 'none');
+    assert.equal(window.document.activeElement, menuButton());
+    assert.equal(window.document.body.style.overflow, '');
 
-    await click(trigger);
+    await click(menuButton());
     pathname = '/campaigns';
-    await render();
-    assert.equal(dialog(), null);
+    await render({ activeNavId: 'campaigns' });
+    assert.equal(dialog(), null, 'closes when the page changes');
 
-    await click(trigger);
-    await React.act(async () => {
-      viewport.matches = false;
-      viewport.dispatchEvent(new window.Event('change'));
-    });
-    assert.equal(dialog(), null);
+    await click(menuButton());
+    await React.act(async () => { viewport.matches = true; viewport.dispatchEvent(new window.Event('change')); });
+    assert.equal(dialog(), null, 'closes when the screen becomes wide');
+    viewport.matches = false;
 
-    viewport.matches = true;
-    await click(trigger);
-    await click(dialog().querySelector('[aria-label="Close navigation menu"]'));
-    assert.equal(dialog(), null);
-    assert.notEqual(window.document.body.style.pointerEvents, 'none');
-
-    await click(trigger);
-    const promoterLink = dialog().querySelector('a[href="/promoter"]');
-    promoterLink.addEventListener('click', event => event.preventDefault(), { once: true });
-    await click(promoterLink);
-    assert.equal(dialog(), null);
+    // A step form hides the bar, so the sheet must hold every page.
+    pathname = '/campaigns/new';
+    await render({ activeNavId: 'campaigns' });
+    assert.equal($(bar), null);
+    await click($('header button[aria-label^="Change app"]'));
+    for (const href of ['/dashboard', '/campaigns', '/reports', '/billing', '/support']) assert.ok(dialog().querySelector(`a[href="${href}"]`), href);
+    await click(dialog().querySelector('[aria-label="Close menu"]'));
 
     isStaff = true;
-    await render(false);
-    await click(trigger);
-    assert.equal(dialog().querySelector('a[href="/admin/overview"]').textContent, 'Admin Console');
+    pathname = '/campaigns';
+    await render({ activeNavId: 'campaigns', pendingSession: false });
+    await settle();
+    await click(menuButton());
+    assert.match(dialog().querySelector('a[href="/admin/overview"]').textContent, /^Admin/);
+    await click(dialog().querySelector('[aria-label="Close menu"]'));
+
+    // Admin: tabs keep the chosen dates, and the switcher goes back to Campaigns.
+    pathname = '/admin/websites';
+    search = 'range=30d&websiteId=secret';
+    await render({ role: 'admin', activeNavId: 'admin_websites', pendingSession: false });
+    await settle();
+    const tabs = 'nav[aria-label="Websites and slots pages"]';
+    assert.deepEqual(hrefs(tabs), ['/admin/websites?range=30d', '/admin/ad-slots?range=30d', '/admin/adstation']);
+    assert.equal($(`${tabs} [aria-current="page"]`).textContent, 'Websites');
+    assert.deepEqual(hrefs(bar), ['/admin/overview', '/admin/moderation', '/admin/support', '/admin/websites']);
+    assert.match($(`${bar} a[href="/admin/support"]`).textContent, /3 unread messages/);
+    assert.ok(hrefs('nav[aria-label="Change app"]').includes('/campaigns'));
   } finally {
     await React.act(async () => root.unmount());
     Module._load = load;

@@ -7,8 +7,9 @@ const React = require('react');
 const { JSDOM } = require('jsdom');
 
 const h = React.createElement;
-const lagos = { id: 'geo-1', scope: 'city', name: 'Lagos', parentId: null, countryCode: 'NG', subdivisionCode: null };
-const accra = { ...lagos, id: 'geo-2', name: 'Accra', countryCode: 'GH' };
+const lagos = { id: 'geo-1', scope: 'country', name: 'Nigeria', parentId: null, countryCode: 'NG', subdivisionCode: null };
+const accra = { ...lagos, id: 'geo-2', name: 'Ghana', countryCode: 'GH' };
+const westAfrica = { ...lagos, id: 'geo-4', scope: 'region', name: 'Western Africa', countryCode: null };
 const allDay = { version: 1, mode: 'round_the_clock', timezone: 'Africa/Lagos', ranges: [] };
 const campaign = {
   id: 'campaign-1', title: 'Spring', description: 'Old', category: 'Retail', status: 'active', moderationStatus: 'approved', contentRevision: 3,
@@ -51,7 +52,7 @@ afterEach(async () => {
   for (const [name, value] of Object.entries(previous)) if (value === undefined) delete global[name]; else global[name] = value;
 });
 
-async function open(file, name, props) {
+async function open(file, name, props, wrap = loaded => loaded[name]) {
   // Values made inside the loaded source come from another realm, so compare plain copies.
   const record = action => async (...args) => {
     sent.push([action, ...JSON.parse(JSON.stringify(args.filter(item => typeof item !== 'function' && item !== undefined)))]);
@@ -79,14 +80,15 @@ async function open(file, name, props) {
         return { ok, json: async () => ({ data, message: ok ? undefined : 'Request refused' }) };
       },
     },
-    'lib/ads-api-client': { adsApi: () => api },
+    'ads-api-client': { adsApi: () => api },
     'lib/campaigns-api': {
       CampaignWorkflowError: class extends Error {}, saveCampaignEditor: record('save'), loadWebsites: async () => [],
       loadCreationCapabilities: async () => ({ geoTargetingEnabled: true }),
     },
+    'lib/billing-api': { fetchBillingOverview: async () => ({ wallet: { availableUsd: 500 }, escrows: [] }) },
     'lib/locations-api': {
-      getLocation: async id => (id === accra.id ? accra : lagos), loadHierarchy: async parent => (parent ? [] : [lagos, accra]),
-      createLocationSession: async () => ({ sessionToken: 'token' }), searchLocations: async () => ({ suggestions: [], attribution: '' }),
+      getLocation: async id => [accra, westAfrica].find(place => place.id === id) ?? lagos, loadHierarchy: async parent => (parent ? [lagos, accra, { ...lagos, id: 'geo-3', scope: 'state', name: 'Lagos State' }] : [westAfrica]),
+      loadCountries: async () => [accra, lagos],
     },
     ImagePreparation: {
       ImagePreparation: ({ onUploaded }) => h('button', {
@@ -97,7 +99,7 @@ async function open(file, name, props) {
     MediaPreview: { MediaPreview: () => null },
     'shared/ui/origins': { ecosystemOrigin: () => 'https://billing.example.test' },
   });
-  await React.act(async () => root.render(h(loaded[name], props)));
+  await React.act(async () => root.render(h(wrap(loaded), props)));
 }
 const text = item => item.textContent.trim();
 const named = name => [...document.querySelectorAll('input, select, textarea')]
@@ -118,7 +120,7 @@ test('creating a campaign submits every choice made in the wizard', async () => 
   await set(named('Description'), 'About it');
   await set(named('Category'), 'Travel');
   await click(button('Continue'));
-  await set(named('Ad stack 1 name'), 'Top');
+  await set(named('Ad group 1 name'), 'Top');
   await click(named('Selected Sizes'));
   await click(named(`${preset.width} × ${preset.height}`));
   await click(button('Upload image'));
@@ -131,10 +133,10 @@ test('creating a campaign submits every choice made in the wizard', async () => 
   await set(named('Geography'), 'global');
   await click(named('Mobile'));
   await click(button('Continue'));
-  await click(button('Target locations'));
-  await click(button('Browse hierarchy'));
-  await click(button('Lagos'));
-  await click(button('Add Lagos'));
+  await click(button('Choose countries'));
+  await set(named('Search countries'), 'nig');
+  assert.equal(button('Ghana'), undefined);
+  await click(button('Nigeria'));
   await click(named('Desktop'));
   await click(named('Custom time ranges'));
   await set(named('Start time'), '08:30');
@@ -184,32 +186,72 @@ test('campaign live settings send the edited values once', async () => {
   await set(named('Bid (USD cents per click)'), '20');
   await set(named('Views per visitor'), '6');
   await click(named('mobile'));
-  await click(named('individuals'));
+  // The placement choice never limited where ads ran, so it is neither shown nor sent. Leaving it out keeps the stored value.
+  assert.equal(named('websites'), undefined);
+  assert.doesNotMatch(document.body.textContent, /Where your ads can appear/);
   await set(named('Locations'), 'targeted');
-  await click(button('Browse hierarchy')); await click(button('Accra')); await click(button('Add Accra'));
+  await click(button('Browse by continent')); await click(button('Western Africa'));
+  assert.equal(button('Lagos State'), undefined);
+  await click(button('Ghana'));
   await submit(named('Campaign name').form);
   const [[action, id, { requestId, ...body }]] = sent;
   assert.ok(requestId);
   assert.deepEqual([action, id, body], ['live', 'campaign-1', {
     expectedRevision: 3, expectedUpdatedAt: campaign.updatedAt, title: 'Summer', description: 'New', dailyBudgetUsd: null, frequencyCapPerDay: 6,
-    costPerClickCents: 20, schedule: allDay, targetDevices: ['desktop', 'mobile'], channels: ['websites', 'individuals'], geoMode: 'targeted', locations: ['geo-2'],
+    costPerClickCents: 20, schedule: allDay, targetDevices: ['desktop', 'mobile'], geoMode: 'targeted', locations: ['geo-2'],
   }]);
+});
+
+test('tapping a country adds it and tapping again removes it', async () => {
+  let ids = [];
+  const Picker = loaded => function Host() {
+    const [value, setValue] = React.useState([]);
+    ids = value;
+    return h(loaded.LocationTargeting, { value, onChange: setValue });
+  };
+  await open(files.locations, 'LocationTargeting', {}, Picker);
+  const pressed = name => button(name).getAttribute('aria-pressed');
+  await click(button('Browse by continent'));
+  await click(button('Western Africa'));
+  assert.equal(pressed('Nigeria'), 'false');
+  await click(button('Nigeria'));
+  assert.deepEqual([...ids], ['geo-1']);
+  assert.equal(pressed('Nigeria'), 'true');
+  assert.ok(button('Ghana'), 'the other countries stay on screen');
+  assert.doesNotMatch(document.body.textContent, /nothing more to choose/);
+  await click(button('Nigeria'));
+  assert.deepEqual([...ids], []);
+  assert.equal(pressed('Nigeria'), 'false');
+
+  await click(button('Add all of Western Africa'));
+  assert.deepEqual([...ids], ['geo-4']);
+  assert.equal(button('Add all of'), undefined);
+  assert.equal(button('Added').disabled, false);
+  await click(button('Added'));
+  assert.deepEqual([...ids], []);
+
+  await set(named('Search countries'), 'gha');
+  await click(document.querySelector('[aria-label="Matching countries"] button'));
+  assert.deepEqual([...ids], ['geo-2']);
+  await set(named('Search countries'), 'gha');
+  await click(document.querySelector('[aria-label="Matching countries"] button'));
+  assert.deepEqual([...ids], []);
 });
 
 test('stack live settings send the edited values, and a failure keeps them', async () => {
   failing = action => action === 'stack';
   await open(files.liveStack, 'StackLiveSettings', { campaign, stackId: 'stack-1', onSaving() {}, onSaved: async () => {} });
-  await set(named('Stack name'), 'Footer');
+  await set(named('Ad group name'), 'Footer');
   await click(named('tablet'));
   await set(named('Locations'), 'global');
   await click(named('Round the Clock'));
-  await submit(named('Stack name').form);
+  await submit(named('Ad group name').form);
   const { requestId, ...body } = sent[0][3];
   assert.deepEqual(body, {
     expectedRevision: 3, expectedUpdatedAt: campaign.updatedAt, name: 'Footer', schedule: allDay, targetDevices: ['tablet'], geoMode: 'global', locations: [],
   });
   assert.match(alertText(), /could not be saved/);
-  assert.equal(named('Stack name').value, 'Footer');
+  assert.equal(named('Ad group name').value, 'Footer');
 });
 
 test('a new advert sends its image, sizes and link', async () => {

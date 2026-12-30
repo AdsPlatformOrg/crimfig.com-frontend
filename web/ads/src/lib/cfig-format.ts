@@ -37,9 +37,9 @@ export function houseRewardEligibility(
   if (site.policyStatus === "approved")
     return "Website approved. When the rewards program is on, eligible promo ad views and clicks can earn $cfig after we check them.";
   if (site.policyStatus === "testing")
-    return "This website is in testing and earns no $cfig.";
+    return "This website shows house ads only and earns no $cfig.";
   if (site.policyStatus === "pending_approval")
-    return "Your website is waiting for review. It earns no $cfig while you wait.";
+    return "Your website is waiting for approval. It earns no $cfig while you wait.";
   return "Your website needs approval before it can earn $cfig.";
 }
 

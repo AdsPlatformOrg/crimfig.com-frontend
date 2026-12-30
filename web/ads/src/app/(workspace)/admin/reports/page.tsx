@@ -24,7 +24,7 @@ const views = [
 ] as const;
 const metricLabels: Record<string,string> = {
   paid_serves: 'Paid ad serves', promo_serves: 'Promo ad serves', quarantined_serves: 'Quarantined paid serves',
-  posted_ad_spend_cents: 'Posted advertiser spend', pending_earnings_cents: 'Pending promoter earnings', cleared_earnings_cents: 'Cleared promoter earnings',
+  posted_ad_spend_cents: 'Posted advertiser spend', pending_earnings_cents: 'Pending publisher earnings', cleared_earnings_cents: 'Cleared publisher earnings',
 };
 type Contact = { id: string; email: string | null; phone: string | null; has_email: boolean; has_phone: boolean };
 type Audit = { position: string; actor_id: string | null; actor_roles: string[]; action: string; outcome: string; created_at: string; correlation_id: string; reason_code: string | null };
@@ -133,7 +133,7 @@ function ReportContent({ query }: { query: string }) {
         <div className={styles.grid}>{Object.keys(metricLabels).filter(key => key in (data.metrics ?? {})).map(key => <section className={styles.panel} key={key}>
           <h2>{metricLabels[key]}</h2><strong className={styles.amount}>{/^-?\d+$/.test(data.metrics[key]) ? key.endsWith('_cents') ? '$' + (BigInt(data.metrics[key]) / 100n).toLocaleString() + '.' + (BigInt(data.metrics[key]) % 100n).toString().padStart(2, '0') : BigInt(data.metrics[key]).toLocaleString() : 'Unavailable'}</strong>
         </section>)}</div>
-        {view === 'delivery' ? <Link href="/admin/click-audit">Open Click Audit</Link> : <p>{data.basis} These totals show postings and their current status. Reconciliation cases remain in Traffic Adjustments.</p>}
+        {view === 'delivery' ? <Link href="/admin/click-audit">Open Click Audit</Link> : <p>{data.basis} These totals show postings and their current status.</p>}
       </>}
       {view === 'contacts' && <>
         {roles?.includes('report_contact_reveal') && <label className={styles.reason}>Investigation reason<select value={reason} onChange={event => { setReason(event.target.value); setReveal(undefined); }}><option value="">Choose a reason</option><option value="account_support">Account support</option><option value="payment_investigation">Payment investigation</option><option value="policy_review">Policy review</option></select></label>}

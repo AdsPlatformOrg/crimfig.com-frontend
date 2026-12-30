@@ -37,6 +37,12 @@ export async function loadHierarchy(parentId?: string): Promise<GeoPlace[]> {
   return arrayData(await apiData(`/api/v1/locations/hierarchy${query}`));
 }
 
+/** Every country, from CrimFig's own list. Needs no outside location provider. */
+export async function loadCountries(): Promise<GeoPlace[]> {
+  const places: GeoPlace[] = arrayData(await apiData('/api/v1/locations/hierarchy?scope=country'));
+  return places.filter((place) => place.scope === 'country');
+}
+
 export async function searchLocations(input: {
   query: string;
   scope: Exclude<LocationScope, 'global'>;

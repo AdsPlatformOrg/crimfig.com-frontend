@@ -81,17 +81,18 @@ test('Negative & Positive: Ads header places FAQ right after Home and About in d
         'next/link': { __esModule: true, default: ({ href, children, ...p }) => React.createElement('a', { href, ...p }, children) },
         'next-intl': { useTranslations: () => (k) => ({ home: 'Home', about: 'About', launch: 'Launch Console' }[k] ?? k) },
         '../CrimFigLogo': { CrimFigLogo: () => React.createElement('span', {}, 'CrimFig') },
-        '../ui/button': { Button: ({ children, ...p }) => React.createElement('button', p, children) },
+        '../ui/button': { Button: ({ asChild, children, ...p }) => (asChild ? children : React.createElement('button', p, children)) },
+        './useEntryLinks': { useEntryLinks: () => ({ signedIn: false, signIn: '/dashboard', signUp: 'https://auth.crimfig.com/signup', dashboard: '/dashboard' }) },
         '../../../../../shared/ui/localization/LanguagePicker': { LanguagePicker: () => React.createElement('span') },
         '../../../../../shared/ui/localization/LocalizationProvider': { useLanguage: () => ({ locale: 'en' }) },
         './usePreviewCopy': { adsPreviewHref: (p) => p, usePreviewCopy: () => (s) => s },
       },
     );
-    await React.act(async () => root.render(React.createElement(LandingNavbar, { onLaunchConsole: () => {} })));
+    await React.act(async () => root.render(React.createElement(LandingNavbar)));
     const desktopLinks = [...el.querySelectorAll('nav.cf-site-nav a')].map((a) => [a.textContent, a.getAttribute('href')]);
     assert.deepEqual(desktopLinks, [['Home', '/'], ['About', '/about'], ['How to Use', '/how-to-use'], ['FAQs', '/faq']]);
     const mobileLinks = [...el.querySelectorAll('#ads-mobile-navigation a')].map((a) => [a.textContent, a.getAttribute('href')]);
-    assert.deepEqual(mobileLinks, [['Home', '/'], ['About', '/about'], ['How to Use', '/how-to-use'], ['FAQs', '/faq']]);
+    assert.deepEqual(mobileLinks, [['Home', '/'], ['About', '/about'], ['How to Use', '/how-to-use'], ['FAQs', '/faq'], ['Sign in', '/dashboard'], ['Create account', 'https://auth.crimfig.com/signup']]);
   });
 });
 
@@ -143,9 +144,7 @@ test('Negative & Positive: Auth and Billing landing headers keep existing items 
       await React.act(async () => root.render(React.createElement(LandingNavbar, { onLaunchConsole: () => {} })));
       const links = [...el.querySelectorAll('nav.cf-site-nav a')].map((a) => [a.textContent, a.getAttribute('href')]);
       assert.deepEqual(links, [
-        ['Features', '#features'],
-        ['Rewards Status', '#rewards'],
-        ['Funding availability', '#security'],
+        ['Billing FAQ', '/faq'],
         ['Ads', signedIn ? 'https://ads.crimfig.com/dashboard' : 'https://ads.crimfig.com/'],
         ['Ads FAQ', 'https://ads.crimfig.com/faq'],
       ]);
@@ -153,12 +152,12 @@ test('Negative & Positive: Auth and Billing landing headers keep existing items 
   }
 });
 
-test('Ads, Auth, and Billing sidebars include FAQ near the bottom', () => {
+test('Help in Ads opens the guide, which links to the FAQ; Auth and Billing link to the FAQ', () => {
   const adsNav = fs.readFileSync(path.resolve(__dirname, '../src/lib/workspace-navigation.ts'), 'utf8');
-  assert.match(adsNav, /id:\s*"faq"[\s\S]*href:\s*"\/faq"/);
+  assert.match(adsNav, /label: "Help"[^\n]*href: "\/how-to-use"/);
+  assert.match(fs.readFileSync(path.resolve(__dirname, '../src/app/how-to-use/HowToUseGuide.tsx'), 'utf8'), /href="\/faq"/);
   const authShell = fs.readFileSync(path.resolve(__dirname, '../../auth/src/components/AuthConsoleShell.tsx'), 'utf8');
-  assert.match(authShell, /id:\s*'faq'[\s\S]*href:\s*`\$\{adsBase\}\/faq`/);
-  const billingConsole = fs.readFileSync(path.resolve(__dirname, '../../billing/src/components/console/BillingConsole.tsx'), 'utf8');
-  const matches = billingConsole.match(/id:\s*'faq',\s*label:\s*navCopy\.faq,\s*icon:\s*BookOpen,\s*href:\s*`\$\{adsBase\}\/faq`/g);
-  assert.equal(matches?.length, 3);
+  assert.match(authShell, /label: 'Help', href: `\$\{ads\}\/faq`/);
+  const billingShell = fs.readFileSync(path.resolve(__dirname, '../../billing/src/components/console/BillingShell.tsx'), 'utf8');
+  assert.match(billingShell, /label: copy\.help, href: `\$\{ads\}\/faq`/);
 });

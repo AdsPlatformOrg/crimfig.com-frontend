@@ -24,6 +24,7 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { CampaignWallet } from "./CampaignWallet";
 
 import {
   CampaignWorkflowError,
@@ -61,31 +62,24 @@ import {
 
 import { LocationTargeting } from "./LocationTargeting";
 
-import {hydrateCampaign,editorRecoveryScope,type CampaignDetails} from '../../lib/campaign-editor';
+import {hydrateCampaign,submitNotice,editorRecoveryScope,type CampaignDetails} from '../../lib/campaign-editor';
+import { CATEGORIES } from '../../lib/campaign-categories';
 import {ActionHelp} from '../ActionHelp';
 
 interface CampaignWizardProps {
+  /** Shown above every step, such as what reviewers asked to fix. */
+  notice?: React.ReactNode;
   campaign?:CampaignDetails;
   onCancel: () => void;
 
   onSuccess: (campaignId: string) => void;
 }
 
-const CATEGORIES = [
-  "Technology",
-  "Retail",
-  "Finance",
-  "Health",
-  "Education",
-  "Travel",
-  "Entertainment",
-  "Other",
-];
-
 export function CampaignCreationWizard({
   onCancel,
   onSuccess,
   campaign,
+  notice,
 }: CampaignWizardProps) {
   const initial=useMemo(()=>campaign?hydrateCampaign(campaign):null,[campaign]);
   const [savedRevision,setSavedRevision]=useState(campaign?.contentRevision??1);
@@ -98,6 +92,9 @@ export function CampaignCreationWizard({
   const isSubmitting = pendingAction !== null;
 
   const [error, setError] = useState<string | null>(null);
+  // Goes up after each budget refusal, so the balance beside the budget is read again.
+  const [budgetRefusals, setBudgetRefusals] = useState(0);
+  const leavingToPay = useRef(false);
 
   const [capabilities, setCapabilities] = useState<CreationCapabilities | null>(
     null,
@@ -255,6 +252,8 @@ export function CampaignCreationWizard({
           );
         }
 
+        // Billing sends people back here after a payment.
+        if (active && new URLSearchParams(window.location.search).get('step')==='budget') setCurrentStep(4);
         if (active) {draftIdentity.current=dashboardSession().getSnapshot().identityVersion;setDraftOwner(editorRecoveryScope(profile.userId,campaign?.id,campaign?.contentRevision));}
       })
       .catch(() => {
@@ -281,6 +280,20 @@ export function CampaignCreationWizard({
       pricingModel,budgetUsd,dailyBudgetUsd,cpmBidCents,cpcBidCents,requestId,savedCampaignId,savedRevision,pendingOperation,submissionUncertain,...durableJournal.current,...(overrideStacks?{stacks:overrideStacks}:{})};
     try {const serialized=JSON.stringify(snapshot);if(serialized.length>1000000)throw new Error('Draft too large');localStorage.setItem(DRAFT_PREFIX+draftOwner,serialized);}
     catch {throw new Error('This device could not save recovery information. Free some browser storage before saving the campaign.');}
+  }
+  /** The server clearly refused, so nothing is in doubt. The saved copy must unlock too, or a reload locks the form again. */
+  function unlock() {
+    setSubmissionUncertain(false);setPendingOperation(null);
+    try {persistDraft({submissionUncertain:false,pendingOperation:null,pendingPayload:null});}
+    catch(cause) {setDraftNotice(cause instanceof Error?cause.message:'This device could not save the draft.');}
+  }
+  function refuseBudget() {
+    unlock();setBudgetRefusals(count=>count+1);setCurrentStep(4);
+    setError('Your campaign was not submitted. Your wallet does not have enough money for this budget. Add money or choose a smaller budget.');
+  }
+  function goToPayment(url:string) {
+    try {persistDraft();} catch(cause) {setError(cause instanceof Error?cause.message:'This device could not save the draft.');return;}
+    leavingToPay.current=true;window.location.assign(url);
   }
   useEffect(() => {
     if (!draftOwner) return;
@@ -315,7 +328,8 @@ export function CampaignCreationWizard({
     );
     heading?.setAttribute("tabindex", "-1");
     heading?.focus({ preventScroll: true });
-    heading?.scrollIntoView({ block: "start", behavior: "instant" });
+    const shownNotice = form.current?.querySelector("[data-editor-notice]:not(:empty)");
+    (shownNotice ?? heading)?.scrollIntoView({ block: "start", behavior: "instant" });
   }, [currentStep]);
 
   useEffect(() => {
@@ -389,6 +403,7 @@ export function CampaignCreationWizard({
       if(pendingOperation) {
         const result=await adsApi().mutation(id,pendingOperation.requestId);
         if(result.mutation || result.submission?.state==='submitted') {onSuccess(id);return;}
+        if(result.submission?.state==='funding_rejected') {refuseBudget();return;}
         setError(result.submission ? 'Open the saved campaign to check its submission before trying again.' : 'We could not confirm the save. Your edits are still here. Check again before retrying.');
       } else setError('A saved campaign was found. Open it to review its current server revision before making another change.');
     } catch(error) {setError(error instanceof Error?error.message:'Status could not be confirmed. Keep your draft.');}
@@ -478,7 +493,7 @@ export function CampaignCreationWizard({
 
     if (step === 2) {
       if (stacks.length === 0) {
-        setError("Add at least one ad stack.");
+        setError("Add at least one ad group.");
         return false;
       }
 
@@ -491,7 +506,7 @@ export function CampaignCreationWizard({
         }
 
         if (!stack.name.trim()) {
-          setError("Every ad stack needs a name.");
+          setError("Every ad group needs a name.");
           return false;
         }
 
@@ -546,7 +561,7 @@ export function CampaignCreationWizard({
           !capabilities?.geoTargetingEnabled
         ) {
           setError(
-            "Location targeting is not available yet. Use Global or inherited geography for each stack.",
+            "Location targeting is not available yet. Use Global or inherited geography for each ad group.",
           );
           return false;
         }
@@ -640,7 +655,7 @@ export function CampaignCreationWizard({
   const dirtySignature=JSON.stringify({title,description,category,stacks,geoMode,locations,devices,schedule,frequencyCap,pricingModel,budgetUsd,dailyBudgetUsd,cpmBidCents,cpcBidCents});
   const originalSignature=useRef(dirtySignature);
   const dirty=originalSignature.current!==dirtySignature;
-  useEffect(()=>{const warn=(event:BeforeUnloadEvent)=>{if(dirty||submissionUncertain){event.preventDefault();event.returnValue='';}};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[dirty,submissionUncertain]);
+  useEffect(()=>{const warn=(event:BeforeUnloadEvent)=>{if(!leavingToPay.current&&(dirty||submissionUncertain)){event.preventDefault();event.returnValue='';}};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[dirty,submissionUncertain]);
 
   async function submit(sendForReview=true) {
     if(submitBusy.current || mediaBusy || submissionUncertain || !requestId) return;
@@ -674,7 +689,8 @@ export function CampaignCreationWizard({
     } catch(error) {
       if(error instanceof CampaignWorkflowError)setSavedCampaignId(error.campaignId);
       const cause=error instanceof CampaignWorkflowError?error.cause:error;
-      if(cause instanceof ApiError && cause.outcome==='rejected' && cause.status!==409)setSubmissionUncertain(false);
+      if(cause instanceof ApiError && cause.code==='BUDGET_REJECTED') {refuseBudget();return;}
+      if(cause instanceof ApiError && cause.outcome==='rejected' && cause.status!==409)unlock();
       // A failed/unknown multi-stage save keeps its identity and local form. Never create a replacement silently.
       setError(error instanceof Error?error.message:'The outcome is unknown. Check the saved campaign before trying again.');
     } finally {submitBusy.current=false;setPendingAction(null);}
@@ -711,7 +727,7 @@ export function CampaignCreationWizard({
 
   const stepCopy = [
     { title: "Campaign details", description: "Name the campaign and describe what you are promoting." },
-    { title: "Build your ad stacks", description: "Add at least one complete image ad and organize creatives for delivery." },
+    { title: "Build your ad groups", description: "Add at least one complete image ad and organize creatives for delivery." },
     { title: "Choose targeting", description: "Choose the audience, locations, and devices for your ads." },
     { title: "Set your budget", description: "Set delivery dates and the amount available for the campaign." },
     { title: "Review campaign", description: "Review your campaign details before saving or submitting it for review." },
@@ -785,7 +801,7 @@ export function CampaignCreationWizard({
         {[
           { step: 1, label: "Details" },
 
-          { step: 2, label: "Ad stacks" },
+          { step: 2, label: "Ad groups" },
 
           { step: 3, label: "Targeting" },
 
@@ -823,6 +839,8 @@ export function CampaignCreationWizard({
           );
         })}
       </nav>
+
+      <div data-editor-notice hidden={!notice} style={{ scrollMarginTop: 90 }}>{notice}</div>
 
       {capabilityError && (
         <p
@@ -929,7 +947,7 @@ export function CampaignCreationWizard({
                 id="step-2-heading"
                 style={{ margin: "0 0 4px", fontSize: "17px", fontWeight: 700 }}
               >
-                Ad stacks &amp; creatives
+                Ad groups &amp; creatives
               </h3>
 
               <p
@@ -939,7 +957,7 @@ export function CampaignCreationWizard({
                   color: "var(--text-secondary)",
                 }}
               >
-                Each stack needs at least one complete image ad.
+                Each ad group needs at least one complete image ad.
               </p>
             </div>
 
@@ -949,7 +967,7 @@ export function CampaignCreationWizard({
               size="sm"
               onClick={addStack}
             >
-              <Plus size={14} aria-hidden="true" /> Add ad stack
+              <Plus size={14} aria-hidden="true" /> Add ad group
             </Button>
           </div>
 
@@ -984,7 +1002,7 @@ export function CampaignCreationWizard({
             }}
           >
             <span>
-              <Layers size={12} aria-hidden="true" /> {stackCount} stack
+              <Layers size={12} aria-hidden="true" /> {stackCount} ad group
               {stackCount === 1 ? "" : "s"}
             </span>
 
@@ -996,7 +1014,7 @@ export function CampaignCreationWizard({
 
             <span>·</span>
 
-            <span>{effectiveCount} with stack overrides</span>
+            <span>{effectiveCount} with ad group overrides</span>
           </div>
         </section>
       )}
@@ -1029,8 +1047,9 @@ export function CampaignCreationWizard({
                 color: "var(--text-secondary)",
               }}
             >
-              These campaign defaults apply to every stack. Unknown visitor
-              geography never widens a targeted campaign.
+              These campaign defaults apply to every ad group. If we cannot tell
+              a visitor&apos;s country, they will not see a campaign that targets
+              countries.
             </p>
           </div>
 
@@ -1059,10 +1078,16 @@ export function CampaignCreationWizard({
               aria-pressed={geoMode === "targeted"}
               onClick={() => setGeoMode("targeted")}
             >
-              <Target size={14} aria-hidden="true" /> Target locations
+              <Target size={14} aria-hidden="true" /> Choose countries
             </Button>
             )}
           </div>
+
+          {capabilities && !capabilities.geoTargetingEnabled && geoMode === "global" && (
+            <p style={{ margin: 0, fontSize: "13px", color: "var(--text-secondary)" }}>
+              Choosing countries is not available yet. Your ads can show in every country.
+            </p>
+          )}
 
           {!capabilities?.geoTargetingEnabled && geoMode === "targeted" && (
             <p role="status">This campaign uses saved location targeting. Choose Global to edit it while location targeting is unavailable.</p>
@@ -1109,7 +1134,7 @@ export function CampaignCreationWizard({
 
             <ScheduleEditor value={schedule} onChange={setSchedule} />
 
-            <Field label={`Daily frequency cap: ${frequencyCap}`} hint="Maximum impressions per person per day.">
+            <Field label={`Daily frequency cap: ${frequencyCap}`} hint="Most times one visitor can see this campaign each day (West Africa Time). People who share an internet connection count as one visitor.">
               <input
                 type="range"
                 min={1}
@@ -1153,7 +1178,7 @@ export function CampaignCreationWizard({
                 color: "var(--text-secondary)",
               }}
             >
-              Budget and bid apply to every stack. Funds stay in escrow until
+              Budget and bid apply to every ad group. Funds stay in escrow until
               verified delivery.
             </p>
           </div>
@@ -1247,6 +1272,8 @@ export function CampaignCreationWizard({
             )}
           </div>
 
+          {!useBonusCredit && <CampaignWallet budgetUsd={budgetUsd} campaignId={savedCampaignId} returnTo={campaign?.id ?? "new"} refresh={budgetRefusals} onAddMoney={goToPayment} />}
+
           <div
             style={{
               padding: "12px 14px",
@@ -1306,7 +1333,7 @@ export function CampaignCreationWizard({
                 color: "var(--text-secondary)",
               }}
             >
-              Review each stack and its effective settings before submission.
+              Review each ad group and its effective settings before submission.
             </p>
           </div>
 
@@ -1331,7 +1358,7 @@ export function CampaignCreationWizard({
 
             <SummaryCard
               label="Creative"
-              value={`${stacks.length} stack${stacks.length === 1 ? "" : "s"} · ${adCount} ad${adCount === 1 ? "" : "s"}`}
+              value={`${stacks.length} ad group${stacks.length === 1 ? "" : "s"} · ${adCount} ad${adCount === 1 ? "" : "s"}`}
               lines={[
                 `Types: ${[...new Set(stacks.flatMap((stack) => stack.ads.map((ad) => ad.adType)))].join(", ")}`,
               ]}
@@ -1361,7 +1388,7 @@ export function CampaignCreationWizard({
           </div>
 
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            {["Details", "Ad stacks", "Targeting", "Budget"].map((label, i) => (
+            {["Details", "Ad groups", "Targeting", "Budget"].map((label, i) => (
               <Button
                 key={label}
                 variant="outline"
@@ -1393,7 +1420,7 @@ export function CampaignCreationWizard({
                 }}
               >
                 <h4 style={{ margin: 0, fontSize: "14px", fontWeight: 700 }}>
-                  {stack.name || `Ad Stack #${index + 1}`}
+                  {stack.name || `Ad group #${index + 1}`}
                 </h4>
 
                 <span style={{ fontSize: "12px", color: "var(--text-muted)" }}>
@@ -1516,7 +1543,7 @@ export function CampaignCreationWizard({
                 lineHeight: 1.5,
               }}
             >
-              Submitting reserves the campaign budget and sends the campaign for review. Delivery starts after approval and activation.
+              {submitNotice({ bonus: useBonusCredit || campaign?.isBonusDelivery === true, reserved: campaign?.budgetReserved === true })}
             </p>
           </div>
         </section>
@@ -1528,18 +1555,17 @@ export function CampaignCreationWizard({
 
       {(submissionUncertain || savedCampaignId) && (
         <div role="status">
-          <p>
-            Your campaign request ID is retained. Check the saved state before
-            any retry.
-          </p>
-          <Button
+          <p>{submissionUncertain
+            ? "We are not sure the last step was saved. Check it before you try again."
+            : "This campaign is saved."}</p>
+          {submissionUncertain && <Button
             type="button"
             variant="outline"
             disabled={isSubmitting}
             onClick={() => void reconcile()}
           >
             Check campaign status
-          </Button>
+          </Button>}
           {savedCampaignId && <Button asChild variant="ghost"><Link href="/campaigns">Open saved campaigns</Link></Button>}
         </div>
       )}

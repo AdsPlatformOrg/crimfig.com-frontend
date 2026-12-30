@@ -18,11 +18,11 @@ function load(path, imports = {}) {
 }
 
 const { DeliveryReadinessPanel } = load('components/console/DeliveryReadinessPanel.tsx', {
-  '@radix-ui/react-dialog': {},
   '../ui': { Button: ({ children, variant, size, ...props }) => React.createElement('button', props, children) },
   '../../lib/session': {},
   '../../lib/ads-api-client': {},
   '../../lib/delivery-readiness-view': load('lib/delivery-readiness-view.ts'),
+  '../../lib/advertiser-readiness': load('lib/advertiser-readiness.ts', { './delivery-readiness-view': load('lib/delivery-readiness-view.ts') }),
   './DeliveryReadinessPanel.module.css': { default: {} },
 });
 const gate = (status, owner = 'Advertiser') => ({

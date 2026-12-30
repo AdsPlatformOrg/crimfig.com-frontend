@@ -7,17 +7,18 @@ import { ecosystemOrigin } from '../../../../../shared/ui/origins';
 import React from 'react';
 import Link from 'next/link';
 import { ThemeSwitcher } from '../ThemeSwitcher';
-import { ExternalLink, Heart } from 'lucide-react';
+import { Heart } from 'lucide-react';
 import { CrimFigLogo } from '../CrimFigLogo';
-import { Button } from '../ui/button';
+import { useEntryLinks } from './useEntryLinks';
 import { useLanguage } from '../../../../../shared/ui/localization/LocalizationProvider';
 import { adsPreviewHref, usePreviewCopy } from './usePreviewCopy';
 
-interface LandingFooterProps {
-  onLaunchConsole: (defaultRole?: 'advertiser' | 'promoter') => void;
+function FooterList({ title, children }: { title: string; children: React.ReactNode }) {
+  return <div className="cf-footer-list"><h2>{title}</h2><ul>{children}</ul></div>;
 }
 
-export function LandingFooter({ onLaunchConsole }: LandingFooterProps) {
+export function LandingFooter() {
+  const entry = useEntryLinks();
   const copy = usePreviewCopy();
   const { locale } = useLanguage();
   return (
@@ -46,7 +47,7 @@ export function LandingFooter({ onLaunchConsole }: LandingFooterProps) {
               style={{ marginBottom: '14px' }}
             />
             <p style={{ fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.6, margin: '0 0 16px' }}>
-              {copy("Campaign tools for advertisers, publishers and creators.")}
+              {copy("Advertise on real websites, or earn from yours.")}
             </p>
             <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
               <LanguagePicker />
@@ -54,126 +55,25 @@ export function LandingFooter({ onLaunchConsole }: LandingFooterProps) {
             </div>
           </div>
 
-          {/* Advertisers Col */}
-          <div>
-            <h4 style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)', textTransform: 'uppercase', letterSpacing: '0.6px', margin: '0 0 16px' }}>
-              {copy("For Advertisers")}
-            </h4>
-            <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px' }}>
-              <li>
-                <Button
-                  type="button"
-                  onClick={() => onLaunchConsole('advertiser')}
-                  variant="link"
-                  size="sm"
-                  style={{ padding: 0, color: 'var(--text-secondary)', font: 'inherit', justifyContent: 'flex-start' }}
-                >
-                  {copy("Campaign Studio")}
-                </Button>
-              </li>
-              <li>
-                <Button
-                  type="button"
-                  onClick={() => onLaunchConsole('advertiser')}
-                  variant="link"
-                  size="sm"
-                  style={{ padding: 0, color: 'var(--text-secondary)', font: 'inherit', justifyContent: 'flex-start' }}
-                >
-                  {copy("Performance Dashboard")}
-                </Button>
-              </li>
-              <li>
-                <Link href={adsPreviewHref('/#what-we-do', locale)} style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>
-                  {copy("Asset Formats & Specs")}
-                </Link>
-              </li>
-              <li>
-                <a href={ecosystemOrigin('billing', process.env.NEXT_PUBLIC_BILLING_WEB_URL, process.env.NEXT_PUBLIC_AUTH_WEB_URL)} target="_blank" rel="noreferrer" style={{ color: 'var(--text-secondary)', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  {copy("Billing & Escrow")} <ExternalLink style={{ width: 12, height: 12 }} />
-                </a>
-              </li>
-            </ul>
-          </div>
+          <FooterList title={copy('For Advertisers')}>
+            <li><a href={entry.advertise}>{copy('Start advertising')}</a></li>
+            <li><a href="/dashboard">Advertiser Studio</a></li>
+            <li><a href={ecosystemOrigin('billing', process.env.NEXT_PUBLIC_BILLING_WEB_URL, process.env.NEXT_PUBLIC_AUTH_WEB_URL)}>{copy('Billing')}</a></li>
+          </FooterList>
 
-          {/* Promoters Col */}
-          <div>
-            <h4 style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)', textTransform: 'uppercase', letterSpacing: '0.6px', margin: '0 0 16px' }}>
-              {copy("For Promoters")}
-            </h4>
-            <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px' }}>
-              <li>
-                <Button
-                  type="button"
-                  onClick={() => onLaunchConsole('promoter')}
-                  variant="link"
-                  size="sm"
-                  style={{ padding: 0, color: 'var(--text-secondary)', font: 'inherit', justifyContent: 'flex-start' }}
-                >
-                  {copy("Website Embed Codes")}
-                </Button>
-              </li>
-              <li>
-                <Button
-                  type="button"
-                  onClick={() => onLaunchConsole('promoter')}
-                  variant="link"
-                  size="sm"
-                  style={{ padding: 0, color: 'var(--text-secondary)', font: 'inherit', justifyContent: 'flex-start' }}
-                >
-                  {copy("Mobile App SDK Setup")}
-                </Button>
-              </li>
-              <li>
-                <Button
-                  type="button"
-                  onClick={() => onLaunchConsole('promoter')}
-                  variant="link"
-                  size="sm"
-                  style={{ padding: 0, color: 'var(--text-secondary)', font: 'inherit', justifyContent: 'flex-start' }}
-                >
-                  {copy("Creator Share Links")}
-                </Button>
-              </li>
-              <li>
-                <Link href={adsPreviewHref('/#partners', locale)} style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>
-                  {copy("Publishing Options")}
-                </Link>
-              </li>
-            </ul>
-          </div>
+          <FooterList title={copy('For Publishers')}>
+            <li><a href={entry.earn}>{copy('Earn from my website')}</a></li>
+            <li><a href="/publisher">Publisher Hub</a></li>
+          </FooterList>
 
-          {/* Ecosystem Col */}
-          <div>
-            <h4 style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)', textTransform: 'uppercase', letterSpacing: '0.6px', margin: '0 0 16px' }}>
-              {copy("CrimFig Ecosystem")}
-            </h4>
-            <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px' }}>
-              <li><Link href={adsPreviewHref('/about', locale)} style={{ color: 'var(--text-secondary)' }}>{copy("About CrimFig")}</Link></li>
-              <li><Link href={adsPreviewHref('/how-to-use', locale)} style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>How to Use</Link></li>
-              <li><Link href="/support" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Help &amp; Support</Link></li>
-              <li><a href="mailto:support@crimfig.com" style={{ color: 'var(--color-crimson)', textDecoration: 'none', fontWeight: 600 }}>support@crimfig.com</a></li>
-              <li>
-                <a href="https://crimfig.com" target="_blank" rel="noreferrer" style={{ color: 'var(--text-secondary)', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  CrimFig Hub <ExternalLink style={{ width: 12, height: 12 }} />
-                </a>
-              </li>
-              <li>
-                <a href="https://shop.crimfig.com" target="_blank" rel="noreferrer" style={{ color: 'var(--text-secondary)', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  CrimFig Store <ExternalLink style={{ width: 12, height: 12 }} />
-                </a>
-              </li>
-              <li>
-                <a href="https://reels.crimfig.com" target="_blank" rel="noreferrer" style={{ color: 'var(--text-secondary)', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  CrimFig Reels <ExternalLink style={{ width: 12, height: 12 }} />
-                </a>
-              </li>
-              <li>
-                <a href={ecosystemOrigin('auth', process.env.NEXT_PUBLIC_AUTH_WEB_URL, process.env.NEXT_PUBLIC_AUTH_WEB_URL)} target="_blank" rel="noreferrer" style={{ color: 'var(--text-secondary)', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  {copy("CrimFig Single Sign-On")} <ExternalLink style={{ width: 12, height: 12 }} />
-                </a>
-              </li>
-            </ul>
-          </div>
+          <FooterList title="CrimFig">
+            <li><Link href={adsPreviewHref('/about', locale)}>{copy('About CrimFig')}</Link></li>
+            <li><Link href={adsPreviewHref('/how-to-use', locale)}>{copy('How to Use')}</Link></li>
+            <li><Link href={adsPreviewHref('/faq', locale)}>FAQs</Link></li>
+            <li><a href={ecosystemOrigin('auth', process.env.NEXT_PUBLIC_AUTH_WEB_URL, process.env.NEXT_PUBLIC_AUTH_WEB_URL)}>{copy('CrimFig Account')}</a></li>
+            <li><a href="/support">{copy('Help & Support')}</a></li>
+            <li><a href="mailto:support@crimfig.com">support@crimfig.com</a></li>
+          </FooterList>
         </div>
 
         {/* Bottom Bar */}
@@ -199,6 +99,8 @@ export function LandingFooter({ onLaunchConsole }: LandingFooterProps) {
           </div>
 
           <LegalFooterLinks />
+          {/* A plain link, so the browser reports the change of # and the popup opens. */}
+          <a href={adsPreviewHref('/#cookie-settings', locale)} className="cf-cookie-settings-link">{copy('Cookie settings')}</a>
 
         </div>
       </div>

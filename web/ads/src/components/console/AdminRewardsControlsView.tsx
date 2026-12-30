@@ -106,6 +106,9 @@ const reserveLabel = (key: string) =>
     ? 'Owner Seed Commitment (Manual)'
     : RESERVE_OPTIONS.find(o => o.value === key)?.label ?? key;
 
+/** Labels saved before Promoters became Publishers (PLAN-0203). */
+const switchLabel = (label: string) => label.replace(/\bPromoter\b/g, 'Publisher');
+
 /** A change that waits for confirmation. */
 interface PendingAction {
   at: string;
@@ -231,14 +234,14 @@ export function AdminRewardsControlsView() {
       url: `/api/v1/admin/rewards/controls/switches/${encodeURIComponent(sw.key)}`,
       body: { enabled: !sw.enabled, reason, requestId },
       fallback: 'The change was not confirmed. Refresh to check the switch.',
-      success: `${sw.label} is now ${next}.`,
+      success: `${switchLabel(sw.label)} is now ${next}.`,
       reset: () => setSwitchReasons(prev => ({ ...prev, [sw.key]: '' })),
       renew: () => undefined,
     };
     if (sw.enabled) return void runNow(change);
     begin(change, {
       kind: 'switch_on',
-      title: `Turn on ${sw.label}`,
+      title: `Turn on ${switchLabel(sw.label)}`,
       rows: [['Reason', reason]],
       details: { key: sw.key, reason },
       requestId,
@@ -393,13 +396,16 @@ export function AdminRewardsControlsView() {
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
                     <div>
-                      <div style={{ fontWeight: 600 }}>{sw.label}</div>
+                      <div style={{ fontWeight: 600 }}>{switchLabel(sw.label)}</div>
                       <div style={{ fontSize: 13, color: 'var(--text-secondary)' }}>{sw.description}</div>
                     </div>
                     <Badge variant="outline">
                       {sw.isLockedOff ? 'Locked OFF' : sw.enabled ? 'ON' : 'OFF'}
                     </Badge>
                   </div>
+                  {sw.key === 'paid_ads' && !sw.enabled && (
+                    <div style={{ fontSize: 13 }}>Turning this on starts charging advertisers for ads straight away.</div>
+                  )}
                   {feedback(`switch:${sw.key}`)}
                   {confirmation(`switch:${sw.key}`)}
                   {!sw.isLockedOff && !sw.enabled && data.actorCapabilities?.canTurnSwitchesOn === false && (
@@ -408,7 +414,7 @@ export function AdminRewardsControlsView() {
                   {!sw.isLockedOff && (sw.enabled || data.actorCapabilities?.canTurnSwitchesOn !== false) && pending?.at !== `switch:${sw.key}` && (
                     <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
                       <Input
-                        aria-label={`Reason for changing ${sw.label}`}
+                        aria-label={`Reason for changing ${switchLabel(sw.label)}`}
                         placeholder="Optional audit note (min 3 chars)"
                         value={switchReasons[sw.key] || ''}
                         onChange={e => setSwitchReasons(prev => ({ ...prev, [sw.key]: e.target.value }))}
@@ -473,8 +479,8 @@ export function AdminRewardsControlsView() {
                   </div>
                   <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 6 }}>
                     Transferable (after pending liability): {usd(data.reserves.promotionalAdReserve?.transferableCents ?? 0)}<br />
-                    72h Pending Promoter Liability: {usd(data.reserves.promotionalAdReserve?.reservedLiabilityCents ?? 0)}<br />
-                    Paid to Promoters: {usd(data.reserves.promotionalAdReserve?.paidPromoterEarningsCents ?? 0)}<br />
+                    72h Pending Publisher Liability: {usd(data.reserves.promotionalAdReserve?.reservedLiabilityCents ?? 0)}<br />
+                    Paid to Publishers: {usd(data.reserves.promotionalAdReserve?.paidPromoterEarningsCents ?? 0)}<br />
                     Claimed Bonus Credits: {usd(data.reserves.promotionalAdReserve?.issuedBonusCreditsCents ?? 0)}
                   </div>
                 </div>

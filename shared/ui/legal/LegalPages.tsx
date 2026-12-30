@@ -83,6 +83,10 @@ const DocIcons = {
 export const CRIMFIG_ENTITY_NAME = 'CRIMFIG';
 export const CRIMFIG_LEGAL_EMAIL = 'support@crimfig.com';
 export const CRIMFIG_EFFECTIVE_DATE = 'November 23, 2026';
+/** Terms, Ad Policy and Refund Policy: the day Promoters became Publishers. */
+export const CRIMFIG_PUBLISHER_TERMS_DATE = 'December 30, 2026';
+/** Privacy and Cookie Policy: the day optional Google advertising cookies were added. */
+export const CRIMFIG_AD_COOKIES_DATE = 'December 30, 2026';
 
 export const LEGAL_FOOTER_LINKS = [
   { href: '/terms', label: 'Terms of Use' },
@@ -119,7 +123,7 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
     case 'terms':
       return {
         title: 'Terms of Use',
-        subtitle: `Effective Date: ${CRIMFIG_EFFECTIVE_DATE} • Last Updated: ${CRIMFIG_EFFECTIVE_DATE} • Applies across ${appName} & CRIMFIG Ecosystem`,
+        subtitle: `Effective Date: ${CRIMFIG_PUBLISHER_TERMS_DATE} • Last Updated: ${CRIMFIG_PUBLISHER_TERMS_DATE} • Applies across ${appName} & CRIMFIG Ecosystem`,
         icon: DocIcons.terms,
         sections: [
           {
@@ -131,7 +135,7 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
           {
             heading: '2. Eligibility & Age Requirements',
             paragraphs: [
-              `You must be at least 18 years old to create an account or use paid advertising, promoter monetization, and Billing features on ${CRIMFIG_ENTITY_NAME}. Individuals under 18 may only access or use services with explicit parental or legal guardian permission and active supervision.`,
+              `You must be at least 18 years old to create an account or use paid advertising, publisher monetization, and Billing features on ${CRIMFIG_ENTITY_NAME}. Individuals under 18 may only access or use services with explicit parental or legal guardian permission and active supervision.`,
             ],
           },
           {
@@ -148,15 +152,16 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
             ],
           },
           {
-            heading: '5. Promoters, Ad Embeds & Invalid Traffic',
+            heading: '5. Publishers, Ad Embeds & Invalid Traffic',
             paragraphs: [
-              'Promoters integrating CrimFig slots on verified websites must maintain legitimate human audiences. Automated bots, self-clicking, coordinated click groups, and traffic manipulation are strictly prohibited and subject to 72-hour GIVT/SIVT clearance checks, earnings forfeiture, or suspension.',
+              'A Publisher is any person or business that shows CrimFig ads on a website or app, or earns by sharing CrimFig links. Publishers were previously called Promoters. Any earlier mention of a Promoter in our terms, policies, messages or records means a Publisher. The change of name does not affect your account, earnings, rights or duties.',
+              'Publishers integrating CrimFig slots on verified websites must maintain legitimate human audiences. Automated bots, self-clicking, coordinated click groups, and traffic manipulation are strictly prohibited and subject to 72-hour GIVT/SIVT clearance checks, earnings forfeiture, or suspension.',
             ],
           },
           {
             heading: '6. Rewards, Points & Virtual $cfig',
             paragraphs: [
-              'Promoter Points, milestones, and virtual $cfig accruals operate strictly under published program controls. Virtual balances have no guaranteed cash or redeemable value unless explicitly funded, eligible, and converted under active authorized terms.',
+              'Publisher Points, milestones, and virtual $cfig accruals operate strictly under published program controls. Virtual balances have no guaranteed cash or redeemable value unless explicitly funded, eligible, and converted under active authorized terms.',
             ],
           },
           {
@@ -171,7 +176,7 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
     case 'privacy':
       return {
         title: 'Privacy Policy',
-        subtitle: `Last Updated: ${CRIMFIG_EFFECTIVE_DATE} • Alignment: UK GDPR & Global Privacy Standards`,
+        subtitle: `Last Updated: ${CRIMFIG_AD_COOKIES_DATE} • Alignment: UK GDPR & Global Privacy Standards`,
         icon: DocIcons.privacy,
         sections: [
           {
@@ -189,12 +194,15 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
               'Account & Identity Data: Email address, optional phone number, salted/hashed password credentials, and staff role assignments.',
               'Financial & Payout Data: Wallet ledger records, transaction references, and verified payout destination details. Card credentials are processed by PCI-DSS compliant processors (Paystack) and are never stored by CRIMFIG.',
               'Ad Delivery & Traffic Quality Telemetry: Hashed/minimized network signals, user-agent headers, viewability timings, and interaction checks used solely for GIVT/SIVT fraud filtering—never sold to third-party data brokers.',
+              'Advertising Data (only if you accept): When you accept advertising cookies, Google receives your IP address, browser details, the page address and an advertising cookie identifier.',
             ],
           },
           {
-            heading: '3. Data Protection & Zero Ad-Broker Tracking',
+            heading: '3. Data Protection & Optional Advertising Cookies',
             paragraphs: [
-              `${CRIMFIG_ENTITY_NAME} uses TLS encryption in transit, hashed credentials, role-scoped access controls, and strictly essential session cookies. We do not sell your personal information or plant third-party behavioral ad-retargeting trackers across CrimFig websites or publisher slots.`,
+              `${CRIMFIG_ENTITY_NAME} uses TLS encryption in transit, hashed credentials, and role-scoped access controls. We do not sell your personal information.`,
+              'We use Google advertising cookies on our public pages only if you accept them. They measure how our own ads perform and let Google show you CrimFig ads on other sites. Our legal basis is your consent, and you can withdraw it at any time through Cookie settings at the bottom of the CrimFig Ads home page (ads.crimfig.com). Google may process this data outside the UK. See our Cookie Policy for details.',
+              'We do not load these cookies in signed-in workspaces, on sign-in or billing pages, or in ads shown on publisher websites.',
             ],
           },
           {
@@ -216,13 +224,13 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
     case 'cookies':
       return {
         title: 'Cookie & Session Policy',
-        subtitle: `Effective Date: ${CRIMFIG_EFFECTIVE_DATE} • Strictly Essential Storage Only`,
+        subtitle: `Effective Date: ${CRIMFIG_AD_COOKIES_DATE} • Essential Storage and Optional Advertising Cookies`,
         icon: DocIcons.cookies,
         sections: [
           {
-            heading: '1. Strictly Essential Cookies & Storage Only',
+            heading: '1. Strictly Essential Cookies & Storage',
             paragraphs: [
-              `${CRIMFIG_ENTITY_NAME} relies solely on strictly essential cookies and browser storage required to keep your signed-in workspace secure and remember basic display preferences. Because we do not load non-essential advertising, behavioral profiling, or third-party tracking cookies, no intrusive consent pop-up banner is needed.`,
+              `${CRIMFIG_ENTITY_NAME} uses strictly essential cookies and browser storage to keep your signed-in workspace secure and remember basic display preferences. These do not need your consent. The only optional cookies we use are the advertising cookies in section 5.`,
             ],
           },
           {
@@ -234,7 +242,7 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
           {
             heading: '3. Functional Local Storage Preferences',
             paragraphs: [
-              'CrimFig apps store your chosen color theme (light or dark) and interface language preference locally in your browser so pages load consistently.',
+              'CrimFig apps store your chosen color theme (light or dark) and interface language preference locally in your browser so pages load consistently. CrimFig Ads also stores a simple marker that you are signed in, so its public pages can offer your dashboard. It contains no personal details and is removed when you sign out.',
             ],
           },
           {
@@ -243,13 +251,25 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
               'The CrimFig website embed loader operates without planting cross-site third-party ad-targeting cookies on visitors.',
             ],
           },
+          {
+            heading: '5. Optional Google Advertising Cookies',
+            paragraphs: [
+              'We ask before using Google advertising cookies on our public pages. Nothing is loaded from Google Ads unless you accept, and the site works the same if you reject.',
+            ],
+            bullets: [
+              'What they do: measure how our own ads perform, and let Google show you CrimFig ads on other sites.',
+              'Cookies used: _gcl_au and other cookies starting with _gcl on crimfig.com, kept for up to 90 days, matching items in your browser storage (such as _gcl_ls), and cookies Google sets on its own domains, such as doubleclick.net. Google explains how it uses this data at policies.google.com/technologies/partner-sites.',
+              'Changing your mind: choose Cookie settings at the bottom of the CrimFig Ads home page (ads.crimfig.com). If you reject, we delete the advertising cookies and storage items on crimfig.com. You can delete cookies on Google domains in your browser settings.',
+              'Your answer is saved in your browser, and we ask again after about six months.',
+            ],
+          },
         ],
       };
 
     case 'ad-policy':
       return {
         title: 'Ad Content & Traffic Policy',
-        subtitle: `Effective Date: ${CRIMFIG_EFFECTIVE_DATE} • Rules for Advertisers & Promoters`,
+        subtitle: `Effective Date: ${CRIMFIG_PUBLISHER_TERMS_DATE} • Rules for Advertisers & Publishers`,
         icon: DocIcons.adPolicy,
         sections: [
           {
@@ -266,7 +286,7 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
           {
             heading: '2. Website Ownership & Placement Quality',
             paragraphs: [
-              'Promoters must verify domain ownership (via DNS TXT, HTML file, or meta tag) and pass content review before paid delivery.',
+              'Publishers (previously called Promoters) must verify domain ownership (via DNS TXT, HTML file, or meta tag) and pass content review before paid delivery.',
             ],
           },
           {
@@ -292,7 +312,7 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
     case 'refund-policy':
       return {
         title: 'Refund, Escrow & Payout Policy',
-        subtitle: `Effective Date: ${CRIMFIG_EFFECTIVE_DATE} • Wallets, Withdrawals & Chargebacks`,
+        subtitle: `Effective Date: ${CRIMFIG_PUBLISHER_TERMS_DATE} • Wallets, Withdrawals & Chargebacks`,
         icon: DocIcons.refund,
         sections: [
           {
@@ -316,7 +336,7 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
           {
             heading: '4. Chargebacks & Payment Reversals',
             paragraphs: [
-              'If a funding payment or deposit is reversed or charged back after advertisements have already been delivered, the exact amount already spent on served ads will be recovered from the account, resulting in a negative account balance charge or deduction. Future deposits or promoter earnings automatically offset any negative deficit before funds become usable.',
+              'If a funding payment or deposit is reversed or charged back after advertisements have already been delivered, the exact amount already spent on served ads will be recovered from the account, resulting in a negative account balance charge or deduction. Future deposits or publisher earnings automatically offset any negative deficit before funds become usable.',
             ],
           },
         ],

@@ -19,7 +19,7 @@ function mount(file, dependencies, props = {}) {
     useCallback(fn, deps) { const i = cursor++; if (changed(slots[i]?.deps, deps)) slots[i] = {deps, fn}; return slots[i].fn; },
   };
   const exports = {};
-  const adsFunding = {}; const billingCopy = {}; vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.resolve(__dirname, '../../../web/billing/src/lib/billing-copy.ts'), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, { exports: billingCopy });
+  const adsFunding = {}; const billingCopy = {}, billingTabs = {}; vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.resolve(__dirname, '../../../web/billing/src/lib/billing-tabs.ts'), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, { exports: billingTabs }); vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.resolve(__dirname, '../../../web/billing/src/lib/billing-copy.ts'), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, { exports: billingCopy });
   const storage = props.storage || new Map();
   const helper = ts.transpileModule(fs.readFileSync(path.resolve(__dirname, '../../../web/billing/src/lib/ads-funding-return.ts'), 'utf8'), {
     compilerOptions: {module: ts.ModuleKind.CommonJS},
@@ -28,7 +28,7 @@ function mount(file, dependencies, props = {}) {
   const code = ts.transpileModule(fs.readFileSync(path.resolve(__dirname, '../../../web', file), 'utf8'), {compilerOptions:{module:ts.ModuleKind.CommonJS, jsx:ts.JsxEmit.React, esModuleInterop:true}}).outputText;
   vm.runInNewContext(code, {exports,process:{env:{NODE_ENV:'production'}},setTimeout:fn=>{timers.push(fn);return timers.length;},clearTimeout:id=>{timers[id-1]=null;}, React: react, URL, URLSearchParams, HTMLElement:class HTMLElement{}, AbortController, crypto: require('node:crypto').webcrypto, document: {addEventListener(){}, removeEventListener(){}}, window:{crypto:require('node:crypto').webcrypto,location:{origin:'https://staging-billing.crimfig.com',href:'https://staging-billing.crimfig.com/?view=console',search:props.search||'',assign:target=>{history.push(target);},replace:target=>{history.push(target);}},sessionStorage:{getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value)},history:{pushState(_state,_title,url){history.push(String(url));},replaceState(_state,_title,url){history.push(String(url));}},addEventListener(){},removeEventListener(){}}, require: name => {
     if (name === 'react' || name === 'react/jsx-runtime') return react;
-    if (name === '../../lib/ads-funding-return') return adsFunding; if (name === '../../lib/billing-copy') return billingCopy; if (name === '../../../../../shared/ui/localization/locale') return { publishedLocales: ['en', 'fr', 'es'] };
+    if (name === '../../lib/ads-funding-return') return adsFunding; if (name === '../../lib/billing-copy') return billingCopy; if (name === '../../lib/billing-tabs') return billingTabs; if (name === '../../../../../shared/ui/localization/locale') return { publishedLocales: ['en', 'fr', 'es'] };
     if (name in dependencies) return dependencies[name];
     if (name === 'next/navigation') return {useRouter: () => ({push(){}})};
     return new Proxy({}, {get: (_target, key) => String(key)});
@@ -42,13 +42,19 @@ class FundingStartError extends Error{constructor(message,uncertain,reference){s
 const id='12345678-1234-4234-8234-123456789099';
 
 const button=(app,label)=>app.nodes().find(n=>typeof n.props.onClick==='function'&&text(n).trim()===label);
-function billing(overrides={},search='',bankDirectory,initialTab,storage){
+function billing(overrides={},search='',bankDirectory,initialTab,storage,catalog={}){
  const sends=[],checks=[];const funding={fundingReturn:()=>({kind:'none'}),fundingRequest:value=>new URLSearchParams(value).has('funding_request')?{kind:'valid',requestId:id}:{kind:'none'},validFundingRequestId:value=>typeof value==='string'&&value.length===36,validFundingReference:value=>typeof value==='string'&&/^[a-z0-9-]+$/i.test(value),recoverFundingRequest:async()=>{throw Error('lookup unavailable');},verifyFundingReference:async reference=>{checks.push(reference);return {status:'pending',reference};},startFunding:async(amount,save,requestId)=>{sends.push({amount,save,requestId});return {kind:'checkout',requestId,reference:'crimfig-fund-new',amountUsd:amount,url:'https://checkout.paystack.com/unit-test'};},FundingStartError,loadTransactions:async()=>[],...overrides};
- const app=mount('billing/src/components/console/BillingConsole.tsx',{'../../../../../shared/ui/localization/LocalizationProvider':{useLanguage:()=>({locale:'en',t:k=>k})},'../../lib/session':{dashboardSession:()=>({}),sessionFetch:async()=>Response.json({data:[]})},'../../../../../shared/ui/origins':{ecosystemOrigin:app=>`https://staging-${app}.crimfig.com`},'../../lib/use-dialog':{useDialog:()=>({current:null})},'../../lib/wallet-view':{walletView:()=>({availableUsd:0,lockedUsd:0,totalUsd:0,rate:1500,rateSource:'unit fixture',lastUpdated:'12:00'})},'../../lib/billing-api':{billingData:async path=>path==='/api/v1/bank-accounts/banks'&&bankDirectory?bankDirectory():path==='/api/v1/subscriptions/catalog'?{}:path==='/api/v1/wallet'?{}:[],resolveBank:async()=>{},saveBank:async()=>{}},'../../lib/funding-api':funding},{search,initialTab,storage});
+ const app=mount('billing/src/components/console/BillingConsole.tsx',{'../../../../../shared/ui/localization/LocalizationProvider':{useLanguage:()=>({locale:'en',t:k=>k})},'../../lib/session':{dashboardSession:()=>({}),sessionFetch:async()=>Response.json({data:[]})},'../../../../../shared/ui/origins':{ecosystemOrigin:app=>`https://staging-${app}.crimfig.com`},'../../lib/use-dialog':{useDialog:()=>({current:null})},'../../lib/wallet-view':{walletView:()=>({availableUsd:0,lockedUsd:0,totalUsd:0,rate:1500,rateSource:'unit fixture',lastUpdated:'12:00'})},'../../lib/billing-api':{billingData:async path=>path==='/api/v1/bank-accounts/banks'&&bankDirectory?bankDirectory():path==='/api/v1/subscriptions/catalog'?catalog:path==='/api/v1/wallet'?{}:[],resolveBank:async()=>{},saveBank:async()=>{}},'../../lib/funding-api':funding},{search,initialTab,storage});
  return {app,sends,checks,funding};
 }
 async function ready(app){app.render();await app.settle();await app.settle();}
 const deposit=app=>app.nodes().find(n=>typeof n.props.onClick==='function'&&text(n).trim()==='Fund Wallet'&&!n.props['aria-label']);
+test('only a plan the server marks as on sale can be bought; the others say Coming soon without a price',async()=>{
+ const plan=(id,available)=>({id,appSlug:id,name:'Plan '+id,monthlyUsd:id==='on'?31:47,annualUsd:310,features:[],...(available===undefined?{}:{available})});
+ const f=billing({},'',undefined,'subscriptions',undefined,{on:[plan('on',true)],off:[plan('off',false)],old:[plan('old')]});await ready(f.app);const page=text(f.app.render());
+ assert.equal(f.app.nodes().filter(n=>typeof n.props.onClick==='function'&&text(n).trim()==='Review subscription').length,1);
+ assert.equal(page.split('Coming soon').length-1,2);assert.ok(page.includes('$31'));assert.ok(!page.includes('$47'));f.app.unmount();
+});
 test('old unavailable recovery never blocks a fresh zero-balance account deposit',async()=>{
  const f=billing({},'?funding_request='+id);await ready(f.app);const open=deposit(f.app);assert.ok(open);assert.equal(Boolean(open.props.disabled),false);open.props.onClick();f.app.render();const pay=button(f.app,'Pay $50.00 USD');assert.ok(pay);assert.equal(Boolean(pay.props.disabled),false);pay.props.onClick();await ready(f.app);assert.equal(f.sends.length,1);assert.notEqual(f.sends[0].requestId,id);assert.ok(f.app.history().some(url=>url==='https://checkout.paystack.com/unit-test'));f.app.unmount();
 });
@@ -112,8 +118,7 @@ test('known checkout preflight failure clears the recovery prompt and permits a 
 
 
 const adsReturn = 'https://staging-ads.crimfig.com/billing';
-const adsMenu = app => app.nodes().flatMap(node => node.props.groups || [])
-  .flatMap(group => group.items).find(item => item.id === 'back_to_ads_billing');
+const adsMenu = app => app.nodes().find(node => node.type === 'a' && /Back to your (campaign|Ads wallet)/.test(text(node)))?.props;
 const originStorage = (reference) => new Map([['crimfig.ads-wallet-funding', JSON.stringify({ requestId: id, reference })]]);
 
 test('an unrelated confirmed payment and an arbitrary return URL cannot redirect to Ads', async () => {
@@ -162,4 +167,33 @@ test('Ads entry opens the deposit and binds a new checkout across provider retur
   assert.deepEqual(returned.app.history(), [adsReturn]);
   assert.equal(returned.sends.length, 0);
   returned.app.unmount();
+});
+
+test('a campaign payment returns to that campaign; an invalid campaign value falls back to the wallet', async () => {
+  const campaignId = '11111111-1111-4111-8111-111111111111', ads = 'https://staging-ads.crimfig.com';
+  for (const [value, target] of [
+    ['new', ads + '/campaigns/new?step=budget'], [campaignId, ads + `/campaigns/${campaignId}/edit?step=budget`],
+    ['https://invalid.example', adsReturn], ['../admin', adsReturn], ['//invalid.example', adsReturn],
+  ]) {
+    const storage = new Map();
+    const entry = billing({}, '?funding_source=ads&campaign=' + encodeURIComponent(value), undefined, undefined, storage);
+    await ready(entry.app);
+    assert.equal(adsMenu(entry.app)?.href, target);
+    button(entry.app, 'Pay $50.00 USD').props.onClick();
+    await ready(entry.app);
+    entry.app.unmount();
+    // Cancelled or failed: nothing moves on its own, and the way back stays on the page.
+    const back = billing({ fundingReturn: () => ({ kind: 'valid', reference: 'crimfig-fund-new' }) }, '?reference=crimfig-fund-new', undefined, undefined, storage);
+    await ready(back.app);
+    assert.deepEqual(back.app.history(), []);
+    assert.equal(back.app.nodes().some(node => node.type === 'a' && node.props.href === target && text(node).includes('Back to your campaign')), target !== adsReturn);
+    back.app.unmount();
+    const paid = billing({
+      fundingReturn: () => ({ kind: 'valid', reference: 'crimfig-fund-new' }),
+      verifyFundingReference: async reference => ({ status: 'confirmed', reference }),
+    }, '?reference=crimfig-fund-new', undefined, undefined, storage);
+    await ready(paid.app);
+    assert.deepEqual(paid.app.history(), [target]);
+    paid.app.unmount();
+  }
 });

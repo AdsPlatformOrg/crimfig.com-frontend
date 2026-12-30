@@ -3,6 +3,7 @@
 import React, { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { LandingPage } from '../components/landing/LandingPage';
+import { CookieConsent } from '../components/landing/CookieConsent';
 
 export default function AdsRootPage() {
   const router = useRouter();
@@ -17,16 +18,9 @@ export default function AdsRootPage() {
   }, [router]);
 
   return (
-    <LandingPage
-      onLaunchConsole={(role, section) => {
-        if (role === 'promoter') {
-          if (section === 'individuals') router.push('/promoter/individuals');
-          else if (section === 'mobile_apps') router.push('/promoter/mobile-apps');
-          else router.push('/promoter');
-        } else {
-          router.push('/dashboard');
-        }
-      }}
-    />
+    <>
+    <CookieConsent />
+    <LandingPage />
+    </>
   );
 }

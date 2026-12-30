@@ -5,6 +5,18 @@ import type { NextConfig } from 'next';
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   transpilePackages: ['@crimfig/api-client'],
+  // Emails, bookmarks and installed WordPress plugins still open the old Promoter addresses (PLAN-0203).
+  async redirects() {
+    return [
+      { source: '/promoter/:path*', destination: '/publisher/:path*', permanent: false },
+      // The old Docs page is part of How to Use (PLAN-0210). The rest are old short addresses.
+      { source: '/docs', destination: '/how-to-use', permanent: false },
+      { source: '/websites', destination: '/publisher/websites', permanent: false },
+      { source: '/individuals', destination: '/publisher/individuals', permanent: false },
+      { source: '/mobile_apps', destination: '/publisher/mobile-apps', permanent: false },
+      { source: '/adstation', destination: '/publisher/adstation', permanent: false },
+    ];
+  },
   async rewrites() {
     const backendUrl = backendOrigin('ads',process.env);
     const authUrl = backendOrigin('auth',process.env);

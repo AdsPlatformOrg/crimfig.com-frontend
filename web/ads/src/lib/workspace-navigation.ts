@@ -1,477 +1,202 @@
-import type { NavGroup } from "../components/DashboardSidebar";
+import type { FrameItem } from "../../../../shared/ui/frame/menu";
 import {
-  BarChart3,
-  UserCheck,
-  ShieldCheck,
-  ShieldAlert,
-  ArrowLeft,
-  DollarSign,
-  Menu,
-  Sparkles,
-  Globe,
-  Share2,
-  Smartphone,
-  CreditCard,
-  Bell,
-  HelpCircle,
-  Plus,
-  Layers,
-  ChevronRight,
-  User,
-  Settings,
-  History,
-  Trophy,
-  LayoutDashboard,
-  PanelsTopLeft,
-  BookOpen,
+  BadgeDollarSign,
   ChartNoAxesCombined,
-  SlidersHorizontal,
-  Store,
+  CircleHelp,
+  ClipboardCheck,
+  CreditCard,
+  Globe,
   Headphones,
+  House,
+  Image,
+  KeyRound,
+  Layers,
+  Landmark,
+  Radar,
+  Server,
+  SlidersHorizontal,
+  Trophy,
+  Wallet,
 } from "lucide-react";
+
 export type WorkspaceRole = "advertiser" | "promoter" | "admin";
+
+/** A page that shares a menu item with others. They show as tabs at the top of the page. */
+export interface WorkspaceTab {
+  id: string;
+  label: string;
+  href: string;
+  roles?: string[];
+  /** Keeps the chosen dates and filters when moving between these tabs. */
+  keepFilters?: boolean;
+}
+export interface WorkspaceItem extends FrameItem {
+  roles?: string[];
+  tabs?: WorkspaceTab[];
+}
+export interface AppOrigins {
+  auth?: string;
+  billing?: string;
+}
+
+const advertiser: WorkspaceItem[] = [
+  { id: "dashboard", label: "Home", icon: House, href: "/dashboard" },
+  { id: "campaigns", label: "Campaigns", icon: Layers, href: "/campaigns" },
+  { id: "reports", label: "Reports", icon: ChartNoAxesCombined, href: "/reports" },
+  { id: "billing_escrow", label: "Wallet", icon: Wallet, href: "/billing" },
+  { id: "advertiser_rewards", label: "Rewards", icon: Trophy, href: "/advertiser/rewards" },
+  { id: "support", label: "Support", icon: Headphones, href: "/support", low: true },
+  { id: "how_to_use", label: "Help", icon: CircleHelp, href: "/how-to-use", low: true },
+];
+
+const promoter = ({ billing }: AppOrigins): WorkspaceItem[] => [
+  {
+    id: "promoter_home",
+    label: "Home",
+    icon: House,
+    href: "/publisher",
+    tabs: [
+      { id: "promoter_dashboard", label: "Overview", href: "/publisher" },
+      { id: "quality", label: "Account status", href: "/publisher/quality" },
+    ],
+  },
+  { id: "websites", label: "Websites", icon: Globe, href: "/publisher/websites" },
+  { id: "promoter_reports", label: "Reports", icon: ChartNoAxesCombined, href: "/reports?workspace=promoter" },
+  // Another app. Billing checks access again when the page opens.
+  ...(billing ? [{ id: "payouts", label: "Payouts", icon: Landmark, href: `${billing}/payouts` }] : []),
+  { id: "adstation", label: "AdStation", icon: SlidersHorizontal, href: "/publisher/adstation" },
+  { id: "promoter_cfig", label: "Rewards", icon: Trophy, href: "/publisher/rewards" },
+  { id: "support", label: "Support", icon: Headphones, href: "/support?workspace=promoter", low: true },
+  { id: "how_to_use", label: "Help", icon: CircleHelp, href: "/how-to-use", low: true },
+];
+
+const ADS = ["super_admin", "ads_admin"];
+const REVIEW = [...ADS, "ads_reviewer"];
+const CAMPAIGNS = [...REVIEW, "ads_manager", "ads_support"];
+const REPORTS = [...ADS, "ads_finance", "ads_support", "report_auditor", "report_contact_reveal"];
+const FINANCE = ["super_admin", "ads_finance"];
+const OWNER = ["super_admin"];
+
+// These lists only decide which links show. The server checks access on every page.
+const admin = ({ auth, billing }: AppOrigins): WorkspaceItem[] => [
+  { id: "admin_overview", label: "Home", icon: House, href: "/admin/overview", roles: [...REPORTS, "ads_reviewer", "ads_manager"] },
+  {
+    id: "reviews",
+    label: "Reviews",
+    icon: ClipboardCheck,
+    href: "/admin/moderation",
+    tabs: [
+      { id: "moderation", label: "Campaigns", href: "/admin/moderation", roles: CAMPAIGNS },
+      { id: "admin_website_approvals", label: "Websites", href: "/admin/websites/review", roles: REVIEW },
+    ],
+  },
+  { id: "admin_support", label: "Support", icon: Headphones, href: "/admin/support", roles: ["super_admin", "ads_support"] },
+  {
+    id: "websites_slots",
+    label: "Websites and slots",
+    shortLabel: "Websites",
+    icon: Globe,
+    href: "/admin/websites",
+    tabs: [
+      { id: "admin_websites", label: "Websites", href: "/admin/websites", roles: ADS, keepFilters: true },
+      { id: "admin_slots", label: "Ad slots", href: "/admin/ad-slots", roles: ADS, keepFilters: true },
+      { id: "admin_adstation", label: "AdStation deals", href: "/admin/adstation", roles: ADS },
+    ],
+  },
+  {
+    id: "house",
+    label: "House ads",
+    icon: Image,
+    href: "/admin/house-ads",
+    tabs: [
+      { id: "house_ads", label: "Ads", href: "/admin/house-ads", roles: ADS, keepFilters: true },
+      { id: "house_performance", label: "Performance", href: "/admin/house-ads/performance", roles: ADS, keepFilters: true },
+    ],
+  },
+  {
+    id: "ad_checks",
+    label: "Ad checks",
+    icon: Radar,
+    href: "/admin/click-audit",
+    tabs: [
+      { id: "click_audit", label: "Click audit", href: "/admin/click-audit", roles: ADS },
+      { id: "admin_traffic_quality", label: "Traffic quality", href: "/admin/traffic-quality", roles: [...ADS, "ads_finance"] },
+      { id: "admin_auction_logs", label: "Auction logs", href: "/admin/auction-logs", roles: REVIEW },
+      { id: "admin_campaign_readiness", label: "Campaign checks", href: "/admin/campaigns/readiness", roles: CAMPAIGNS },
+    ],
+  },
+  {
+    id: "report_pages",
+    label: "Reports",
+    icon: ChartNoAxesCombined,
+    href: "/admin/reports",
+    tabs: [
+      { id: "admin_reports", label: "Reports", href: "/admin/reports", roles: REPORTS },
+      { id: "ad_feedback", label: "Ad feedback", href: "/admin/ad-feedback", roles: ADS },
+    ],
+  },
+  {
+    id: "rewards",
+    label: "Rewards",
+    icon: BadgeDollarSign,
+    href: "/admin/rewards/controls",
+    tabs: [
+      { id: "admin_rewards_controls", label: "Program switches", href: "/admin/rewards/controls", roles: FINANCE },
+      { id: "admin_cfig", label: "House ad rewards", href: "/admin/rewards/cfig", roles: FINANCE },
+      { id: "cfig_policies", label: "Policies", href: "/admin/rewards/cfig/policies", roles: FINANCE },
+      { id: "cfig_reserve", label: "Funding status", href: "/admin/rewards/cfig/reserve", roles: FINANCE },
+    ],
+  },
+  {
+    id: "access",
+    label: "Access",
+    icon: KeyRound,
+    href: "/admin/access",
+    tabs: [
+      { id: "platform_access", label: "Platform access", href: "/admin/access", roles: OWNER },
+      { id: "admin_env_keys", label: "Admins on env keys", href: "/admin/env-keys", roles: OWNER },
+    ],
+  },
+  // Billing and Account check access again when their pages open.
+  ...(billing
+    ? [{ id: "billing_admin", label: "Billing admin", icon: CreditCard, href: `${billing}/admin`, roles: OWNER }]
+    : []),
+  {
+    id: "system",
+    label: "System",
+    icon: Server,
+    href: "/admin/tests",
+    tabs: [
+      { id: "admin_tests", label: "API tests", href: "/admin/tests", roles: ADS },
+      ...(auth
+        ? [
+            { id: "error_monitor", label: "Error monitor", href: `${auth}/admin/error-monitor`, roles: OWNER },
+            { id: "email_templates", label: "Email templates", href: `${auth}/admin/email-templates`, roles: OWNER },
+          ]
+        : []),
+    ],
+  },
+];
+
+/** The menu for one place, main pages first. With `grants`, only what those roles may open. */
 export function workspaceNavigation(
   role: WorkspaceRole,
   grants?: string[],
-  billingOrigin?: string,
-): NavGroup[] {
-  // Advertiser Nav Groups
-  const advertiserNavGroups: NavGroup[] = [
-    {
-      title: "Ads Console",
-      items: [
-        {
-          id: "dashboard",
-          label: "Dashboard",
-          icon: BarChart3,
-          href: "/dashboard",
-        },
-        {
-          id: "campaigns",
-          label: "My Ad Campaigns",
-          icon: Layers,
-          href: "/campaigns",
-        },
-        {
-          id: "advertiser_rewards",
-          label: "Advertiser Rewards",
-          icon: Trophy,
-          href: "/advertiser/rewards",
-        },
-        { id: "reports", label: "Reports", icon: BarChart3, href: "/reports" },
-        {
-          id: "conversions",
-          label: "Conversion Tracking",
-          icon: Sparkles,
-          href: "/conversions",
-        },
-        {
-          id: "billing_escrow",
-          label: "Billing & Wallet",
-          icon: CreditCard,
-          href: "/billing",
-        },
-        { id: "profile", label: "User Profile", icon: User, href: "/profile" },
-        {
-          id: "settings",
-          label: "Settings",
-          icon: Settings,
-          href: "/settings",
-        },
-        {
-          id: "notifications",
-          label: "Notifications",
-          icon: Bell,
-          href: "/notifications",
-        },
-        {
-          id: "support",
-          label: "Help & Support",
-          icon: HelpCircle,
-          href: "/support",
-        },
-        {
-          id: "how_to_use",
-          label: "How to Use",
-          icon: BookOpen,
-          href: "/how-to-use",
-        },
-        {
-          id: "faq",
-          label: "FAQs",
-          icon: HelpCircle,
-          href: "/faq",
-        },
-      ],
-    },
-  ];
-
-  // Promoter Nav Groups
-  const promoterNavGroups: NavGroup[] = [
-    {
-      title: "Promoter Hub",
-      items: [
-        {
-          id: "promoter_dashboard",
-          label: "Overview",
-          icon: LayoutDashboard,
-          href: "/promoter",
-        },
-      ],
-    },
-    {
-      title: "CrimFig Ad Network",
-      items: [
-        {
-          id: "ad_network_dashboard",
-          label: "Dashboard",
-          icon: PanelsTopLeft,
-          href: "/promoter/ad-network",
-        },
-        {
-          id: "websites",
-          label: "Websites & Ad Slots",
-          icon: Globe,
-          href: "/promoter/websites",
-        },
-        {
-          id: "mobile_apps",
-          label: "Mobile Apps",
-          icon: Smartphone,
-          href: "/promoter/mobile-apps",
-        },
-        {
-          id: "individuals",
-          label: "Affiliate Links",
-          icon: Share2,
-          href: "/promoter/individuals",
-        },
-        {
-          id: "ad_network_overview_guide",
-          label: "Setup Guide",
-          icon: BookOpen,
-          href: "/promoter/ad-network/get-started",
-        },
-        {
-          id: "promoter_reports",
-          label: "Reports",
-          icon: ChartNoAxesCombined,
-          href: "/reports?workspace=promoter",
-        },
-      ],
-    },
-    {
-      title: "AdStation",
-      items: [
-        {
-          id: "adstation",
-          label: "Control Center",
-          icon: SlidersHorizontal,
-          href: "/promoter/adstation",
-        },
-        {
-          id: "adstation_setup",
-          label: "Choose a slot",
-          icon: Plus,
-          href: "/promoter/adstation/setup",
-        },
-      ],
-    },
-    {
-      title: "Discovery & Account",
-      items: [
-        {
-          id: "quality",
-          label: "Account Status",
-          icon: ShieldCheck,
-          href: "/promoter/quality",
-        },
-        {
-          id: "promoter_cfig",
-          label: "Earn Points & $cfig",
-          icon: DollarSign,
-          href: "/promoter/rewards",
-        },
-        {
-          id: "support",
-          label: "Help & Support",
-          icon: Headphones,
-          href: "/support?workspace=promoter",
-        },
-        {
-          id: "how_to_use",
-          label: "How to Use",
-          icon: BookOpen,
-          href: "/how-to-use",
-        },
-        {
-          id: "faq",
-          label: "FAQs",
-          icon: HelpCircle,
-          href: "/faq",
-        },
-      ],
-    },
-  ];
-
-  // Admin Nav Groups
-  const adminNavGroups: NavGroup[] = [
-    {
-      title: "Administration",
-      items: [
-        {
-          roles: [
-            "super_admin",
-            "ads_admin",
-            "ads_finance",
-            "ads_support",
-            "report_auditor",
-            "ads_reviewer",
-            "ads_manager",
-            "report_contact_reveal",
-          ],
-          id: "admin_overview",
-          label: "Platform Overview",
-          icon: BarChart3,
-          href: "/admin/overview",
-        },
-        {
-          roles: ["super_admin"],
-          id: "platform_access",
-          label: "Platform access",
-          icon: ShieldCheck,
-          href: "/admin/access",
-        },
-        {
-          roles: ["super_admin"],
-          id: "admin_env_keys",
-          label: "Admins on env keys",
-          icon: UserCheck,
-          href: "/admin/env-keys",
-        },
-        // Another app. Billing checks access again when the page opens.
-        ...(billingOrigin
-          ? [
-              {
-                roles: ["super_admin"],
-                id: "billing_admin",
-                label: "Billing admin",
-                icon: CreditCard,
-                href: `${billingOrigin}/admin`,
-              },
-            ]
-          : []),
-      ],
-    },
-    {
-      title: "Reports",
-      items: [
-        {
-          roles: [
-            "super_admin",
-            "ads_admin",
-            "ads_finance",
-            "ads_support",
-            "report_auditor",
-            "report_contact_reveal",
-          ],
-          id: "admin_reports",
-          label: "Reports",
-          icon: ChartNoAxesCombined,
-          href: "/admin/reports",
-        },
-      ],
-    },
-    {
-      title: "Promotional rewards",
-      items: [
-        {
-          roles: ["super_admin", "ads_finance"],
-          id: "admin_rewards_controls",
-          label: "Program Switches & Reserves",
-          icon: Settings,
-          href: "/admin/rewards/controls",
-        },
-        {
-          roles: ["super_admin", "ads_finance"],
-          id: "admin_cfig",
-          label: "House Ad rewards",
-          icon: Sparkles,
-          href: "/admin/rewards/cfig",
-          children: [
-            {
-              id: "cfig_policies",
-              label: "Policies",
-              icon: Settings,
-              href: "/admin/rewards/cfig/policies",
-            },
-            {
-              id: "cfig_reserve",
-              label: "Funding status",
-              icon: ShieldCheck,
-              href: "/admin/rewards/cfig/reserve",
-            },
-          ],
-        },
-      ],
-    },
-    {
-      title: "Advertising Operations",
-      items: [
-        {
-          roles: [
-            "super_admin",
-            "ads_admin",
-            "ads_reviewer",
-            "ads_manager",
-            "ads_support",
-          ],
-          id: "moderation",
-          label: "Ad Review Queue",
-          icon: ShieldCheck,
-          href: "/admin/moderation",
-        },
-        {
-          roles: [
-            "super_admin",
-            "ads_admin",
-            "ads_reviewer",
-            "ads_manager",
-            "ads_support",
-          ],
-          id: "admin_campaign_readiness",
-          label: "Campaign Readiness",
-          icon: ShieldCheck,
-          href: "/admin/campaigns/readiness",
-        },
-        {
-          roles: ["super_admin", "ads_admin", "ads_reviewer"],
-          id: "admin_website_approvals",
-          label: "Website Approvals",
-          icon: Globe,
-          href: "/admin/websites/review",
-        },
-        {
-          roles: ["super_admin", "ads_admin", "ads_reviewer"],
-          id: "admin_auction_logs",
-          label: "Auction Logs",
-          icon: History,
-          href: "/admin/auction-logs",
-        },
-        {
-          roles: ["super_admin", "ads_admin"],
-          id: "admin_adstation",
-          label: "AdStation Direct Deals",
-          icon: ShieldCheck,
-          href: "/admin/adstation",
-        },
-        {
-          roles: ["super_admin", "ads_admin"],
-          id: "house",
-          label: "House Ads",
-          icon: Sparkles,
-          children: [
-            {
-              id: "house_ads",
-              label: "Creatives",
-              icon: Layers,
-              href: "/admin/house-ads",
-            },
-            {
-              id: "house_performance",
-              label: "Performance",
-              icon: BarChart3,
-              href: "/admin/house-ads/performance",
-            },
-          ],
-        },
-        {
-          roles: ["super_admin", "ads_admin"],
-          id: "delivery_reports",
-          label: "Delivery Performance",
-          icon: BarChart3,
-          children: [
-            {
-              id: "ad_feedback",
-              label: "Ad Feedback",
-              icon: BarChart3,
-              href: "/admin/ad-feedback",
-            },
-            {
-              id: "click_audit",
-              label: "Click Audit",
-              icon: History,
-              href: "/admin/click-audit",
-            },
-            {
-              id: "admin_websites",
-              label: "Websites & Promoters",
-              icon: Globe,
-              href: "/admin/websites",
-            },
-            {
-              id: "admin_slots",
-              label: "Ad Slots",
-              icon: Layers,
-              href: "/admin/ad-slots",
-            },
-          ],
-        },
-        {
-          roles: ["super_admin", "ads_admin", "ads_finance"],
-          id: "admin_traffic_quality",
-          label: "Traffic Quality",
-          icon: ShieldCheck,
-          href: "/admin/traffic-quality",
-        },
-        {
-          roles: ["super_admin", "ads_admin", "ads_finance"],
-          id: "admin_disputes",
-          label: "Traffic Adjustments",
-          icon: ShieldAlert,
-          href: "/admin/disputes",
-        },
-      ],
-    },
-    {
-      title: "System & Health",
-      items: [
-        {
-          roles: ["super_admin", "ads_support"],
-          id: "admin_support",
-          label: "Support Center",
-          icon: Headphones,
-          href: "/admin/support",
-        },
-        {
-          roles: ["super_admin", "ads_admin"],
-          id: "admin_tests",
-          label: "API Test Suite",
-          icon: Sparkles,
-          href: "/admin/tests",
-        },
-      ],
-    },
-  ];
-
-  const groups =
-    role === "admin"
-      ? adminNavGroups
-      : role === "promoter"
-        ? promoterNavGroups
-        : advertiserNavGroups;
-  return grants === undefined
-    ? groups
-    : groups
-        .map((group) => ({
-          ...group,
-          items: group.items.filter(
-            (item) =>
-              !item.roles || item.roles.some((role) => grants.includes(role)),
-          ),
-        }))
-        .filter((group) => group.items.length > 0);
+  origins: AppOrigins = {},
+): WorkspaceItem[] {
+  const items =
+    role === "admin" ? admin(origins) : role === "promoter" ? promoter(origins) : advertiser;
+  if (!grants) return items;
+  const allowed = (entry: { roles?: string[] }) =>
+    !entry.roles || entry.roles.some((name) => grants.includes(name));
+  return items.filter(allowed).flatMap((item) => {
+    if (!item.tabs) return [item];
+    const tabs = item.tabs.filter(allowed);
+    return tabs.length ? [{ ...item, href: tabs[0].href, tabs }] : [];
+  });
 }
+
+/** Which place an address belongs to, and the page or tab it shows. The second value is empty for pages that are not in a menu. */
 export function resolveWorkspaceContext(
   pathname: string,
   utilityRole: WorkspaceRole = "advertiser",
@@ -480,7 +205,7 @@ export function resolveWorkspaceContext(
   const role: WorkspaceRole =
     path === "/admin" || path.startsWith("/admin/")
       ? "admin"
-      : path === "/promoter" || path.startsWith("/promoter/")
+      : path === "/publisher" || path.startsWith("/publisher/")
         ? "promoter"
         : [
               "/profile",
@@ -492,31 +217,18 @@ export function resolveWorkspaceContext(
             ].includes(path)
           ? utilityRole
           : "advertiser";
-  const leaves = workspaceNavigation(role).flatMap((group) =>
-    group.items.flatMap((item) => item.children || [item]),
-  );
   if (role === "admin" && /^\/admin\/house-ads\/.*performance$/.test(path))
     return [role, "house_performance"];
   if (role === "admin" && path.startsWith("/admin/promoters/"))
     return [role, "admin_websites"];
-  const selected = leaves
-    .filter((item) => {
-      const href = item.href?.split("?")[0];
-      return href && (path === href || path.startsWith(href + "/"));
-    })
-    .sort((a, b) => (b.href?.length || 0) - (a.href?.length || 0))[0];
-  if (
-    role === "promoter" &&
-    (path === "/promoter/slots" || path.startsWith("/promoter/slots/"))
-  )
+  if (role === "promoter" && (path === "/publisher/slots" || path.startsWith("/publisher/slots/")))
     return [role, "websites"];
-  return [
-    role,
-    selected?.id ||
-      (role === "admin"
-        ? "admin_overview"
-        : role === "promoter"
-          ? "promoter_dashboard"
-          : "dashboard"),
-  ];
+  const selected = workspaceNavigation(role)
+    .flatMap((item): { id: string; href: string }[] => item.tabs ?? [item])
+    .filter(({ href }) => {
+      const base = href.split("?")[0];
+      return path === base || path.startsWith(base + "/");
+    })
+    .sort((a, b) => b.href.length - a.href.length)[0];
+  return [role, selected?.id ?? ""];
 }

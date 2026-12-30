@@ -1,9 +1,8 @@
 'use client';
 
 import React from 'react';
-import { Monitor, ShieldAlert, LogOut, Clock } from 'lucide-react';
+import { Monitor } from 'lucide-react';
 import { Badge } from '../../../components/ui/badge';
-import { Button } from '../../../components/ui/button';
 import { Card } from '../../../components/ui/card';
 import { getSessionsCopy } from '../../../lib/auth-copy';
 import { useLanguage } from '../../../../../../shared/ui/localization/LocalizationProvider';
@@ -47,28 +46,6 @@ export default function SessionsPage() {
           <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: 0 }}>
             {copy.sessionDesc}
           </p>
-        </Card>
-
-        {/* Remote Logout Danger Zone */}
-        <Card variant="outline" style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <ShieldAlert size={20} color="var(--text-muted)" />
-              <h2 style={{ fontSize: '16px', fontWeight: 700, margin: 0 }}>{copy.remoteTitle}</h2>
-            </div>
-            <Badge variant="outline" style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-              <Clock size={12} aria-hidden="true" /> {copy.comingSoon}
-            </Badge>
-          </div>
-          <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: 0 }}>
-            {copy.remoteDesc}
-          </p>
-          <div>
-            <Button type="button" variant="outline" size="sm" disabled aria-disabled="true">
-              <LogOut size={14} aria-hidden="true" />
-              <span>{copy.signOutAll}</span>
-            </Button>
-          </div>
         </Card>
       </div>
     </>

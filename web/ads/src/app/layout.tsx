@@ -18,11 +18,14 @@ const poppins = Poppins({
 });
 
 const seoLogo = '/img/logo-seo.webp';
+const siteTitle = 'CrimFig Ads: advertise on real websites, or earn from yours';
+const siteDescription = 'Run ads on approved websites from $5, or earn from your own website when visitors view and click ads.';
+const shareImage = { url: '/img/marketing/share-card.jpg', width: 1200, height: 630, alt: 'CrimFig Ads: advertise on real websites, or earn from yours' };
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://ads.crimfig.com'),
-  title: 'CrimFig Ads — Ecosystem Advertising & Promoter Network',
-  description: 'Launch targeted ad campaigns across websites, mobile apps, and individual creators, or monetize your audience as a verified promoter.',
+  title: siteTitle,
+  description: siteDescription,
   applicationName: 'CrimFig Ads',
   icons: {
     icon: [
@@ -34,27 +37,18 @@ export const metadata: Metadata = {
       { url: '/img/logo-icon.png', sizes: '180x180', type: 'image/png' },
     ],
   },
+  // No title here, so each page shares its own.
   openGraph: {
-    title: 'CrimFig Ads — Ecosystem Advertising & Promoter Network',
-    description: 'Launch targeted ad campaigns across websites, mobile apps, and individual creators, or monetize your audience as a verified promoter.',
-    url: 'https://ads.crimfig.com',
-    siteName: 'CrimFig Ecosystem',
-    images: [
-      {
-        url: seoLogo,
-        alt: 'CrimFig Ads — Ecosystem Advertising & Promoter Network',
-      },
-    ],
+    siteName: 'CrimFig',
+    images: [shareImage],
     locale: 'en_US',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'CrimFig Ads — Ecosystem Advertising & Promoter Network',
-    description: 'Launch targeted ad campaigns across websites, mobile apps, and individual creators, or monetize your audience as a verified promoter.',
     site: '@CrimFig',
     creator: '@CrimFig',
-    images: [seoLogo],
+    images: [shareImage],
   },
 };
 

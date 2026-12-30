@@ -5,6 +5,7 @@ import { supportedLocale } from '../../../../shared/ui/localization/locale';
 
 import { clearCampaignDrafts } from "./campaign-draft";
 import { createSessionClient } from "@crimfig/session";
+import { saveSignedInHint } from "./signed-in-hint";
 
 let client: ReturnType<typeof createSessionClient> | undefined;
 export function dashboardSession() {
@@ -19,6 +20,8 @@ export function dashboardSession() {
   });
   client.subscribe(() => {
     const snapshot = client!.getSnapshot();
+    if (snapshot.signOut || snapshot.status === "anonymous") saveSignedInHint(false);
+    else if (snapshot.status === "authenticated") saveSignedInHint(true);
     if (snapshot.signOut || snapshot.status === "anonymous") {
       try {
         clearCampaignDrafts(localStorage);
