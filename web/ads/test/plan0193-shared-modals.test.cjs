@@ -131,6 +131,16 @@ test('closing returns to the named button when the opener lost focus while it wo
   assert.equal(document.activeElement.id, 'opener');
 });
 
+test('closing returns to the opener when it is still there, even with a fallback named', async () => {
+  const other = document.body.appendChild(document.createElement('button'));
+  document.getElementById('opener').focus();
+  await open(modal(), { returnTo: { current: other } });
+  await escape();
+  await wait();
+  assert.equal(document.activeElement.id, 'opener');
+  other.remove();
+});
+
 test('a buttons-only modal ignores Escape and clicks outside', async () => {
   const { closed } = await open(modal(), { buttonsOnly: true });
   await escape();
@@ -207,9 +217,7 @@ const NOT_MOVED_YET = [
   'web/ads/src/components/console/AdminHouseAdsView.tsx',
   'web/ads/src/components/console/AdminModerationQueue.tsx',
   'web/ads/src/components/console/ModerationReviewDialog.tsx',
-  'web/ads/src/components/console/ImagePreparation.tsx',
   'web/ads/src/components/console/PlatformAccessView.tsx',
-  'web/ads/src/components/console/ReplaceCreativeModal.tsx',
   'web/ads/src/components/console/admin/AdminApiTestConsole.tsx',
   'web/ads/src/components/ui/dialog.tsx',
   'web/auth/src/app/(workspace)/profile/page.tsx',
