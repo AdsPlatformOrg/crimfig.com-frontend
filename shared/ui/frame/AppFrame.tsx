@@ -140,7 +140,7 @@ export function AppFrame({ children, Link, logo, places, placeId, items, activeI
   return <div className="tw:flex tw:min-h-dvh tw:bg-page tw:text-ink">
     <a href={`#${id}-main`} className={`tw:sr-only tw:focus:not-sr-only tw:focus:fixed tw:focus:start-4 tw:focus:top-4 tw:focus:z-50 tw:focus:rounded-control tw:focus:bg-elevated tw:focus:px-4 tw:focus:py-3 tw:text-body tw:text-ink ${focus}`}>Skip to content</a>
 
-    <aside className={`tw:sticky tw:top-0 tw:z-30 tw:hidden tw:h-dvh tw:w-24 tw:shrink-0 tw:flex-col tw:border-0 tw:border-e tw:border-solid tw:border-line tw:bg-page tw:p-2 tw:md:flex ${full('tw:lg:w-64 tw:lg:p-3')}`}>
+    <aside className={`tw:sticky tw:top-0 tw:z-30 tw:hidden tw:h-dvh tw:w-26 tw:shrink-0 tw:flex-col tw:border-0 tw:border-e tw:border-solid tw:border-line tw:bg-page tw:p-2 tw:md:flex ${full('tw:lg:w-64 tw:lg:p-3')}`}>
       <div ref={switcherRoot} className="tw:relative tw:z-10 tw:mb-3"
         onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setSwitcher(false); }}
         onKeyDown={event => { if (event.key === 'Escape' && switcher) { event.stopPropagation(); setSwitcher(false); switcherButton.current?.focus(); } }}>

@@ -51,7 +51,7 @@
 }
 
 /* The console header offers New Campaign above this width. */
-@media (min-width: 961px) {
+@media (min-width: 768px) {
   .controls .create {
     display: none;
   }

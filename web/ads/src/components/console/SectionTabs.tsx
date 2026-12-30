@@ -22,7 +22,7 @@ export function SectionTabs({ label, tabs, activeId }: { label: string; tabs: Wo
         const current = tab.id === activeId;
         return <li key={tab.id}>
           <Link href={query && tab.keepFilters ? `${tab.href}?${query}` : tab.href} aria-current={current ? 'page' : undefined}
-            className={`tw:-mb-px tw:flex tw:min-h-11 tw:items-center tw:border-0 tw:border-b-2 tw:border-solid tw:px-3 tw:text-body tw:no-underline tw:outline-none tw:focus-visible:outline-2 tw:focus-visible:outline-solid tw:focus-visible:-outline-offset-2 tw:focus-visible:outline-brand ${current ? 'tw:border-brand tw:font-semibold tw:text-ink' : 'tw:border-transparent tw:font-medium tw:text-ink-secondary tw:hover:text-ink'}`}>
+            className={`tw:-mb-px tw:flex tw:min-h-11 tw:items-center tw:border-0 tw:border-b-2 tw:border-solid tw:px-2 tw:text-label tw:no-underline tw:md:px-3 tw:md:text-body tw:outline-none tw:focus-visible:outline-2 tw:focus-visible:outline-solid tw:focus-visible:-outline-offset-2 tw:focus-visible:outline-brand ${current ? 'tw:border-brand tw:font-semibold tw:text-ink' : 'tw:border-transparent tw:font-medium tw:text-ink-secondary tw:hover:text-ink'}`}>
             {tab.label}
           </Link>
         </li>;
