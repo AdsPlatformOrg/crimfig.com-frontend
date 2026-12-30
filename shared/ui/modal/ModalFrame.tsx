@@ -65,7 +65,7 @@ export function ModalFrame({
   size, role, icon, message, onSubmit, closeOnBackdrop, focusFirst,
 }: InternalProps) {
   const [panel, setPanel] = React.useState<HTMLDivElement | null>(null);
-  const body = React.useRef<HTMLFieldSetElement>(null);
+  const body = React.useRef<HTMLDivElement>(null);
   const actions = React.useRef<HTMLDivElement>(null);
   const opener = React.useRef<HTMLElement | null>(null);
   const wasBusy = React.useRef(busy);
@@ -96,10 +96,13 @@ export function ModalFrame({
 
   const content = (
     <>
-      <fieldset ref={body} role="presentation" disabled={busy} className={styles.body} hidden={!hasMessage && !children}>
-        {message}
-        {children}
-      </fieldset>
+      {/* The div scrolls and the fieldset locks: browsers do not scroll a fieldset laid out with flex. */}
+      <div ref={body} className={styles.body} hidden={!hasMessage && !children}>
+        <fieldset role="presentation" disabled={busy} className={styles.fields}>
+          {message}
+          {children}
+        </fieldset>
+      </div>
       {footer && <div ref={actions} className={styles.footer}>{footer}</div>}
     </>
   );
