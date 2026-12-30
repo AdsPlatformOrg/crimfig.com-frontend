@@ -29,96 +29,55 @@ function loadWorkspaceNavigation() {
   return moduleExports;
 }
 
-test('Negative: Advertiser Studio sidebar must not expose Create Campaign or AdStation', () => {
-  const { workspaceNavigation } = loadWorkspaceNavigation();
-  const advertiserGroups = workspaceNavigation('advertiser');
-  const allItems = advertiserGroups.flatMap((g) => g.items.flatMap((i) => i.children || [i]));
-  const labels = allItems.map((i) => i.label);
-  const hrefs = allItems.map((i) => i.href);
+const labels = items => Array.from(items, item => item.label);
+const pages = items => Array.from(items).flatMap(item => Array.from(item.tabs ?? [item]));
+const origins = { auth: 'https://auth.example.test', billing: 'https://billing.example.test' };
 
-  assert.equal(labels.includes('Create Campaign'), false);
-  assert.equal(hrefs.includes('/campaigns/new'), false);
-  assert.equal(
-    advertiserGroups.some((g) => g.title === 'AdStation'),
-    false,
-  );
-  assert.equal(
-    allItems.some((i) => String(i.href).includes('/adstation')),
-    false,
-  );
-});
-
-test('Advertiser Studio uses Ads Console nomenclature with Dashboard and My Ad Campaigns', () => {
+test('Advertiser Studio has seven menu items, and none is an action or a coming soon page', () => {
   const { workspaceNavigation, resolveWorkspaceContext } = loadWorkspaceNavigation();
-  const advertiserGroups = workspaceNavigation('advertiser');
-  const adsConsole = advertiserGroups.find((g) => g.title === 'Ads Console');
-  assert.ok(adsConsole, 'Ads Console group should exist');
-  assert.deepEqual(
-    Array.from(adsConsole.items, (i) => i.label),
-    ['Dashboard', 'My Ad Campaigns', 'Advertiser Rewards', 'Reports', 'Conversion Tracking',
-      'Billing & Wallet', 'User Profile', 'Settings', 'Notifications', 'Help & Support', 'How to Use', 'FAQs'],
-  );
-
+  const items = workspaceNavigation('advertiser');
+  assert.deepEqual(labels(items), ['Home', 'Campaigns', 'Reports', 'Wallet', 'Rewards', 'Support', 'Help']);
+  for (const href of ['/campaigns/new', '/conversions', '/notifications', '/publisher/rewards']) assert.equal(pages(items).some(page => page.href === href), false, href);
   assert.deepEqual(Array.from(resolveWorkspaceContext('/dashboard')), ['advertiser', 'dashboard']);
-  assert.deepEqual(Array.from(resolveWorkspaceContext('/campaigns')), ['advertiser', 'campaigns']);
+  assert.deepEqual(Array.from(resolveWorkspaceContext('/campaigns/123/edit')), ['advertiser', 'campaigns']);
   assert.deepEqual(Array.from(resolveWorkspaceContext('/advertiser/rewards', 'promoter')), ['advertiser', 'advertiser_rewards']);
-  assert.equal(workspaceNavigation('promoter').flatMap((group) => group.items).some((item) => item.id === 'advertiser_rewards'), false);
+  assert.deepEqual(Array.from(resolveWorkspaceContext('/settings')), ['advertiser', ''], 'a page outside the menu marks nothing');
 });
 
-test('Publisher Hub hierarchy contains Overview, CrimFig Ad Network, and AdStation Control Center', () => {
+test('Publisher Hub has eight menu items and keeps its other pages under the right one', () => {
   const { workspaceNavigation, resolveWorkspaceContext } = loadWorkspaceNavigation();
-  const promoterGroups = workspaceNavigation('promoter');
-  const titles = promoterGroups.map((g) => g.title);
-
-  assert.ok(titles.includes('Publisher Hub'));
-  assert.ok(titles.includes('CrimFig Ad Network'));
-  assert.ok(titles.includes('AdStation'));
-
-  const promoterHub = promoterGroups.find((g) => g.title === 'Publisher Hub');
-  assert.deepEqual(
-    Array.from(promoterHub.items, (i) => i.label),
-    ['Overview'],
-  );
-
-  const adNetwork = promoterGroups.find((g) => g.title === 'CrimFig Ad Network');
-  assert.deepEqual(
-    Array.from(adNetwork.items, (i) => i.label),
-    ['Dashboard', 'Websites & Ad Slots', 'Mobile Apps', 'Affiliate Links', 'Setup Guide', 'Reports'],
-  );
-
-  const adstation = promoterGroups.find((g) => g.title === 'AdStation');
-  assert.deepEqual(
-    Array.from(adstation.items, (i) => i.label),
-    ['Control Center', 'Choose a slot'],
-  );
-
-  assert.deepEqual(Array.from(resolveWorkspaceContext('/publisher')), ['promoter', 'promoter_dashboard']);
-  assert.deepEqual(Array.from(resolveWorkspaceContext('/publisher/ad-network')), ['promoter', 'ad_network_dashboard']);
-  assert.deepEqual(Array.from(resolveWorkspaceContext('/publisher/ad-network/get-started')), ['promoter', 'ad_network_overview_guide']);
-  assert.deepEqual(Array.from(resolveWorkspaceContext('/publisher/adstation')), ['promoter', 'adstation']);
-  assert.deepEqual(Array.from(resolveWorkspaceContext('/publisher/adstation/setup')), ['promoter', 'adstation_setup']);
+  const items = workspaceNavigation('promoter', undefined, origins);
+  assert.deepEqual(labels(items), ['Home', 'Websites', 'Reports', 'Payouts', 'AdStation', 'Rewards', 'Support', 'Help']);
+  assert.equal(items.find(item => item.id === 'payouts').href, 'https://billing.example.test/payouts');
+  for (const [path, page] of [['/publisher', 'promoter_dashboard'], ['/publisher/quality', 'quality'], ['/publisher/ad-network/get-started', 'promoter_dashboard'],
+    ['/publisher/websites/1/slots/new', 'websites'], ['/publisher/adstation/setup', 'adstation']]) {
+    assert.deepEqual(Array.from(resolveWorkspaceContext(path)), ['promoter', page], path);
+  }
 });
 
-test('Advertiser navigation uses one group with regular spacing and one Billing & Wallet entry', () => {
-  const { workspaceNavigation } = loadWorkspaceNavigation();
-  const groups = workspaceNavigation('advertiser');
-  assert.deepEqual(Array.from(groups, group => group.title), ['Ads Console']);
-  const billing = groups.flatMap(group => group.items).filter(item => item.href === '/billing');
-  assert.equal(billing.length, 1);
-  assert.equal(billing[0].label, 'Billing & Wallet');
-});
-
-test('Sidebar uses a separate mobile dialog and preserves compact desktop touch sizing', () => {
-  const shell = fs.readFileSync(path.resolve(__dirname, '../src/components/console/AdsConsoleShell.tsx'), 'utf8');
-  const sidebar = fs.readFileSync(path.resolve(__dirname, '../src/components/DashboardSidebar.tsx'), 'utf8');
-  const styles = fs.readFileSync(path.resolve(__dirname, '../src/components/DashboardSidebar.module.css'), 'utf8');
-  assert.doesNotMatch(sidebar, /document\.body\.style|>Collapse Sidebar</);
-  assert.doesNotMatch(shell, /switchAppLink/);
-  assert.match(shell, /<DialogTrigger asChild>/);
-  assert.match(shell, /<DialogPanel/);
-  assert.match(sidebar, /<DialogClose asChild>/);
-  assert.match(styles, /min-height: 44px/);
-  assert.match(styles, /min-height: 34px/);
+test('Admin keeps every page it had, with the same roles', () => {
+  const { workspaceNavigation, resolveWorkspaceContext } = loadWorkspaceNavigation();
+  const all = workspaceNavigation('admin', ['super_admin'], origins);
+  assert.deepEqual(labels(all), ['Home', 'Reviews', 'Support', 'Websites and slots', 'House ads', 'Ad checks', 'Reports', 'Rewards', 'Access', 'Billing admin', 'System']);
+  // Copied from the menu this one replaced.
+  const ads = ['super_admin', 'ads_admin'], review = [...ads, 'ads_reviewer'], campaigns = [...review, 'ads_manager', 'ads_support'], finance = ['super_admin', 'ads_finance'];
+  const reports = [...ads, 'ads_finance', 'ads_support', 'report_auditor', 'report_contact_reveal'];
+  const before = {
+    '/admin/overview': [...reports, 'ads_reviewer', 'ads_manager'], '/admin/access': ['super_admin'], '/admin/env-keys': ['super_admin'],
+    'https://billing.example.test/admin': ['super_admin'], '/admin/reports': reports, '/admin/rewards/controls': finance, '/admin/rewards/cfig': finance,
+    '/admin/rewards/cfig/policies': finance, '/admin/rewards/cfig/reserve': finance, '/admin/moderation': campaigns, '/admin/campaigns/readiness': campaigns,
+    '/admin/websites/review': review, '/admin/auction-logs': review, '/admin/adstation': ads, '/admin/house-ads': ads, '/admin/house-ads/performance': ads,
+    '/admin/ad-feedback': ads, '/admin/click-audit': ads, '/admin/websites': ads, '/admin/ad-slots': ads, '/admin/traffic-quality': [...ads, 'ads_finance'],
+    '/admin/support': ['super_admin', 'ads_support'], '/admin/tests': ads,
+  };
+  for (const role of ['super_admin', 'ads_admin', 'ads_reviewer', 'ads_manager', 'ads_support', 'ads_finance', 'report_auditor', 'report_contact_reveal', 'billing_admin']) {
+    const shown = pages(workspaceNavigation('admin', [role], origins)).map(page => page.href).filter(href => !href.startsWith(origins.auth)).sort();
+    assert.deepEqual(shown, Object.keys(before).filter(href => before[href].includes(role)).sort(), role);
+  }
+  assert.equal(workspaceNavigation('admin', [], origins).length, 0);
+  // An item opens the first tab this person may see.
+  assert.equal(workspaceNavigation('admin', ['ads_finance'], origins).find(item => item.id === 'ad_checks').href, '/admin/traffic-quality');
+  for (const page of pages(all).filter(page => page.href.startsWith('/'))) assert.deepEqual(Array.from(resolveWorkspaceContext(page.href)), ['admin', page.id], page.href);
 });
 
 test('Ads Fund Wallet opens a separate Billing tab with an explicit Ads entry marker', () => {
@@ -170,15 +129,4 @@ test('PromoterDashboard, Affiliate gating, and AdStation gating UI enforce hones
   assert.match(adstation, /Website approval/);
   assert.doesNotMatch(adstation, /Submit for Review|submit-review/);
   assert.match(adstation, /Go Live/);
-});
-
-test('Billing admin is in the Admin Console menu for Platform Admins only', () => {
-  const { workspaceNavigation, resolveWorkspaceContext } = loadWorkspaceNavigation();
-  const find = (role, grants) => workspaceNavigation(role, grants, 'https://billing.example.test')
-    .flatMap((group) => group.items).find((item) => item.id === 'billing_admin');
-  for (const [role, grants] of [['admin', []], ['admin', ['ads_admin', 'ads_finance', 'ads_support']], ['advertiser', ['super_admin']], ['promoter', ['super_admin']]]) {
-    assert.equal(find(role, grants), undefined, role + ' ' + grants);
-  }
-  assert.equal(find('admin', ['super_admin']).href, 'https://billing.example.test/admin');
-  assert.deepEqual(Array.from(resolveWorkspaceContext('/admin/access')), ['admin', 'platform_access']);
 });
