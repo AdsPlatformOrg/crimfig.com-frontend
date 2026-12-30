@@ -14,6 +14,7 @@ import {
   Landmark,
   Radar,
   Server,
+  ShieldAlert,
   SlidersHorizontal,
   Trophy,
   Wallet,
@@ -159,7 +160,10 @@ const admin = ({ auth, billing }: AppOrigins): WorkspaceItem[] => [
   },
   // Billing and Account check access again when their pages open.
   ...(billing
-    ? [{ id: "billing_admin", label: "Billing admin", icon: CreditCard, href: `${billing}/admin`, roles: OWNER }]
+    ? [
+        { id: "billing_admin", label: "Billing admin", icon: CreditCard, href: `${billing}/admin`, roles: OWNER },
+        { id: "security", label: "Security", icon: ShieldAlert, href: `${billing}/admin/security`, roles: OWNER },
+      ]
     : []),
   {
     id: "system",

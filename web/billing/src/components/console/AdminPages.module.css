@@ -1,0 +1,26 @@
+/* Shared by the Billing admin pages: Overview, Money to review and Security. */
+.heading { margin: 0 0 16px; font-size: 20px; font-weight: 700; line-height: 1.3; }
+.subheading { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
+.section { margin-bottom: 24px; }
+/* The subtle border cannot be seen on a dark card. */
+.section :global(.cf-button--outline) { border-color: var(--border-hover); }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+.stack > button { align-self: flex-start; max-width: 100%; height: auto; white-space: normal; }
+.problem { padding-bottom: 16px; border-bottom: 1px solid var(--border-hover); }
+.loose { display: flex; flex-direction: column; gap: 16px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.spread { justify-content: space-between; }
+.text { margin: 0; overflow-wrap: anywhere; }
+.quiet { margin: 0; font-size: 13px; line-height: 1.5; color: var(--text-secondary); overflow-wrap: anywhere; }
+.failed { color: var(--color-error); }
+.list { list-style: none; margin: 0; padding: 0; }
+.entry { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 16px 0; border-bottom: 1px solid var(--border-hover); }
+.narrow { max-width: 480px; }
+.steps { list-style: none; display: grid; gap: 6px; margin: 8px 0 0; padding: 0; }
+.steps a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.step { display: flex; align-items: flex-start; gap: 8px; }
+.icon { flex-shrink: 0; margin-top: 3px; color: var(--text-muted); }
+.done { color: var(--color-success); }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; margin-bottom: 24px; }
+.title { display: flex; align-items: center; gap: 10px; }
+.cardText { margin: 0 0 12px; }

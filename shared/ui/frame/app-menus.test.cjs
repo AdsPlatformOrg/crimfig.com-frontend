@@ -22,6 +22,7 @@ function load(file, dependencies = {}) {
     if (name.endsWith('/origins')) return { ecosystemOrigin: app => `https://staging-${app}.crimfig.com` };
     if (name.endsWith('/places')) return { PLACES: Object.fromEntries(['advertiser', 'promoter', 'billing', 'account', 'admin'].map(id => [id, { id, label: id }])) };
     if (name.endsWith('/frame/pages')) return load('../shared/ui/frame/pages.ts');
+    if (name.endsWith('/security-alert')) return { useSecurityWatch: () => ({ state: 'none', newCount: 0 }), securityBadge: () => ({}), SecurityAlertBar: 'SecurityAlertBar' };
     if (name.endsWith('/localization/locale')) return { publishedLocales: ['en'] };
     if (name.endsWith('/LocalizationProvider')) return { useLanguage: () => ({ locale: 'en' }) };
     if (name === 'next/navigation') return { usePathname: () => '/dashboard' };
@@ -138,7 +139,7 @@ test('Find a page puts the best match and the current place first', () => {
 });
 
 test('in Ads, people who are not staff find no Admin page, and staff find only what their role allows', () => {
-  const ads = (staff, roles, role = 'advertiser') => load('ads/src/components/console/AdsConsoleShell.tsx', { staff, roles }).AdsConsoleShell({ children: null, role, activeNavId: '' });
+  const ads = (staff, roles, role = 'advertiser') => load('ads/src/components/console/AdsConsoleShell.tsx', { staff, roles }).AdsConsoleShell({ children: null, role, activeNavId: '' }).children.find(node => node.type === 'AppFrame');
   // Not staff, the staff answer still missing, and roles without the server's yes.
   for (const frame of [ads(false, []), ads(false, [], 'promoter'), ads(false, [], 'admin'), ads(false, ['super_admin']), ads(true, [])]) {
     assert.equal(found(frame, 'admin'), null);
@@ -151,6 +152,8 @@ test('in Ads, people who are not staff find no Admin page, and staff find only w
   assert.deepEqual(found(ads(true, ['ads_finance']), 'admin'), ['/admin/overview', '/admin/traffic-quality', '/admin/reports',
     '/admin/rewards/controls', '/admin/rewards/cfig', '/admin/rewards/cfig/policies', '/admin/rewards/cfig/reserve']);
   assert.ok(found(ads(true, ['super_admin']), 'admin').includes('/admin/access'));
+  assert.ok(found(ads(true, ['super_admin']), 'admin').includes(`${BILLING}/admin/security`));
+  assert.ok(!found(ads(true, ['ads_admin']), 'admin').includes(`${BILLING}/admin/security`));
 });
 
 test('Subscriptions are hidden, except for someone who already has one or is finishing a payment', () => {
