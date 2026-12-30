@@ -1047,65 +1047,6 @@ button.cf-search-select-button:focus-visible,
   color: var(--text-secondary);
   margin: 0;
 }
-.cf-crop-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 1500;
-  background: rgba(15, 23, 42, 0.7);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  box-sizing: border-box;
-}
-.cf-crop-dialog {
-  display: flex;
-  flex-direction: column;
-  width: min(100%, 1000px);
-  max-height: 92dvh;
-  min-width: 0;
-  background: var(--bg-page);
-  border: 1px solid var(--border-subtle);
-  border-radius: 16px;
-  box-shadow: var(--shadow-xl);
-  color: var(--text-primary);
-  overflow: hidden;
-}
-.cf-crop-header,
-.cf-crop-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 16px 20px;
-  flex-shrink: 0;
-  background: var(--bg-page);
-}
-.cf-crop-header {
-  border-bottom: 1px solid var(--border-subtle);
-}
-.cf-crop-header h2 {
-  font-size: 20px;
-  margin: 0;
-  font-weight: 700;
-}
-.cf-crop-header p {
-  font-size: 13px;
-  margin: 4px 0 0;
-  color: var(--text-secondary);
-}
-.cf-crop-body {
-  overflow: auto;
-  min-height: 0;
-  padding: 18px 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.cf-crop-footer {
-  justify-content: flex-end;
-  border-top: 1px solid var(--border-subtle);
-}
 .cf-crop-toolbar {
   display: flex;
   gap: 12px;
@@ -1203,28 +1144,12 @@ button.cf-search-select-button:focus-visible,
   color: var(--text-secondary);
   margin: 8px 0 0;
 }
-.cf-crop-body p[role="status"] {
+.cf-crop-status {
   font-size: 13px;
   color: var(--text-secondary);
   margin: 0;
 }
 @media (max-width: 520px) {
-  .cf-crop-overlay {
-    padding: 0;
-    align-items: flex-end;
-  }
-  .cf-crop-dialog {
-    width: 100%;
-    max-height: 100dvh;
-    border-radius: 16px 16px 0 0;
-  }
-  .cf-crop-header,
-  .cf-crop-footer {
-    padding: 12px 14px;
-  }
-  .cf-crop-body {
-    padding: 14px;
-  }
   .cf-crop-workspace {
     padding: 6px;
   }
@@ -1236,9 +1161,6 @@ button.cf-search-select-button:focus-visible,
   }
   .cf-crop-toolbar .cf-field {
     flex-basis: 100%;
-  }
-  .cf-crop-footer {
-    padding-bottom: max(12px, env(safe-area-inset-bottom));
   }
 }
 

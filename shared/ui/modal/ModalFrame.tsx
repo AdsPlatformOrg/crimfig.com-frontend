@@ -20,7 +20,7 @@ export interface ModalFrameProps {
   /** Locks the fields and stops the modal closing while a save is running. */
   busy?: boolean;
   closeLabel?: string;
-  /** The button to return to, for one that is disabled while it works and so has lost focus by the time the modal opens. */
+  /** Where to return when the opener is gone or lost focus, such as a button that is disabled while it works. */
   returnTo?: React.RefObject<HTMLElement | null>;
 }
 
@@ -125,7 +125,8 @@ export function ModalFrame({
           onOpenAutoFocus={focusStart}
           onCloseAutoFocus={event => {
             event.preventDefault();
-            const target = returnTo?.current ?? opener.current;
+            const from = opener.current;
+            const target = from?.isConnected && from !== document.body ? from : returnTo?.current;
             if (target?.isConnected) target.focus();
           }}
           onEscapeKeyDown={event => {
