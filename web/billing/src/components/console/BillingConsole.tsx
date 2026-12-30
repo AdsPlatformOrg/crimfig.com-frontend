@@ -4,6 +4,7 @@ import { SubscriptionCheckout, CheckoutPlan } from './SubscriptionCheckout';
 import { SubscriptionPreferences } from './SubscriptionPreferences';
 import { WithdrawalForm } from './WithdrawalForm';
 import { RewardsHub } from './RewardsHub';
+import { BillingShell } from './BillingShell';
 import { BillingSupportHub } from './BillingSupportHub';
 import { billingData, resolveBank, saveBank } from '../../lib/billing-api';
 import { fundingReturn, fundingRequest, recoverFundingRequest, verifyFundingReference, startFunding, FundingStartError, loadTransactions } from '../../lib/funding-api';
@@ -11,58 +12,36 @@ import { adsFundingCampaign, adsReturnPath, isAdsFundingContext, isAdsFundingEnt
 import { walletView } from '../../lib/wallet-view';
 import { sessionFetch } from '../../lib/session';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   Wallet,
   CreditCard,
   ArrowDownLeft,
   ArrowUpRight,
-  RefreshCw,
-  Clock,
   ShieldCheck,
   CheckCircle2,
   AlertCircle,
   Building2,
-  Trash2,
-  Star,
-  ExternalLink,
   ChevronRight,
-  Layers,
-  Sparkles,
   Plus,
   X,
-  TrendingUp,
-  DollarSign,
   Loader2,
-  Inbox,
   Gift,
-  ArrowLeft,
-  Award,
-  Coins,
-  HelpCircle,
-  BookOpen
+  ArrowLeft
 } from 'lucide-react';
 import { useDialog } from '../../lib/use-dialog';
-import { AccountMenu } from '../../../../../shared/ui/account-menu';
-import { LanguagePicker } from '../../../../../shared/ui/localization/LanguagePicker';
 import { useLanguage } from '../../../../../shared/ui/localization/LocalizationProvider';
-import { publishedLocales } from '../../../../../shared/ui/localization/locale';
 import { getBillingNavCopy } from '../../lib/billing-copy';
+import { TAB_PATHS, type BillingTab } from '../../lib/billing-tabs';
 import { ecosystemOrigin } from '../../../../../shared/ui/origins';
-import { ThemeSwitcher } from '../ThemeSwitcher';
 import { EmptyState } from '../EmptyState';
 import { TableSkeleton, CardSkeleton } from '../LoadingStates';
-import { CrimFigLogo } from '../CrimFigLogo';
-import { DashboardSidebar, NavGroup } from '../DashboardSidebar';
-import { dashboardSession } from '../../lib/session';
 import { Alert, AlertDescription } from '../ui/alert';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { Input } from '../ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table';
-import { Menu } from 'lucide-react';
 import { DateTime } from '../../../../../shared/ui/datetime/DateTime';
 
 interface SavedCard {
@@ -123,7 +102,7 @@ type FundingIntent={requestId:string;amountUsd:number;saveCard:boolean;reference
 
 interface BillingConsoleProps {
   onReturnToLanding?: () => void;
-  initialTab?: 'overview' | 'cards' | 'subscriptions' | 'bank_accounts' | 'transactions' | 'rewards' | 'support';
+  initialTab?: BillingTab;
 }
 
 const API_BASE = typeof window !== 'undefined' ? '' : (process.env.NEXT_PUBLIC_BILLING_API_URL || 'https://billing-api-production-bb4c.up.railway.app');
@@ -132,33 +111,21 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
   const { locale } = useLanguage();
   const navCopy = getBillingNavCopy(locale);
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<'overview' | 'cards' | 'subscriptions' | 'bank_accounts' | 'transactions' | 'rewards' | 'support'>(initialTab);
-  useEffect(() => { setActiveTab(initialTab); setIsMobileNavOpen(false); }, [initialTab]);
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
-  // Only decides whether the menu link shows. The admin page and its API check access themselves.
-  const [isBillingStaff, setIsBillingStaff] = useState(false);
+  const [activeTab, setActiveTab] = useState<BillingTab>(initialTab);
+  useEffect(() => { setActiveTab(initialTab); }, [initialTab]);
+  // An older subscription link can open on the wallet address. Without this, the menu's Wallet link would do nothing there.
   useEffect(() => {
-    let active = true;
-    billingData<{ isStaff: boolean }>('/api/v1/ecosystem/staff-status')
-      .then(status => { if (active) setIsBillingStaff(status?.isStaff === true); })
-      .catch(() => { /* The link stays hidden. */ });
-    return () => { active = false; };
-  }, []);
-  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
+    const { pathname, search } = window.location;
+    if (pathname === TAB_PATHS.overview && new URLSearchParams(search).has('subscription_request')) router.replace(`${TAB_PATHS.subscriptions}${search}`);
+  }, [router]);
+  // Changes the address too, so the menu, the back button and a reload agree with the page.
+  const openTab = (tab: BillingTab) => { setActiveTab(tab); router.push(TAB_PATHS[tab]); };
   const authBase = ecosystemOrigin('auth', process.env.NEXT_PUBLIC_AUTH_WEB_URL);
   const adsBase = ecosystemOrigin('ads', process.env.NEXT_PUBLIC_ADS_WEB_URL, authBase);
   const [showAdsReturn, setShowAdsReturn] = useState(false);
   const [adsReturn, setAdsReturn] = useState('/billing');
   const adsReturnUrl = new URL(adsReturn, adsBase).href;
   const returnsToCampaign = adsReturn !== '/billing';
-  useEffect(() => {
-    if (!isMobileNavOpen) return;
-    const compact = window.matchMedia('(max-width: 960px)');
-    const closeOnDesktop = () => { if (!compact.matches) setIsMobileNavOpen(false); };
-    closeOnDesktop();
-    compact.addEventListener('change', closeOnDesktop);
-    return () => compact.removeEventListener('change', closeOnDesktop);
-  }, [isMobileNavOpen]);
 
   // Loading Indicators
   const [isLoadingCards, setIsLoadingCards] = useState(true);
@@ -484,156 +451,24 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
 
   const handleRedeemRewards = () => { setOperationError('Rewards redemption is currently unavailable. No balance was changed.'); };
 
-  const billingWorkspace = ['payouts', 'bank_accounts'].includes(activeTab)
-    ? 'payouts'
-    : activeTab === 'rewards'
-      ? 'rewards'
-      : 'wallet';
-
-  const walletNavGroups: NavGroup[] = [
-    {
-      title: navCopy.walletAndBalances,
-      items: [
-        { id: 'overview', label: navCopy.walletOverview, icon: Wallet },
-        { id: 'fund_action', label: navCopy.fundWallet, icon: ArrowDownLeft, action: openDeposit },
-        { id: 'transactions', label: navCopy.transactionsAndReceipts, icon: Clock, badge: transactions.length },
-      ],
-    },
-    {
-      title: navCopy.paymentMethods,
-      items: [
-        { id: 'cards', label: navCopy.savedCards, icon: CreditCard, badge: cards.length },
-        { id: 'subscriptions', label: navCopy.subscriptions, icon: Sparkles, badge: subscriptions.length },
-      ],
-    },
-    {
-      title: navCopy.support,
-      items: [
-        { id: 'support', label: navCopy.helpAndInquiries, icon: HelpCircle },
-        { id: 'faq', label: navCopy.faq, icon: BookOpen, href: `${adsBase}/faq` },
-      ],
-    },
-  ];
-
-  const payoutsNavGroups: NavGroup[] = [
-    {
-      title: navCopy.publisherAndPayouts,
-      items: [
-        { id: 'bank_accounts', label: navCopy.bankAccounts, icon: Building2, badge: bankAccounts.length },
-        { id: 'withdraw_action', label: navCopy.requestWithdrawal, icon: ArrowUpRight, action: () => setIsWithdrawOpen(true) },
-      ],
-    },
-    {
-      title: navCopy.settlementHistory,
-      items: [
-        { id: 'transactions', label: navCopy.payoutStatements, icon: Clock, badge: transactions.length },
-      ],
-    },
-    {
-      title: navCopy.support,
-      items: [
-        { id: 'support', label: navCopy.payoutInquiries, icon: HelpCircle },
-        { id: 'faq', label: navCopy.faq, icon: BookOpen, href: `${adsBase}/faq` },
-      ],
-    },
-  ];
-
-  const rewardsNavGroups: NavGroup[] = [
-    {
-      title: navCopy.rewardsAndPerks,
-      items: [
-        { id: 'rewards', label: navCopy.rewardsHub, icon: Gift, badge: `${rewardsPoints.toLocaleString()} pts` },
-      ],
-    },
-    {
-      title: navCopy.redemptionStatements,
-      items: [
-        { id: 'transactions', label: navCopy.redemptionHistory, icon: Clock },
-      ],
-    },
-    {
-      title: navCopy.support,
-      items: [
-        { id: 'support', label: navCopy.rewardsInquiries, icon: HelpCircle },
-        { id: 'faq', label: navCopy.faq, icon: BookOpen, href: `${adsBase}/faq` },
-      ],
-    },
-  ];
-
-  const currentBillingNavGroups: NavGroup[] =
-    billingWorkspace === 'payouts'
-      ? payoutsNavGroups
-      : billingWorkspace === 'rewards'
-        ? rewardsNavGroups
-        : walletNavGroups;
-
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: 'var(--bg-page)', color: 'var(--text-primary)' }}>
+    <>
       {operationError && (
         <Alert variant="destructive" style={{ position: 'sticky', top: 0, zIndex: 1200, justifyContent: 'space-between' }}>
           <AlertDescription>{operationError}</AlertDescription>
           <Button type="button" variant="outline" size="sm" onClick={() => setOperationError(null)}>{navCopy.dismiss}</Button>
         </Alert>
       )}
-      
-      <header style={{borderBottom:'1px solid var(--border-subtle)',background:'var(--bg-page)',position:'sticky',top:0,zIndex:40}}>
-        <div className="cf-console-row">
-          <div className="cf-console-brand">
-            <Button id="billing-mobile-menu-toggle" type="button" variant="outline" size="icon" className="cf-console-mobile-menu" aria-label="Open navigation menu" aria-expanded={isMobileNavOpen} aria-controls="billing-dashboard-sidebar" onClick={event=>{event.currentTarget.focus();setIsMobileNavOpen(true);}}><Menu size={20} aria-hidden="true" /></Button>
-            <CrimFigLogo variant="brand" app="Billing" href="/" />
-          </div>
-          <nav className="cf-workspace-nav" aria-label="Billing workspaces">
-            <a href="/dashboard" aria-current={billingWorkspace==='wallet'?'page':undefined}>Wallet</a>
-            <a href="/payouts" aria-current={billingWorkspace==='payouts'?'page':undefined}>Payouts</a>
-            <a href="/rewards" aria-current={billingWorkspace==='rewards'?'page':undefined}>Rewards</a>
-          </nav>
-          <div className="cf-console-actions">
-            <Button asChild variant="outline" size="sm" className="cf-console-context-action"><a href={adsBase}>Ads Studio</a></Button>
-            {publishedLocales.length > 1 && <LanguagePicker publishedOnly />}
-            <AccountMenu session={dashboardSession()} links={[{label:'Profile & Avatar',href:`${authBase}/profile`},{label:'Account Security',href:`${authBase}/security`}]} />
-          </div>
-        </div>
-      </header>
 
-      {/* Main Workspace Layout with Unified DashboardSidebar Standard */}
-      <div style={{ display: 'flex', flex: 1, minHeight: 'calc(100vh - 65px)', position: 'relative' }}>
-        <DashboardSidebar
-          app="billing"
-          groups={[{title:'',items:[{id:'back_to_ads_dashboard',label:'Back to Ads Dashboard',icon:ArrowLeft,href:`${adsBase}/dashboard`}]},{title:navCopy.workspaces,items:[{id:'workspace_wallet',label:navCopy.wallet,icon:Wallet,href:'/dashboard'},{id:'workspace_payouts',label:navCopy.payouts,icon:Building2,href:'/payouts'},{id:'workspace_rewards',label:navCopy.rewards,icon:Gift,href:'/rewards'}]}, ...(isBillingStaff ? [{title:'Administration',items:[{id:'billing_admin',label:'Billing admin',icon:ShieldCheck,href:'/admin'}]}] : []), ...currentBillingNavGroups, ...(showAdsReturn ? [{
-            title: '',
-            items: [{ id: 'back_to_ads_billing', label: returnsToCampaign ? 'Back to your campaign' : 'Back to Ads Billing & Wallet', icon: ArrowLeft, href: adsReturnUrl }],
-          }] : [])]}
-          activeId={activeTab}
-          onSelect={(id) => {
-            if (id === 'overview') router.push('/dashboard');
-            else if (id === 'cards') router.push('/cards');
-            else if (id === 'subscriptions') router.push('/subscriptions');
-            else if (id === 'bank_accounts') router.push('/payouts');
-            else if (id === 'transactions') router.push('/transactions');
-            else if (id === 'rewards') router.push('/rewards');
-            else if (id === 'support') router.push('/support');
-          }}
-          isCollapsed={isSidebarCollapsed}
-          onToggleCollapse={() => setIsSidebarCollapsed(prev => !prev)}
-          isMobileOpen={isMobileNavOpen}
-          onCloseMobile={() => setIsMobileNavOpen(false)}
-          switchAppLink={{
-            label: 'Ads Studio',
-            href: adsBase,
-            icon: Layers,
-          }}
-        />
-
-        {/* Content Area */}
-        <main style={{ maxWidth: '1200px', margin: '0 auto', padding: '32px 24px', flex: 1, width: '100%', display: 'flex', flexDirection: 'column', gap: '28px', minWidth: 0 }}>
-        {showAdsReturn && returnsToCampaign && <Button asChild variant="outline" style={{ alignSelf: 'flex-start' }}><a href={adsReturnUrl}><ArrowLeft style={{ width: 16, height: 16 }} /> Back to your campaign</a></Button>}
+      <BillingShell tab={activeTab} onAddMoney={openDeposit}>
+        {showAdsReturn && <Button asChild variant="outline" className="tw:self-start"><a href={adsReturnUrl}><ArrowLeft style={{ width: 16, height: 16 }} /> {returnsToCampaign ? 'Back to your campaign' : 'Back to your Ads wallet'}</a></Button>}
         {loadError && <Alert variant="destructive"><AlertDescription>{loadError}</AlertDescription></Alert>}
         {(walletStatus === 'unavailable' || ledgerError) && <Alert variant="destructive" style={{ flexWrap: 'wrap' }}>
           <AlertDescription style={{ minWidth: 0, flex: '1 1 200px' }}>{walletStatus === 'unavailable' ? 'Wallet balance could not be loaded. ' : ''}{ledgerError}</AlertDescription>
           <Button type="button" variant="outline" size="sm" style={{ flexShrink: 0 }} onClick={() => void refreshAccountData()}>Refresh account data</Button>
         </Alert>}
         {fundingCheck.phase==='confirmed'&&<Alert variant="success"><AlertDescription>Payment confirmed. Updated balance is shown when available.</AlertDescription></Alert>}
-        <details className="billing-payment-help"><summary>Find or check a payment (optional)</summary><p>Previous payments remain in Transactions. A pending payment may still complete; a separate deposit creates a separate payment.</p><Button type="button" variant="outline" onClick={()=>setActiveTab('transactions')}>View transactions</Button>
+        <details className="billing-payment-help"><summary>Find or check a payment (optional)</summary><p>Previous payments remain in Transactions. A pending payment may still complete; a separate deposit creates a separate payment.</p><Button type="button" variant="outline" onClick={()=>openTab('transactions')}>View transactions</Button>
         {requestRecovery.phase !== 'none' && fundingCheck.phase !== 'confirmed' && <Alert variant="info" style={{ overflowWrap: 'anywhere' }}>
           <div>
           <strong>{requestRecovery.phase === 'ready' ? 'Existing checkout recovered' : requestRecovery.phase === 'missing' ? 'Continue this funding request' : requestRecovery.phase === 'loading' ? 'Recovering funding request' : 'Funding request needs a status check'}</strong>
@@ -652,33 +487,8 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
           {['confirmed', 'invalid'].includes(fundingCheck.phase) && <Button type="button" variant="outline" size="sm" onClick={dismissFundingConfirmation}>Dismiss</Button>}
           </div>
         </Alert>}
-        {fundAttemptUncertain && fundingCheck.phase === 'idle' && <Alert variant="warning"><div>An earlier payment is unconfirmed and may still complete. Check it below or deliberately start a separate deposit. <Button type="button" variant="outline" size="sm" onClick={() => { closeDeposit(); setActiveTab('transactions'); void refreshAccountData(); }}>Review transactions</Button></div></Alert>}
+        {fundAttemptUncertain && fundingCheck.phase === 'idle' && <Alert variant="warning"><div>An earlier payment is unconfirmed and may still complete. Check it below or deliberately start a separate deposit. <Button type="button" variant="outline" size="sm" onClick={() => { closeDeposit(); openTab('transactions'); void refreshAccountData(); }}>Review transactions</Button></div></Alert>}
         </details>
-        {/* Navigation Tabs */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '12px', overflowX: 'auto', fontSize: '13px', fontWeight: 600 }}>
-          {[
-            { id: 'overview', label: 'Wallet Overview', icon: Wallet },
-            { id: 'cards', label: `Saved Cards (${cards.length})`, icon: CreditCard },
-            { id: 'subscriptions', label: `Subscriptions (${subscriptions.length})`, icon: Sparkles },
-            { id: 'bank_accounts', label: `Bank Accounts (${bankAccounts.length})`, icon: Building2 },
-            { id: 'rewards', label: `Rewards & Cashback (${rewardsPoints.toLocaleString()} pts)`, icon: Gift },
-            { id: 'transactions', label: `Transactions (${isLoadingTransactions ? '…' : ledgerError ? 'unavailable' : transactions.length})`, icon: Clock },
-          ].map(tab => (
-            <Button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id as typeof activeTab)}
-              size="sm"
-              variant={activeTab === tab.id ? 'default' : 'ghost'}
-              aria-pressed={activeTab === tab.id}
-              style={{ flexShrink: 0 }}
-            >
-              <tab.icon style={{ width: 16, height: 16 }} />
-              {tab.label}
-            </Button>
-          ))}
-        </div>
-
         {/* TAB 1: OVERVIEW */}
         {activeTab === 'overview' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
@@ -778,7 +588,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
                   <Button
                     type="button"
                     variant="link"
-                    onClick={() => setActiveTab('rewards')}
+                    onClick={() => openTab('rewards')}
                   >
                     <span>View Rewards ({rewardsPoints.toLocaleString()} pts)</span>
                     <ChevronRight style={{ width: 14, height: 14 }} />
@@ -803,7 +613,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
                 <Button
                   type="button"
                   variant="link"
-                  onClick={() => setActiveTab('transactions')}
+                  onClick={() => openTab('transactions')}
                 >
                   View All &rarr;
                 </Button>
@@ -1056,7 +866,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
         {/* TAB 5: REWARDS & CASHBACK */}
         {activeTab === 'rewards' && (
           <RewardsHub
-            onReturnToWallet={() => setActiveTab('overview')}
+            onReturnToWallet={() => openTab('overview')}
             onRefreshWalletBalance={() => void refreshAccountData()}
           />
         )}
@@ -1128,39 +938,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
           </div>
         )}
 
-        {/* Billing Console Footer */}
-        <footer
-          style={{
-            borderTop: '1px solid var(--border-subtle)',
-            backgroundColor: 'var(--bg-surface)',
-            padding: '18px 24px',
-            marginTop: 'auto',
-          }}
-        >
-          <div
-            style={{
-              maxWidth: '1200px',
-              margin: '0 auto',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              flexWrap: 'wrap',
-              gap: '16px',
-              fontSize: '12px',
-              color: 'var(--text-muted)',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>CrimFig Billing &amp; Escrow</span>
-              <span>•</span>
-              <span>© {new Date().getFullYear()} CrimFig Ecosystem</span>
-            </div>
-
-            <ThemeSwitcher showLabel labelPrefix="Theme:" />
-          </div>
-        </footer>
-      </main>
-      </div>
+      </BillingShell>
 
       {/* MODAL: FUND WALLET */}
       {isFundOpen && (
@@ -1358,6 +1136,6 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }
