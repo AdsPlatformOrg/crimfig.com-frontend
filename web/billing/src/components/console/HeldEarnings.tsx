@@ -4,7 +4,6 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { decideHeldEarning, heldReason, type HeldEarning, loadHeldEarnings } from '../../lib/held-earnings';
 import { DateTime } from '../../../../../shared/ui/datetime/DateTime';
 import { Alert, AlertDescription } from '../ui/alert';
-import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { Textarea } from '../ui/textarea';
@@ -52,7 +51,7 @@ export function HeldEarnings({ onCount }: { onCount: (count: number) => void }) 
       <p className={css.quiet}>Campaign: {item.campaign}. Hold ended <DateTime value={item.holdExpiresAt} time /></p>
       {item.rejection && <p className={css.text}>Reason to reject: {item.rejection.reason}</p>}
       {item.yours ? <p className={css.quiet}>This involves your own account, so someone else decides.</p>
-        : item.rejection?.preparedByYou ? <Badge variant="secondary">You asked to reject. Waiting for another approver.</Badge>
+        : item.rejection?.preparedByYou ? <p className={css.quiet}>You asked to reject. Waiting for another approver.</p>
         : open?.item.itemId === item.itemId ? <form onSubmit={send} className={`${css.stack} ${css.narrow}`}>
           {open.action === 'approve' ? <p className={css.text}><strong>{words.approve[0]}</strong></p>
             : <><label htmlFor="held-reason">{words[open.action][0]}</label><Textarea id="held-reason" required minLength={3} maxLength={200} autoFocus value={reason} disabled={busy} onChange={e => setReason(e.target.value)} /></>}

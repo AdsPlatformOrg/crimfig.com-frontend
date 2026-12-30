@@ -51,7 +51,7 @@ export function SecurityStops({ status, onChanged }: { status: SecurityStatus; o
     {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
     {done && <Alert variant="success"><AlertDescription>{done}</AlertDescription></Alert>}
     {calm && <p className={css.text}>Nothing is stopped and no problem is open.{status.checks && !status.checks.ready ? ' Some checks are not ready, so approved withdrawals wait.' : ''}</p>}
-    {status.stops.map(stop => <div key={stop.scope} className={css.stack}>
+    {status.stops.map(stop => <div key={stop.scope} className={`${css.stack} ${css.problem}`}>
       <h3 className={css.subheading}>{scopes[stop.scope] ?? 'Some withdrawals are stopped'}</h3>
       <p className={css.text}>{stop.cause === 'admin' && stop.stoppedBy ? `${stop.stoppedBy.you ? 'You' : stop.stoppedBy.name} stopped them.` : causeText(stop.cause)} Since <DateTime value={stop.since} time />.</p>
       {stop.cause === 'protection_outage' && <p className={css.text}>{stop.causeOpen ? 'The checks are still not running.' : 'The checks are running again. This stop ends by itself after 5 healthy minutes.'}</p>}
@@ -60,7 +60,7 @@ export function SecurityStops({ status, onChanged }: { status: SecurityStatus; o
       {stop.incidentId && seen(stop.incidentId, stop.seenBy)}
       {asking(stop.scope)}{stop.incidentId && asking(stop.incidentId)}
     </div>)}
-    {status.problems.map(problem => <div key={problem.id} className={css.stack}>
+    {status.problems.map(problem => <div key={problem.id} className={`${css.stack} ${css.problem}`}>
       <h3 className={css.subheading}>{causeText(problem.kind)}</h3><p className={css.quiet}>Since <DateTime value={problem.since} time /></p>
       {seen(problem.id, problem.seenBy)}
       {problem.seenBy && shared(problem.close, 'to close this', 'Ask to close this', { action: 'resolve', resource: problem.id, question: 'Close this problem? This needs two people.' })}{asking(problem.id)}
