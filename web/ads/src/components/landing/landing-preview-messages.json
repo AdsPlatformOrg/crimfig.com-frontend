@@ -90,5 +90,11 @@
   "Main navigation": {"fr":"Navigation principale","es":"Navegación principal"},
   "Mobile navigation": {"fr":"Navigation mobile","es":"Navegación móvil"},
   "Close navigation menu": {"fr":"Fermer le menu de navigation","es":"Cerrar el menú de navegación"},
-  "Open navigation menu": {"fr":"Ouvrir le menu de navigation","es":"Abrir el menú de navegación"}
+  "Open navigation menu": {"fr":"Ouvrir le menu de navigation","es":"Abrir el menú de navegación"},
+  "Cookie settings": {"fr": "Paramètres des cookies", "es": "Configuración de cookies"},
+  "Cookies on CrimFig": {"fr": "Les cookies sur CrimFig", "es": "Cookies en CrimFig"},
+  "Essential cookies keep CrimFig working. If you accept, we also use Google advertising cookies on this page to measure our ads and show you CrimFig ads on other sites.": {"fr": "Les cookies essentiels font fonctionner CrimFig. Si vous acceptez, nous utilisons aussi des cookies publicitaires de Google sur cette page pour mesurer nos annonces et vous montrer des annonces CrimFig sur d’autres sites.", "es": "Las cookies esenciales hacen que CrimFig funcione. Si aceptas, también usamos cookies publicitarias de Google en esta página para medir nuestros anuncios y mostrarte anuncios de CrimFig en otros sitios."},
+  "Accept": {"fr": "Accepter", "es": "Aceptar"},
+  "Reject": {"fr": "Refuser", "es": "Rechazar"},
+  "Read our Cookie Policy": {"fr": "Lire notre politique relative aux cookies", "es": "Lee nuestra política de cookies"}
 }

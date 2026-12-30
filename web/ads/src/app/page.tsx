@@ -3,7 +3,8 @@
 import React, { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { LandingPage } from '../components/landing/LandingPage';
-import { dropGoogleTagOnLeave, googleTagLoaded, loadGoogleTag } from '../lib/google-tag';
+import { CookieConsent } from '../components/landing/CookieConsent';
+import { googleTagLoaded } from '../lib/google-tag';
 
 export default function AdsRootPage() {
   const router = useRouter();
@@ -14,10 +15,7 @@ export default function AdsRootPage() {
     const params = new URLSearchParams(window.location.search);
     if (params.get('view') === 'console') {
       router.replace('/dashboard');
-      return;
     }
-    loadGoogleTag();
-    return dropGoogleTagOnLeave();
   }, [router]);
 
   const open = (path: string) => {
@@ -26,6 +24,8 @@ export default function AdsRootPage() {
   };
 
   return (
+    <>
+    <CookieConsent />
     <LandingPage
       onLaunchConsole={(role, section) => {
         if (role === 'promoter') {
@@ -37,5 +37,6 @@ export default function AdsRootPage() {
         }
       }}
     />
+    </>
   );
 }

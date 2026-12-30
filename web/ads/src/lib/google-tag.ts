@@ -1,13 +1,17 @@
-// JED's Google Ads tag, for the public landing page only. Google's current install code has no config line.
-export const GOOGLE_TAG_ID = 'AW-972886982';
+// JED's Google tag, for the public landing page only, after the visitor accepts advertising cookies.
+// Google's current install code has no config line.
+export const GOOGLE_TAG_ID = 'GTM-NHZKGPKB';
 const LIVE_HOST = 'ads.crimfig.com';
-const SCRIPT_ID = 'google-ads-tag';
+const SCRIPT_ID = 'google-tag';
 
-/** Adds the tag once per page load. Staging and local visits are never counted. */
+/** Adds the tag once per page load. Call it only after consent. Staging and local visits are never counted. */
 export function loadGoogleTag(): void {
   if (window.location.hostname !== LIVE_HOST || document.getElementById(SCRIPT_ID)) return;
   const setup = document.createElement('script');
-  setup.textContent = "window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date());";
+  setup.textContent = "window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} "
+    // Tells Google what the visitor agreed to. The popup asks about advertising only, not analytics.
+    + "gtag('consent', 'default', {ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'denied'}); "
+    + "gtag('js', new Date());";
   const loader = document.createElement('script');
   loader.id = SCRIPT_ID;
   loader.async = true;
@@ -17,6 +21,17 @@ export function loadGoogleTag(): void {
 
 /** True once this page load has the tag. A full page load, not a route change, is then needed to drop it. */
 export const googleTagLoaded = (): boolean => document.getElementById(SCRIPT_ID) !== null;
+
+/** Deletes the advertising cookies Google set on this site, on whichever parent domain it chose. */
+export function clearGoogleAdCookies(): void {
+  const parts = window.location.hostname.split('.');
+  for (const cookie of document.cookie.split('; ')) {
+    const name = cookie.split('=')[0];
+    if (!name.startsWith('_gcl')) continue;
+    document.cookie = `${name}=; max-age=0; path=/`;
+    for (let i = 0; i < parts.length - 1; i += 1) document.cookie = `${name}=; max-age=0; path=/; domain=${parts.slice(i).join('.')}`;
+  }
+}
 
 /** Makes ordinary links to other pages, and the Back button, load in full, so the tag does not follow the visitor into them. */
 export function dropGoogleTagOnLeave(): () => void {

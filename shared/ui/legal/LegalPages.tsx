@@ -85,6 +85,8 @@ export const CRIMFIG_LEGAL_EMAIL = 'support@crimfig.com';
 export const CRIMFIG_EFFECTIVE_DATE = 'November 23, 2026';
 /** Terms, Ad Policy and Refund Policy: the day Promoters became Publishers. */
 export const CRIMFIG_PUBLISHER_TERMS_DATE = 'December 30, 2026';
+/** Privacy and Cookie Policy: the day optional Google advertising cookies were added. */
+export const CRIMFIG_AD_COOKIES_DATE = 'December 30, 2026';
 
 export const LEGAL_FOOTER_LINKS = [
   { href: '/terms', label: 'Terms of Use' },
@@ -174,7 +176,7 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
     case 'privacy':
       return {
         title: 'Privacy Policy',
-        subtitle: `Last Updated: ${CRIMFIG_EFFECTIVE_DATE} • Alignment: UK GDPR & Global Privacy Standards`,
+        subtitle: `Last Updated: ${CRIMFIG_AD_COOKIES_DATE} • Alignment: UK GDPR & Global Privacy Standards`,
         icon: DocIcons.privacy,
         sections: [
           {
@@ -192,12 +194,15 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
               'Account & Identity Data: Email address, optional phone number, salted/hashed password credentials, and staff role assignments.',
               'Financial & Payout Data: Wallet ledger records, transaction references, and verified payout destination details. Card credentials are processed by PCI-DSS compliant processors (Paystack) and are never stored by CRIMFIG.',
               'Ad Delivery & Traffic Quality Telemetry: Hashed/minimized network signals, user-agent headers, viewability timings, and interaction checks used solely for GIVT/SIVT fraud filtering—never sold to third-party data brokers.',
+              'Advertising Data (only if you accept): When you accept advertising cookies on the CrimFig Ads home page, Google receives your IP address, browser details, the page address and an advertising cookie identifier.',
             ],
           },
           {
-            heading: '3. Data Protection & Zero Ad-Broker Tracking',
+            heading: '3. Data Protection & Optional Advertising Cookies',
             paragraphs: [
-              `${CRIMFIG_ENTITY_NAME} uses TLS encryption in transit, hashed credentials, role-scoped access controls, and strictly essential session cookies. We do not sell your personal information or plant third-party behavioral ad-retargeting trackers across CrimFig websites or publisher slots.`,
+              `${CRIMFIG_ENTITY_NAME} uses TLS encryption in transit, hashed credentials, and role-scoped access controls. We do not sell your personal information.`,
+              'We use Google advertising cookies on the CrimFig Ads home page (ads.crimfig.com) only if you accept them. They measure how our own ads perform and let Google show you CrimFig ads on other sites. Our legal basis is your consent, and you can withdraw it at any time through Cookie settings at the bottom of that page. Google may process this data outside the UK. See our Cookie Policy for details.',
+              'We do not load these cookies in signed-in workspaces, on sign-in or billing pages, or in ads shown on publisher websites.',
             ],
           },
           {
@@ -219,13 +224,13 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
     case 'cookies':
       return {
         title: 'Cookie & Session Policy',
-        subtitle: `Effective Date: ${CRIMFIG_EFFECTIVE_DATE} • Strictly Essential Storage Only`,
+        subtitle: `Effective Date: ${CRIMFIG_AD_COOKIES_DATE} • Essential Storage and Optional Advertising Cookies`,
         icon: DocIcons.cookies,
         sections: [
           {
-            heading: '1. Strictly Essential Cookies & Storage Only',
+            heading: '1. Strictly Essential Cookies & Storage',
             paragraphs: [
-              `${CRIMFIG_ENTITY_NAME} relies solely on strictly essential cookies and browser storage required to keep your signed-in workspace secure and remember basic display preferences. Because we do not load non-essential advertising, behavioral profiling, or third-party tracking cookies, no intrusive consent pop-up banner is needed.`,
+              `${CRIMFIG_ENTITY_NAME} uses strictly essential cookies and browser storage to keep your signed-in workspace secure and remember basic display preferences. These do not need your consent. The only optional cookies we use are the advertising cookies in section 5.`,
             ],
           },
           {
@@ -244,6 +249,18 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
             heading: '4. Publisher Ad Embed Privacy',
             paragraphs: [
               'The CrimFig website embed loader operates without planting cross-site third-party ad-targeting cookies on visitors.',
+            ],
+          },
+          {
+            heading: '5. Optional Google Advertising Cookies',
+            paragraphs: [
+              'The CrimFig Ads home page (ads.crimfig.com) asks whether you accept Google advertising cookies. Nothing is loaded from Google Ads unless you accept, and the site works the same if you reject.',
+            ],
+            bullets: [
+              'What they do: measure how our own ads perform, and let Google show you CrimFig ads on other sites.',
+              'Cookies used: _gcl_au and other cookies starting with _gcl on crimfig.com, kept for up to 90 days, and cookies Google sets on its own domains, such as doubleclick.net. Google explains how it uses this data at policies.google.com/technologies/partner-sites.',
+              'Changing your mind: choose Cookie settings at the bottom of the CrimFig Ads home page. If you reject, we delete the advertising cookies on crimfig.com. You can delete cookies on Google domains in your browser settings.',
+              'Your answer is saved in your browser, and we ask again after about six months.',
             ],
           },
         ],
