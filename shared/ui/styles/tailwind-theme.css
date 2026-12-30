@@ -23,6 +23,9 @@
   --color-info: var(--color-info);
   --color-info-soft: var(--color-info-bg);
 
+  --color-nav-current: var(--nav-current-bg);
+  --color-nav-current-ink: var(--nav-current-text);
+
   /* TYPOGRAPHY.md sizes. Nothing is smaller than 12px. */
   --text-caption: 0.75rem;
   --text-caption--line-height: 1.4;
