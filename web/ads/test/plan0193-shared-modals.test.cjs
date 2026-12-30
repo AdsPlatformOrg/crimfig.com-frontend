@@ -218,7 +218,7 @@ const NOT_MOVED_YET = [
 ];
 
 // Phone menus are navigation, not modals.
-const DRAWERS = ['shared/ui/frame/AppFrame.tsx', ...['auth', 'billing'].map(app => `web/${app}/src/components/DashboardSidebar.tsx`)];
+const DRAWERS = ['shared/ui/frame/AppFrame.tsx'];
 const ONE_OFF = /<Dialog(Panel|Content)\b|@radix-ui\/react-dialog|(\.|components)\/ui\/dialog['"]|\brole\s*[=:]\s*\{?\s*['"](alert)?dialog['"]/;
 
 test('new modals use the shared ones', () => {

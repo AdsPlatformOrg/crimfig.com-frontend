@@ -3,11 +3,12 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { CircleUserRound, Megaphone, Plus, Shield, Store, Wallet } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { AccountMenu } from '../../../../../shared/ui/account-menu';
 import { ConfirmEmailNotice } from '../../../../../shared/ui/confirm-email/ConfirmEmailNotice';
 import { AppFrame } from '../../../../../shared/ui/frame/AppFrame';
 import type { FramePlace } from '../../../../../shared/ui/frame/menu';
+import { PLACES } from '../../../../../shared/ui/frame/places';
 import { LanguagePicker } from '../../../../../shared/ui/localization/LanguagePicker';
 import { publishedLocales } from '../../../../../shared/ui/localization/locale';
 import { ecosystemOrigin } from '../../../../../shared/ui/origins';
@@ -110,13 +111,11 @@ export function AdsConsoleShell({ children, role, activeNavId, pendingSession = 
   };
 
   const places: FramePlace[] = [
-    { id: 'advertiser', label: 'Advertiser Studio', description: 'Run your ads', href: placeHref('advertiser'), icon: Megaphone },
-    { id: 'promoter', label: 'Publisher Hub', description: 'Earn from your website', href: placeHref('promoter'), icon: Store },
-    { id: 'billing', label: 'Billing', description: 'Wallet, payouts and rewards', href: `${origins.billing}/dashboard`, icon: Wallet },
-    { id: 'account', label: 'Account', description: 'Profile and security', href: `${origins.auth}/profile`, icon: CircleUserRound },
-    ...(isStaffUser || role === 'admin' ? [
-      { id: 'admin', label: 'Admin', description: 'Staff only', href: placeHref('admin'), icon: Shield },
-    ] : []),
+    { ...PLACES.advertiser, href: placeHref('advertiser') },
+    { ...PLACES.promoter, href: placeHref('promoter') },
+    { ...PLACES.billing, href: `${origins.billing}/dashboard` },
+    { ...PLACES.account, href: `${origins.auth}/profile` },
+    ...(isStaffUser || role === 'admin' ? [{ ...PLACES.admin, href: placeHref('admin') }] : []),
   ];
 
   const section = items.find(item => item.id === activeNavId || item.tabs?.some(tab => tab.id === activeNavId));

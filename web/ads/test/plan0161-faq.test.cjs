@@ -158,8 +158,7 @@ test('Help in Ads opens the guide, which links to the FAQ; Auth and Billing link
   assert.match(adsNav, /label: "Help"[^\n]*href: "\/how-to-use"/);
   assert.match(fs.readFileSync(path.resolve(__dirname, '../src/app/how-to-use/HowToUseGuide.tsx'), 'utf8'), /href="\/faq"/);
   const authShell = fs.readFileSync(path.resolve(__dirname, '../../auth/src/components/AuthConsoleShell.tsx'), 'utf8');
-  assert.match(authShell, /id:\s*'faq'[\s\S]*href:\s*`\$\{adsBase\}\/faq`/);
-  const billingConsole = fs.readFileSync(path.resolve(__dirname, '../../billing/src/components/console/BillingConsole.tsx'), 'utf8');
-  const matches = billingConsole.match(/id:\s*'faq',\s*label:\s*navCopy\.faq,\s*icon:\s*BookOpen,\s*href:\s*`\$\{adsBase\}\/faq`/g);
-  assert.equal(matches?.length, 3);
+  assert.match(authShell, /label: 'Help', href: `\$\{ads\}\/faq`/);
+  const billingShell = fs.readFileSync(path.resolve(__dirname, '../../billing/src/components/console/BillingShell.tsx'), 'utf8');
+  assert.match(billingShell, /label: copy\.help, href: `\$\{ads\}\/faq`/);
 });

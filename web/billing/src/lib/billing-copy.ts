@@ -1,127 +1,65 @@
 import type { Locale } from '../../../../shared/ui/localization/locale';
 
 export type BillingNavCopy = {
-  workspaces: string;
   wallet: string;
+  transactions: string;
   payouts: string;
   rewards: string;
-  walletAndBalances: string;
-  walletOverview: string;
-  fundWallet: string;
-  transactionsAndReceipts: string;
   paymentMethods: string;
   savedCards: string;
   subscriptions: string;
   support: string;
-  helpAndInquiries: string;
-  publisherAndPayouts: string;
-  bankAccounts: string;
-  requestWithdrawal: string;
-  settlementHistory: string;
-  payoutStatements: string;
-  payoutInquiries: string;
-  rewardsAndPerks: string;
-  rewardsHub: string;
-  redemptionStatements: string;
-  redemptionHistory: string;
-  rewardsInquiries: string;
-  faq: string;
+  help: string;
+  fundWallet: string;
   dismiss: string;
+  /** Shorter words for the phone bar and the narrow menu, where the full ones do not fit. */
+  short?: Partial<Record<'wallet' | 'transactions' | 'rewards' | 'paymentMethods', string>>;
 };
 
-const EN: BillingNavCopy = {
-  workspaces: 'Workspaces',
-  wallet: 'Wallet',
-  payouts: 'Payouts',
-  rewards: 'Rewards',
-  walletAndBalances: 'Wallet & Balances',
-  walletOverview: 'Wallet Overview',
-  fundWallet: 'Fund Wallet',
-  transactionsAndReceipts: 'Transactions & Receipts',
-  paymentMethods: 'Payment Methods',
-  savedCards: 'Saved Cards',
-  subscriptions: 'Subscriptions',
-  support: 'Support',
-  helpAndInquiries: 'Help & Inquiries',
-  publisherAndPayouts: 'Publisher & Payouts',
-  bankAccounts: 'Bank Accounts',
-  requestWithdrawal: 'Request Withdrawal',
-  settlementHistory: 'Settlement History',
-  payoutStatements: 'Payout Statements',
-  payoutInquiries: 'Payout Inquiries',
-  rewardsAndPerks: 'Rewards & Perks',
-  rewardsHub: 'Rewards Hub',
-  redemptionStatements: 'Redemption Statements',
-  redemptionHistory: 'Redemption History',
-  rewardsInquiries: 'Rewards Inquiries',
-  faq: 'FAQ',
-  dismiss: 'Dismiss',
-};
-
-const FR: BillingNavCopy = {
-  workspaces: 'Espaces',
-  wallet: 'Portefeuille',
-  payouts: 'Paiements',
-  rewards: 'Récompenses',
-  walletAndBalances: 'Portefeuille et soldes',
-  walletOverview: 'Aperçu du portefeuille',
-  fundWallet: 'Alimenter le portefeuille',
-  transactionsAndReceipts: 'Transactions et reçus',
-  paymentMethods: 'Moyens de paiement',
-  savedCards: 'Cartes enregistrées',
-  subscriptions: 'Abonnements',
-  support: 'Support',
-  helpAndInquiries: 'Aide et demandes',
-  publisherAndPayouts: 'Éditeur et paiements',
-  bankAccounts: 'Comptes bancaires',
-  requestWithdrawal: 'Demander un retrait',
-  settlementHistory: 'Historique des règlements',
-  payoutStatements: 'Relevés de paiement',
-  payoutInquiries: 'Demandes de paiement',
-  rewardsAndPerks: 'Récompenses et avantages',
-  rewardsHub: 'Centre des récompenses',
-  redemptionStatements: 'Relevés d’échange',
-  redemptionHistory: 'Historique des échanges',
-  rewardsInquiries: 'Demandes de récompenses',
-  faq: 'FAQ',
-  dismiss: 'Fermer',
-};
-
-const ES: BillingNavCopy = {
-  workspaces: 'Espacios',
-  wallet: 'Billetera',
-  payouts: 'Pagos',
-  rewards: 'Recompensas',
-  walletAndBalances: 'Billetera y saldos',
-  walletOverview: 'Resumen de billetera',
-  fundWallet: 'Recargar billetera',
-  transactionsAndReceipts: 'Transacciones y recibos',
-  paymentMethods: 'Métodos de pago',
-  savedCards: 'Tarjetas guardadas',
-  subscriptions: 'Suscripciones',
-  support: 'Soporte',
-  helpAndInquiries: 'Ayuda y consultas',
-  publisherAndPayouts: 'Editor y pagos',
-  bankAccounts: 'Cuentas bancarias',
-  requestWithdrawal: 'Solicitar retiro',
-  settlementHistory: 'Historial de liquidación',
-  payoutStatements: 'Estados de pago',
-  payoutInquiries: 'Consultas de pago',
-  rewardsAndPerks: 'Recompensas y beneficios',
-  rewardsHub: 'Centro de recompensas',
-  redemptionStatements: 'Estados de canje',
-  redemptionHistory: 'Historial de canjes',
-  rewardsInquiries: 'Consultas de recompensas',
-  faq: 'FAQ',
-  dismiss: 'Cerrar',
-};
-
-const BILLING_NAV_COPY: Partial<Record<Locale, BillingNavCopy>> = {
-  en: EN,
-  fr: FR,
-  es: ES,
+const BILLING_NAV_COPY: Partial<Record<Locale, BillingNavCopy>> & { en: BillingNavCopy } = {
+  en: {
+    wallet: 'Wallet',
+    transactions: 'Transactions',
+    payouts: 'Payouts',
+    rewards: 'Rewards',
+    paymentMethods: 'Payment methods',
+    savedCards: 'Saved cards',
+    subscriptions: 'Subscriptions',
+    support: 'Support',
+    help: 'Help',
+    fundWallet: 'Fund Wallet',
+    dismiss: 'Dismiss',
+  },
+  fr: {
+    wallet: 'Portefeuille',
+    transactions: 'Transactions',
+    payouts: 'Paiements',
+    rewards: 'Récompenses',
+    paymentMethods: 'Moyens de paiement',
+    savedCards: 'Cartes enregistrées',
+    subscriptions: 'Abonnements',
+    support: 'Support',
+    help: 'Aide',
+    fundWallet: 'Alimenter le portefeuille',
+    dismiss: 'Fermer',
+    short: { wallet: 'Solde', transactions: 'Historique', rewards: 'Points', paymentMethods: 'Cartes' },
+  },
+  es: {
+    wallet: 'Billetera',
+    transactions: 'Transacciones',
+    payouts: 'Pagos',
+    rewards: 'Recompensas',
+    paymentMethods: 'Métodos de pago',
+    savedCards: 'Tarjetas guardadas',
+    subscriptions: 'Suscripciones',
+    support: 'Soporte',
+    help: 'Ayuda',
+    fundWallet: 'Recargar billetera',
+    dismiss: 'Cerrar',
+    short: { wallet: 'Saldo', transactions: 'Historial', rewards: 'Puntos', paymentMethods: 'Tarjetas' },
+  },
 };
 
 export function getBillingNavCopy(locale: Locale): BillingNavCopy {
-  return BILLING_NAV_COPY[locale] ?? EN;
+  return BILLING_NAV_COPY[locale] ?? BILLING_NAV_COPY.en;
 }
