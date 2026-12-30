@@ -80,7 +80,8 @@ export function ImagePreparation({
   };
 }) {
   const input = useRef<HTMLInputElement>(null),
-    workspace = useRef<HTMLDivElement>(null);
+    workspace = useRef<HTMLDivElement>(null),
+    replaceButton = useRef<HTMLButtonElement>(null);
   const bitmap = useRef<ImageBitmap | null>(null),
     surface = useRef<HTMLCanvasElement | null>(null),
     controller = useRef<AbortController | null>(null),
@@ -492,6 +493,7 @@ export function ImagePreparation({
       description="Move the selection. Drag its corners to resize."
       closeLabel="Close image cropper"
       buttonsOnly
+      returnTo={replaceButton}
       footer={<>
         <Button type="button" variant="outline" onClick={cancel}>
           {working ? "Cancel processing" : "Cancel"}
@@ -721,6 +723,7 @@ export function ImagePreparation({
               </Button>
             )}
             <Button
+              ref={replaceButton}
               type="button"
               variant="outline"
               disabled={working}

@@ -131,6 +131,16 @@ test('closing returns to the named button when the opener lost focus while it wo
   assert.equal(document.activeElement.id, 'opener');
 });
 
+test('closing returns to the opener when it is still there, even with a fallback named', async () => {
+  const other = document.body.appendChild(document.createElement('button'));
+  document.getElementById('opener').focus();
+  await open(modal(), { returnTo: { current: other } });
+  await escape();
+  await wait();
+  assert.equal(document.activeElement.id, 'opener');
+  other.remove();
+});
+
 test('a buttons-only modal ignores Escape and clicks outside', async () => {
   const { closed } = await open(modal(), { buttonsOnly: true });
   await escape();
