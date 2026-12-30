@@ -10,6 +10,9 @@ const adsRequire = Module.createRequire(path.join(adsRoot, 'package.json'));
 const { JSDOM } = adsRequire('jsdom');
 const React = adsRequire('react');
 
+// GitHub runs Node 20, which has no navigator. React needs one when it loads.
+if (typeof navigator === 'undefined') global.navigator = { userAgent: 'node' };
+
 function compile(file, stubs = {}) {
   const code = ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText;
   const module = { exports: {} };
