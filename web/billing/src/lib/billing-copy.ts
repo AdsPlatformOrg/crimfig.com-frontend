@@ -12,6 +12,8 @@ export type BillingNavCopy = {
   help: string;
   fundWallet: string;
   dismiss: string;
+  /** Shorter words for the phone bar and the narrow menu, where the full ones do not fit. */
+  short?: Partial<Record<'wallet' | 'transactions' | 'rewards' | 'paymentMethods', string>>;
 };
 
 const BILLING_NAV_COPY: Partial<Record<Locale, BillingNavCopy>> & { en: BillingNavCopy } = {
@@ -40,6 +42,7 @@ const BILLING_NAV_COPY: Partial<Record<Locale, BillingNavCopy>> & { en: BillingN
     help: 'Aide',
     fundWallet: 'Alimenter le portefeuille',
     dismiss: 'Fermer',
+    short: { wallet: 'Solde', transactions: 'Historique', rewards: 'Points', paymentMethods: 'Cartes' },
   },
   es: {
     wallet: 'Billetera',
@@ -53,6 +56,7 @@ const BILLING_NAV_COPY: Partial<Record<Locale, BillingNavCopy>> & { en: BillingN
     help: 'Ayuda',
     fundWallet: 'Recargar billetera',
     dismiss: 'Cerrar',
+    short: { wallet: 'Saldo', transactions: 'Historial', rewards: 'Puntos', paymentMethods: 'Tarjetas' },
   },
 };
 

@@ -37,11 +37,11 @@ export function BillingShell({ children, tab, onAddMoney }: { children: React.Re
   }, []);
 
   const items: FrameItem[] = [
-    { id: 'overview', label: copy.wallet, href: TAB_PATHS.overview, icon: Wallet },
-    { id: 'transactions', label: copy.transactions, href: TAB_PATHS.transactions, icon: Clock },
+    { id: 'overview', label: copy.wallet, shortLabel: copy.short?.wallet, href: TAB_PATHS.overview, icon: Wallet },
+    { id: 'transactions', label: copy.transactions, shortLabel: copy.short?.transactions, href: TAB_PATHS.transactions, icon: Clock },
     { id: 'bank_accounts', label: copy.payouts, href: TAB_PATHS.bank_accounts, icon: Landmark },
-    { id: 'rewards', label: copy.rewards, href: TAB_PATHS.rewards, icon: Trophy },
-    { id: 'payment_methods', label: copy.paymentMethods, href: TAB_PATHS.cards, icon: CreditCard },
+    { id: 'rewards', label: copy.rewards, shortLabel: copy.short?.rewards, href: TAB_PATHS.rewards, icon: Trophy },
+    { id: 'payment_methods', label: copy.paymentMethods, shortLabel: copy.short?.paymentMethods, href: TAB_PATHS.cards, icon: CreditCard },
     { id: 'support', label: copy.support, href: TAB_PATHS.support, icon: Headphones, low: true },
     { id: 'help', label: copy.help, href: `${ads}/faq`, icon: CircleHelp, low: true },
   ];
@@ -62,7 +62,7 @@ export function BillingShell({ children, tab, onAddMoney }: { children: React.Re
       items={items}
       activeId={activeId}
       action={tab === 'overview' || tab === 'cards' ? undefined
-        : <Button type="button" size="sm" onClick={onAddMoney}><Plus size={16} aria-hidden="true" />{copy.fundWallet}</Button>}
+        : <Button type="button" variant="secondary" size="sm" onClick={onAddMoney}><Plus size={16} aria-hidden="true" />{copy.fundWallet}</Button>}
       tools={<>
         {publishedLocales.length > 1 && <LanguagePicker publishedOnly />}
         <AccountMenu session={dashboardSession()} links={[{ label: 'Profile & Avatar', href: `${auth}/profile` }, { label: 'Account Security', href: `${auth}/security` }]} />
