@@ -74,7 +74,7 @@ export function CookieConsent() {
             </div>
             <div>
               <dt>{copy('Google advertising')}<span>{copy('Your choice')}</span></dt>
-              <dd>{copy('Only on this page, and only if you accept.')}</dd>
+              <dd>{copy('Only if you accept.')}</dd>
             </div>
           </dl>
         )}
