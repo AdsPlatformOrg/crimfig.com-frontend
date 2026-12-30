@@ -43,10 +43,7 @@ export default function BillingRoot() {
 
   return (
     <LandingPage
-      onLaunchConsole={(tab) => {
-        const targetRoute = tab === 'rewards' ? '/rewards' : '/dashboard';
-        router.push(targetRoute);
-      }}
+      onLaunchConsole={() => router.push('/dashboard')}
     />
   );
 }

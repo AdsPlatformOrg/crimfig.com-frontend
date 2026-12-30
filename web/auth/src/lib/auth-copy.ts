@@ -569,59 +569,55 @@ export type AuthDashboardCopy = {
   mfaSub: string;
   mfaDesc: string;
   mfaLink: string;
-  comingSoon: string;
   appsTitle: string;
   appsSub: string;
 };
 
 const AUTH_DASHBOARD_COPY: Partial<Record<Locale, AuthDashboardCopy>> = {
   en: {
-    eyebrow: 'Account Management & Security',
-    title: 'Security Dashboard',
-    subtitle: 'Manage your single sign-on identity, active sessions, password controls, and connected CrimFig portals.',
-    ssoTitle: 'Zero-Trust SSO',
-    ssoBadge: 'Active & Guarded',
-    ssoDesc: 'Your session is verified with high-entropy cryptographic token rotation and client fingerprint checks.',
-    ssoLink: 'Review Active Devices →',
-    mfaTitle: 'Two-Factor (2FA)',
-    mfaSub: 'Authenticator App',
-    mfaDesc: 'Self-service authenticator enrollment is currently disabled while two-factor setup is finalized.',
-    mfaLink: 'Review Security Settings →',
-    comingSoon: 'Coming soon',
-    appsTitle: 'Connected Apps',
-    appsSub: 'Single Identity',
+    eyebrow: 'Your account',
+    title: 'Account overview',
+    subtitle: 'Your sign-in, your security and the CrimFig apps you use.',
+    ssoTitle: 'Your sign-in',
+    ssoBadge: 'Signed in',
+    ssoDesc: 'You are signed in on this browser. One account works for Ads and Billing.',
+    ssoLink: 'See this session →',
+    mfaTitle: 'Two-step sign-in',
+    mfaSub: 'Authenticator app',
+    mfaDesc: 'Add a code from an app on your phone when you sign in. See in Security if it is on.',
+    mfaLink: 'Open Security →',
+    appsTitle: 'Your apps',
+    appsSub: 'One account',
   },
   fr: {
-    eyebrow: 'Gestion du compte et sécurité',
-    title: 'Tableau de bord de sécurité',
-    subtitle: 'Gérez votre identité SSO, vos sessions actives, votre mot de passe et vos portails CrimFig connectés.',
-    ssoTitle: 'SSO Zero-Trust',
-    ssoBadge: 'Actif et protégé',
-    ssoDesc: 'Votre session est vérifiée par rotation cryptographique de jetons et contrôle d’empreinte client.',
-    ssoLink: 'Voir les appareils actifs →',
-    mfaTitle: 'Double facteur (2FA)',
+    eyebrow: 'Votre compte',
+    title: 'Aperçu du compte',
+    subtitle: 'Votre connexion, votre sécurité et les applications CrimFig que vous utilisez.',
+    ssoTitle: 'Votre connexion',
+    ssoBadge: 'Connecté',
+    ssoDesc: 'Vous êtes connecté sur ce navigateur. Un seul compte suffit pour Ads et Billing.',
+    ssoLink: 'Voir cette session →',
+    mfaTitle: 'Connexion en deux étapes',
     mfaSub: 'Application d’authentification',
-    mfaDesc: 'L’inscription autonome à l’application d’authentification est temporairement désactivée pendant sa finalisation.',
+    mfaDesc: 'Ajoutez un code d’une application de votre téléphone à la connexion. Voyez dans Sécurité si elle est activée.',
     mfaLink: 'Voir les paramètres de sécurité →',
-    comingSoon: 'Bientôt disponible',
-    appsTitle: 'Applications connectées',
-    appsSub: 'Identité unique',
+    appsTitle: 'Vos applications',
+    appsSub: 'Un seul compte',
   },
   es: {
-    eyebrow: 'Gestión de cuenta y seguridad',
-    title: 'Panel de seguridad',
-    subtitle: 'Administra tu identidad de inicio de sesión único, sesiones activas, contraseña y portales CrimFig conectados.',
-    ssoTitle: 'SSO Zero-Trust',
-    ssoBadge: 'Activo y protegido',
-    ssoDesc: 'Tu sesión se verifica con rotación criptográfica de tokens y comprobaciones de huella del cliente.',
-    ssoLink: 'Revisar dispositivos activos →',
-    mfaTitle: 'Doble factor (2FA)',
+    eyebrow: 'Tu cuenta',
+    title: 'Resumen de la cuenta',
+    subtitle: 'Tu inicio de sesión, tu seguridad y las aplicaciones de CrimFig que usas.',
+    ssoTitle: 'Tu inicio de sesión',
+    ssoBadge: 'Sesión iniciada',
+    ssoDesc: 'Has iniciado sesión en este navegador. Una sola cuenta sirve para Ads y Billing.',
+    ssoLink: 'Ver esta sesión →',
+    mfaTitle: 'Inicio en dos pasos',
     mfaSub: 'Aplicación autenticadora',
-    mfaDesc: 'El registro de autenticación en dos pasos está deshabilitado temporalmente mientras se finaliza su configuración.',
+    mfaDesc: 'Añade un código de una aplicación de tu teléfono al iniciar sesión. Mira en Seguridad si está activado.',
     mfaLink: 'Revisar ajustes de seguridad →',
-    comingSoon: 'Próximamente',
-    appsTitle: 'Aplicaciones conectadas',
-    appsSub: 'Identidad única',
+    appsTitle: 'Tus aplicaciones',
+    appsSub: 'Una sola cuenta',
   },
 };
 
@@ -693,51 +689,35 @@ export type SessionsCopy = {
   thisDevice: string;
   activeNow: string;
   sessionDesc: string;
-  remoteTitle: string;
-  remoteDesc: string;
-  signOutAll: string;
-  comingSoon: string;
 };
 
 const SESSIONS_COPY: Partial<Record<Locale, SessionsCopy>> = {
   en: {
     eyebrow: 'Device Security',
-    title: 'Active Session Security',
-    subtitle: 'Review the active browser protection currently securing your CrimFig account.',
+    title: 'Your session',
+    subtitle: 'The browser you are signed in on now.',
     currentBrowser: 'Current Web Browser',
     thisDevice: 'This Device',
-    activeNow: 'Authenticated • Active Now',
-    sessionDesc: 'Protected by rotating cryptographically signed JWT access tokens and secure HTTP-only refresh cookies.',
-    remoteTitle: 'Remote Session Invalidation',
-    remoteDesc: 'Device-by-device session listing and remote sign-out across other browsers are currently disabled and coming soon.',
-    signOutAll: 'Sign Out All Other Sessions — Coming soon',
-    comingSoon: 'Coming soon',
+    activeNow: 'Active now',
+    sessionDesc: 'If this is a shared computer, sign out when you finish.',
   },
   fr: {
     eyebrow: 'Sécurité des appareils',
-    title: 'Sécurité de session active',
-    subtitle: 'Consultez la protection navigateur qui sécurise actuellement votre compte CrimFig.',
+    title: 'Votre session',
+    subtitle: 'Le navigateur sur lequel vous êtes connecté en ce moment.',
     currentBrowser: 'Navigateur web actuel',
     thisDevice: 'Cet appareil',
-    activeNow: 'Authentifié • Actif maintenant',
-    sessionDesc: 'Protégé par des jetons d’accès JWT signés à rotation et des cookies de rafraîchissement HTTP-only sécurisés.',
-    remoteTitle: 'Invalidation de session à distance',
-    remoteDesc: 'La liste par appareil et la déconnexion à distance des autres navigateurs sont désactivées et bientôt disponibles.',
-    signOutAll: 'Déconnecter toutes les autres sessions — Bientôt disponible',
-    comingSoon: 'Bientôt disponible',
+    activeNow: 'Actif maintenant',
+    sessionDesc: 'Sur un ordinateur partagé, déconnectez-vous quand vous avez terminé.',
   },
   es: {
     eyebrow: 'Seguridad del dispositivo',
-    title: 'Seguridad de sesión activa',
-    subtitle: 'Revisa la protección de navegador que resguarda actualmente tu cuenta de CrimFig.',
+    title: 'Tu sesión',
+    subtitle: 'El navegador en el que tienes la sesión iniciada ahora.',
     currentBrowser: 'Navegador web actual',
     thisDevice: 'Este dispositivo',
-    activeNow: 'Autenticado • Activo ahora',
-    sessionDesc: 'Protegido por tokens de acceso JWT firmados con rotación y cookies de actualización HTTP-only seguras.',
-    remoteTitle: 'Invalidación remota de sesiones',
-    remoteDesc: 'El listado por dispositivo y el cierre remoto en otros navegadores están deshabilitados y llegarán próximamente.',
-    signOutAll: 'Cerrar sesión en los demás dispositivos — Próximamente',
-    comingSoon: 'Próximamente',
+    activeNow: 'Activa ahora',
+    sessionDesc: 'Si es un ordenador compartido, cierra la sesión al terminar.',
   },
 };
 
@@ -751,7 +731,6 @@ export type OrganizationCopy = {
   subtitle: string;
   workspaceTitle: string;
   activeSeat: string;
-  inviteTeammate: string;
   workspaceDesc: string;
   comingSoon: string;
   orgComingSoonNote: string;
@@ -764,7 +743,6 @@ const ORGANIZATION_COPY: Partial<Record<Locale, OrganizationCopy>> = {
     subtitle: 'Shared team workspaces and member invitations for CrimFig accounts.',
     workspaceTitle: 'Personal Workspace',
     activeSeat: 'Team invitations coming soon',
-    inviteTeammate: 'Invite Teammate — Coming soon',
     workspaceDesc: 'Role-based teammate management across advertiser campaigns, reviews, and publisher properties is being finalized.',
     comingSoon: 'Coming soon',
     orgComingSoonNote: 'Team workspace creation and member invitations are currently disabled and coming soon.',
@@ -775,7 +753,6 @@ const ORGANIZATION_COPY: Partial<Record<Locale, OrganizationCopy>> = {
     subtitle: 'Espaces d’équipe partagés et invitations pour vos comptes CrimFig.',
     workspaceTitle: 'Espace personnel',
     activeSeat: 'Invitations d’équipe bientôt disponibles',
-    inviteTeammate: 'Inviter un membre — Bientôt disponible',
     workspaceDesc: 'La gestion des collaborateurs par rôle sur les campagnes et sites éditeurs est en cours de finalisation.',
     comingSoon: 'Bientôt disponible',
     orgComingSoonNote: 'La création d’espace d’équipe et les invitations sont désactivées et bientôt disponibles.',
@@ -786,7 +763,6 @@ const ORGANIZATION_COPY: Partial<Record<Locale, OrganizationCopy>> = {
     subtitle: 'Espacios compartidos e invitaciones de equipo para tus cuentas de CrimFig.',
     workspaceTitle: 'Espacio personal',
     activeSeat: 'Invitaciones de equipo próximamente',
-    inviteTeammate: 'Invitar compañero — Próximamente',
     workspaceDesc: 'La administración de colaboradores por rol para campañas y propiedades está en preparación.',
     comingSoon: 'Próximamente',
     orgComingSoonNote: 'La creación de espacios de equipo y el envío de invitaciones están deshabilitados y llegarán próximamente.',

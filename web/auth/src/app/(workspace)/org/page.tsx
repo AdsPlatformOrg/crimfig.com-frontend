@@ -1,9 +1,8 @@
 'use client';
 
 import React from 'react';
-import { Users, UserPlus, Clock } from 'lucide-react';
+import { Users, Clock } from 'lucide-react';
 import { Badge } from '../../../components/ui/badge';
-import { Button } from '../../../components/ui/button';
 import { Card } from '../../../components/ui/card';
 import { getOrganizationCopy } from '../../../lib/auth-copy';
 import { useLanguage } from '../../../../../../shared/ui/localization/LocalizationProvider';
@@ -48,12 +47,6 @@ export default function OrganizationPage() {
           <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: 0 }}>
             {copy.orgComingSoonNote}
           </p>
-          <div>
-            <Button type="button" variant="outline" size="sm" disabled aria-disabled="true">
-              <UserPlus size={14} aria-hidden="true" />
-              <span>{copy.inviteTeammate}</span>
-            </Button>
-          </div>
         </Card>
       </div>
     </>

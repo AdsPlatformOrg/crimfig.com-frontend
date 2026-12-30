@@ -2,16 +2,14 @@
 
 import { LandingNavbar } from './LandingNavbar';
 import { LandingHero } from './LandingHero';
-import { LandingRewards } from './LandingRewards';
 import { LandingFooter } from './LandingFooter';
 
-export function LandingPage({ onLaunchConsole }: { onLaunchConsole: (tab?: 'overview' | 'rewards') => void }) {
+export function LandingPage({ onLaunchConsole }: { onLaunchConsole: () => void }) {
   return (
     <div className="cf-marketing">
       <LandingNavbar onLaunchConsole={onLaunchConsole} />
       <main>
-        <LandingHero onLaunchConsole={() => onLaunchConsole('overview')} />
-        <LandingRewards onExploreRewards={() => onLaunchConsole('rewards')} />
+        <LandingHero onLaunchConsole={onLaunchConsole} />
       </main>
       <LandingFooter onLaunchConsole={onLaunchConsole} />
     </div>
