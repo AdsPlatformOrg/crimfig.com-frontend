@@ -8,7 +8,7 @@ function mount(){
  const cache={};
  function load(file){
   if(cache[file])return cache[file];const exports=cache[file]={};
-  const source=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.React,esModuleInterop:true}}).outputText;
+  const source=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.React,esModuleInterop:true}}).outputText;
   vm.runInNewContext(source,{exports,React:react,URL,URLSearchParams,Response,fetch:async(url,init)=>{sent.push({url,body:JSON.parse(init.body)});return Response.json({message:'ok'});},require:name=>{
    if(name in custom)return custom[name];
    const target=name.startsWith('@/')?path.join(app,name.slice(2)):path.resolve(path.dirname(file),name);
