@@ -26,7 +26,7 @@ function mount(file, dependencies, props = {}) {
   }).outputText;
   vm.runInNewContext(helper, {exports: adsFunding, URLSearchParams, require: () => dependencies['../../lib/funding-api']});
   const code = ts.transpileModule(fs.readFileSync(path.resolve(__dirname, '../../../web', file), 'utf8'), {compilerOptions:{module:ts.ModuleKind.CommonJS, jsx:ts.JsxEmit.React, esModuleInterop:true}}).outputText;
-  vm.runInNewContext(code, {exports,process:{env:{NODE_ENV:'production'}},setTimeout:fn=>{timers.push(fn);return timers.length;},clearTimeout:id=>{timers[id-1]=null;}, React: react, URL, URLSearchParams, HTMLElement:class HTMLElement{}, AbortController, crypto: require('node:crypto').webcrypto, document: {addEventListener(){}, removeEventListener(){}}, window:{crypto:require('node:crypto').webcrypto,location:{origin:'https://staging-billing.crimfig.com',href:'https://staging-billing.crimfig.com/?view=console',search:props.search||'',assign:target=>{history.push(target);},replace:target=>{history.push(target);}},sessionStorage:{getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value)},history:{pushState(_state,_title,url){history.push(String(url));},replaceState(_state,_title,url){history.push(String(url));}},addEventListener(){},removeEventListener(){}}, require: name => {
+  vm.runInNewContext(code, {Error,exports,process:{env:{NODE_ENV:'production'}},setTimeout:fn=>{timers.push(fn);return timers.length;},clearTimeout:id=>{timers[id-1]=null;}, React: react, URL, URLSearchParams, HTMLElement:class HTMLElement{}, AbortController, crypto: require('node:crypto').webcrypto, document: {addEventListener(){}, removeEventListener(){}}, window:{crypto:require('node:crypto').webcrypto,location:{origin:'https://staging-billing.crimfig.com',href:'https://staging-billing.crimfig.com/?view=console',search:props.search||'',assign:target=>{history.push(target);},replace:target=>{history.push(target);}},sessionStorage:{getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value)},history:{pushState(_state,_title,url){history.push(String(url));},replaceState(_state,_title,url){history.push(String(url));}},addEventListener(){},removeEventListener(){}}, require: name => {
     if (name === 'react' || name === 'react/jsx-runtime') return react;
     if (name === '../../lib/ads-funding-return') return adsFunding; if (name === '../../lib/billing-copy') return billingCopy; if (name === '../../lib/billing-tabs') return billingTabs; if (name === '../../../../../shared/ui/localization/locale') return { publishedLocales: ['en', 'fr', 'es'] };
     if (name in dependencies) return dependencies[name];
@@ -43,8 +43,8 @@ const id='12345678-1234-4234-8234-123456789099';
 
 const button=(app,label)=>app.nodes().find(n=>typeof n.props.onClick==='function'&&text(n).trim()===label);
 function billing(overrides={},search='',bankDirectory,initialTab,storage,catalog={}){
- const sends=[],checks=[];const funding={fundingReturn:()=>({kind:'none'}),fundingRequest:value=>new URLSearchParams(value).has('funding_request')?{kind:'valid',requestId:id}:{kind:'none'},validFundingRequestId:value=>typeof value==='string'&&value.length===36,validFundingReference:value=>typeof value==='string'&&/^[a-z0-9-]+$/i.test(value),recoverFundingRequest:async()=>{throw Error('lookup unavailable');},verifyFundingReference:async reference=>{checks.push(reference);return {status:'pending',reference};},startFunding:async(amount,save,requestId)=>{sends.push({amount,save,requestId});return {kind:'checkout',requestId,reference:'crimfig-fund-new',amountUsd:amount,url:'https://checkout.paystack.com/unit-test'};},FundingStartError,loadTransactions:async()=>[],...overrides};
- const app=mount('billing/src/components/console/BillingConsole.tsx',{'../../../../../shared/ui/localization/LocalizationProvider':{useLanguage:()=>({locale:'en',t:k=>k})},'../../lib/session':{dashboardSession:()=>({}),sessionFetch:async()=>Response.json({data:[]})},'../../../../../shared/ui/origins':{ecosystemOrigin:app=>`https://staging-${app}.crimfig.com`},'../../lib/use-dialog':{useDialog:()=>({current:null})},'../../lib/wallet-view':{walletView:()=>({availableUsd:0,lockedUsd:0,totalUsd:0,rate:1500,rateSource:'unit fixture',lastUpdated:'12:00'})},'../../lib/billing-api':{billingData:async path=>path==='/api/v1/bank-accounts/banks'&&bankDirectory?bankDirectory():path==='/api/v1/subscriptions/catalog'?catalog:path==='/api/v1/wallet'?{}:[],resolveBank:async()=>{},saveBank:async()=>{}},'../../lib/funding-api':funding},{search,initialTab,storage});
+ const sends=[],checks=[];const funding={fundingReturn:()=>({kind:'none'}),fundingRequest:value=>new URLSearchParams(value).has('funding_request')?{kind:'valid',requestId:id}:{kind:'none'},validFundingRequestId:value=>typeof value==='string'&&value.length===36,validFundingReference:value=>typeof value==='string'&&/^[a-z0-9-]+$/i.test(value),recoverFundingRequest:async()=>{throw Error('lookup unavailable');},verifyFundingReference:async reference=>{checks.push(reference);return {status:'pending',reference};},startFunding:async(amount,save,requestId,cardId)=>{sends.push({amount,save,requestId,...(cardId?{cardId}:{})});return {kind:'checkout',requestId,reference:'crimfig-fund-new',amountUsd:amount,url:'https://checkout.paystack.com/unit-test'};},FundingStartError,loadTransactions:async()=>[],...overrides};
+ const app=mount('billing/src/components/console/BillingConsole.tsx',{'../../../../../shared/ui/localization/LocalizationProvider':{useLanguage:()=>({locale:'en',t:k=>k})},'../../lib/session':{dashboardSession:()=>({}),sessionFetch:async()=>Response.json({data:[]})},'../../../../../shared/ui/origins':{ecosystemOrigin:app=>`https://staging-${app}.crimfig.com`},'../../lib/use-dialog':{useDialog:()=>({current:null})},'../../lib/wallet-view':{walletView:()=>({availableUsd:0,lockedUsd:0,totalUsd:0,rate:1500,rateSource:'unit fixture',lastUpdated:'12:00'})},'../../lib/billing-api':{billingData:async path=>path==='/api/v1/bank-accounts/banks'&&bankDirectory?bankDirectory():path==='/api/v1/subscriptions/catalog'?catalog:path==='/api/v1/wallet'?{}:[],resolveBank:async()=>{},saveBank:async()=>{}},'../../lib/funding-api':funding,'../../lib/saved-cards':{cardName:card=>`Visa ending ${card.last4}`,loadSavedCards:async()=>overrides.cards||[]}},{search,initialTab,storage});
  return {app,sends,checks,funding};
 }
 async function ready(app){app.render();await app.settle();await app.settle();}
@@ -201,4 +201,36 @@ test('a campaign payment returns to that campaign; an invalid campaign value fal
     assert.deepEqual(paid.app.history(), [target]);
     paid.app.unmount();
   }
+});
+
+const savedCard={id:'card-1',provider:'paystack',cardBrand:'visa',last4:'4081',expMonth:'12',expYear:'2099',isDefault:false};
+const payWith=app=>app.nodes().find(n=>n.type==='PayWith').props;
+async function pickCard(f){await ready(f.app);deposit(f.app).props.onClick();f.app.render();payWith(f.app).onChange('card-1');f.app.render();return button(f.app,'Pay $50.00 with Visa ending 4081');}
+test('PLAN0219 checkout stays chosen until the customer picks a saved card, and a card is never charged by opening the window',async()=>{
+ const f=billing({cards:[savedCard]});await ready(f.app);deposit(f.app).props.onClick();f.app.render();
+ assert.equal(payWith(f.app).value,'new');assert.ok(button(f.app,'Pay $50.00 USD'));assert.equal(f.sends.length,0);f.app.unmount();
+});
+test('PLAN0219 a double click sends one request for the chosen card and shows it as paid',async()=>{
+ const sends=[];const f=billing({cards:[savedCard],startFunding:async(amount,save,requestId,cardId)=>{sends.push({amount,save,cardId});return {kind:'completed',requestId,reference:'card-ref',amountUsd:amount};},verifyFundingReference:async reference=>({status:'confirmed',reference})});
+ const pay=await pickCard(f);payWith(f.app).onSaveCard(true);pay.props.onClick();pay.props.onClick();await ready(f.app);
+ assert.deepEqual(sends,[{amount:50,save:false,cardId:'card-1'}]);assert.ok(text(f.app.render()).includes('Payment confirmed.'));assert.ok(!f.app.history().some(url=>url.includes('checkout.paystack.com')));f.app.unmount();
+});
+test('PLAN0219 a declined card keeps the window open with the reason, and trying again is a new request',async()=>{
+ const sends=[];const f=billing({cards:[savedCard],startFunding:async(amount,_save,requestId)=>{sends.push(requestId);return {kind:'declined',requestId,reference:'card-ref',amountUsd:amount,message:'Your bank did not accept this payment.'};}});
+ (await pickCard(f)).props.onClick();await ready(f.app);assert.match(text(f.app.render()),/did not accept this payment\. Try again or choose another way to pay/);
+ assert.equal(button(f.app,'Retry same request'),undefined);button(f.app,'Pay $50.00 with Visa ending 4081').props.onClick();await ready(f.app);assert.equal(sends.length,2);assert.notEqual(sends[0],sends[1]);f.app.unmount();
+});
+test('PLAN0219 a bank check is explained first and opens only when the customer continues',async()=>{
+ const url='https://checkout.paystack.com/resume/unit';const f=billing({cards:[savedCard],startFunding:async(amount,_save,requestId)=>({kind:'checkout',bankCheck:true,requestId,reference:'card-ref',amountUsd:amount,url})});
+ (await pickCard(f)).props.onClick();await ready(f.app);assert.match(text(f.app.render()),/Your bank needs one more check/);assert.ok(!f.app.history().includes(url));
+ assert.equal(button(f.app,'Pay $50.00 with Visa ending 4081'),undefined);button(f.app,'Continue to your bank check').props.onClick();assert.ok(f.app.history().includes(url));f.app.unmount();
+});
+test('PLAN0219 an unclear saved-card payment is only checked again, and a later decline is shown',async()=>{
+ let status='pending',sends=0;const f=billing({cards:[savedCard],startFunding:async(amount,_save,requestId)=>{sends++;return {kind:'pending',requestId,reference:'card-ref',amountUsd:amount};},verifyFundingReference:async reference=>({status,reference,message:'Your bank did not accept this payment.'})});
+ (await pickCard(f)).props.onClick();await ready(f.app);assert.match(text(f.app.render()),/please do not pay again yet/);
+ status='declined';button(f.app,'Check now').props.onClick();await ready(f.app);await ready(f.app);const page=text(f.app.render());assert.match(page,/did not accept this payment/);assert.ok(!page.includes('please do not pay again yet'));assert.equal(sends,1);f.app.unmount();
+});
+test('PLAN0219 a lost answer retries the same request and card',async()=>{
+ const sends=[];const f=billing({cards:[savedCard],startFunding:async(_amount,_save,requestId,cardId)=>{sends.push(requestId+cardId);throw new FundingStartError('Unknown',true);}});
+ (await pickCard(f)).props.onClick();await ready(f.app);f.app.render();button(f.app,'Retry same request').props.onClick();await ready(f.app);assert.equal(sends.length,2);assert.equal(sends[0],sends[1]);f.app.unmount();
 });

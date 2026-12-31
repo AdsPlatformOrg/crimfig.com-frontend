@@ -181,3 +181,8 @@ Added Platform Access page and scoped navigation for audited database staff assi
 
 - `/session-coordinator` is now a bare 1.4 KB page with only the lock script and a hash-based script policy. The allowed apps, message checks and lock name are unchanged.
 - All shared session tests, typecheck, lint and the Auth production build passed. In a browser, a second app waited for the lock and an unlisted site was blocked. Not yet checked on staging.
+
+## 2026-12-31 — PLAN-0219 Pay with a saved card
+
+- Customers can pick a saved card when they add money, and remove saved cards. Paid, declined, bank check and unclear results each show a next step. Needs the PLAN-0200 and PLAN-0219 backend first.
+- Shared session tests: 298 passed, 1 skipped, 1 failed (daily schedule contract, which needs the main folder layout; the two files match). Billing types and build pass. Screens checked at 320, 375 and 1280 px with made-up data. No real Paystack payment tested.
