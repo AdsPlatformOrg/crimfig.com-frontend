@@ -4,6 +4,7 @@
 @import "../../../../shared/ui/styles/tokens.css";
 @import "../../../../shared/ui/styles/tailwind-theme.css";
 @import "../../../../shared/ui/header.css";
+@import "../../../../shared/ui/styles/table-cards.css";
 @source "../app";
 @source "../components";
 @source "../../../../shared/ui";

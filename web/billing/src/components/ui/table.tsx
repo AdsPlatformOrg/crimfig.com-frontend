@@ -3,8 +3,11 @@ import { cn } from '../../lib/utils';
 
 const Table = React.forwardRef<
   HTMLTableElement,
-  React.HTMLAttributes<HTMLTableElement>
->(({ className, style, ...props }, ref) => (
+  React.HTMLAttributes<HTMLTableElement> & {
+    /** Shows each row as a card on phones. Give value cells a `data-label`. */
+    phoneCards?: boolean;
+  }
+>(({ className, style, phoneCards, ...props }, ref) => (
   <div
     style={{
       width: '100%',
@@ -15,7 +18,7 @@ const Table = React.forwardRef<
   >
     <table
       ref={ref}
-      className={cn('w-full caption-bottom text-sm', className)}
+      className={cn('w-full caption-bottom text-sm', phoneCards && 'cf-table--cards', className)}
       style={{
         width: '100%',
         borderCollapse: 'collapse',
