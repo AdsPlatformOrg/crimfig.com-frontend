@@ -2,7 +2,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 // React checks for a page when it loads. Without one it uses old browser workarounds that fail on focus.
-const blank = new JSDOM(''); Object.assign(global, { window: blank.window, document: blank.window.document });
+const blank = new JSDOM(''); Object.assign(global, { window: blank.window, document: blank.window.document }); if (!globalThis.navigator) global.navigator = blank.window.navigator; // Node 20 has none.
 const React = require('react');
 const { createRoot } = require('react-dom/client');
 const { loadSource } = require('./fixtures/load-source.cjs');

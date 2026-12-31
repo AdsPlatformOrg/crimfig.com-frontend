@@ -1,6 +1,6 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),ts=require('typescript'),{JSDOM}=require('jsdom');
 // React checks for a page when it loads. Without one it uses old browser workarounds that fail on focus.
-const blank=new JSDOM('');Object.assign(global,{window:blank.window,document:blank.window.document});
+const blank=new JSDOM('');Object.assign(global,{window:blank.window,document:blank.window.document}); if (!globalThis.navigator) global.navigator = blank.window.navigator; // Node 20 has none.
 const React=require('react'),{createRoot}=require('react-dom/client');
 const id='00000000-0000-4000-8000-000000000001',other='00000000-0000-4000-8000-000000000002';
 const accounts=[{id,email:'me@example.test',status:'ACTIVE',name:null},{id:other,email:'ada@example.test',status:'ACTIVE',name:'Ada Obi'}];
