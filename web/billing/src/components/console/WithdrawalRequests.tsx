@@ -90,7 +90,7 @@ export function WithdrawalRequests({ onCount }: { onCount?: (count: number) => v
       {error && <Alert variant="destructive" id="approval-error"><AlertDescription>{error}</AlertDescription></Alert>}
       {done && <Alert variant="success"><AlertDescription>{done}</AlertDescription></Alert>}
       {skipped.length > 0 && <Alert variant="warning"><div><strong>Not included:</strong><ul style={{ margin: 0, paddingInlineStart: 20 }}>{skipped.map(item => <li key={item.reference} style={{ overflowWrap: 'anywhere' }}>{item.name}. {staffReason(item.reason)}</li>)}</ul></div></Alert>}
-      {checked && (computers || !busy) && (!canApprove || computers?.canReview === false) && <p className={css.text}>This computer is not ready to approve. <Link href="/admin/security#computers">Check it in Security</Link></p>}
+      {checked && (computers || !busy) && (!canApprove || computers?.canReview === false) && <p className={css.text}>This computer is not ready to approve. <Link className={css.link} href="/admin/security#computers">Check it in Security</Link></p>}
       {computers && !computers.canReview && <p style={{ margin: 0 }}>Withdrawal requests appear here when your account can approve them.</p>}
       {!queue && !error && computers?.canReview !== false && <p role="status" style={quiet}>Loading requests…</p>}
       {queue && !queue.items.length && <p style={{ margin: 0 }}>No withdrawals are waiting.</p>}
