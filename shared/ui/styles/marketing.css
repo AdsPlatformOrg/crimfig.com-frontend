@@ -218,49 +218,41 @@
 }
 .cf-ads-about #who-we-are .cf-marketing-copy p { color: inherit; }
 
-/* Cookie popup on the Ads landing page. Under the menu (z-index 50), over the page. */
-.cf-cookie-popup-dim {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  background: rgb(0 0 0 / 45%);
-  pointer-events: none;
-}
+/* Cookie popup on the Ads landing page. Under the menu (z-index 50), over the page. Small, so the page stays in view. */
 .cf-cookie-popup {
   position: fixed;
   inset: auto .75rem .75rem;
   z-index: 41;
-  max-width: 60rem;
   max-height: calc(100dvh - 6rem);
-  margin-inline: auto;
   overflow-y: auto;
-  padding: 1.25rem;
+  padding: 1rem;
+  border: 1px solid var(--border-subtle);
   background: var(--bg-elevated);
   color: var(--text-primary);
-  border-radius: 1.5rem;
+  border-radius: 1.25rem;
   box-shadow: var(--shadow-lg);
   font-family: var(--font-primary);
 }
-.cf-cookie-popup h2 { margin: 0; font-size: 1.125rem; font-weight: 600; line-height: 1.35; }
+.cf-cookie-popup h2 { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.35; }
 .cf-cookie-popup h2:focus { outline: none; }
-.cf-cookie-popup p { margin: .5rem 0 0; color: var(--text-secondary); font-size: .9375rem; line-height: 1.55; }
-.cf-cookie-popup p a { color: var(--text-primary); text-decoration: underline; }
+.cf-cookie-popup p { margin: .375rem 0 0; color: var(--text-secondary); font-size: .875rem; line-height: 1.5; }
+.cf-cookie-popup p a { white-space: nowrap; }
+.cf-cookie-popup-more { margin-inline-start: .5rem; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+.cf-cookie-popup p a,
+.cf-cookie-popup-more { color: var(--text-primary); text-decoration: underline; }
 .cf-cookie-popup dl { display: grid; gap: .75rem; margin: 1rem 0 0; font-size: .875rem; }
 .cf-cookie-popup dl div { padding: .75rem 1rem; background: var(--bg-surface); border-radius: 1rem; }
 .cf-cookie-popup dt { display: flex; justify-content: space-between; gap: .75rem; font-weight: 600; }
 .cf-cookie-popup dt span { color: var(--text-secondary); font-size: .8125rem; font-weight: 500; }
 .cf-cookie-popup dd { margin: .25rem 0 0; color: var(--text-secondary); font-size: .8125rem; line-height: 1.5; }
-.cf-cookie-popup-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .625rem; margin-top: 1.25rem; }
+.cf-cookie-popup-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .625rem; margin-top: .875rem; }
 .cf-cookie-popup-actions .cf-button { min-height: 44px; padding-inline: 1.25rem; border-color: var(--text-primary); border-radius: 999px; box-shadow: none; }
-.cf-cookie-popup-actions .cf-button:last-child { grid-column: 1 / -1; }
 /* Both answers look the same on purpose: refusing must be as easy as accepting. */
 .cf-cookie-popup-actions .cf-cookie-popup-answer,
 .cf-cookie-popup-actions .cf-cookie-popup-answer:hover:not(:disabled) { color: var(--bg-elevated); background: var(--text-primary); }
 .cf-cookie-popup-actions .cf-cookie-popup-answer:hover:not(:disabled) { opacity: .88; }
 @media (min-width: 48rem) {
-  .cf-cookie-popup { inset: auto 1.5rem 2rem; padding: 1.5rem; }
-  .cf-cookie-popup dl { grid-template-columns: 1fr 1fr; }
-  .cf-cookie-popup-actions { display: flex; }
+  .cf-cookie-popup { inset: auto 1.5rem 1.5rem auto; width: 23rem; padding: 1.25rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .cf-cookie-popup { animation: cf-cookie-popup-enter 320ms cubic-bezier(.2,.7,.25,1) both; }

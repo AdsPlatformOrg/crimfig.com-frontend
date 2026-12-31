@@ -14,6 +14,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '../ui/chart';
 import { Skeleton } from '../ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table';
+import { UnfinishedCampaign } from './UnfinishedCampaign';
 import styles from './ConsoleDashboard.module.css';
 
 interface DashboardSummary {
@@ -115,6 +116,8 @@ export function ConsoleDashboard() {
           </Button>
         </div>
       </header>
+
+      <UnfinishedCampaign />
 
       {error && (
         <ActionFeedback

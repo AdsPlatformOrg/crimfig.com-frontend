@@ -18,6 +18,7 @@ function loadLegalModule() {
   const iconStub = new Proxy({}, { get: (_t, k) => (props) => React.createElement('span', { 'data-icon': String(k), ...props }) });
   const deps = {
     react: React,
+    '../origins': { helpUrl: () => 'https://ads.crimfig.com/help' },
     'lucide-react': iconStub,
     'next/link': { __esModule: true, default: ({ href, children, ...rest }) => React.createElement('a', { href, ...rest }, children) },
   };

@@ -20,3 +20,12 @@ test('account menu remains available without a profile and invokes logout only o
 test('ecosystem navigation retains staging and respects configured non-staging origins',()=>{
  const {ecosystemOrigin}=load('shared/ui/origins.ts');assert.equal(ecosystemOrigin('billing',undefined,'https://staging-auth.crimfig.com'),'https://staging-billing.crimfig.com');assert.equal(ecosystemOrigin('auth','https://staging-auth.crimfig.com/'),'https://staging-auth.crimfig.com');assert.equal(ecosystemOrigin('ads','https://ads.crimfig.com/'),'https://ads.crimfig.com');
 });
+test('signing out asks first when it would erase something, and closing the menu keeps the work',async()=>{
+  let calls=0;const slots=[];let cursor=0,tree;
+  const {AccountMenu}=load('shared/ui/account-menu.tsx',{react:{createElement:(type,props,...children)=>({type,props:props||{},children}),useRef:current=>({current}),useEffect:()=>{},useId:()=>'menu',useState:value=>{const i=cursor++;if(!(i in slots))slots[i]=value;return [slots[i],next=>{slots[i]=typeof next==='function'?next(slots[i]):next;}];}}});
+  const render=()=>{cursor=0;tree=AccountMenu({session:{getProfile:async()=>{throw Error('offline');},logout:async()=>{calls++;}},links:[],signOutWarning:()=>'Signing out erases it.'});};
+  const button=name=>nodes(tree).find(n=>n.type==='button'&&n.props.role==='menuitem'&&n.children.flat().includes(name));
+  render();button('Sign out').props.onClick();render();
+  assert.equal(calls,0);assert.ok(nodes(tree).some(n=>n.props.role==='alert'));assert.ok(button('Stay signed in'));
+  button('Sign out and erase it').props.onClick();assert.equal(calls,1);
+});
