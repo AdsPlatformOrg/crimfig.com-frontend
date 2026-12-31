@@ -8,6 +8,7 @@ import { useAdminSecurity } from './BillingAdminShell';
 import { SecurityLog } from './SecurityLog';
 import { SecuritySetup } from './SecuritySetup';
 import { SecurityStops } from './SecurityStops';
+import { ComputerRegistration } from './ComputerRegistration';
 import css from './AdminPages.module.css';
 
 export function SecurityCenter() {
@@ -18,7 +19,7 @@ export function SecurityCenter() {
     return () => { mounted.current = false; window.clearInterval(timer); };
   }, [load]);
   const retry = <Button type="button" variant="outline" size="sm" onClick={() => { void load(); watch.refresh(); }}>Try again</Button>;
-  if (watch.state === 'none') return <><h1 className={css.heading}>Security</h1><p>This page is for Platform Admins with Billing access.</p></>;
+  if (watch.state === 'none') return <><h1 className={css.heading}>Security</h1><p className={css.lead}>Security details are for Platform Admins with Billing access.</p><ComputerRegistration optional /></>;
   return <><h1 className={css.heading}>Security</h1>
     {failed && <Alert variant="destructive" className={css.section}><AlertDescription>Security status could not be loaded. {retry}</AlertDescription></Alert>}
     {!status && !failed && <p role="status">Loading security status…</p>}
@@ -26,5 +27,6 @@ export function SecurityCenter() {
     {status?.available && <SecurityStops status={status} onChanged={async () => { await load(); watch.refresh(); }} />}
     <SecurityLog onRead={watch.refresh} />
     {status && <SecuritySetup people={status.setup} />}
+    <ComputerRegistration />
   </>;
 }

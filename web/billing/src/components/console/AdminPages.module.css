@@ -15,6 +15,10 @@
 .failed { color: var(--color-error); }
 .list { list-style: none; margin: 0; padding: 0; }
 .entry { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 16px 0; border-bottom: 1px solid var(--border-hover); }
+.lead { margin: 0 0 16px; }
+.numbered, .bullets { display: grid; gap: 8px; margin: 0; padding-inline-start: 20px; }
+.key { display: block; margin-top: 2px; font-size: 20px; letter-spacing: 2px; color: var(--text-primary); user-select: all; }
+.anchor { scroll-margin-top: 80px; }
 .narrow { max-width: 480px; }
 .steps { list-style: none; display: grid; gap: 6px; margin: 8px 0 0; padding: 0; }
 .steps a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }

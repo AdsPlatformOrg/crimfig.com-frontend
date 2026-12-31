@@ -9,6 +9,7 @@ import { sessionFetch } from '../../lib/session';
 import { BillingAdminGuard } from '../BillingAdminGuard';
 import { SessionGate } from '../SessionGate';
 import { Button } from '../ui/button';
+import { OwnComputerPage } from './OwnComputerPage';
 import styles from './BillingAdminShell.module.css';
 
 const pages = [['/admin', 'Overview'], ['/admin/review', 'Money to review'], ['/admin/security', 'Security']] as const;
@@ -28,5 +29,6 @@ function Shell({ children }: { children: ReactNode }) {
 }
 /** Every Billing admin page: access checks, the red alert bar and the menu. */
 export function BillingAdminShell({ children }: { children: ReactNode }) {
-  return <SessionGate><BillingAdminGuard><Shell>{children}</Shell></BillingAdminGuard></SessionGate>;
+  const security = usePathname().replace(/\/+$/, '') === '/admin/security';
+  return <SessionGate><BillingAdminGuard instead={refusal => security ? <OwnComputerPage denied={refusal} /> : refusal}><Shell>{children}</Shell></BillingAdminGuard></SessionGate>;
 }
