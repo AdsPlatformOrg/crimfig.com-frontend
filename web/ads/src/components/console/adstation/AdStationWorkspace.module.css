@@ -61,5 +61,7 @@
 .slotChoices li > div { min-width: 0; overflow-wrap: anywhere; }
 .slotChoices p { margin: 4px 0 0; }
 .panel > p + :global(.cf-button) { margin-block-start: 12px; }
+.panel > p + .link { display: inline-block; margin-block-start: 12px; }
+.panel > p + .actions { margin-block-start: 12px; }
 .panel > .property + p { margin-block-start: 8px; }
 .panel > :global(.cf-action-feedback), .slotChoices :global(.cf-action-feedback) { margin-block-start: 12px; }

@@ -63,3 +63,17 @@ const BILLING_NAV_COPY: Partial<Record<Locale, BillingNavCopy>> & { en: BillingN
 export function getBillingNavCopy(locale: Locale): BillingNavCopy {
   return BILLING_NAV_COPY[locale] ?? BILLING_NAV_COPY.en;
 }
+
+const TRANSACTION_LABELS: Record<string, string> = {
+  wallet_fund: 'Money added',
+  wallet_withdraw: 'Withdrawal',
+  ads_spend: 'Ad spend',
+  ads_earning: 'Ad earnings',
+  rewards_credit: 'Points redeemed',
+};
+
+/** Plain words for a transaction type. An unknown type still reads as words. */
+export function transactionLabel(type: string): string {
+  const words = type.replace(/_/g, ' ');
+  return TRANSACTION_LABELS[type] ?? words.charAt(0).toUpperCase() + words.slice(1);
+}

@@ -39,6 +39,7 @@ import {
   DropdownMenuSeparator,
 } from '../../../../components/ui/dropdown-menu';
 import { MoreVertical } from 'lucide-react';
+import { ActionFeedback } from '../../../../components/ui/action-feedback';
 import { EmptyState } from '../../../../components/EmptyState';
 import { SetupGuide } from '../../../../components/console/SetupGuide';
 
@@ -84,6 +85,7 @@ export default function PromoterSlotsPage() {
   const [selectedWebsite, setSelectedWebsite] = useState<PromoterWebsite | null>(null);
   const [slots, setSlots] = useState<PublisherSlot[]>([]);
   const [isLoadingWebsites, setIsLoadingWebsites] = useState(true);
+  const [websitesFailed, setWebsitesFailed] = useState(false);
   const [isLoadingSlots, setIsLoadingSlots] = useState(false);
 
   // Test Installation State
@@ -98,8 +100,10 @@ export default function PromoterSlotsPage() {
   const loadWebsites = async () => {
     try {
       setIsLoadingWebsites(true);
+      setWebsitesFailed(false);
       const res = await sessionFetch('/api/v1/promoters/websites');
-      if (res.ok) {
+      if (!res.ok) setWebsitesFailed(true);
+      else {
         const json = await res.json();
         const list: PromoterWebsite[] = Array.isArray(json?.data) ? json.data : [];
         setWebsites(list);
@@ -108,7 +112,7 @@ export default function PromoterSlotsPage() {
         }
       }
     } catch {
-      // Clean fallback
+      setWebsitesFailed(true);
     } finally {
       setIsLoadingWebsites(false);
     }
@@ -179,14 +183,14 @@ export default function PromoterSlotsPage() {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>
         <div>
           <h1 style={{ fontSize: '24px', fontWeight: 700, color: 'var(--text-primary)', margin: 0, fontFamily: 'Poppins, sans-serif' }}>
-            CrimFig Ads Slots
+            Your ad slots
           </h1>
           <p style={{ fontSize: '14px', color: 'var(--text-secondary)', margin: '4px 0 0 0' }}>
             Create and install ad slots. Paid ads start after we approve your website.
           </p>
         </div>
 
-        {selectedWebsite && (
+        {selectedWebsite && slots.length > 0 && (
           <Button
             onClick={() => selectedWebsite && router.push('/publisher/websites/'+selectedWebsite.id+'/slots/new')}
           >
@@ -197,12 +201,12 @@ export default function PromoterSlotsPage() {
       </div>
 
       {/* Website Selector Dropdown */}
-      <div style={{ padding: '16px', backgroundColor: 'var(--bg-elevated)', borderRadius: '10px', border: '1px solid var(--border-subtle)' }}>
+      {(isLoadingWebsites || websites.length > 0) && <div style={{ padding: '16px', backgroundColor: 'var(--bg-elevated)', borderRadius: '10px', border: '1px solid var(--border-subtle)' }}>
         {isLoadingWebsites ? (
           <Loader2 style={{ width: 16, height: 16, animation: 'spin 1s linear infinite', color: 'var(--text-secondary)' }} />
-        ) : websites.length > 0 ? (
+        ) : (
           <div style={{ maxWidth: '24rem' }}>
-            <Field label="Selected Domain:">
+            <Field label="Website">
               <Select
                 value={selectedWebsite?.id || ''}
                 onChange={(e) => {
@@ -218,22 +222,31 @@ export default function PromoterSlotsPage() {
               </Select>
             </Field>
           </div>
-        ) : (
-          <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>No registered websites found. Add a website first.</span>
         )}
-      </div>
+      </div>}
 
       {selectedWebsite&&<p className="text-sm">{houseRewardEligibility(selectedWebsite)}</p>}
       {selectedWebsite && <SetupGuide website={{ id: selectedWebsite.id, domain: selectedWebsite.domain }} slots={slots.map((s) => ({ id: s.id, name: s.name, slotTagId: s.slotTagId }))} />}
 
       {/* Slots List or Empty State */}
-      {isLoadingSlots ? (
+      {websitesFailed ? (
+        <ActionFeedback variant="destructive" title="Your websites could not be loaded."
+          action={<Button type="button" variant="outline" onClick={() => void loadWebsites()}>Try again</Button>} />
+      ) : !isLoadingWebsites && !websites.length ? (
+        <EmptyState
+          title="Add a website first"
+          description="You need a website before you can create an ad slot."
+          icon={Layers}
+          actionLabel="Add website"
+          onAction={() => router.push('/publisher/websites?action=new')}
+        />
+      ) : isLoadingWebsites || isLoadingSlots ? (
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '48px' }}>
           <Loader2 style={{ width: 28, height: 28, animation: 'spin 1s linear infinite', color: 'var(--color-crimson)' }} />
         </div>
       ) : slots.length === 0 ? (
         <EmptyState
-          title="No Ad Slots Created Yet"
+          title="No ad slots yet"
           description="Create your first ad slot for this website, then add its code to your page."
           icon={Layers}
           actionLabel="Create ad slot"

@@ -42,7 +42,7 @@ export default function PromoterAdStationPage() {
   const setup = '/publisher/adstation/setup?websiteId=' + encodeURIComponent(selected?.id ?? '');
   return <div className={styles.workspace}>
     <header className={styles.header}>
-      <h1 className="cf-page-title">AdStation Control Center</h1>
+      <h1 className="cf-page-title">AdStation</h1>
       {selected && <Field label="Website" className={styles.property}>
         <Select value={selectedId} onChange={event => setSelectedId(event.target.value)}>
           {websites.map(site => <option value={site.id} key={site.id}>{site.domain}</option>)}
