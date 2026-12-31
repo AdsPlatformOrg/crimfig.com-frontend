@@ -22,7 +22,8 @@ export function dashboardSession() {
     const snapshot = client!.getSnapshot();
     if (snapshot.signOut || snapshot.status === "anonymous") saveSignedInHint(false);
     else if (snapshot.status === "authenticated") saveSignedInHint(true);
-    if (snapshot.signOut || snapshot.status === "anonymous") {
+    // A session that only ran out keeps the unfinished campaign. The same person can sign in and carry on.
+    if (snapshot.signOut) {
       try {
         clearCampaignDrafts(localStorage);
       } catch {

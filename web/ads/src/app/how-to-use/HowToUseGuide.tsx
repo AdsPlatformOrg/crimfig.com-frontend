@@ -520,7 +520,7 @@ export function HowToUseGuide() {
               FAQs
             </Link>{' '}
             or open{' '}
-            <Link href="/support" style={{ color: 'var(--color-crimson)', fontWeight: 600, textDecoration: 'none' }}>
+            <Link href="/help" style={{ color: 'var(--color-crimson)', fontWeight: 600, textDecoration: 'none' }}>
               Help &amp; Support
             </Link>
             .
@@ -544,7 +544,7 @@ export function HowToUseGuide() {
               Read FAQs
             </Link>
             <Link
-              href="/support"
+              href="/help"
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',

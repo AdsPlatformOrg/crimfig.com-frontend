@@ -11,6 +11,7 @@ import { loginDestination } from '../lib/login-return';
 import { saveMfaChallenge } from '../lib/mfa';
 import { AuthEntryError, authEntryLink, authEntryResponse, missingPasswordRequirements } from '../lib/auth-entry';
 import { AuthBrandHeader } from './AuthBrandHeader';
+import { AuthHelpLink } from './AuthHelpLink';
 import { PasswordField } from './PasswordField';
 import { Alert } from './ui/alert';
 import { Button } from './ui/button';
@@ -79,5 +80,6 @@ export function AuthEntryForm({mode}:{mode:'login'|'signup'}){
    <Button type="submit" loading={loading} disabled={loading}>{loading?(signup?copy.creatingAccountButton:copy.signingInButton):(signup?copy.createAccountButton:copy.signInButton)}</Button>
   </form>}
   <p className="auth-entry-footer">{signup?copy.alreadyHaveAccount:copy.newToCrimFig} <Link href={authEntryLink(signup?'/login':'/signup',search)}>{signup?copy.signInButton:copy.createAccountButton}</Link></p>
+  <AuthHelpLink/>
  </Card></main>;
 }

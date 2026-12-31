@@ -1,4 +1,5 @@
 import React from 'react';
+import { helpUrl } from '../origins';
 
 function Glyph({ children, size = 28 }: { children: React.ReactNode; size?: number }) {
   return (
@@ -432,7 +433,7 @@ export function LegalDocumentPage({
           </a>
 
           <a
-            href="/support"
+            href={helpUrl()}
             style={{
               display: 'inline-flex',
               alignItems: 'center',

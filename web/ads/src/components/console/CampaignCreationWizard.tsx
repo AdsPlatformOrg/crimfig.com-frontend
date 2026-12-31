@@ -248,7 +248,7 @@ export function CampaignCreationWizard({
         } else if (active) {
           setRequestId(crypto.randomUUID());
           setDraftNotice(
-            "Your draft is saved on this device for this account. Source images stay in memory only.",
+            "Your work is saved on this device for 7 days. Signing out erases it.",
           );
         }
 
@@ -276,7 +276,7 @@ export function CampaignCreationWizard({
     if(!draftOwner||session.status!=='authenticated'||session.signOut||session.identityVersion!==draftIdentity.current) throw new Error('Your draft cannot be saved on this device. Sign in again before saving.');
     const {stacks:overrideStacks,...metadata}=overrides;
     durableJournal.current={...durableJournal.current,...metadata};
-    const snapshot={version:1,savedAt:Date.now(),title,description,category,stacks,geoMode,locations,devices,schedule,frequencyCap,
+    const snapshot={version:1,savedAt:Date.now(),changed:dirty||submissionUncertain,title,description,category,stacks,geoMode,locations,devices,schedule,frequencyCap,
       pricingModel,budgetUsd,dailyBudgetUsd,cpmBidCents,cpcBidCents,requestId,savedCampaignId,savedRevision,pendingOperation,submissionUncertain,...durableJournal.current,...(overrideStacks?{stacks:overrideStacks}:{})};
     try {const serialized=JSON.stringify(snapshot);if(serialized.length>1000000)throw new Error('Draft too large');localStorage.setItem(DRAFT_PREFIX+draftOwner,serialized);}
     catch {throw new Error('This device could not save recovery information. Free some browser storage before saving the campaign.');}
