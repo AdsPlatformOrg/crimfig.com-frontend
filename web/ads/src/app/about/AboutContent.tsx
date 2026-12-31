@@ -1,6 +1,6 @@
 'use client';
 
-import Image from 'next/image';
+import { MarketingImage } from '../../components/landing/MarketingImage';
 import { MarketingReveal } from '../../components/landing/MarketingReveal';
 import { useLanguage } from '../../../../../shared/ui/localization/LocalizationProvider';
 import translations from './about-messages.json';
@@ -17,7 +17,7 @@ const sections: Array<{
     id: 'who-we-are',
     heading: 'Who We Are',
     subtitle: 'We connect businesses that want to advertise with websites that show ads.',
-    image: 'about-team.webp',
+    image: 'about-team',
     alt: 'Colleagues discussing a project around a table',
     detail: 'CrimFig builds tools for advertisers and website owners. Businesses reach people on the websites they already visit, and the owners of those websites earn from the space.',
   },
@@ -25,22 +25,22 @@ const sections: Array<{
     id: 'what-we-do',
     heading: 'What We Do',
     subtitle: 'We connect campaigns with places to run them.',
-    image: 'about-marketing.webp',
-    alt: 'A woman working on social media on a laptop',
+    image: 'learn-ads',
+    alt: 'Young man smiling while working on a laptop',
     detail: 'Advertisers create campaigns with their own creative, targeting, and budget. Website owners add ad spaces to their verified websites. CrimFig Ads brings delivery and performance reporting into the same workspace.',
   },
   {
     id: 'better-connections',
     heading: 'Better connections.',
     subtitle: 'CrimFig Ads gives businesses a place to build campaigns and publishers a place to manage placements. CrimFig Billing shows your wallet, campaign funds, and transaction history.',
-    image: 'about-connections.webp',
+    image: 'about-connections',
     alt: 'Two colleagues collaborating at a laptop',
   },
   {
     id: 'advertisers',
     heading: 'Our Value for Advertisers',
     subtitle: 'Control your budget and see how your campaign performs.',
-    image: 'about-advertisers.webp',
+    image: 'about-advertisers',
     alt: 'A woman reviewing data on a laptop and taking notes',
     detail: 'Use Advertiser Studio to build campaigns, set targeting and budgets, and submit creative for review. Once a campaign is running, you can follow delivery and spend. CrimFig Billing brings your wallet, campaign funds, and transaction history together.',
   },
@@ -48,7 +48,7 @@ const sections: Array<{
     id: 'promoters',
     heading: 'Our Value for Publishers',
     subtitle: 'Put your website to work.',
-    image: 'about-promoters.webp',
+    image: 'about-promoters',
     alt: 'A creator setting up a smartphone on a ring-light tripod',
     detail: 'Website owners verify their sites and manage their ad spaces in Publisher Hub. It shows views, clicks and earnings together, so you can see what each space is doing.',
   },
@@ -70,7 +70,7 @@ export function AboutContent() {
                 <p>{translated.subtitle}</p>
               </div>
               <div className="cf-marketing-visual">
-                <Image src={'/img/marketing/' + image} alt={translated.alt} fill sizes="100vw" priority={index === 0} />
+                <MarketingImage src={image} alt={translated.alt} priority={index === 0} />
               </div>
               {translated.detail && <p className="cf-ads-about-detail">{translated.detail}</p>}
             </section>

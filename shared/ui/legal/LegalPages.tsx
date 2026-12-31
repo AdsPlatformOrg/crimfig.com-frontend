@@ -386,7 +386,6 @@ export function LegalDocumentPage({
   return (
     <div
       style={{
-        minHeight: '100dvh',
         backgroundColor: 'var(--bg-page)',
         color: 'var(--text-primary)',
         padding: '48px 16px 64px',
@@ -421,7 +420,7 @@ export function LegalDocumentPage({
               display: 'inline-flex',
               alignItems: 'center',
               gap: '8px',
-              color: 'var(--color-crimson)',
+              color: 'var(--text-link)',
               textDecoration: 'none',
               fontSize: '14px',
               fontWeight: 600,
@@ -502,7 +501,7 @@ export function LegalDocumentPage({
               href={item.href}
               style={{
                 color: item.href === `/${kind}` || (kind === 'terms' && item.href === '/terms')
-                  ? 'var(--color-crimson)'
+                  ? 'var(--text-link)'
                   : 'var(--text-secondary)',
                 textDecoration: 'none',
                 fontWeight: item.href === `/${kind}` || (kind === 'terms' && item.href === '/terms') ? 700 : 500,

@@ -180,7 +180,7 @@ body {
   min-width: 0;
   padding: 0;
   background: transparent;
-  color: var(--color-crimson);
+  color: var(--text-link);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -380,6 +380,7 @@ body {
   background: rgba(212, 20, 58, 0.1);
   color: var(--color-crimson-dark);
 }
+[data-theme="dark"] .cf-badge--default { color: var(--text-link); }
 .cf-badge--secondary {
   background: var(--badge-bg);
   color: var(--text-secondary);
@@ -845,7 +846,7 @@ button.cf-search-select-button:focus-visible,
 }
 .cf-site-nav-link:hover,
 .cf-site-nav-link:focus-visible {
-  color: var(--color-crimson);
+  color: var(--text-link);
   text-decoration: none;
 }
 .cf-site-actions {
@@ -1008,7 +1009,7 @@ button.cf-search-select-button:focus-visible,
   font-size: 15px;
 }
 .cf-image-drop-compact svg {
-  color: var(--color-crimson);
+  color: var(--text-link);
 }
 .cf-image-drop-compact:hover,
 .cf-image-drop-compact:focus-within,

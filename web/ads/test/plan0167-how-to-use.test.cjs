@@ -105,7 +105,7 @@ test('Negative & Positive: HowToUseGuide rejects broken/missing local guide asse
 
     assert.match(el.textContent, /How to Use CrimFig Ads/);
     assert.match(el.textContent, /Advertisers pay; Publishers earn/);
-    assert.match(el.textContent, /Fund Your Advertising Wallet/);
+    assert.match(el.textContent, /Create Your Campaign.*Add Money & Submit for Review/);
     assert.match(el.textContent, /Fund Wallet/);
     assert.match(el.textContent, /Add an Advert/);
     assert.match(el.textContent, /Register & Verify Your Website/);
@@ -114,7 +114,7 @@ test('Negative & Positive: HowToUseGuide rejects broken/missing local guide asse
     assert.match(el.textContent, /click Continue/);
     assert.match(el.textContent, /Email me a code/);
     assert.doesNotMatch(el.textContent, /Audience ratings|Love, Like, Dislike/i);
-    assert.match(el.textContent, /Earn from eligible paid ad activity/);
+    assert.match(el.textContent, /You earn from valid views and clicks on the paid ads/);
     assert.doesNotMatch(el.textContent, /55%|30%|15%|55\/30\/15/);
     assert.match(el.textContent, /72-hour traffic-quality review window/);
     assert.equal(el.querySelectorAll('article').length, 8);

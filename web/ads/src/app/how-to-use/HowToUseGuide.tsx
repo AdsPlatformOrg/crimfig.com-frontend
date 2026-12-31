@@ -34,56 +34,56 @@ export interface GuideStep {
 export const ADVERTISER_GUIDE_STEPS: readonly GuideStep[] = [
   {
     stepNumber: 1,
-    title: 'Fund Your Advertising Wallet',
+    title: 'Create Your Campaign',
     summary:
-      'Open Wallet in Advertiser Studio, click Fund Wallet, and deposit at least $5.00 USD via Paystack.',
+      'Fill in five short steps: Details, Ad groups, Targeting, Budget and Review. Your first advert is part of the campaign.',
     checklist: [
-      'Confirm your email first. You cannot add money until you do.',
-      'Open Wallet from the Advertiser Studio menu.',
-      'Click Fund Wallet and complete Paystack checkout.',
-      'Check your Available wallet balance.',
-    ],
-    screenshotSrc: '/guides/advertiser/01-wallet-funding.png',
-    clipSrc: '/guides/advertiser/01-wallet-funding.webp',
-    imageAlt:
-      'CrimFig Ads Wallet screen showing the available wallet balance, Fund Wallet button, and recent transactions',
-    caption: 'Step 1 — Click Fund Wallet on the Wallet page.',
-    actionLabel: 'Open Wallet',
-    actionHref: '/billing',
-  },
-  {
-    stepNumber: 2,
-    title: 'Create Your Ad Campaign & Ad Groups',
-    summary:
-      'Use the 5-step wizard (Details, Ad groups, Targeting, Budget, Review) to set CPM/CPC pricing and budget.',
-    checklist: [
-      'Fill in Details and build your Ad groups.',
-      'Set Targeting, CPM/CPC model, and Budget ($5.00+ USD).',
-      'Save Draft or Submit for review.',
+      'Fill in Details, then add your advert image in Ad groups.',
+      'Choose who sees it, how you pay and your budget. The smallest budget is $5.00 USD.',
+      'Click Save Draft. You can do all of this before you add money.',
     ],
     screenshotSrc: '/guides/advertiser/02-create-campaign.png',
     clipSrc: '/guides/advertiser/02-create-campaign.webp',
     imageAlt:
       'CrimFig Ads 5-step Create campaign wizard on the Budget step, showing the CPM and CPC choices, total budget, and wallet balance',
-    caption: 'Step 2 — Configure campaign Details, Ad groups, and Budget.',
+    caption: 'Step 1 — Set your budget, then save your campaign.',
     actionLabel: 'Create Campaign',
     actionHref: '/campaigns/new',
   },
   {
-    stepNumber: 3,
-    title: 'Add an Advert & Submit for Review',
+    stepNumber: 2,
+    title: 'Add Money & Submit for Review',
     summary:
-      'Open Add an Advert, upload your image creative, pick Dynamic Ad sizing, and submit it for review.',
+      'Your wallet pays for your ads. Add enough for your campaign budget, then send us your campaign to check.',
     checklist: [
-      'Select Image Ads — Available.',
-      'Upload creative, choose Dynamic Ad, and set Destination URL.',
+      'Confirm your email first. You cannot add money until you do.',
+      'Open Wallet, click Fund Wallet and pay with Paystack.',
+      'Open your campaign again and click Continue editing draft.',
+      'On the Review step, click Submit for review.',
+    ],
+    screenshotSrc: '/guides/advertiser/01-wallet-funding.png',
+    clipSrc: '/guides/advertiser/01-wallet-funding.webp',
+    imageAlt:
+      'CrimFig Ads Wallet screen showing the available wallet balance, Fund Wallet button, and recent transactions',
+    caption: 'Step 2 — Click Fund Wallet on the Wallet page.',
+    actionLabel: 'Open Wallet',
+    actionHref: '/billing',
+  },
+  {
+    stepNumber: 3,
+    title: 'Add More Adverts',
+    summary:
+      'Once your campaign is approved, you can add more adverts to it. We check each one before it shows.',
+    checklist: [
+      'Open your campaign, choose an ad group and click Add an Advert.',
+      'Upload your image, choose Dynamic Ad and enter the Destination URL.',
       'Click Submit new Advert for review.',
     ],
     screenshotSrc: '/guides/advertiser/03-creatives-preview.png',
     clipSrc: '/guides/advertiser/03-creatives-preview.webp',
     imageAlt:
       'CrimFig Ads Add an Advert screen showing an uploaded image, Ad sizes, Destination URL, and the Submit new Advert for review button',
-    caption: 'Step 3 — Upload creative and Submit new Advert for review.',
+    caption: 'Step 3 — Upload your image and click Submit new Advert for review.',
     actionLabel: 'View Campaigns',
     actionHref: '/campaigns',
   },
@@ -166,7 +166,7 @@ export const PROMOTER_GUIDE_STEPS: readonly GuideStep[] = [
     stepNumber: 4,
     title: 'Track Earnings & Withdraw',
     summary:
-      'Earn from eligible paid ad activity on your verified placements. Track 72-hour traffic-quality clearance in Earnings report, then withdraw in Billing.',
+      'You earn from valid views and clicks on the paid ads on your website. Track 72-hour traffic-quality clearance in Earnings report, then withdraw in Billing.',
     checklist: [
       'Check Confirmed and Pending (72-hour traffic-quality review window) earnings.',
       'Open Billing, click Withdraw to Bank, enter an amount, and click Continue.',
@@ -378,7 +378,7 @@ export function HowToUseGuide() {
                   <CheckCircle2
                     size={16}
                     aria-hidden="true"
-                    style={{ color: 'var(--color-crimson)', flexShrink: 0, marginTop: '0.1875rem' }}
+                    style={{ color: 'var(--text-link)', flexShrink: 0, marginTop: '0.1875rem' }}
                   />
                   <span>{item}</span>
                 </li>
@@ -421,8 +421,7 @@ export function HowToUseGuide() {
     <main className="cf-marketing-section">
       <div className="cf-marketing-frame" style={{ maxWidth: '68rem' }}>
         <div className="cf-marketing-copy" style={{ textAlign: 'left', maxWidth: 'none' }}>
-          <Badge variant="default">Visual Walkthrough</Badge>
-          <h1 style={{ fontSize: 'clamp(1.75rem, 4vw, 2.5rem)', lineHeight: 1.2, marginTop: '0.75rem' }}>
+          <h1 style={{ fontSize: 'clamp(1.75rem, 4vw, 2.5rem)', lineHeight: 1.2 }}>
             How to Use CrimFig Ads
           </h1>
           <p style={{ marginInline: 0, maxWidth: '48rem' }}>
@@ -453,7 +452,7 @@ export function HowToUseGuide() {
               Advertisers pay
             </div>
             <p style={{ margin: 0, fontSize: '0.875rem', lineHeight: 1.55, color: 'var(--text-secondary)' }}>
-              Fund your wallet and upload paid adverts to promote your business across verified CrimFig spaces.
+              Create a campaign, add money and show your adverts on approved websites.
             </p>
           </div>
           <div
@@ -468,7 +467,7 @@ export function HowToUseGuide() {
               Publishers earn
             </div>
             <p style={{ margin: 0, fontSize: '0.875rem', lineHeight: 1.55, color: 'var(--text-secondary)' }}>
-              Place ad slots on your website so adverts can be displayed on those spaces and earn from eligible advertising activity.
+              Place ad slots on your website so adverts can be displayed on those spaces and earn from valid views and clicks.
             </p>
           </div>
         </section>
@@ -516,11 +515,11 @@ export function HowToUseGuide() {
         >
           <p style={{ margin: 0, fontSize: '0.9375rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
             Have questions about pricing, publisher earnings, or verification? Check our{' '}
-            <Link href="/faq" style={{ color: 'var(--color-crimson)', fontWeight: 600, textDecoration: 'none' }}>
+            <Link href="/faq" style={{ color: 'var(--text-link)', fontWeight: 600, textDecoration: 'none' }}>
               FAQs
             </Link>{' '}
             or open{' '}
-            <Link href="/help" style={{ color: 'var(--color-crimson)', fontWeight: 600, textDecoration: 'none' }}>
+            <Link href="/help" style={{ color: 'var(--text-link)', fontWeight: 600, textDecoration: 'none' }}>
               Help &amp; Support
             </Link>
             .
