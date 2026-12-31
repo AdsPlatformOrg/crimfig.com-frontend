@@ -49,6 +49,8 @@ const stubs = {
   'next/link': { __esModule: true, default: ({ children, ...props }) => h('a', props, children) },
   LocalizationProvider: { useLanguage: () => ({ locale: 'en' }) },
   'lib/analytics-api': { dashboardData: async period => { periods.push(period); if (pending) await pending; if (failing) throw new Error('Service unavailable.'); return data; } },
+  // This account has campaigns, so its first steps are never loaded.
+  './campaigns-api': {}, './billing-api': {},
   'lib/session': { dashboardSession: () => ({ getProfile: async () => ({ userId: 'user-a' }) }), sessionFetch: async (url, init) => {
     if (init?.method === 'POST') { claims.push([url, JSON.parse(init.body)]); return { ok: false, status: 409, json: async () => ({ message: 'No longer available.' }) }; }
     return { ok: !failing, json: async () => ({ status: 'success', data: rewards }) };

@@ -1,0 +1,110 @@
+.start {
+  display: grid;
+  gap: 24px;
+}
+
+.start h1,
+.start h2,
+.start p {
+  margin: 0;
+}
+
+.start h1 {
+  color: var(--text-primary);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.start h2 {
+  color: var(--text-primary);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.start p {
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.start header p {
+  margin-top: 4px;
+}
+
+.start .card {
+  max-width: 720px;
+  padding: 24px;
+}
+
+.loading {
+  height: 360px;
+}
+
+.steps {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.steps li > svg {
+  flex: none;
+  color: var(--text-muted);
+}
+
+.steps li[data-done] > svg {
+  color: var(--color-success);
+}
+
+.text {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.text strong {
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.steps li[data-done] strong {
+  color: var(--text-secondary);
+}
+
+.start .help {
+  margin-top: 16px;
+}
+
+.help a {
+  display: inline-block;
+  padding-block: 12px;
+  color: var(--text-primary);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+@media (max-width: 480px) {
+  .start .card {
+    padding: 20px 16px;
+  }
+
+  .steps li > :global(.cf-button),
+  .choices > :global(.cf-button) {
+    width: 100%;
+  }
+}

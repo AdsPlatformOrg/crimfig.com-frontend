@@ -45,10 +45,10 @@ test('Negative & Positive: loginDestination rejects unsafe return_to and default
     { location: { origin: 'https://auth.crimfig.com', hostname: 'auth.crimfig.com' } },
   );
 
-  assert.equal(loginDestination(new URLSearchParams()), 'https://ads.crimfig.com/dashboard');
+  assert.equal(loginDestination(new URLSearchParams()), 'https://ads.crimfig.com/start');
   assert.equal(
     loginDestination(new URLSearchParams({ return_to: 'https://evil.example/steal' })),
-    'https://ads.crimfig.com/dashboard',
+    'https://ads.crimfig.com/start',
   );
   assert.equal(
     loginDestination(new URLSearchParams({ return_to: 'https://billing.crimfig.com/?view=console' })),
