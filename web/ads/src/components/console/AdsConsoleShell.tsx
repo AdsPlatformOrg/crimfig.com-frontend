@@ -154,7 +154,7 @@ export function AdsConsoleShell({ children, role, activeNavId, pendingSession = 
   const action = role === 'advertiser' && !['/campaigns', '/campaigns/new', '/start'].includes(pathname)
     ? <Button asChild size="sm"><Link href="/campaigns/new"><Plus size={16} aria-hidden="true" />New Campaign</Link></Button>
     : role === 'promoter'
-      ? <Button asChild variant="secondary" size="sm"><Link href="/publisher/websites?action=new"><Plus size={16} aria-hidden="true" />Add Property</Link></Button>
+      ? <Button asChild variant="secondary" size="sm"><Link href="/publisher/websites?action=new"><Plus size={16} aria-hidden="true" />Add website</Link></Button>
       : undefined;
 
   return (<>

@@ -122,15 +122,15 @@ test('website search and status filters narrow the same list', async () => {
 
 test('adding a website asks only for the domain and opens its page, and a refusal keeps the entry', async () => {
   await open(files.websites, 'PromoterWebsitesView');
-  await choose('Add Website');
-  assert.equal(button('Add website').disabled, true);
-  await set(named('Website Domain or Root URL'), 'new.example.test');
+  await choose('Add website');
+  assert.equal([...document.querySelectorAll('[role="dialog"] button')].find(item => item.textContent === 'Add website').disabled, true);
+  await set(named('Website address'), 'new.example.test');
   failing = path => path === 'register';
-  await submit(named('Website Domain or Root URL').form);
+  await submit(named('Website address').form);
   assert.match(alertText(), /refused|could not be confirmed/);
-  assert.equal(named('Website Domain or Root URL').value, 'new.example.test');
+  assert.equal(named('Website address').value, 'new.example.test');
   failing = () => false;
-  await submit(named('Website Domain or Root URL').form);
+  await submit(named('Website address').form);
   assert.deepEqual(registered, [['new.example.test'], ['new.example.test']]);
   assert.deepEqual(opened, [`/publisher/websites/${siteId}#ownership-verification`]);
   assert.equal(document.querySelector('[role="dialog"]'), null);

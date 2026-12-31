@@ -574,18 +574,15 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
                     <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                      USD / NGN Quote Rate
+                      Exchange rate
                     </div>
-                    <Badge variant={walletStatus === 'ready' ? 'secondary' : 'outline'}>
-                      {walletStatus === 'ready' ? balance.rateSource : 'Unavailable'}
-                    </Badge>
                   </div>
 
                   <div style={{ fontSize: '26px', fontWeight: 800, color: 'var(--text-primary)' }}>
                     {walletStatus === 'ready' ? `$1.00 USD = ₦${balance.rate.toLocaleString()} NGN` : 'Rate unavailable'}
                   </div>
                   <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '4px' }}>
-                    The payment amount is fixed by the server quote at checkout initialization.
+                    We fix the exact amount when you start a payment.
                   </div>
                 </div>
 
@@ -681,15 +678,15 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
           <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
               <div>
-                <h2 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--text-primary)' }}>Tokenized Cards</h2>
-                <p style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>Saved payment authorizations from provider checkout. Saved-card charging is currently unavailable.</p>
+                <h2 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--text-primary)' }}>Saved cards</h2>
+                <p style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>Cards you saved when you added money. You cannot pay with a saved card yet.</p>
               </div>
               <Button
                 type="button"
                 disabled={walletStatus !== 'ready' || isProcessingPayment}
                 onClick={openDeposit}
               >
-                <Plus style={{ width: 16, height: 16 }} /> Add Card via Deposit
+                <Plus style={{ width: 16, height: 16 }} /> Add money and save a card
               </Button>
             </div>
 
@@ -894,8 +891,8 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
           <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
               <div>
-                <h2 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--text-primary)' }}>Transaction Ledger</h2>
-                <p style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>Immutable ledger records of funding, payouts, charges, and reward redemptions.</p>
+                <h2 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--text-primary)' }}>All transactions</h2>
+                <p style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>Money added, withdrawals, charges and redeemed points.</p>
               </div>
             </div>
 
