@@ -2,6 +2,13 @@
 
 Prior historical entries up to 2026-11-03 are archived in `frontend/SERIAL_LOGS_ARCHIVE_20261103.md`.
 
+## 2026-12-31 - PLAN-0200 CrimFig rates, 7-day wait and card returns (built, not released)
+- Billing shows the CrimFig rates, the naira total before payment, waiting deposits, both rates in a mixed withdrawal, and returns to cards outside Nigeria. Notes sit under "More info"; the card-return rule stays visible before payment.
+- Staff get a Card returns tab, the current rate, large rate changes to accept, and accounts stopped by a dispute.
+- Billing and Ads show dollars when a naira value is not available. Long payment references no longer stretch the wallet page on phones.
+- Release this before the backend: the older screens reject an empty naira value.
+- Verification: type checks, PLAN-0200 and PLAN-0196 screen tests (13/13), and made-up data in a browser at 320, 375 and 1280 px. Lint not run.
+
 ## 2026-12-28 - PLAN-0181 shared form controls in Ads
 - Added shared field, select, checkbox, radio, switch and feedback components, and moved AdStation, Promoter Hub, rewards, campaign, creative and dashboard screens to them. Submitted data, validation, permissions and routes are unchanged.
 - Fixed unreadable dark alerts, split table headers, hidden row actions, dashboard alert links and phone layouts. Campaign lists show as cards on phones.

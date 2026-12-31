@@ -7,6 +7,7 @@ import { DateTime } from '../../../../../shared/ui/datetime/DateTime';
 import { Alert, AlertDescription } from '../ui/alert';
 import { Button } from '../ui/button';
 import css from './AdminPages.module.css';
+import { MoreInfo } from './MoreInfo';
 
 const ngn = (kobo: number) => new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN' }).format(kobo / 100);
 const usd = (cents: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(cents / 100);
@@ -38,14 +39,13 @@ export function CardReturns({ deposits, onChanged }: { deposits: WithdrawalAvail
   if (!deposits.length && !rows.length && !done) return null;
   return <section aria-labelledby="card-returns" className={css.stack}>
     <h4 id="card-returns" className={css.subheading}>Money from cards outside Nigeria</h4>
-    <p className={css.quiet}>You can spend this money. What you do not spend can only go back to the card that paid it, in naira, less the card fee.</p>
+    <MoreInfo><p>You can spend this money. What you do not spend can only go back to the card that paid it, in naira, less the card fee. We check every request first. Your bank decides how much this is in your card’s currency.</p></MoreInfo>
     {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
     {done && <Alert variant="success"><AlertDescription>{done}</AlertDescription></Alert>}
     {deposits.length > 0 && <ul className={css.list}>{deposits.map(item => <li key={item.depositId} className={css.entry}>
       <span className={css.text}><strong>{usd(item.amountUsdCents)}</strong> not spent</span>
       {quote?.depositId === item.depositId ? <div role="group" aria-label="Card return details" className={css.stack}>
         <p className={css.text}><strong>{ngn(quote.returnKobo)}</strong> goes back to your card for {usd(quote.amountUsdCents)} from your wallet. Card fee: {ngn(quote.feeKobo)}</p>
-        <p className={css.quiet}>We check every request first. Your bank decides how much this is in your card’s currency.</p>
         <div className={css.row}><Button type="button" loading={busy} disabled={busy} onClick={() => void confirm()}>Return to my card</Button>
           <Button type="button" variant="outline" disabled={busy} onClick={() => { setQuote(null); setError(null); }}>Back</Button></div>
       </div> : item.canReturn ? <div className={css.row}><Button type="button" size="sm" variant="outline" disabled={busy} aria-label={`Return ${usd(item.amountUsdCents)} to card`} onClick={() => void review(item.depositId)}>Return to card</Button></div>
