@@ -43,7 +43,7 @@ export function PromoterMobileAppsView() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
       <div>
         <h3 style={{ fontSize: '20px', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
-          Registered Mobile Applications
+          Your mobile apps
         </h3>
         <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: '4px 0 0' }}>
           Mobile app registration and SDK setup are planned. Existing registered applications remain listed here.

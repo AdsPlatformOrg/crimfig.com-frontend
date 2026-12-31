@@ -12,10 +12,10 @@ export default function CrimFigAdNetworkGetStartedPage() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
         <div>
           <h1 style={{ margin: 0, fontSize: '22px', fontWeight: 800, color: 'var(--text-primary)' }}>
-            CrimFig Ad Network — Get Started
+            Get started with CrimFig Ad Network
           </h1>
           <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-secondary)' }}>
-            Choose how you want to monetize your audience with CrimFig Ad Network.
+            Choose where you want to show ads and earn.
           </p>
         </div>
 
@@ -27,7 +27,7 @@ export default function CrimFigAdNetworkGetStartedPage() {
                 <Globe size={18} style={{ color: 'var(--color-crimson)' }} />
                 <Badge variant="secondary">Available</Badge>
               </div>
-              <CardTitle style={{ fontSize: '16px', marginTop: '8px' }}>Setup an Ad Slot — On Website</CardTitle>
+              <CardTitle style={{ fontSize: '16px', marginTop: '8px' }}>Ads on your website</CardTitle>
               <CardDescription style={{ fontSize: '12px' }}>
                 Add your website, verify it, create an ad slot and add its code. Paid ads start after we approve your website.
               </CardDescription>
@@ -40,7 +40,7 @@ export default function CrimFigAdNetworkGetStartedPage() {
               </ul>
               <Button asChild size="sm">
                 <Link href="/publisher/websites">
-                  Setup Website Ad Slot <ArrowRight size={14} />
+                  Go to your websites <ArrowRight size={14} />
                 </Link>
               </Button>
             </CardContent>
@@ -53,7 +53,7 @@ export default function CrimFigAdNetworkGetStartedPage() {
                 <Smartphone size={18} style={{ color: 'var(--color-crimson)' }} />
                 <Badge variant="outline">Coming Soon</Badge>
               </div>
-              <CardTitle style={{ fontSize: '16px', marginTop: '8px' }}>Setup an Ad Slot — On Mobile App</CardTitle>
+              <CardTitle style={{ fontSize: '16px', marginTop: '8px' }}>Ads in your mobile app</CardTitle>
               <CardDescription style={{ fontSize: '12px' }}>
                 Mobile app registration and supported SDK setup are planned.
               </CardDescription>

@@ -126,7 +126,7 @@ export function PromoterDashboard() {
             Publisher Hub
           </h1>
           <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-secondary)' }}>
-            Central earnings and verified delivery overview across CrimFig Ad Network and AdStation.
+            Your earnings, views and clicks from CrimFig Ad Network and AdStation.
           </p>
         </div>
 
@@ -235,7 +235,7 @@ export function PromoterDashboard() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '20px' }}>
         <Card>
           <CardHeader style={{ padding: '20px 24px 8px' }}>
-            <CardTitle style={{ fontSize: '15px', fontWeight: 700, margin: 0 }}>Daily Delivery Trend</CardTitle>
+            <CardTitle style={{ fontSize: '15px', fontWeight: 700, margin: 0 }}>Views and clicks each day</CardTitle>
             <CardDescription style={{ fontSize: '12px', margin: '4px 0 0' }}>
               Valid impressions and earnings over the selected {period} window
             </CardDescription>
@@ -270,18 +270,18 @@ export function PromoterDashboard() {
 
         <Card>
           <CardHeader style={{ padding: '20px 24px 8px' }}>
-            <CardTitle style={{ fontSize: '15px', fontWeight: 700, margin: 0 }}>Earnings Ledger Breakdown</CardTitle>
+            <CardTitle style={{ fontSize: '15px', fontWeight: 700, margin: 0 }}>Your earnings</CardTitle>
             <CardDescription style={{ fontSize: '12px', margin: '4px 0 0' }}>
-              72-hour clearance hold, withdrawals, and invalid-traffic adjustments
+              New earnings are checked for 72 hours before you can withdraw them.
             </CardDescription>
           </CardHeader>
           <CardContent style={{ padding: '8px 24px 20px', display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span style={{ color: 'var(--text-secondary)' }}>Cleared &amp; Available</span>
+              <span style={{ color: 'var(--text-secondary)' }}>Ready to withdraw</span>
               <strong>${(summary?.earnings.clearedUsd ?? 0).toFixed(2)}</strong>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span style={{ color: 'var(--text-secondary)' }}>Pending (72h Clearance Hold)</span>
+              <span style={{ color: 'var(--text-secondary)' }}>Being checked (72 hours)</span>
               <strong>${(summary?.earnings.pendingUsd ?? 0).toFixed(2)}</strong>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -289,7 +289,7 @@ export function PromoterDashboard() {
               <strong>${(summary?.earnings.withdrawnUsd ?? 0).toFixed(2)}</strong>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span style={{ color: 'var(--text-secondary)' }}>Reversed / Adjusted</span>
+              <span style={{ color: 'var(--text-secondary)' }}>Taken back after checks</span>
               <strong>${(summary?.earnings.reversedUsd ?? 0).toFixed(2)}</strong>
             </div>
           </CardContent>

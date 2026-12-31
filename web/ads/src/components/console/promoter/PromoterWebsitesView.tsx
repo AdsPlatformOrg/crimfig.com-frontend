@@ -173,7 +173,7 @@ export function PromoterWebsitesView() {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
         <div>
           <h1 className="cf-page-title">
-            Registered Websites &amp; Ad Slots
+            Your websites
           </h1>
           <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: '4px 0 0' }}>
             Confirm that you own your website. We then check it for paid ads.
@@ -205,7 +205,7 @@ export function PromoterWebsitesView() {
           <Input
             type="search"
             aria-label="Search registered websites"
-            placeholder="Search registered domain..."
+            placeholder="Search your websites"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             style={{ paddingInlineStart: '36px' }}
@@ -281,7 +281,7 @@ export function PromoterWebsitesView() {
         <Table scrollLabel="Registered websites" density="compact" phoneCards>
           <TableHeader>
             <TableRow>
-              <TableHead style={{ minWidth: '220px' }}>Website Domain</TableHead>
+              <TableHead style={{ minWidth: '220px' }}>Website</TableHead>
               <TableHead style={{ minWidth: '150px' }}>Ownership Status</TableHead>
               <TableHead style={{ minWidth: '140px' }}>Website approval</TableHead>
               <TableHead style={{ minWidth: '110px' }}><abbr title="Impressions" style={{ textDecoration: 'none' }}>Impr</abbr> | Clicks</TableHead>
@@ -334,7 +334,7 @@ export function PromoterWebsitesView() {
                           color: site.isVerified ? 'var(--color-success, #059669)' : 'var(--color-warning, #D97706)',
                         }}
                       >
-                        {site.isVerified ? 'Verified Domain' : 'Verification Required'}
+                        {site.isVerified ? 'Verified' : 'Not verified yet'}
                       </span>
                       {!site.isVerified && site.verificationErrorMessage && (
                         <span style={{ fontSize: '11px', color: 'var(--color-error, #DC2626)', maxWidth: '240px', lineHeight: 1.2 }}>

@@ -121,7 +121,7 @@ export const PROMOTER_GUIDE_STEPS: readonly GuideStep[] = [
     screenshotSrc: '/guides/promoter/01-add-verify-site.png',
     clipSrc: '/guides/promoter/01-add-verify-site.webp',
     imageAlt:
-      'CrimFig Publisher Hub Registered Websites & Ad Slots table showing + Add Website button, a verified domain, its website approval, and HTML and DNS TXT checks',
+      'CrimFig Publisher Hub Your websites table showing + Add Website button, a verified domain, its website approval, and HTML and DNS TXT checks',
     caption: 'Step 1 — + Add Website and verify ownership.',
     actionLabel: 'Open Websites',
     actionHref: '/publisher/websites',

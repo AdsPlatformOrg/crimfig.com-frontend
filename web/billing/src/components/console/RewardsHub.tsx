@@ -263,7 +263,7 @@ export function RewardsHub({ onReturnToWallet, onRefreshWalletBalance }: Rewards
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <Gift style={{ width: 20, height: 20, color: 'var(--color-crimson)' }} />
           <h3 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>
-            Redeem Points to Cash Wallet
+            Turn points into money
           </h3>
         </div>
         <p style={{ fontSize: '12px', color: 'var(--text-secondary)', margin: 0 }}>
@@ -310,7 +310,7 @@ export function RewardsHub({ onReturnToWallet, onRefreshWalletBalance }: Rewards
           onClick={handleRedeem}
         >
           {isRedeeming ? <Loader2 style={{ width: 16, height: 16, animation: 'spin 0.75s linear infinite' }} /> : <Sparkles style={{ width: 16, height: 16 }} />}
-          <span>{isRedeeming ? 'Redeeming...' : 'Confirm Redemption to Wallet'}</span>
+          <span>{isRedeeming ? 'Redeeming...' : 'Redeem points'}</span>
         </Button>
       </Card>
 

@@ -745,7 +745,7 @@ export type SessionsCopy = {
 
 const SESSIONS_COPY: Partial<Record<Locale, SessionsCopy>> = {
   en: {
-    eyebrow: 'Device Security',
+    eyebrow: 'Your account',
     title: 'Your session',
     subtitle: 'The browser you are signed in on now.',
     currentBrowser: 'Current Web Browser',
@@ -754,7 +754,7 @@ const SESSIONS_COPY: Partial<Record<Locale, SessionsCopy>> = {
     sessionDesc: 'If this is a shared computer, sign out when you finish.',
   },
   fr: {
-    eyebrow: 'Sécurité des appareils',
+    eyebrow: 'Votre compte',
     title: 'Votre session',
     subtitle: 'Le navigateur sur lequel vous êtes connecté en ce moment.',
     currentBrowser: 'Navigateur web actuel',
@@ -763,7 +763,7 @@ const SESSIONS_COPY: Partial<Record<Locale, SessionsCopy>> = {
     sessionDesc: 'Sur un ordinateur partagé, déconnectez-vous quand vous avez terminé.',
   },
   es: {
-    eyebrow: 'Seguridad del dispositivo',
+    eyebrow: 'Tu cuenta',
     title: 'Tu sesión',
     subtitle: 'El navegador en el que tienes la sesión iniciada ahora.',
     currentBrowser: 'Navegador web actual',
@@ -790,8 +790,8 @@ export type OrganizationCopy = {
 
 const ORGANIZATION_COPY: Partial<Record<Locale, OrganizationCopy>> = {
   en: {
-    eyebrow: 'Team & Governance',
-    title: 'Organization & Team Members',
+    eyebrow: 'Your team',
+    title: 'Team members',
     subtitle: 'Shared team workspaces and member invitations for CrimFig accounts.',
     workspaceTitle: 'Personal Workspace',
     activeSeat: 'Team invitations coming soon',
@@ -800,7 +800,7 @@ const ORGANIZATION_COPY: Partial<Record<Locale, OrganizationCopy>> = {
     orgComingSoonNote: 'Team workspace creation and member invitations are currently disabled and coming soon.',
   },
   fr: {
-    eyebrow: 'Équipe et gouvernance',
+    eyebrow: 'Votre équipe',
     title: 'Organisation et membres de l’équipe',
     subtitle: 'Espaces d’équipe partagés et invitations pour vos comptes CrimFig.',
     workspaceTitle: 'Espace personnel',
@@ -810,7 +810,7 @@ const ORGANIZATION_COPY: Partial<Record<Locale, OrganizationCopy>> = {
     orgComingSoonNote: 'La création d’espace d’équipe et les invitations sont désactivées et bientôt disponibles.',
   },
   es: {
-    eyebrow: 'Equipo y gobernanza',
+    eyebrow: 'Tu equipo',
     title: 'Organización y miembros del equipo',
     subtitle: 'Espacios compartidos e invitaciones de equipo para tus cuentas de CrimFig.',
     workspaceTitle: 'Espacio personal',
@@ -838,7 +838,7 @@ export type SecuritySettingsCopy = {
 
 const SECURITY_SETTINGS_COPY: Partial<Record<Locale, SecuritySettingsCopy>> = {
   en: {
-    eyebrow: 'Credentials & Access Controls',
+    eyebrow: 'Your account',
     title: 'Security',
     subtitle: 'Manage your password and two-step sign-in.',
     passwordTitle: 'Account Password',
@@ -848,7 +848,7 @@ const SECURITY_SETTINGS_COPY: Partial<Record<Locale, SecuritySettingsCopy>> = {
     mfaDesc: 'Administrators enter a code from an authenticator app when they sign in with a password, and to approve withdrawals.',
   },
   fr: {
-    eyebrow: 'Identifiants et contrôles d’accès',
+    eyebrow: 'Votre compte',
     title: 'Sécurité',
     subtitle: 'Gérez votre mot de passe et la connexion en deux étapes.',
     passwordTitle: 'Mot de passe du compte',
@@ -858,7 +858,7 @@ const SECURITY_SETTINGS_COPY: Partial<Record<Locale, SecuritySettingsCopy>> = {
     mfaDesc: 'Les administrateurs saisissent un code d’une application d’authentification pour se connecter avec un mot de passe et pour approuver les retraits.',
   },
   es: {
-    eyebrow: 'Credenciales y controles de acceso',
+    eyebrow: 'Tu cuenta',
     title: 'Seguridad',
     subtitle: 'Administra tu contraseña y la verificación en dos pasos.',
     passwordTitle: 'Contraseña de la cuenta',
