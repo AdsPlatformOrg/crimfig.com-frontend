@@ -60,5 +60,6 @@
 .slotChoices li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--border-subtle); min-width: 0; }
 .slotChoices li > div { min-width: 0; overflow-wrap: anywhere; }
 .slotChoices p { margin: 4px 0 0; }
+.panel > p + :global(.cf-button) { margin-block-start: 12px; }
 .panel > .property + p { margin-block-start: 8px; }
 .panel > :global(.cf-action-feedback), .slotChoices :global(.cf-action-feedback) { margin-block-start: 12px; }

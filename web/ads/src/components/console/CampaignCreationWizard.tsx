@@ -243,7 +243,9 @@ export function CampaignCreationWizard({
           setPendingOperation(draft.pendingOperation??null);
           setSubmissionUncertain(!!draft.submissionUncertain);
           setDraftNotice(
-            "Draft restored for this account. Uploaded media was rechecked. Reselect a source image only if you want to crop it again.",
+            recovered.some((stack) => stack.ads.some((ad: any) => ad.mediaAssetId))
+              ? "Your draft is back. To crop an image again, choose it again."
+              : "Your draft is back.",
           );
         } else if (active) {
           setRequestId(crypto.randomUUID());
@@ -322,7 +324,13 @@ export function CampaignCreationWizard({
     submissionUncertain,
   ]);
 
+  const opened = useRef(false);
   useEffect(() => {
+    // A new visit starts at the top, with the page title and the list of steps in view.
+    if (!opened.current) {
+      opened.current = true;
+      if (currentStep === 1) return;
+    }
     const heading = form.current?.querySelector<HTMLElement>(
       `#step-${currentStep}-heading`,
     );

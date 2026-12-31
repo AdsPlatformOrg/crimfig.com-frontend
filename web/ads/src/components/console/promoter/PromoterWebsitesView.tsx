@@ -159,6 +159,9 @@ export function PromoterWebsitesView() {
     });
   }, [websites, searchQuery, statusFilter]);
 
+  // With nothing to search or filter, the empty message has the only button.
+  const noWebsites = !isLoading && !actionError && websites.length === 0;
+
 
 
   return (
@@ -176,16 +179,16 @@ export function PromoterWebsitesView() {
             Confirm that you own your website. We then check it for paid ads.
           </p>
         </div>
-        <Button
+        {!noWebsites && <Button
           type="button"
           onClick={event => { event.currentTarget.focus(); setIsAddWebsiteOpen(true); }}
         >
-          <Plus style={{ width: 16, height: 16 }} /> Add Website
-        </Button>
+          <Plus style={{ width: 16, height: 16 }} /> Add website
+        </Button>}
       </div>
 
       {/* Search and Filters Bar */}
-      <div
+      {!noWebsites && <div
         className="theme-card"
         style={{
           display: 'flex',
@@ -237,7 +240,7 @@ export function PromoterWebsitesView() {
             );
           })}
         </div>
-      </div>
+      </div>}
 
       {/* Main Content: Table or Empty/Loading State */}
       {isLoading ? (
@@ -245,9 +248,9 @@ export function PromoterWebsitesView() {
       ) : websites.length === 0 ? (
         <EmptyState
           icon={Globe}
-          title="No Websites Registered Yet"
-          description="Register your domain and complete ownership verification to generate ad space embed codes."
-          actionLabel="+ Add Your First Website"
+          title="No websites yet"
+          description="Add your website, then show that you own it. After that you can place ads on it."
+          actionLabel="Add website"
           onAction={() => setIsAddWebsiteOpen(true)}
         />
       ) : filteredWebsites.length === 0 ? (
@@ -432,8 +435,8 @@ export function PromoterWebsitesView() {
         </>}
       >
         <Field
-          label="Website Domain or Root URL"
-          hint="Must be an HTTPS website domain without query parameters or sub-paths."
+          label="Website address"
+          hint="The main address only, not a page inside the website. It must work with https."
         >
           <Input
             id="promoter-website-domain"

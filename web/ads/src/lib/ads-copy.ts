@@ -16,7 +16,7 @@ export type AdsDashboardCopy = {
 };
 
 const EN: AdsDashboardCopy = {
-  title: 'Ads Console Dashboard',
+  title: 'Advertiser Studio',
   adSpend: 'Ad Spend',
   impressions: 'Impressions',
   clicks: 'Clicks',
@@ -31,7 +31,7 @@ const EN: AdsDashboardCopy = {
 };
 
 const FR: AdsDashboardCopy = {
-  title: 'Tableau de bord Ads Console',
+  title: 'Advertiser Studio',
   adSpend: 'Dépenses publicitaires',
   impressions: 'Impressions',
   clicks: 'Clics',
@@ -46,7 +46,7 @@ const FR: AdsDashboardCopy = {
 };
 
 const ES: AdsDashboardCopy = {
-  title: 'Panel de Ads Console',
+  title: 'Advertiser Studio',
   adSpend: 'Gasto publicitario',
   impressions: 'Impresiones',
   clicks: 'Clics',

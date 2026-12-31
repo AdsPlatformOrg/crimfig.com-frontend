@@ -34,6 +34,10 @@
   padding: 20px;
 }
 
+.metric > p + a {
+  margin-top: 16px;
+}
+
 .metricLabel {
   display: flex;
   align-items: center;

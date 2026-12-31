@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { CreditCard, DollarSign, Lock, RefreshCw, TrendingUp, type LucideIcon } from 'lucide-react';
 import { ActionFeedback } from '@/components/ui/action-feedback';
 import { Button } from '@/components/ui/button';
@@ -15,7 +15,7 @@ import { RecentBillingTransactions } from './RecentBillingTransactions';
 
 const naira = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-function Metric({ label, value, note, icon: Icon }: { label: string; value: string; note: string; icon: LucideIcon }) {
+function Metric({ label, value, note, icon: Icon, children }: { label: string; value: string; note: string; icon: LucideIcon; children?: ReactNode }) {
   return (
     <Card className={styles.metric}>
       <div className={styles.metricLabel}>
@@ -24,6 +24,7 @@ function Metric({ label, value, note, icon: Icon }: { label: string; value: stri
       </div>
       <strong>{value}</strong>
       <p className={styles.secondary}>{note}</p>
+      {children}
     </Card>
   );
 }
@@ -88,7 +89,14 @@ export function BillingLedger() {
           value={formatUsd(wallet.availableUsd)}
           note={`≈ ₦${Math.round(wallet.availableUsd * wallet.exchangeRate).toLocaleString('en-US')}`}
           icon={DollarSign}
-        />
+        >
+          <Button asChild size="lg">
+            <a href={new URL('/dashboard?funding_source=ads', billingBase).href} target="_blank" rel="noopener noreferrer">
+              <CreditCard size={16} aria-hidden="true" />
+              <span>Fund Wallet</span>
+            </a>
+          </Button>
+        </Metric>
         <Metric
           label="Money reserved for campaigns"
           value={formatUsd(reservedUsd)}
@@ -101,12 +109,6 @@ export function BillingLedger() {
       </div>
 
       <div className={styles.actions}>
-        <Button asChild size="lg">
-          <a href={new URL('/dashboard?funding_source=ads', billingBase).href} target="_blank" rel="noopener noreferrer">
-            <CreditCard size={16} aria-hidden="true" />
-            <span>Fund Wallet</span>
-          </a>
-        </Button>
         <Button
           type="button"
           size="lg"
