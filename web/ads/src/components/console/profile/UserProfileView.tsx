@@ -4,7 +4,7 @@ import { ecosystemOrigin } from '../../../../../../shared/ui/origins';
 import React, { useState, useEffect } from 'react';
 import { dashboardSession } from '../../../lib/session';
 import { apiData } from '../../../lib/api-data';
-import { Shield, Globe, Smartphone, Share2, ExternalLink, CheckCircle2, Layers } from 'lucide-react';
+import { Shield, Globe, Smartphone, ExternalLink, CheckCircle2, Layers } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -167,13 +167,6 @@ export function UserProfileView() {
                   <Smartphone size={18} color="var(--color-crimson)" />
                 </div>
                 <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: 0 }}>Manage iOS &amp; Android app registrations.</p>
-              </Link>
-              <Link href="/publisher/individuals" className="theme-card" style={{ padding: '18px', textDecoration: 'none', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <span style={{ fontSize: '14px', fontWeight: 700, color: 'var(--text-primary)' }}>Affiliate Links</span>
-                  <Share2 size={18} color="var(--color-crimson)" />
-                </div>
-                <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: 0 }}>View affiliate link eligibility and governance status.</p>
               </Link>
             </>
           ) : (
