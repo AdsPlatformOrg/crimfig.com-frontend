@@ -1,5 +1,5 @@
 const rate = (value: unknown): value is number => Number.isFinite(value) && Number(value) > 0;
-/** The naira value is empty while withdrawals are paused. The dollars are always shown. */
+/** The naira value is empty when there is no CrimFig rate yet. The dollars are always shown. */
 export function walletView(data: any) {
   const usd = data?.usd, fx = data?.ngnEquivalent ?? null;
   if (![usd?.availableCents, usd?.lockedCents, usd?.totalCents].every(value => Number.isSafeInteger(value) && value >= 0) ||

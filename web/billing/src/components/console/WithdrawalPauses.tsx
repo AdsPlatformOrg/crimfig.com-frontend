@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { acceptRate, type DisputeHold, liftHold, loadDisputeHolds, loadRateStatus, pauseReason, type RateStatus } from '../../lib/withdrawal-pauses';
+import { acceptRate, checkRate, type DisputeHold, liftHold, loadDisputeHolds, loadRateStatus, rateReason, type RateStatus } from '../../lib/withdrawal-pauses';
 import { DateTime } from '../../../../../shared/ui/datetime/DateTime';
 import { Alert, AlertDescription } from '../ui/alert';
 import { Button } from '../ui/button';
@@ -10,6 +10,7 @@ import { ReasonForm } from './ReasonForm';
 import css from './AdminPages.module.css';
 
 const naira = (rate: number) => new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN' }).format(rate);
+const change = (before: number, after: number) => `${after >= before ? 'up' : 'down'} ${(Math.abs(after - before) / before * 100).toFixed(1)}%`;
 
 /** The CrimFig rate, and accounts stopped by a payment dispute. */
 export function WithdrawalPauses({ canDecide }: { canDecide: boolean }) {
@@ -21,12 +22,18 @@ export function WithdrawalPauses({ canDecide }: { canDecide: boolean }) {
     setFailed({ rate: nextRate.status === 'rejected', holds: nextHolds.status === 'rejected' });
   }, []);
   useEffect(() => { void load(); }, [load]);
-  const send = async (action: () => Promise<string>) => {
+  const send = async (action: () => Promise<string>, keepOpen = false) => {
     if (flight.current) return;
     flight.current = true; setBusy(true); setError(null); setDone(null);
-    try { setDone(await action()); setOpen(null); } catch (e) { setError(e instanceof Error ? e.message : 'This could not be confirmed. Refresh to check.'); }
+    try { setDone(await action()); if (!keepOpen) setOpen(null); } catch (e) { setError(e instanceof Error ? e.message : 'This could not be confirmed. Refresh to check.'); }
     finally { await load(); flight.current = false; setBusy(false); }
   };
+  const checkNow = () => send(async () => {
+    const { before, status } = await checkRate(); setRate(status);
+    if (status.waiting) { setOpen(status.waiting.rateId); return 'Checked. The new rate needs your confirmation.'; }
+    if (status.problem || status.buyRate === null || status.sellRate === null) return 'Checked. The new rate was not used.';
+    return before ? `Checked. Payments: ${naira(before.buyRate)} to ${naira(status.buyRate)}. Withdrawals: ${naira(before.sellRate)} to ${naira(status.sellRate)}.` : 'Checked. The new rate is in use.';
+  }, true);
   const start = (id: string) => { setOpen(id); setError(null); setDone(null); }, waiting = rate?.waiting;
   return <Card className={css.section}><CardHeader><div className={`${css.row} ${css.spread}`}><CardTitle>Rate and disputes</CardTitle>
     <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => { setError(null); setDone(null); void load(); }}>Refresh</Button></div></CardHeader><CardContent className={css.stack}>
@@ -35,13 +42,18 @@ export function WithdrawalPauses({ canDecide }: { canDecide: boolean }) {
 
     <h3 className={css.subheading}>CrimFig rate for $1</h3>
     {failed.rate ? <p className={css.text}>The rate could not be loaded. Refresh to try again.</p> : !rate ? <p role="status" className={css.quiet}>Loading the rate…</p> : <>
-      {rate.paused && <Alert variant="warning"><AlertDescription>Withdrawals are paused. {pauseReason(rate.reason)} {rate.buyRate === null ? 'Payments cannot start until there is a rate.' : 'Payments continue at the last good rate.'}</AlertDescription></Alert>}
-      <p className={css.text}>Payments: {rate.buyRate === null ? 'none yet' : naira(rate.buyRate)}. Withdrawals: {rate.sellRate === null ? 'paused' : naira(rate.sellRate)}.</p>
-      {rate.providerUpdatedAt && <p className={css.quiet}>Newest rate is from <DateTime value={rate.providerUpdatedAt} time /></p>}
-      {waiting && <><p className={css.text}>New rate waiting: {naira(waiting.buyRate)} for payments and {naira(waiting.sellRate)} for withdrawals.{waiting.lastBuyRate !== null && ` Before: ${naira(waiting.lastBuyRate)} for payments.`} Official rate: {naira(waiting.officialRate)}.</p>
-        {canDecide && (open === waiting.rateId ? <ReasonForm question="Why is this new rate right?" note="It is used at once for payments and withdrawals." action="Accept new rate" busy={busy} onCancel={() => setOpen(null)}
-          onSend={reason => void send(async () => { await acceptRate(waiting.rateId, reason); return 'Accepted. Withdrawals can continue.'; })} />
-          : <Button type="button" variant="outline" disabled={busy} onClick={() => start(waiting.rateId)}>Accept new rate</Button>)}</>}
+      {rate.problem && !waiting && <Alert variant="warning"><AlertDescription>{rateReason(rate.problem)} {rate.buyRate === null ? 'Payments and withdrawals cannot start until there is a rate.' : 'Payments and withdrawals continue at the last good rate.'}</AlertDescription></Alert>}
+      <p className={css.text}>Payments: {rate.buyRate === null ? 'none yet' : naira(rate.buyRate)}. Withdrawals: {rate.sellRate === null ? 'none yet' : naira(rate.sellRate)}.</p>
+      {rate.providerUpdatedAt && <p className={css.quiet}>Rate from <DateTime value={rate.providerUpdatedAt} time />{rate.lastCheckedAt && <>. Last checked <DateTime value={rate.lastCheckedAt} time /></>}</p>}
+      {waiting && <div role="group" aria-label="New rate" className={css.stack}>
+        <p className={css.text}>The new rate changed by more than 5%.</p>
+        <p className={css.text}>Payments: {waiting.lastBuyRate === null ? naira(waiting.buyRate) : <>{naira(waiting.lastBuyRate)} to <strong>{naira(waiting.buyRate)}</strong> ({change(waiting.lastBuyRate, waiting.buyRate)})</>}</p>
+        <p className={css.text}>Withdrawals: {waiting.lastSellRate === null ? naira(waiting.sellRate) : <>{naira(waiting.lastSellRate)} to <strong>{naira(waiting.sellRate)}</strong> ({change(waiting.lastSellRate, waiting.sellRate)})</>}</p>
+        {canDecide && (open === waiting.rateId ? <><p className={css.text}><strong>Use this new rate now?</strong></p><div className={css.row}><Button type="button" variant="outline" disabled={busy} onClick={() => setOpen(null)}>Cancel</Button>
+          <Button type="button" loading={busy} disabled={busy} onClick={() => void send(async () => { await acceptRate(waiting.rateId); return 'The new rate is in use.'; })}>Confirm</Button></div></>
+          : <div className={css.row}><Button type="button" disabled={busy} onClick={() => start(waiting.rateId)}>Use new rate</Button></div>)}
+      </div>}
+      {canDecide && open !== waiting?.rateId && <div className={css.row}><Button type="button" variant="outline" loading={busy} disabled={busy} onClick={() => void checkNow()}>Check rate now</Button></div>}
     </>}
 
     <h3 className={css.subheading}>Accounts stopped by a dispute</h3>
