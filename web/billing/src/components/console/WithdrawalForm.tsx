@@ -7,6 +7,7 @@ import { Alert, AlertDescription } from '../ui/alert';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { Input } from '../ui/input';
+import { CodeInput } from '../../../../../shared/ui/code-input/CodeInput';
 import { DateTime } from '../../../../../shared/ui/datetime/DateTime';
 
 interface Bank { id: string; bankName: string; accountNumber: string; accountName: string }
@@ -78,7 +79,7 @@ export function WithdrawalForm({ banks, availableUsd, onRefresh }: { banks: Bank
     event.preventDefault();
     void run(async () => {
       if (!quote || !emailed) return;
-      const proof = await confirmFinancialCode(emailed.challengeId, code, 'owner_authorization');
+      const proof = await confirmFinancialCode(emailed.challengeId, code, 'owner_authorization').catch(problem => { if (mounted.current) setCode(''); throw problem; });
       // Saved in the address before money is set aside, so a lost answer can be checked after a refresh.
       address(quote.requestId);
       try { await requestWithdrawal(quote, proof); } catch (problem) { if (mounted.current) { restart(); setUnconfirmed(quote.requestId); } throw problem; }
@@ -108,7 +109,7 @@ export function WithdrawalForm({ banks, availableUsd, onRefresh }: { banks: Bank
   const minimum = usd(access?.minimumUsdCents ?? 500), bank = banks.find(b => b.id === quote?.bankAccountId);
 
   return <div style={{ ...stack, gap: 16 }}>
-    {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
+    {error && <Alert variant="destructive" id="withdrawal-error"><AlertDescription>{error}</AlertDescription></Alert>}
     {done && <Alert variant="success"><AlertDescription>{done}</AlertDescription></Alert>}
 
     {unconfirmed ? <div style={stack}>
@@ -119,7 +120,7 @@ export function WithdrawalForm({ banks, availableUsd, onRefresh }: { banks: Bank
     </div> : quote && emailed ? <form onSubmit={confirm} style={stack}>
       <p style={{ margin: 0, overflowWrap: 'anywhere' }}>We sent a code to <strong>{emailed.sentTo}</strong>. Enter it to withdraw {usd(quote.amountUsdCents)}.</p>
       <label htmlFor="withdrawal-code">Code from your email</label>
-      <Input id="withdrawal-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} required autoFocus value={code} disabled={busy} aria-describedby="withdrawal-code-help" onChange={e => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} />
+      <CodeInput id="withdrawal-code" required autoFocus value={code} disabled={busy} aria-invalid={error ? true : undefined} aria-describedby={error ? 'withdrawal-code-help withdrawal-error' : 'withdrawal-code-help'} onChange={setCode} />
       <p id="withdrawal-code-help" style={quiet}>The code works for 10 minutes and only for this withdrawal. Never share it.</p>
       <Button type="submit" loading={busy} disabled={busy || code.length !== 6}>{busy ? 'Please wait…' : 'Confirm withdrawal'}</Button>
       <div style={row}><Button type="button" variant="outline" disabled={busy || wait > 0} onClick={() => void sendCode()}>{wait > 0 ? `Send a new code in ${wait}s` : 'Send a new code'}</Button>
