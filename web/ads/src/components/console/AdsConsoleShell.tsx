@@ -17,6 +17,7 @@ import { securityBadge, SecurityAlertBar, useSecurityWatch } from '../../../../.
 import { apiData } from '../../lib/api-data';
 import { signOutWarning, tidyCampaignDrafts } from '../../lib/campaign-draft';
 import { dashboardSession, sessionFetch } from '../../lib/session';
+import { placeOf, rememberPlace } from '../../lib/start-place';
 import { workspaceNavigation, type WorkspaceRole } from '../../lib/workspace-navigation';
 import { CrimFigLogo } from '../CrimFigLogo';
 import { ThemeSwitcher } from '../ThemeSwitcher';
@@ -116,6 +117,11 @@ export function AdsConsoleShell({ children, role, activeNavId, pendingSession = 
         .map(place => [place, sessionStorage.getItem(lastPageKey(place)) ?? undefined])));
     } catch { /* Storage can be blocked. The switcher opens each home page. */ }
   }, [pendingSession, role, activeNavId]);
+  // A later sign-in opens this place again.
+  const openPlace = placeOf(pathname);
+  useEffect(() => {
+    if (openPlace && !pendingSession) void rememberPlace(openPlace);
+  }, [pendingSession, openPlace]);
   const placeHref = (place: WorkspaceRole) => {
     if (place === role) return HOME[place];
     const pages = workspaceNavigation(place, staffRoles, origins).flatMap((item): { id: string; href: string }[] => item.tabs ?? [item]);
@@ -145,7 +151,7 @@ export function AdsConsoleShell({ children, role, activeNavId, pendingSession = 
     badgeLabel: `${supportUnread} unread ${supportUnread === 1 ? 'message' : 'messages'}`,
   } : item.id === 'security' ? { ...item, ...securityBadge(security.newCount) } : item);
 
-  const action = role === 'advertiser' && !['/campaigns', '/campaigns/new'].includes(pathname)
+  const action = role === 'advertiser' && !['/campaigns', '/campaigns/new', '/start'].includes(pathname)
     ? <Button asChild size="sm"><Link href="/campaigns/new"><Plus size={16} aria-hidden="true" />New Campaign</Link></Button>
     : role === 'promoter'
       ? <Button asChild variant="secondary" size="sm"><Link href="/publisher/websites?action=new"><Plus size={16} aria-hidden="true" />Add Property</Link></Button>

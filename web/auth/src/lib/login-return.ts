@@ -8,9 +8,10 @@ export function allowedLoginReturnOrigins(): string[] {
   ];
 }
 
+/** Ads opens the place last used from here, or asks a new person what they want to do. */
 export function defaultAdsDashboardUrl(): string {
   const adsOrigin = ecosystemOrigin('ads', process.env.NEXT_PUBLIC_ADS_WEB_URL || process.env.NEXT_PUBLIC_ADS_URL);
-  return `${adsOrigin}/dashboard`;
+  return `${adsOrigin}/start`;
 }
 
 export function safeExplicitLoginReturnUrl(value: string | null | undefined): string | null {
