@@ -1,5 +1,4 @@
 import React from 'react';
-import Link from 'next/link';
 import { Check, Circle } from 'lucide-react';
 import type { SetupPerson } from '../../lib/admin-security';
 import { ecosystemOrigin } from '../../../../../shared/ui/origins';
@@ -17,11 +16,12 @@ export function SecuritySetup({ people }: { people: SetupPerson[] }) {
   const ready = people.filter(p => p.readyAt && Date.parse(p.readyAt) <= Date.now()).length;
   return <Card className={css.section}><CardHeader><CardTitle>Setup</CardTitle></CardHeader><CardContent className={css.loose}>
     <p className={css.text}>{ready === 1 ? '1 approver is' : `${ready} approvers are`} ready. {ready < 2 ? 'Two are needed for larger withdrawals and to end a stop.' : ''}</p>
+    <p className={css.quiet}>A new permission, authenticator app or computer has to wait 48 hours.</p>
     {people.map((p, index) => <div key={index}><h3 className={css.subheading}>{p.name}{p.you ? ' (you)' : ''}</h3>
       <ul className={css.steps}>
         <Step done={p.permission}>Withdrawal approvals permission{!p.permission && <>. A Platform Admin gives it in <a href={`${ads}/admin/access`}>Platform access</a></>}</Step>
         <Step done={p.twoStep}>Two-step sign-in with an authenticator app{!p.twoStep && p.you && <>. Turn it on in <a href={`${auth}/security`}>Account security</a></>}</Step>
-        <Step done={p.computer === true}>Registered computer{p.computer === null ? ' (could not be checked)' : !p.computer && p.you && <>. Set it up in <Link href="/admin/review">Money to review</Link></>}</Step>
+        <Step done={p.computer === true}>Registered computer{p.computer === null ? ' (could not be checked)' : !p.computer && p.you && <>. Set it up under <a href="#computers">This computer</a></>}</Step>
         {p.onHold && <Step done={false}>This account is on hold and cannot approve</Step>}
         {p.readyAt && <Step done={Date.parse(p.readyAt) <= Date.now()}>{Date.parse(p.readyAt) <= Date.now() ? 'Ready to approve' : <>Ready from <DateTime value={p.readyAt} time /></>}</Step>}
       </ul></div>)}

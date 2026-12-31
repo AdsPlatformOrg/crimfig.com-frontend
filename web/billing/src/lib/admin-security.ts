@@ -52,10 +52,10 @@ export function noticeCopy({ kind, detail, actor }: Pick<SecurityNotice, 'kind' 
     withdrawals_frozen: ['Withdrawals stopped', `${who} stopped withdrawals.`], withdrawals_unfrozen: ['Withdrawals allowed again', 'Two administrators allowed withdrawals again.'],
     withdrawals_resumed: ['Withdrawals are working again', 'The safety checks were healthy for 5 minutes, so the stop ended by itself.'], withdrawals_lift_requested: ['Approval needed to allow withdrawals', `${who} asked to allow withdrawals again.`],
     paystack_balance_low: ['Paystack balance is too low', 'An approved withdrawal is waiting. Add money to Paystack.'], payout_unconfirmed: ['A withdrawal result is not confirmed', 'Its money stays locked and nothing is sent again. Check the transfer in Paystack.'],
-    device_registered: ['Approval computer registered', 'It can be used 48 hours after registration.'], device_revoked: ['Approval computer removed', 'It can no longer approve withdrawals.'],
+    device_registered: ['Approval computer registered', 'It can approve 48 hours after registration, if its owner has had Withdrawal approvals access for 48 hours.'], device_revoked: ['Approval computer removed', 'It can no longer approve withdrawals.'],
     withdrawal_checks_stopped: ['Withdrawal checks are not running', 'Withdrawals wait until the checks run again.'],
     approval_needed: ['A withdrawal is waiting for approval', `${detail.amountUsdCents ? `${usd(detail.amountUsdCents)}. ` : ''}Open Money to review.`], approval_reminder: ['Withdrawals are still waiting for approval', 'Open Money to review.'],
-    computer_waiting: ['An approval computer is waiting for you', 'Open Money to review to approve or refuse it.'], computer_refused: ['Your approval computer was refused', 'You can ask again from the computer you want to use.'],
+    computer_waiting: ['An approval computer is waiting for you', 'Approve or refuse it on this page, under Approval computers.'], computer_refused: ['Your approval computer was refused', 'You can ask again from the computer you want to use.'],
     computer_expired: ['Your approval computer request expired', 'You can ask again from the computer you want to use.'], computer_failed: ['Your approval computer could not be registered', 'Ask again from that computer.'],
     admin_access_given: ['Admin access given', `An account received ${area} admin access.`], admin_access_removed: ['Admin access removed', `An account lost ${area} admin access.`],
     admin_password_changed: ['An admin password changed', 'An administrator changed their password.'],
@@ -69,4 +69,4 @@ export function emailText({ emailed, securityAddresses, sent, failed, waiting }:
   return counts ? `Email${sent + failed + waiting === 1 ? '' : 's'} to ${people || 'administrators'}: ${counts}` : 'No email was sent';
 }
 /** Where to act on an open entry. */
-export const noticeLink = (kind: string) => /^(approval_|computer_)/.test(kind) ? '/admin/review' : null;
+export const noticeLink = (kind: string) => kind.startsWith('approval_') ? '/admin/review' : kind.startsWith('computer_') ? '/admin/security#computers' : null;

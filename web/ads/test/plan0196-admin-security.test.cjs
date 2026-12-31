@@ -102,3 +102,22 @@ test('Money to review keeps both counts, and two people decide on held earnings'
     await page.click('Approve rejection'); await page.submit(); assert.deepEqual(page.posts('/approve')[0].body, { draftId: id }); assert.ok(page.button('Held earnings (0)')); assert.match(page.text(), /went back to the advertiser/);
   });
 });
+test('PLAN-0220: on Security alone, an admin without Billing access can register a computer and sees nothing else', async () => {
+  const computers = { actorId: 'actor', canRequest: true, registrationRunning: true, otherApprovers: 1, authenticator: 'ready', authenticatorReadyFrom: null, own: [], waiting: [], registered: [], withdrawalAccess: { given: false, readyFrom: null } };
+  const open = (path, answer, run) => browser({ '/ecosystem/staff-status': () => ({ userId: 'actor', isStaff: false, roles: [] }), '/approval-computers': answer }, async page => {
+    const { BillingAdminShell } = page.load('billing/src/components/console/BillingAdminShell.tsx', { 'next/navigation': { usePathname: () => path, useRouter: () => ({ push() {} }) }, SessionGate: { SessionGate: ({ children }) => children } });
+    await page.render(React.createElement(BillingAdminShell, null, 'private details')); assert.doesNotMatch(page.text(), /private details/); await run(page);
+  });
+  await open('/admin/security', () => computers, async page => {
+    assert.match(page.text(), /You can register this computer now/); assert.ok(page.button('Set up this computer')); assert.doesNotMatch(page.text(), /Access Denied|Money to review|Overview/); assert.equal(document.querySelector('nav'), null);
+    assert.ok(page.calls.every(c => /staff-status|approval-computers/.test(c.url)), 'no security details are asked for');
+  });
+  await open('/admin/security', () => refused(403, 'x'), async page => { assert.match(page.text(), /Access Denied/); assert.equal(page.button('Set up this computer'), undefined); });
+  await open('/admin/review', () => computers, async page => { assert.match(page.text(), /Access Denied/); assert.equal(page.calls.length, 1); });
+});
+test('PLAN-0220: computer notices and the setup list point to this page', async () => {
+  await browser({}, async page => {
+    const { noticeLink } = page.load('billing/src/lib/admin-security.ts'); assert.equal(noticeLink('computer_waiting'), '/admin/security#computers'); assert.equal(noticeLink('approval_needed'), '/admin/review');
+    const { SecuritySetup } = page.load('billing/src/components/console/SecuritySetup.tsx'); await page.render(React.createElement(SecuritySetup, { people: status().setup })); assert.ok([...document.querySelectorAll('a')].some(a => a.getAttribute('href') === '#computers'));
+  });
+});
