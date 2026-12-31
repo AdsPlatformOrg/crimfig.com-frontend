@@ -278,14 +278,13 @@ export function PromoterWebsitesView() {
           </Button>
         </div>
       ) : (
-        <Table scrollLabel="Registered websites">
+        <Table scrollLabel="Registered websites" density="compact" phoneCards>
           <TableHeader>
             <TableRow>
               <TableHead style={{ minWidth: '220px' }}>Website Domain</TableHead>
               <TableHead style={{ minWidth: '150px' }}>Ownership Status</TableHead>
               <TableHead style={{ minWidth: '140px' }}>Website approval</TableHead>
               <TableHead style={{ minWidth: '110px' }}><abbr title="Impressions" style={{ textDecoration: 'none' }}>Impr</abbr> | Clicks</TableHead>
-              <TableHead style={{ minWidth: '160px' }}>Verification</TableHead>
               <TableHead style={{ minWidth: '180px', textAlign: 'right' }}>Actions</TableHead>
             </TableRow>
           </TableHeader>
@@ -321,7 +320,7 @@ export function PromoterWebsitesView() {
                       </span>
                     </div>
                   </TableCell>
-                  <TableCell>
+                  <TableCell data-label="Ownership status">
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                       <span
                         style={{
@@ -342,9 +341,28 @@ export function PromoterWebsitesView() {
                           {site.verificationErrorMessage}
                         </span>
                       )}
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 12px' }}>
+                        {([
+                          ['html_meta', 'HTML', 'html_file_and_meta_tag'],
+                          ['dns_txt', 'DNS TXT', 'dns_txt'],
+                        ] as const).map(([method, label, registeredMethod]) => {
+                          const status = site.ownershipChecks?.[method]?.status ??
+                            (site.isVerified && site.verificationMethod === registeredMethod ? 'verified' : 'not_verified');
+                          const verified = status === 'verified';
+                          const description = status === 'expired' ? 'Expired' : verified ? 'Verified' : 'Not verified';
+                          const Icon = verified ? Check : XCircle;
+                          return (
+                            <span key={method} title={description} aria-label={`${label}: ${description}`} role="img"
+                              style={{ display: 'inline-flex', alignItems: 'center', gap: 4, whiteSpace: 'nowrap', fontSize: 12 }}>
+                              {label}
+                              <Icon size={14} aria-hidden="true" style={{ color: verified ? 'var(--color-success)' : 'var(--text-muted)' }} />
+                            </span>
+                          );
+                        })}
+                      </div>
                     </div>
                   </TableCell>
-                  <TableCell>
+                  <TableCell data-label="Website approval">
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                       <Badge variant={approval.variant} style={{ width: 'fit-content' }}>{approval.label}</Badge>
                       {site.isVerified && !site.isSuspended && site.policyStatus === 'rejected' && (
@@ -364,31 +382,10 @@ export function PromoterWebsitesView() {
                       )}
                     </div>
                   </TableCell>
-                  <TableCell>
+                  <TableCell data-label="Impressions | Clicks">
                     <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)' }}>
                       {formatWebsiteCount(site.impressionCount)} | {formatWebsiteCount(site.clickCount)}
                     </span>
-                  </TableCell>
-                  <TableCell>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 12px' }}>
-                      {([
-                        ['html_meta', 'HTML', 'html_file_and_meta_tag'],
-                        ['dns_txt', 'DNS TXT', 'dns_txt'],
-                      ] as const).map(([method, label, registeredMethod]) => {
-                        const status = site.ownershipChecks?.[method]?.status ??
-                          (site.isVerified && site.verificationMethod === registeredMethod ? 'verified' : 'not_verified');
-                        const verified = status === 'verified';
-                        const description = status === 'expired' ? 'Expired' : verified ? 'Verified' : 'Not verified';
-                        const Icon = verified ? Check : XCircle;
-                        return (
-                          <span key={method} title={description} aria-label={`${label}: ${description}`} role="img"
-                            style={{ display: 'inline-flex', alignItems: 'center', gap: 4, whiteSpace: 'nowrap', fontSize: 12 }}>
-                            {label}
-                            <Icon size={14} aria-hidden="true" style={{ color: verified ? 'var(--color-success)' : 'var(--text-muted)' }} />
-                          </span>
-                        );
-                      })}
-                    </div>
                   </TableCell>
                   <TableCell style={{ textAlign: 'right' }}>
                     <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', justifyContent: 'flex-end' }}>
