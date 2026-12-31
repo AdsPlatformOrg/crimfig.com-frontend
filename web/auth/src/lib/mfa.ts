@@ -36,7 +36,8 @@ export function clearMfaChallenge() { try { for (const key of [handoffKey, metho
 /** Keeps leading zeros, accepts pasted spaces, and accepts either kind of code. */
 export function normaliseSignInCode(value: string) { return value.replace(/[\s-]/g, '').toUpperCase().slice(0, 8); }
 export function normaliseEmailCode(value: string) { return value.replace(/\D/g, '').slice(0, 6); }
-export function validSignInCode(value: string) { return /^\d{6}$/.test(value) || /^[A-F0-9]{8}$/.test(value); }
+export function validBackupCode(value: string) { return /^[A-F0-9]{8}$/.test(value); }
+export function validSignInCode(value: string) { return /^\d{6}$/.test(value) || validBackupCode(value); }
 
 async function result(response: Response): Promise<any> {
   let data: any; try { data = await response.json(); } catch { data = null; }

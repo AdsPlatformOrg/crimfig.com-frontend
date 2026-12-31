@@ -1,8 +1,10 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const { JSDOM } = require('jsdom');
+// React checks for a page when it loads. Without one it uses old browser workarounds that fail on focus.
+const blank = new JSDOM(''); Object.assign(global, { window: blank.window, document: blank.window.document }); if (!globalThis.navigator) global.navigator = blank.window.navigator; // Node 20 has none.
 const React = require('react');
 const { createRoot } = require('react-dom/client');
-const { JSDOM } = require('jsdom');
 const { loadSource } = require('./fixtures/load-source.cjs');
 
 const h = React.createElement, tag = name => ({ children, loading, variant, size, ...props }) => h(name, props, children);
@@ -50,11 +52,11 @@ test('the code page handles a wrong code, an expired sign-in, and a reset reques
     const seen = [], api = { token: 't', verify: code => { seen.push(code); throw new Mfa(code === '000000' ? 'expired' : 'code'); } }; await mount(page, api);
     const input = document.querySelector('#mfa-code'); assert.equal(input.getAttribute('autocomplete'), 'one-time-code'); assert.ok(document.querySelector('label[for="mfa-code"]'));
     await page.type('#mfa-code', '12'); await page.submit('#mfa-code'); assert.deepEqual(seen, []);
-    await page.type('#mfa-code', '012345'); await page.submit('#mfa-code'); assert.deepEqual(seen, ['012345']); assert.match(page.text(), /not accepted/); assert.equal(input.value, '');
-    await page.type('#mfa-code', '000000'); await page.submit('#mfa-code'); assert.match(page.text(), /sign-in expired/i); assert.equal(api.cleared, true);
+    await page.type('#mfa-code', '012345'); await page.settle(); assert.deepEqual(seen, ['012345'], 'sent once, after the last digit'); assert.match(page.text(), /not accepted/); assert.equal(input.value, '');
+    await page.type('#mfa-code', '000000'); await page.settle(); assert.match(page.text(), /sign-in expired/i); assert.equal(api.cleared, true);
   });
   await browser(async page => { const api = { token: 't' }; await mount(page, api); await page.click('Ask for a reset'); assert.equal(api.resets, 1); assert.match(page.text(), /request was sent/); assert.equal(document.querySelector('form'), null); });
-  await browser(async page => { await mount(page, { token: 't', verify: async () => {} }); await page.type('#mfa-code', '123456'); await page.submit('#mfa-code'); assert.equal(window.location.hash, '#done'); });
+  await browser(async page => { await mount(page, { token: 't', verify: async () => {} }); await page.type('#mfa-code', '123456'); await page.settle(); assert.equal(window.location.hash, '#done'); });
 });
 
 test('setup needs the password, a working code and saved backup codes', async () => {
@@ -73,11 +75,13 @@ test('setup needs the password, a working code and saved backup codes', async ()
     await mount(page); await page.click('Set up');
     await page.type('#mfa-password', 'wrong'); await page.submit('#mfa-password'); assert.match(page.text(), /password was not accepted/); assert.equal(document.querySelector('img'), null);
     await page.type('#mfa-password', 'right'); await page.submit('#mfa-password'); assert.ok(document.querySelector('img')); assert.match(page.text(), /ABCDEFGHIJKLMNOP/); assert.equal(document.querySelector('#mfa-password'), null);
-    await page.type('#mfa-setup-code', '999999'); await page.submit('#mfa-setup-code'); assert.match(page.text(), /code was not accepted/); assert.doesNotMatch(page.text(), /sign-in is on/);
-    await page.type('#mfa-setup-code', '012345'); await page.submit('#mfa-setup-code'); for (const code of codes) assert.ok(page.text().includes(code)); assert.doesNotMatch(page.text(), /ABCDEFGHIJKLMNOP/);
+    await page.type('#mfa-setup-code', '999999'); await page.settle(); assert.match(page.text(), /code was not accepted/); assert.doesNotMatch(page.text(), /sign-in is on/);
+    await page.type('#mfa-setup-code', '012345'); await page.settle(); assert.equal(calls.filter(c => c.path.endsWith('/confirm')).length, 2, 'each code is sent once'); for (const code of codes) assert.ok(page.text().includes(code)); assert.doesNotMatch(page.text(), /ABCDEFGHIJKLMNOP/);
     assert.equal([...document.querySelectorAll('button')].find(b => b.textContent === 'Done').disabled, true);
     await React.act(async () => document.querySelector('input[type=checkbox]').click()); await page.click('Done'); assert.match(page.text(), /sign-in is on/); assert.match(page.text(), /codes left: 8/); assert.equal(page.text().includes(codes[0]), false);
-    await page.click('Turn off'); await page.type('#mfa-password', 'right'); await page.type('#mfa-setup-code', '012345'); await page.submit('#mfa-password');
+    await page.click('Turn off'); await page.type('#mfa-setup-code', '012345'); await page.settle(); assert.equal(calls.some(c => c.path.endsWith('/disable')), false, 'the password is needed first');
+    await page.click('Use a backup code'); assert.equal(document.querySelector('#mfa-setup-code').value, ''); await page.click('Use my authenticator app instead');
+    await page.type('#mfa-password', 'right'); await page.type('#mfa-setup-code', '012345'); await page.settle();
     assert.deepEqual(calls.filter(c => c.path.endsWith('/disable')).map(c => c.body), [{ password: 'right', code: '012345' }]); assert.match(page.text(), /sign-in is off/);
   });
 });
@@ -88,7 +92,7 @@ test('an administrator cannot decide their own reset, and needs a reason and a c
   await browser(async page => {
     await page.render(h(loadSource('components/console/MfaResetRequests.tsx', { 'lib/session': { sessionFetch }, LocalizationProvider: language, '../ui': { Button: tag('button'), Card: tag('div'), CardContent: tag('div'), Input: tag('input') }, 'components/ui/action-feedback': { ActionFeedback: ({ title }) => h('p', null, title) } }).MfaResetRequests, { actorId: 'me' }));
     const approve = [...document.querySelectorAll('button')].filter(b => b.textContent === 'Reset two-step sign-in'); assert.equal(approve.length, 1); assert.equal(approve[0].disabled, true); assert.match(page.text(), /different Platform Admin must decide/);
-    await page.type('input[inputmode=numeric]', '123456'); assert.equal(approve[0].disabled, true); await page.type('input[maxlength="500"]', 'Video call'); await page.click('Reset two-step sign-in');
+    await page.type('input[inputmode=numeric]', '123456'); assert.equal(approve[0].disabled, true); await page.type('input[maxlength="500"]', 'Video call'); await page.type('input[inputmode=numeric]', '12345'); await page.type('input[inputmode=numeric]', '123456'); assert.equal(calls.some(c => c.init?.method === 'POST'), false, 'approving waits for the button'); await page.click('Reset two-step sign-in');
     const sent = calls.find(c => c.init?.method === 'POST'); assert.match(sent.url, /mfa-resets\/other\/decision$/); assert.deepEqual(JSON.parse(sent.init.body), { decision: 'approve', code: '123456', reason: 'Video call' });
   });
 });

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ActionFeedback } from "@/components/ui/action-feedback";
 import { sessionFetch } from "@/lib/session";
 import { Button, Card, CardContent, Input } from "../ui";
+import { CodeInput } from "../../../../../shared/ui/code-input/CodeInput";
 import { DateTime } from "../../../../../shared/ui/datetime/DateTime";
 import styles from "./PlatformAccess.module.css";
 
@@ -11,7 +12,7 @@ const endpoint = "/api/v1/auth/platform-access/mfa-resets";
 
 /** Resetting removes the person's authenticator and signs them out everywhere, so a different administrator decides. */
 export function MfaResetRequests({ actorId, onCount }: { actorId: string; onCount?: (open: number) => void }) {
-  const [requests, setRequests] = useState<ResetRequest[]>(), [error, setError] = useState(""), [message, setMessage] = useState("");
+  const [requests, setRequests] = useState<ResetRequest[]>(), [error, setError] = useState(""), [refused, setRefused] = useState(""), [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false), [codes, setCodes] = useState<Record<string, string>>({}), [reasons, setReasons] = useState<Record<string, string>>({});
   const flight = useRef(false), alive = useRef(true);
   const load = useCallback(async () => {
@@ -25,7 +26,7 @@ export function MfaResetRequests({ actorId, onCount }: { actorId: string; onCoun
   useEffect(() => { if (requests) onCount?.(requests.length); }, [requests, onCount]);
   async function decide(request: ResetRequest, decision: "approve" | "reject") {
     if (flight.current) return;
-    flight.current = true; setBusy(true); setError(""); setMessage("");
+    flight.current = true; setBusy(true); setError(""); setRefused(""); setMessage("");
     try {
       const res = await sessionFetch(`${endpoint}/${request.id}/decision`, { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ decision, code: codes[request.id] ?? "", reason: (reasons[request.id] ?? "").trim() }) });
@@ -33,7 +34,7 @@ export function MfaResetRequests({ actorId, onCount }: { actorId: string; onCoun
       if (!res.ok || body.status !== "success") throw Error(typeof body.message === "string" ? body.message : "The decision was not confirmed. Refresh to check.");
       if (alive.current) setMessage(decision === "approve" ? "Two-step sign-in was reset. The person was signed out everywhere." : "Request rejected.");
       await load();
-    } catch (e) { if (alive.current) setError(e instanceof Error && e.message ? e.message : "The decision was not confirmed. Refresh to check."); }
+    } catch (e) { if (alive.current) { setRefused(request.id); setError(e instanceof Error && e.message ? e.message : "The decision was not confirmed. Refresh to check."); } }
     finally { flight.current = false; if (alive.current) { setCodes({}); setBusy(false); } }
   }
   return (
@@ -41,7 +42,7 @@ export function MfaResetRequests({ actorId, onCount }: { actorId: string; onCoun
       <CardContent className={styles.card}>
         <h2>Lost authenticator requests</h2>
         <p>Check who the person is outside CrimFig, for example by video call, before you approve.</p>
-        {error && <ActionFeedback variant="destructive" title={error} />}
+        {error && <div id="mfa-reset-error"><ActionFeedback variant="destructive" title={error} /></div>}
         {message && <ActionFeedback variant="success" title={message} />}
         {!requests && !error && <p role="status">Loading requests…</p>}
         {requests && !requests.length && <p>No open requests.</p>}
@@ -54,8 +55,9 @@ export function MfaResetRequests({ actorId, onCount }: { actorId: string; onCoun
               {request.user_id === actorId ? <p>A different Platform Admin must decide your request.</p> : <>
                 <label>How you checked it is them
                   <Input maxLength={500} value={reasons[request.id] ?? ""} onChange={(e) => setReasons((all) => ({ ...all, [request.id]: e.target.value }))} /></label>
-                <label>Your authenticator code
-                  <Input inputMode="numeric" maxLength={6} autoComplete="one-time-code" value={codes[request.id] ?? ""} onChange={(e) => setCodes((all) => ({ ...all, [request.id]: e.target.value.replace(/\D/g, "") }))} /></label>
+                <div className="tw:grid tw:gap-2"><label htmlFor={`mfa-reset-${request.id}`}>Your authenticator code</label>
+                  <CodeInput id={`mfa-reset-${request.id}`} value={codes[request.id] ?? ""} disabled={busy} aria-invalid={refused === request.id ? true : undefined} aria-describedby={refused === request.id ? "mfa-reset-error" : undefined}
+                    onChange={(code) => setCodes((all) => ({ ...all, [request.id]: code }))} /></div>
                 <div className="tw:flex tw:flex-wrap tw:gap-2">
                   <Button variant="outline" disabled={busy || !ready} onClick={() => void decide(request, "reject")}>Reject</Button>
                   <Button variant="destructive" disabled={busy || !ready} onClick={() => void decide(request, "approve")}>Reset two-step sign-in</Button>
