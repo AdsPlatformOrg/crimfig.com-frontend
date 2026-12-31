@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { getMfaProblemCopy, getMfaSettingsCopy } from '../lib/auth-copy';
-import { confirmMfaSetup, loadMfaStatus, MfaError, type MfaStatus, normaliseSignInCode, startMfaSetup, turnOffMfa, validSignInCode } from '../lib/mfa';
+import { getMfaChallengeCopy, getMfaProblemCopy, getMfaSettingsCopy } from '../lib/auth-copy';
+import { confirmMfaSetup, loadMfaStatus, MfaError, type MfaStatus, normaliseSignInCode, startMfaSetup, turnOffMfa, validBackupCode } from '../lib/mfa';
+import { CodeInput } from '../../../../shared/ui/code-input/CodeInput';
 import { DateTime } from '../../../../shared/ui/datetime/DateTime';
 import { useLanguage } from '../../../../shared/ui/localization/LocalizationProvider';
 import { PasswordField } from './PasswordField';
@@ -16,9 +17,9 @@ const help = { fontSize: 13, color: 'var(--text-secondary)', margin: 0 } as cons
 
 export function MfaSettings() {
   const { locale } = useLanguage();
-  const copy = getMfaSettingsCopy(locale), problems = getMfaProblemCopy(locale);
+  const copy = getMfaSettingsCopy(locale), problems = getMfaProblemCopy(locale), backup = getMfaChallengeCopy(locale);
   const [status, setStatus] = useState<MfaStatus | null>(null), [failed, setFailed] = useState(false), [step, setStep] = useState<Step>('status');
-  const [password, setPassword] = useState(''), [visible, setVisible] = useState(false), [code, setCode] = useState('');
+  const [password, setPassword] = useState(''), [visible, setVisible] = useState(false), [code, setCode] = useState(''), [byBackup, setByBackup] = useState(false);
   const [setup, setSetup] = useState<{ secret: string; qrCodeDataUrl: string } | null>(null), [codes, setCodes] = useState<string[]>([]);
   const [saved, setSaved] = useState(false), [error, setError] = useState(''), [busy, setBusy] = useState(false);
   const flight = useRef(false), alive = useRef(true);
@@ -28,7 +29,9 @@ export function MfaSettings() {
     try { const next = await loadMfaStatus(); if (alive.current) setStatus(next); } catch { if (alive.current) setFailed(true); }
   };
   useEffect(() => { alive.current = true; void load(); return () => { alive.current = false; }; }, []);
-  const reset = (next: Step) => { setPassword(''); setVisible(false); setCode(''); setError(''); setSetup(null); setCodes([]); setSaved(false); setStep(next); };
+  // The fields are off while a request runs, which drops the focus. The code boxes take it back by themselves after a wrong code.
+  useEffect(() => { if (!busy && error === problems.password) document.getElementById('mfa-password')?.focus(); }, [busy, error, problems.password]);
+  const reset = (next: Step) => { setPassword(''); setVisible(false); setCode(''); setByBackup(false); setError(''); setSetup(null); setCodes([]); setSaved(false); setStep(next); };
   const submit = (work: () => Promise<void>) => async (event: React.FormEvent) => {
     event.preventDefault();
     if (flight.current) return;
@@ -47,16 +50,19 @@ export function MfaSettings() {
     const next = await confirmMfaSetup(code); if (alive.current) { setSetup(null); setCode(''); setCodes(next); setStep('codes'); }
   });
   const turnOff = submit(async () => {
-    if (!validSignInCode(code)) throw new MfaError('code');
+    if (byBackup ? !validBackupCode(code) : !/^\d{6}$/.test(code)) throw new MfaError('code');
     await turnOffMfa(password, code); if (alive.current) { reset('status'); setStatus(null); await load(); }
   });
 
   const passwordInput = <div style={field}><label htmlFor="mfa-password" style={label}>{copy.password}</label>
     <PasswordField id="mfa-password" autoComplete="current-password" required maxLength={128} visible={visible} onToggle={() => setVisible(v => !v)}
       value={password} onChange={event => setPassword(event.target.value)} disabled={busy} /></div>;
-  const codeInput = (text: string, hint: string) => <div style={field}><label htmlFor="mfa-setup-code" style={label}>{text}</label>
-    <Input id="mfa-setup-code" autoComplete="one-time-code" required value={code} aria-describedby="mfa-setup-help" aria-invalid={error ? true : undefined}
-      onChange={event => setCode(normaliseSignInCode(event.target.value))} disabled={busy} /><p id="mfa-setup-help" style={help}>{hint}</p></div>;
+  const wrong = error && error !== problems.password ? true : undefined, described = error ? 'mfa-setup-help mfa-setup-error' : 'mfa-setup-help';
+  const codeInput = <div style={field}><label htmlFor="mfa-setup-code" style={label}>{byBackup ? backup.backupLabel : copy.code}</label>
+    {byBackup ? <Input id="mfa-setup-code" autoComplete="off" autoCapitalize="characters" spellCheck={false} required value={code} aria-describedby={described} aria-invalid={wrong}
+      onChange={event => setCode(normaliseSignInCode(event.target.value))} disabled={busy} />
+      : <CodeInput id="mfa-setup-code" autoSubmit required value={code} aria-describedby={described} aria-invalid={wrong} onChange={setCode} disabled={busy} />}
+    <p id="mfa-setup-help" style={help}>{byBackup ? backup.backupHelp : copy.codeHelp}</p></div>;
   const actions = (text: string, destructive = false) => <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
     <Button type="submit" variant={destructive ? 'destructive' : 'default'} loading={busy} disabled={busy}>{busy ? copy.working : text}</Button>
     <Button type="button" variant="outline" disabled={busy} onClick={() => reset('status')}>{copy.cancel}</Button></div>;
@@ -64,7 +70,7 @@ export function MfaSettings() {
   if (failed) return <div style={stack}><Alert variant="destructive">{problems.unavailable}</Alert><div><Button type="button" variant="outline" onClick={() => void load()}>{copy.retry}</Button></div></div>;
   if (!status) return <p role="status" style={help}>{copy.loading}</p>;
   return <div style={stack}>
-    {error && <Alert variant="destructive">{error}</Alert>}
+    {error && <Alert variant="destructive" id="mfa-setup-error">{error}</Alert>}
     {step === 'status' && (status.mfaEnabled ? <>
       <p style={{ margin: 0 }}><strong>{copy.on}</strong></p>
       <p style={help}>{copy.codesLeft.replace('{count}', String(status.backupCodesRemaining))}</p>
@@ -79,7 +85,7 @@ export function MfaSettings() {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={setup.qrCodeDataUrl} alt={copy.qrAlt} width={200} height={200} style={{ background: '#fff', padding: 8, maxWidth: '100%' }} />
       <p style={help}>{copy.manual} <code style={{ overflowWrap: 'anywhere', color: 'var(--text-primary)' }}>{setup.secret}</code></p>
-      {codeInput(copy.code, copy.codeHelp)}{actions(copy.confirm)}
+      {codeInput}{actions(copy.confirm)}
     </form>}
     {step === 'codes' && <>
       <Alert variant="success">{copy.turnedOn}</Alert><p style={{ margin: 0 }}>{copy.saveCodes}</p>
@@ -88,6 +94,7 @@ export function MfaSettings() {
       <label style={{ display: 'flex', gap: 10, alignItems: 'center', minHeight: 44 }}><input type="checkbox" checked={saved} onChange={event => setSaved(event.target.checked)} />{copy.savedCheck}</label>
       <div><Button type="button" disabled={!saved} onClick={() => { reset('status'); setStatus(null); void load(); }}>{copy.done}</Button></div>
     </>}
-    {step === 'off' && <form onSubmit={turnOff} style={stack} aria-busy={busy}><p style={{ margin: 0 }}>{copy.offWarning}</p>{passwordInput}{codeInput(copy.code, copy.offCodeHelp)}{actions(copy.turnOff, true)}</form>}
+    {step === 'off' && <form onSubmit={turnOff} style={stack} aria-busy={busy}><p style={{ margin: 0 }}>{copy.offWarning}</p>{passwordInput}{codeInput}
+      <div><Button type="button" variant="ghost" disabled={busy} onClick={() => { setByBackup(use => !use); setCode(''); setError(''); }}>{byBackup ? backup.useApp : backup.useBackup}</Button></div>{actions(copy.turnOff, true)}</form>}
   </div>;
 }

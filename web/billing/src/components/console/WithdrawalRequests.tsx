@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { cancelComputer, type ComputerOverview, loadComputers, requestComputer } from '../../lib/approval-computers';
 import { createReviewerDevice, replaceReviewerDevice, reviewerDevice, type ReviewerDevice } from '../../lib/reviewer-device';
 import { type ApprovalComputers, APPROVAL_LIMIT, approveWithdrawals, canSelect, type LeftOut, loadApprovalComputers, loadWaitingWithdrawals, refuseWithdrawal, staffReason, startApproval, type StartedApproval, type WaitingWithdrawal, type WithdrawalQueue } from '../../lib/withdrawal-requests';
+import { CodeInput } from '../../../../../shared/ui/code-input/CodeInput';
 import { DateTime } from '../../../../../shared/ui/datetime/DateTime';
 import { ApprovalComputer } from './ApprovalComputer';
 import { ComputerApprovals } from './ComputerApprovals';
@@ -11,7 +12,6 @@ import { Alert, AlertDescription } from '../ui/alert';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
-import { Input } from '../ui/input';
 import { Textarea } from '../ui/textarea';
 
 const usd = (cents: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(cents / 100);
@@ -94,7 +94,7 @@ export function WithdrawalRequests({ onCount }: { onCount?: (count: number) => v
     <CardHeader><div style={{ ...row, justifyContent: 'space-between' }}><CardTitle>Withdrawal requests{queue ? ` (${queue.total})` : ''}</CardTitle>
       <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => void refresh()}>Refresh</Button></div></CardHeader>
     <CardContent style={stack}>
-      {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
+      {error && <Alert variant="destructive" id="approval-error"><AlertDescription>{error}</AlertDescription></Alert>}
       {done && <Alert variant="success"><AlertDescription>{done}</AlertDescription></Alert>}
       {skipped.length > 0 && <Alert variant="warning"><div><strong>Not included:</strong><ul style={{ margin: 0, paddingInlineStart: 20 }}>{skipped.map(item => <li key={item.reference} style={{ overflowWrap: 'anywhere' }}>{item.name}. {staffReason(item.reason)}</li>)}</ul></div></Alert>}
       {checked && (computers || overview || !busy) && <ApprovalComputer device={device} computers={computers} overview={overview} busy={busy}
@@ -138,7 +138,7 @@ export function WithdrawalRequests({ onCount }: { onCount?: (count: number) => v
         <p style={{ margin: 0 }}><strong>You are approving {many(started.items.length)}, {total(started.items)} in total.</strong></p>
         <ul style={{ margin: 0, paddingInlineStart: 20 }}>{started.items.map(item => <li key={item.reference} style={{ overflowWrap: 'anywhere' }}>{usd(item.amountUsdCents)} to {item.details!.accountName}, {item.details!.bankName} {item.details!.accountEnding}</li>)}</ul>
         <label htmlFor="approval-code">Code from your authenticator app</label>
-        <Input id="approval-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} required autoFocus value={code} disabled={busy} aria-describedby="approval-help" onChange={e => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} />
+        <CodeInput id="approval-code" required autoFocus value={code} disabled={busy} aria-invalid={error ? true : undefined} aria-describedby={error ? 'approval-help approval-error' : 'approval-help'} onChange={setCode} />
         <p id="approval-help" style={quiet}>One code approves everything listed here. Approved money cannot be called back after it is sent.</p>
         <div style={row}><Button type="button" variant="outline" disabled={busy} onClick={() => { setStarted(null); setError(null); }}>Cancel</Button>
           <Button type="submit" loading={busy} disabled={busy || code.length !== 6}>{busy ? 'Please wait…' : 'Approve'}</Button></div>

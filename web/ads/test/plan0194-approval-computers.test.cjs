@@ -1,9 +1,11 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { createPublicKey, verify, webcrypto } = require('node:crypto');
+const { JSDOM } = require('jsdom');
+// React checks for a page when it loads. Without one it uses old browser workarounds that fail on focus.
+const blank = new JSDOM(''); Object.assign(global, { window: blank.window, document: blank.window.document });
 const React = require('react');
 const { createRoot } = require('react-dom/client');
-const { JSDOM } = require('jsdom');
 const { loadSource } = require('./fixtures/load-source.cjs');
 
 const id = '12345678-1234-4234-8234-123456789099', base = '/platform-access/approval-computers', soon = new Date(Date.now() + 40 * 3_600_000).toISOString();
@@ -57,7 +59,7 @@ test('another admin approves with the key ID ending and a code, and a wrong try 
   let answer = () => refused(403, 'The key ID does not match. Ask them to read it again.');
   await screen(async page => {
     assert.match(page.text(), /Ada Obi, ada@example\.test/); await page.click('Approve the computer for ada@example.test'); const dialog = document.querySelector('[role=dialog]'); assert.equal(dialog.getAttribute('aria-modal'), 'true');
-    assert.equal(dialog.querySelector('button[type=submit]').disabled, true); await page.type('#computer-ending', 'AB12 CD34'); await page.type('#computer-code', '123456'); await page.submit();
+    assert.equal(dialog.querySelector('button[type=submit]').disabled, true); await page.type('#computer-ending', 'AB12 CD34'); await page.type('#computer-code', '123456'); assert.equal(page.posts().length, 0, 'a full code waits for the button'); await page.submit();
     assert.deepEqual(page.posts()[0].body, { decision: 'approve', code: '123456', keyIdEnding: 'ab12cd3' + '4' }); assert.match(page.text(), /does not match/); assert.equal(document.activeElement.id, 'computer-ending', 'focus goes to what was wrong'); assert.equal(document.querySelector('#computer-ending').value, 'ab12cd34'); assert.equal(document.querySelector('#computer-code').value, '123456', 'the code was not used up'); assert.doesNotMatch(page.text(), /Approved the computer/);
     answer = () => ({ id, state: 'approved' }); page.view.overview.waiting = []; await page.type('#computer-code', '654321'); await page.submit(); assert.equal(document.querySelector('[role=dialog]'), null); assert.match(page.text(), /Approved the computer for ada@example\.test/);
   }, { waiting: [other()] }, { [`/${id}/decision`]: () => answer() });

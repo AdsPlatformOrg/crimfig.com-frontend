@@ -1,4 +1,7 @@
-const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),ts=require('typescript'),React=require('react'),{JSDOM}=require('jsdom'),{createRoot}=require('react-dom/client');
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),ts=require('typescript'),{JSDOM}=require('jsdom');
+// React checks for a page when it loads. Without one it uses old browser workarounds that fail on focus.
+const blank=new JSDOM('');Object.assign(global,{window:blank.window,document:blank.window.document});
+const React=require('react'),{createRoot}=require('react-dom/client');
 const id='00000000-0000-4000-8000-000000000001',other='00000000-0000-4000-8000-000000000002';
 const accounts=[{id,email:'me@example.test',status:'ACTIVE',name:null},{id:other,email:'ada@example.test',status:'ACTIVE',name:'Ada Obi'}];
 const overview=(requests=[],grants=[],audit=[])=>({actorId:id,accounts,grants,requests,audit,roles:[{key:'super_admin',label:'Platform Admin',scopes:['auth','ads']}]});
@@ -10,9 +13,9 @@ async function mount(fetcher,run){
  const TabsContent=({value,forceMount,children,...props})=>React.useContext(part).value===value||forceMount?React.createElement('div',props,children):null;
  const Dialog=({open,children})=>open?React.createElement('div',{role:'dialog'},children):null,Bare=({children})=>children??null;
  const Field=({label,hint,children})=>React.createElement('label',null,label,children,hint);
- const {SearchSelect}=require('./fixtures/ui-components.cjs').loadSource('components/ui/search-select.tsx');
+ const {loadSource}=require('./fixtures/ui-components.cjs'),{SearchSelect}=loadSource('components/ui/search-select.tsx'),codeInput=loadSource('../../../shared/ui/code-input/CodeInput.tsx');
  const ui={SearchSelect,Tabs,TabsTrigger,TabsContent,TabsList:native('div'),Dialog,DialogPortal:Bare,DialogOverlay:Bare,DialogPanel:native('div'),DialogTitle:native('h2'),DialogDescription:native('p'),Field,Input:native('input'),Select:native('select'),Button:native('button'),Badge:native('span'),Card:native('div'),CardContent:native('div'),Table:native('table'),TableHeader:native('thead'),TableBody:native('tbody'),TableRow:native('tr'),TableHead:native('th'),TableCell:native('td')};
- const dependencies={'./PlatformAccess.module.css':{default:{}},'./MfaResetRequests':{MfaResetRequests:()=>null},'@/lib/session':{sessionFetch:fetcher},'../ui':ui};
+ const dependencies={'../../../../../shared/ui/code-input/CodeInput':codeInput,'./PlatformAccess.module.css':{default:{}},'./MfaResetRequests':{MfaResetRequests:()=>null},'@/lib/session':{sessionFetch:fetcher},'../ui':ui};
  const exports={};vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(__dirname,'../src/components/console/PlatformAccessView.tsx'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText,{exports,URLSearchParams,require: name => name === '@/components/ui/action-feedback' ? require('./fixtures/action-feedback.cjs') : dependencies[name]?? require('./fixtures/dates.cjs')(name) ?? require(name),crypto:require('node:crypto').webcrypto});
  const root=createRoot(document.getElementById('root'));try{await React.act(async()=>root.render(React.createElement(exports.PlatformAccessView)));await run(dom);}finally{await React.act(async()=>root.unmount());Object.assign(global,prior);dom.window.close();}
 }
@@ -30,7 +33,7 @@ test('requester cannot approve own proposal; a different reviewer needs a six-di
  const requests=[{id:'own',target_user_id:other,role_key:'super_admin',scope:'auth',action:'grant',reason:'Owner proposal',requested_by:id,state:'pending',expires_at:'2099-01-01T00:00:00Z'},{id:'other',target_user_id:other,role_key:'super_admin',scope:'auth',action:'grant',reason:'Independent proposal',requested_by:other,state:'pending',expires_at:'2099-01-01T00:00:00Z'}];
  const calls=[];await mount(async(url,options)=>{calls.push({url,options});return result(overview(requests));},async()=>{
   assert.match(document.body.textContent,/different Platform Admin must review your request/);const approve=[...document.querySelectorAll('button')].filter(button=>button.textContent==='Approve');assert.equal(approve.length,1);assert.equal(approve[0].disabled,true);
-  const input=document.querySelector('article input');assert.equal(input.autocomplete,'one-time-code');await change(input,'123456');assert.equal(approve[0].disabled,false);
+  const input=document.querySelector('article input');assert.equal(input.autocomplete,'one-time-code');await change(input,'123456');assert.equal(approve[0].disabled,false);assert.equal(calls.some(call=>call.options?.method==='POST'),false,'a full code waits for the button');
   await React.act(async()=>approve[0].click());const sent=calls.find(call=>call.options?.method==='POST');assert.match(sent.url,/other\/decision$/);assert.deepEqual(JSON.parse(sent.options.body),{decision:'approve',code:'123456'});assert.equal(document.querySelector('article input').value,'');
  });
 });

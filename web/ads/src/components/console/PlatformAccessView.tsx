@@ -14,7 +14,6 @@ import {
   DialogPortal,
   DialogTitle,
   Field,
-  Input,
   SearchSelect,
   Select,
   Table,
@@ -29,6 +28,7 @@ import {
   TabsTrigger,
 } from "../ui";
 import { MfaResetRequests } from "./MfaResetRequests";
+import { CodeInput } from "../../../../../shared/ui/code-input/CodeInput";
 import { DateTime } from "../../../../../shared/ui/datetime/DateTime";
 import styles from "./PlatformAccess.module.css";
 /** The page asks for no reason. The server and history still need text, so this is saved. */
@@ -136,6 +136,7 @@ function Person({ account }: { account?: Account }) {
 export function PlatformAccessView() {
   const [data, setData] = useState<Overview>(),
     [error, setError] = useState(""),
+    [refused, setRefused] = useState(""),
     [message, setMessage] = useState(""),
     [formError, setFormError] = useState(""),
     [busy, setBusy] = useState(false);
@@ -270,6 +271,10 @@ export function PlatformAccessView() {
       setFormError("Choose an account from the list.");
       return;
     }
+    if (!/^\d{6}$/.test(code)) {
+      setFormError("Enter the 6 digits from your authenticator app.");
+      return;
+    }
     busyRef.current = true;
     setBusy(true);
     setFormError("");
@@ -314,6 +319,7 @@ export function PlatformAccessView() {
     busyRef.current = true;
     setBusy(true);
     setError("");
+    setRefused("");
     setMessage("");
     try {
       await send(endpoint + "/proposals/" + proposal.id + "/decision", {
@@ -327,6 +333,7 @@ export function PlatformAccessView() {
       );
       await load();
     } catch (e) {
+      setRefused(proposal.id);
       setError(e instanceof Error ? e.message : "Decision was not confirmed");
     } finally {
       setReviewCodes((values) => ({ ...values, [proposal.id]: "" }));
@@ -420,7 +427,11 @@ export function PlatformAccessView() {
           )}
         </div>
       </header>
-      {error && <ActionFeedback variant="destructive" title={error} />}
+      {error && (
+        <div id="platform-access-error">
+          <ActionFeedback variant="destructive" title={error} />
+        </div>
+      )}
       {message && <ActionFeedback variant="success" title={message} />}
       {data && blockedNotice}
       {!data && !error && <p role="status">Loading platform access…</p>}
@@ -535,16 +546,19 @@ export function PlatformAccessView() {
                               </p>
                             )}
                             <Field label="Your authenticator code">
-                              <Input
-                                className={styles.code}
-                                inputMode="numeric"
-                                maxLength={6}
-                                autoComplete="one-time-code"
+                              <CodeInput
+                                disabled={busy}
+                                aria-invalid={refused === proposal.id || undefined}
+                                aria-describedby={
+                                  refused === proposal.id
+                                    ? "platform-access-error"
+                                    : undefined
+                                }
                                 value={reviewCodes[proposal.id] ?? ""}
-                                onChange={(e) =>
+                                onChange={(value) =>
                                   setReviewCodes((values) => ({
                                     ...values,
-                                    [proposal.id]: e.target.value,
+                                    [proposal.id]: value,
                                   }))
                                 }
                               />
@@ -770,7 +784,9 @@ export function PlatformAccessView() {
             >
               {blockedNotice}
               {formError && (
-                <ActionFeedback variant="destructive" title={formError} />
+                <div id="platform-access-form-error">
+                  <ActionFeedback variant="destructive" title={formError} />
+                </div>
               )}
               {action === "revoke" ? (
                 <div className={styles.summary}>
@@ -843,15 +859,15 @@ export function PlatformAccessView() {
                 label="Your authenticator code"
                 hint="The 6 digits showing in your app now. Each code works once."
               >
-                <Input
+                <CodeInput
                   required
-                  className={styles.code}
-                  inputMode="numeric"
-                  pattern="[0-9]{6}"
-                  maxLength={6}
-                  autoComplete="one-time-code"
+                  disabled={busy}
+                  aria-invalid={(formError && target) ? true : undefined}
+                  aria-describedby={
+                    formError ? "platform-access-form-error" : undefined
+                  }
                   value={code}
-                  onChange={(e) => setCode(e.target.value)}
+                  onChange={setCode}
                 />
               </Field>
               <div className={styles.actions}>

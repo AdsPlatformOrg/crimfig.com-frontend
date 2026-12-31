@@ -229,15 +229,15 @@ export function getForgotPasswordCopy(locale: Locale): ForgotPasswordCopy {
 }
 
 export type MfaChallengeCopy = Record<'title' | 'subtitle' | 'codeLabel' | 'codeHelp' | 'enterCode' | 'verify' | 'verifying' | 'loading' | 'expiredError' | 'lostAccess' | 'lostHelp' | 'requestReset' | 'resetRequested' | 'backToSignIn'
-  | 'emailSubtitle' | 'emailCodeLabel' | 'emailCodeHelp' | 'emailEnterCode' | 'emailSending' | 'emailSent' | 'emailSend' | 'emailResend' | 'useEmail' | 'useApp', string>;
+  | 'emailSubtitle' | 'emailCodeLabel' | 'emailCodeHelp' | 'emailEnterCode' | 'emailSending' | 'emailSent' | 'emailSend' | 'emailResend' | 'useEmail' | 'useApp' | 'useBackup' | 'backupSubtitle' | 'backupLabel' | 'backupHelp' | 'enterBackup', string>;
 
 const MFA_CHALLENGE_COPY: Partial<Record<Locale, MfaChallengeCopy>> = {
   en: {
     title: 'Enter your sign-in code',
     subtitle: 'Open your authenticator app and enter the code for CrimFig.',
     codeLabel: 'Sign-in code',
-    codeHelp: 'Use the 6-digit code from your app, or one of your 8-character backup codes.',
-    enterCode: 'Enter a 6-digit code or an 8-character backup code.',
+    codeHelp: 'Use the 6-digit code your app shows now.',
+    enterCode: 'Enter the 6-digit code from your app.',
     verify: 'Continue',
     verifying: 'Checking…',
     loading: 'Loading…',
@@ -257,13 +257,18 @@ const MFA_CHALLENGE_COPY: Partial<Record<Locale, MfaChallengeCopy>> = {
     emailResend: 'Send a new code',
     useEmail: 'Email me a code instead',
     useApp: 'Use my authenticator app instead',
+    useBackup: 'Use a backup code',
+    backupSubtitle: 'Enter one of the backup codes you saved.',
+    backupLabel: 'Backup code',
+    backupHelp: 'It has 8 letters and numbers. Each one works once.',
+    enterBackup: 'Enter all 8 characters of the backup code.',
   },
   fr: {
     title: 'Saisissez votre code de connexion',
     subtitle: 'Ouvrez votre application d’authentification et saisissez le code pour CrimFig.',
     codeLabel: 'Code de connexion',
-    codeHelp: 'Utilisez le code à 6 chiffres de votre application ou l’un de vos codes de secours à 8 caractères.',
-    enterCode: 'Saisissez un code à 6 chiffres ou un code de secours à 8 caractères.',
+    codeHelp: 'Utilisez le code à 6 chiffres affiché dans votre application.',
+    enterCode: 'Saisissez le code à 6 chiffres de votre application.',
     verify: 'Continuer',
     verifying: 'Vérification…',
     loading: 'Chargement…',
@@ -283,13 +288,18 @@ const MFA_CHALLENGE_COPY: Partial<Record<Locale, MfaChallengeCopy>> = {
     emailResend: 'Envoyer un nouveau code',
     useEmail: 'Recevoir un code par e-mail',
     useApp: 'Utiliser mon application d’authentification',
+    useBackup: 'Utiliser un code de secours',
+    backupSubtitle: 'Saisissez l’un des codes de secours que vous avez enregistrés.',
+    backupLabel: 'Code de secours',
+    backupHelp: 'Il contient 8 lettres et chiffres. Chaque code fonctionne une seule fois.',
+    enterBackup: 'Saisissez les 8 caractères du code de secours.',
   },
   es: {
     title: 'Ingresa tu código de acceso',
     subtitle: 'Abre tu aplicación de autenticación e ingresa el código de CrimFig.',
     codeLabel: 'Código de acceso',
-    codeHelp: 'Usa el código de 6 dígitos de tu aplicación o uno de tus códigos de respaldo de 8 caracteres.',
-    enterCode: 'Ingresa un código de 6 dígitos o un código de respaldo de 8 caracteres.',
+    codeHelp: 'Usa el código de 6 dígitos que muestra tu aplicación.',
+    enterCode: 'Ingresa el código de 6 dígitos de tu aplicación.',
     verify: 'Continuar',
     verifying: 'Comprobando…',
     loading: 'Cargando…',
@@ -309,6 +319,11 @@ const MFA_CHALLENGE_COPY: Partial<Record<Locale, MfaChallengeCopy>> = {
     emailResend: 'Enviar un código nuevo',
     useEmail: 'Recibir un código por correo',
     useApp: 'Usar mi aplicación de autenticación',
+    useBackup: 'Usar un código de respaldo',
+    backupSubtitle: 'Ingresa uno de los códigos de respaldo que guardaste.',
+    backupLabel: 'Código de respaldo',
+    backupHelp: 'Tiene 8 letras y números. Cada uno funciona una sola vez.',
+    enterBackup: 'Ingresa los 8 caracteres del código de respaldo.',
   },
 };
 
@@ -360,7 +375,7 @@ const MFA_PROBLEM_COPY: Partial<Record<Locale, MfaProblemCopy>> = {
   },
 };
 
-export type MfaSettingsCopy = Record<'loading' | 'retry' | 'on' | 'off' | 'notAvailable' | 'codesLeft' | 'approvalsFrom' | 'setUp' | 'turnOff' | 'password' | 'next' | 'cancel' | 'working' | 'scan' | 'qrAlt' | 'manual' | 'code' | 'codeHelp' | 'confirm' | 'turnedOn' | 'saveCodes' | 'backupCodes' | 'savedCheck' | 'done' | 'offWarning' | 'offCodeHelp', string>;
+export type MfaSettingsCopy = Record<'loading' | 'retry' | 'on' | 'off' | 'notAvailable' | 'codesLeft' | 'approvalsFrom' | 'setUp' | 'turnOff' | 'password' | 'next' | 'cancel' | 'working' | 'scan' | 'qrAlt' | 'manual' | 'code' | 'codeHelp' | 'confirm' | 'turnedOn' | 'saveCodes' | 'backupCodes' | 'savedCheck' | 'done' | 'offWarning', string>;
 
 const MFA_SETTINGS_COPY: Partial<Record<Locale, MfaSettingsCopy>> = {
   en: {
@@ -389,7 +404,6 @@ const MFA_SETTINGS_COPY: Partial<Record<Locale, MfaSettingsCopy>> = {
     savedCheck: 'I saved my backup codes',
     done: 'Done',
     offWarning: 'Your account will be protected by your password only, and you will not be able to approve withdrawals.',
-    offCodeHelp: 'Enter a 6-digit code or a backup code.',
   },
   fr: {
     loading: 'Chargement…',
@@ -417,7 +431,6 @@ const MFA_SETTINGS_COPY: Partial<Record<Locale, MfaSettingsCopy>> = {
     savedCheck: 'J’ai enregistré mes codes de secours',
     done: 'Terminé',
     offWarning: 'Votre compte sera protégé uniquement par votre mot de passe et vous ne pourrez plus approuver de retraits.',
-    offCodeHelp: 'Saisissez un code à 6 chiffres ou un code de secours.',
   },
   es: {
     loading: 'Cargando…',
@@ -445,7 +458,6 @@ const MFA_SETTINGS_COPY: Partial<Record<Locale, MfaSettingsCopy>> = {
     savedCheck: 'Guardé mis códigos de respaldo',
     done: 'Listo',
     offWarning: 'Tu cuenta estará protegida solo por tu contraseña y no podrás aprobar retiros.',
-    offCodeHelp: 'Ingresa un código de 6 dígitos o un código de respaldo.',
   },
 };
 
