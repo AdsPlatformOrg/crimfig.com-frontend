@@ -1,7 +1,7 @@
 'use client';
 
 import { MarketingReveal } from './MarketingReveal';
-import Image from 'next/image';
+import { MarketingImage } from './MarketingImage';
 import Link from 'next/link';
 import { Button } from '../ui/button';
 import { LandingNavbar } from './LandingNavbar';
@@ -32,7 +32,7 @@ function DashboardPreview({ title, metrics, trend }: {
     <figure className="cf-ads-dashboard">
       <figcaption>
         <strong>{title}</strong>
-        <span>{copy('Illustrative data')}</span>
+        <span>{copy('Example numbers')}</span>
       </figcaption>
       <dl>
         {metrics.map(([label, value]) => (
@@ -66,7 +66,7 @@ export function LandingPage() {
             </div>
           </div>
           <div className="cf-ads-hero-photo">
-            <Image src="/img/marketing/creator-hero.webp" alt={copy('Smiling creator filming with a phone and ring light')} fill sizes="100vw" priority />
+            <MarketingImage src="creator-hero" alt={copy('Smiling creator filming with a phone and ring light')} priority />
           </div>
         </section>
 
@@ -106,7 +106,7 @@ export function LandingPage() {
               </div>
             </div>
             <div className="cf-marketing-visual">
-              <Image src="/img/marketing/learn-ads.webp" alt={copy('Young man smiling while working on a laptop')} fill sizes="100vw" />
+              <MarketingImage src="learn-ads" alt={copy('Young man smiling while working on a laptop')} />
             </div>
           </div>
         </section>

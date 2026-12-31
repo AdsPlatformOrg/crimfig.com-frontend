@@ -93,7 +93,7 @@ export function LandingFooter() {
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
             <span>© 2026 CRIMFIG. All rights reserved.</span>
             <span>•</span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: 'var(--color-crimson)', fontWeight: 600 }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: 'var(--text-link)', fontWeight: 600 }}>
               <Heart style={{ width: 12, height: 12, fill: 'var(--color-crimson)' }} /> {copy("Built on a Foundation of Love")}
             </span>
           </div>

@@ -49,7 +49,7 @@
 }
 
 .page section a {
-  color: var(--color-crimson);
+  color: var(--text-link);
   font-weight: 600;
 }
 

@@ -93,7 +93,7 @@ export function LandingFooter({ onLaunchConsole }: LandingFooterProps) {
             <a href={helpUrl()} style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>
               Help &amp; Support
             </a>
-            <a href="mailto:support@crimfig.com" style={{ color: 'var(--color-crimson)', textDecoration: 'none', fontWeight: 600 }}>
+            <a href="mailto:support@crimfig.com" style={{ color: 'var(--text-link)', textDecoration: 'none', fontWeight: 600 }}>
               support@crimfig.com
             </a>
           </div>

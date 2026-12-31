@@ -76,7 +76,7 @@
 .contactEmail {
   font-size: 0.9375rem;
   font-weight: 600;
-  color: var(--color-crimson);
+  color: var(--text-link);
   text-decoration: none;
   word-break: break-word;
 }
@@ -148,7 +148,7 @@
 .helperText a,
 .closedNotice a,
 .detailPlaceholder a {
-  color: var(--color-crimson);
+  color: var(--text-link);
   font-weight: 600;
   text-decoration: none;
 }
