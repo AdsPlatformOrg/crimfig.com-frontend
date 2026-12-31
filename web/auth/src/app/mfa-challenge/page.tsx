@@ -75,7 +75,7 @@ export default function MfaChallengePage() {
       leaving.current = true; window.location.assign(loginDestination(new URLSearchParams(window.location.search))); });
   };
 
-  const useAppOrBackup = (backup: boolean) => { setByEmail(false); setByBackup(backup); setCode(''); setError(''); };
+  const chooseAppOrBackup = (backup: boolean) => { setByEmail(false); setByBackup(backup); setCode(''); setError(''); };
   const described = error ? 'mfa-code-help mfa-code-error' : 'mfa-code-help';
 
   return <main className="auth-entry" data-theme="light"><Card className="auth-entry-card">
@@ -101,16 +101,16 @@ export default function MfaChallengePage() {
       {byEmail && <div className="auth-entry-choices">
         <Button type="button" variant={sent ? 'outline' : 'default'} loading={working === 'send'} disabled={working !== '' || secondsLeft > 0} onClick={() => void send()}>
           {sent ? copy.emailResend : copy.emailSend}{secondsLeft > 0 && ` (${secondsLeft}s)`}</Button>
-        {methods.app && <Button type="button" variant="ghost" disabled={working !== ''} onClick={() => useAppOrBackup(false)}>{copy.useApp}</Button>}
+        {methods.app && <Button type="button" variant="ghost" disabled={working !== ''} onClick={() => chooseAppOrBackup(false)}>{copy.useApp}</Button>}
       </div>}
-      {byBackup && <div className="auth-entry-choices"><Button type="button" variant="ghost" disabled={working !== ''} onClick={() => useAppOrBackup(false)}>{copy.useApp}</Button></div>}
+      {byBackup && <div className="auth-entry-choices"><Button type="button" variant="ghost" disabled={working !== ''} onClick={() => chooseAppOrBackup(false)}>{copy.useApp}</Button></div>}
       {!byEmail && <>
         {methods.email && <div className="auth-entry-choices"><Button type="button" variant="outline" disabled={working !== ''} onClick={chooseEmail}>{copy.useEmail}</Button></div>}
         <details className="auth-entry-help">
           <summary style={{ minHeight: 44, cursor: 'pointer', display: 'flex', alignItems: 'center' }}>{copy.lostAccess}</summary>
           <p>{copy.lostHelp}</p>
           <div className="auth-entry-choices">
-          {!byBackup && <Button type="button" variant="outline" disabled={working !== ''} onClick={() => useAppOrBackup(true)}>{copy.useBackup}</Button>}
+          {!byBackup && <Button type="button" variant="outline" disabled={working !== ''} onClick={() => chooseAppOrBackup(true)}>{copy.useBackup}</Button>}
           <Button type="button" variant="outline" loading={working === 'reset'} disabled={working !== ''}
             onClick={() => void run('reset', async () => { await requestMfaReset(); clearMfaChallenge(); if (alive.current) setState('requested'); })}>{copy.requestReset}</Button>
           </div>
