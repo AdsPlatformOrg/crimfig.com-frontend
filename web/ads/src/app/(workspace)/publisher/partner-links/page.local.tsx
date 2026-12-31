@@ -10,14 +10,44 @@ import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
-import { dollars, errorText, idTypes, partnerLinks, type IdType } from '../../partner-links/partner-links.local';
+import { dollars, errorText, idTypes, partnerLinks, trackingStates, type IdType, type TrackingStatus } from '../../partner-links/partner-links.local';
 import styles from '../../partner-links/partner-links.local.module.css';
 
 type IdCheck = 'not_started' | 'waiting' | 'passed' | 'failed';
 interface Me { idCheck: IdCheck; reason: string | null }
 interface Offer {
   id: string; title: string; page: string; conversion: string; commissionUsdCents: number;
-  available: boolean; link: { path: string; openings: number } | null;
+  earnsUsdCents: number; tracking: TrackingStatus; available: boolean; link: { path: string; openings: number } | null;
+}
+
+interface Result { id: string; title: string; conversion: string; usdCents: number; status: keyof typeof resultStates; reason: string | null; happenedAt: string; holdUntil: string }
+interface Earnings { heldUsdCents: number; releasedUsdCents: number; waitingUsdCents: number; results: Result[] }
+const resultStates = {
+  held: { name: 'On hold', badge: 'warning' }, waiting_for_money: { name: 'Waiting for the advertiser', badge: 'warning' }, released: { name: 'Released', badge: 'success' },
+  cancelled: { name: 'Cancelled', badge: 'destructive' }, refunded: { name: 'Refunded', badge: 'destructive' }, refused: { name: 'Not counted', badge: 'destructive' },
+} as const;
+const day = (value: string) => new Date(value).toLocaleDateString('en-GB', { dateStyle: 'medium' });
+
+function EarningsCard({ earnings }: { earnings: Earnings }) {
+  return (
+    <Card>
+      <CardHeader><CardTitle>Your earnings</CardTitle><p className="cf-muted">Earnings are held for at least 30 days in case of a refund.</p></CardHeader>
+      <CardContent className="cf-section">
+        <dl className={styles.details}>
+          <div><dt>On hold</dt><dd className="cf-numeric">{dollars(earnings.heldUsdCents)}</dd></div>
+          <div><dt>Released</dt><dd className="cf-numeric">{dollars(earnings.releasedUsdCents)}</dd></div>
+          {earnings.waitingUsdCents > 0 && <div><dt>Waiting for the advertiser to add money</dt><dd className="cf-numeric">{dollars(earnings.waitingUsdCents)}</dd></div>}
+        </dl>
+        {earnings.results.length === 0 ? <p className="cf-muted">No results yet.</p> : <ul className={styles.list}>
+          {earnings.results.map(result => <li key={result.id}>
+            <div className={styles.heading}><strong>{result.conversion}, {dollars(result.usdCents)}</strong><Badge variant={resultStates[result.status].badge}>{resultStates[result.status].name}</Badge></div>
+            <span className="cf-muted">{result.title}, {day(result.happenedAt)}{result.status === 'held' && `. Released after ${day(result.holdUntil)}`}</span>
+            {result.reason && <span>Reason: {result.reason}</span>}
+          </li>)}
+        </ul>}
+      </CardContent>
+    </Card>
+  );
 }
 
 function IdCheckForm({ reason, onSent }: { reason: string | null; onSent: (me: Me) => void }) {
@@ -95,12 +125,13 @@ function OfferCard({ offer, onSaved }: { offer: Offer; onSaved: (offer: Offer) =
         <div className={styles.heading}>
           <CardTitle>{offer.title}</CardTitle>
           {!offer.available && <Badge variant="warning">Stopped</Badge>}
+          {offer.tracking !== 'working' && <Badge variant={trackingStates[offer.tracking].badge}>{trackingStates[offer.tracking].name}</Badge>}
         </div>
-        <p className="cf-muted">The advertiser pays {dollars(offer.commissionUsdCents)} for each confirmed result: {offer.conversion}. Your share of it is not set yet.</p>
+        <p className="cf-muted">You earn {dollars(offer.earnsUsdCents)} for each confirmed result: {offer.conversion}. This is a test amount.</p>
       </CardHeader>
       <CardContent className="cf-section">
         <p className={`cf-muted ${styles.address}`}>Opens {offer.page}</p>
-        {!offer.available ? <p className="cf-muted">This offer has stopped, so your link does not open.</p>
+        {!offer.available ? <p className="cf-muted">{offer.tracking === 'problem' ? 'The advertiser must fix their tracking. Your link does not open until then.' : 'This offer is not taking visits now, so your link does not open.'} Results from earlier visits still count.</p>
           : offer.link ? <>
             <div className={styles.message}>
               <p>{message}</p>
@@ -120,12 +151,16 @@ function OfferCard({ offer, onSaved }: { offer: Offer; onSaved: (offer: Offer) =
 export default function PartnerPage() {
   const [me, setMe] = useState<Me | null>(null);
   const [offers, setOffers] = useState<Offer[] | null>(null);
+  const [earnings, setEarnings] = useState<Earnings | null>(null);
   const [error, setError] = useState('');
   const load = useCallback(async () => {
     setError('');
     try {
       const current = await partnerLinks<Me>('me');
-      if (current.idCheck === 'passed') setOffers(await partnerLinks<Offer[]>('offers'));
+      if (current.idCheck === 'passed') {
+        const [nextOffers, nextEarnings] = await Promise.all([partnerLinks<Offer[]>('offers'), partnerLinks<Earnings>('earnings')]);
+        setOffers(nextOffers); setEarnings(nextEarnings);
+      }
       setMe(current);
     } catch (problem) { setError(errorText(problem)); }
   }, []);
@@ -137,7 +172,7 @@ export default function PartnerPage() {
         <h1 className="cf-page-title">Partner links</h1>
         <p className="cf-muted">Share a link and earn when someone does what the advertiser asks, such as placing an order. Clicks do not earn money.</p>
       </header>
-      <ActionFeedback variant="info" title="Test version on this computer">Use made-up details only. No money moves.</ActionFeedback>
+      <ActionFeedback variant="info" title="Test version on this computer">Use made-up details only. The money is pretend.</ActionFeedback>
       {error ? <ActionFeedback variant="destructive" title={error} action={<Button type="button" variant="outline" onClick={() => void load()}>Try again</Button>} />
         : !me ? <div role="status" aria-label="Loading"><Skeleton className={styles.loading} /></div>
         : me.idCheck === 'waiting' ? <Card>
@@ -149,6 +184,7 @@ export default function PartnerPage() {
         </Card>
         : me.idCheck !== 'passed' ? <IdCheckForm reason={me.reason} onSent={setMe} />
         : <>
+          {earnings && <EarningsCard earnings={earnings} />}
           <div className={styles.heading}>
             <h2 className="cf-section-title">Offers</h2>
             <Badge variant="success">ID check passed</Badge>

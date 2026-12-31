@@ -17,6 +17,14 @@ export async function partnerLinks<T>(path: string, method = 'GET', body?: unkno
 
 export const idTypes = { nin: 'NIN', passport: 'International passport', drivers_licence: "Driver's licence", voters_card: "Voter's card" } as const;
 export type IdType = keyof typeof idTypes;
+/** What a tracking state is called, and its badge colour. */
+export const trackingStates = {
+  working: { name: 'Tracking works', badge: 'success' }, not_set_up: { name: 'Tracking not set up', badge: 'outline' },
+  check: { name: 'Check tracking', badge: 'warning' }, problem: { name: 'Tracking problem', badge: 'destructive' },
+} as const;
+export type TrackingStatus = keyof typeof trackingStates;
+export interface Tracking { status: TrackingStatus; message: string }
+
 export const dollars = (cents: number) => (cents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
 export const errorText = (error: unknown) => error instanceof Error ? error.message : 'Something went wrong. Try again.';
 
