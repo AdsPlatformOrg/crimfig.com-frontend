@@ -1,9 +1,11 @@
 import { backendOrigin } from '../../shared/ui/backend-origin';
 import { billingBackends } from '../billing/src/lib/backend-origins';
 import type { NextConfig } from 'next';
+import { localPageExtensions } from './local-only';
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  pageExtensions: localPageExtensions(),
   transpilePackages: ['@crimfig/api-client'],
   // Emails, bookmarks and installed WordPress plugins still open the old Promoter addresses (PLAN-0203).
   async redirects() {
@@ -12,7 +14,9 @@ const nextConfig: NextConfig = {
       // The old Docs page is part of How to Use (PLAN-0210). The rest are old short addresses.
       { source: '/docs', destination: '/how-to-use', permanent: false },
       { source: '/websites', destination: '/publisher/websites', permanent: false },
-      { source: '/individuals', destination: '/publisher/individuals', permanent: false },
+      // Old share link page, removed in PLAN-0217.
+      { source: '/individuals', destination: '/publisher', permanent: false },
+      { source: '/publisher/individuals', destination: '/publisher', permanent: false },
       { source: '/mobile_apps', destination: '/publisher/mobile-apps', permanent: false },
       { source: '/adstation', destination: '/publisher/adstation', permanent: false },
     ];

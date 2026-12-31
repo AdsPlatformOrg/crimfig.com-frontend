@@ -32,10 +32,6 @@ test('billing, auth, and ads support wiring removes mock tickets and exposes sup
   assert.match(footer,/mailto:support@crimfig\.com/,rel);
  }
 });
-test('affiliate links fetch only placements and preserve readable links and copy controls',async()=>fixture(async(root,el)=>{
- const urls=[];const Button=({children,size,variant,...p})=>React.createElement('button',p,children);const Input=p=>React.createElement('input',p);const deps={'../../../lib/api-data':{apiData:async url=>{urls.push(url);return [{id:'p1',shareLink:'https://ads.example.test/share/approved',campaign:{title:'Approved campaign'}}];}},'../../EmptyState':{EmptyState:({title})=>React.createElement('p',{},title)},'../../LoadingStates':{CardSkeleton:()=>React.createElement('p',{},'Loading')},'../../ui/action-feedback':require('./fixtures/action-feedback.cjs'),'../../ui/button':{Button},'../../ui/input':{Input},'../../ui/badge':{Badge:({children})=>React.createElement('span',{},children)}};
- const C=load(path.resolve(__dirname,'../src/components/console/promoter/PromoterIndividualsView.tsx'),deps).PromoterIndividualsView;await React.act(()=>root.render(React.createElement(C)));assert.deepEqual(urls,['/api/v1/placements']);assert.equal(el.querySelector('input').value,'https://ads.example.test/share/approved');assert.ok(el.textContent.indexOf('Affiliate & Creator Link Rules')>el.textContent.indexOf('Approved campaign'));assert.doesNotMatch(el.textContent,/Reels/);
-}));
 test('opening a support request acknowledges only displayed customer messages', async () => fixture(async (root, el, win) => {
  const ticket = { id: 'ticket', ticket_number: '#02', subject: 'Need help', category: 'technical', status: 'open', priority: 'normal', updated_at: new Date().toISOString() };
  const messages = [

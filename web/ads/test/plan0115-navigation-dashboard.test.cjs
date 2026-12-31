@@ -104,7 +104,7 @@ test('ProtectedWorkspace uses 3 skeleton cards for /dashboard and 4 for /publish
   assert.match(source, /pathname === ["']\/dashboard["'] \? 3 : pathname === ["']\/publisher["'] \? 4 : 0/);
 });
 
-test('PromoterDashboard, Affiliate gating, and AdStation gating UI enforce honest states', () => {
+test('PromoterDashboard and AdStation gating UI enforce honest states', () => {
   const promoterDash = fs.readFileSync(
     path.resolve(__dirname, '../src/components/console/promoter/PromoterDashboard.tsx'),
     'utf8',
@@ -114,13 +114,6 @@ test('PromoterDashboard, Affiliate gating, and AdStation gating UI enforce hones
   assert.match(promoterDash, /Clicks/);
   assert.match(promoterDash, /Acquisitions/);
   assert.match(promoterDash, /Unavailable/);
-
-  const individuals = fs.readFileSync(
-    path.resolve(__dirname, '../src/components/console/promoter/PromoterIndividualsView.tsx'),
-    'utf8',
-  );
-  assert.doesNotMatch(individuals, /72-hour clearance hold/);
-  assert.match(individuals, /Coming Soon/);
 
   const adstation = fs.readFileSync(
     path.resolve(__dirname, '../src/components/console/adstation/AdStationWorkspace.tsx'),
