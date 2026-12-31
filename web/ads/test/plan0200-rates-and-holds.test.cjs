@@ -90,23 +90,24 @@ test('an admin approves or refuses card returns, never their own', async () => {
     list = [item({ own: true })]; await page.press('Refresh'); assert.equal(page.button('Approve'), undefined); assert.match(page.text(), /Another admin/); list = [item({ status: 'sending' })]; await page.press('Refresh'); assert.equal(page.button('Approve'), undefined);
   });
 });
-const rate = { paused: false, reason: null, buyRate: 1506.91, sellRate: 1462.37, providerUpdatedAt: '2026-12-31T00:00:00Z', lastCheckedAt: null, waiting: null };
-const jump = { ...rate, paused: true, reason: 'sudden_change', sellRate: null, waiting: { rateId: id, buyRate: 1700, sellRate: 1650, officialRate: 1600, lastBuyRate: 1506.91, lastSellRate: 1462.37 } };
+const rate = { problem: null, buyRate: 1506.91, sellRate: 1462.37, providerUpdatedAt: '2026-12-31T00:00:00Z', lastCheckedAt: null, waiting: null };
+const jump = { ...rate, problem: 'sudden_change', waiting: { rateId: id, buyRate: 1700, sellRate: 1650, officialRate: 1600, lastBuyRate: 1506.91, lastSellRate: 1462.37 } };
 const hold = { id: other, ownerEmail: 'owner@example.test', reference: 'dep-1', disputeId: '77', disputeStatus: 'awaiting-merchant-feedback', resolution: null, placedAt: '2026-12-31T00:00:00Z', own: false };
-test('an admin accepts a sudden rate change and allows an account again, with a reason', async () => {
-  let now = jump, holds = [hold];
-  const handlers = { '/admin/exchange-rate': () => now, '/admin/withdrawal-holds': () => holds, ['/exchange-rate/' + id + '/accept']: () => { now = rate; return { rateId: id, buyRate: 1700, sellRate: 1650 }; }, '/lift': () => { holds = []; return { id: other, lifted: true, stillHeld: false }; } };
+test('an admin checks the rate by hand, confirms a sudden change simply, and allows an account again', async () => {
+  let now = rate, next = { before: { buyRate: 1490, sellRate: 1446 }, status: rate }, holds = [hold];
+  const handlers = { '/admin/exchange-rate/check': () => { now = next.status; return next; }, '/admin/exchange-rate': () => now, '/admin/withdrawal-holds': () => holds, ['/exchange-rate/' + id + '/accept']: () => { now = rate; return { rateId: id, buyRate: 1700, sellRate: 1650 }; }, '/lift': () => { holds = []; return { id: other, lifted: true, stillHeld: false }; } };
   await show('WithdrawalPauses', { canDecide: true }, handlers, async (page, api) => {
-    assert.match(page.text(), /Withdrawals are paused\. The rate changed by more than 5% at once\. Payments continue at the last good rate/); assert.match(page.text(), /New rate waiting: ₦1,700\.00/);
-    await page.press('Accept new rate'); await page.write('Bank news'); await page.press('Accept new rate'); assert.deepEqual(api.posts('/accept')[0].body, { reason: 'Bank news' }); assert.doesNotMatch(page.text(), /are paused/);
+    await page.press('Check rate now'); assert.equal(api.posts('/check').length, 1); assert.match(page.text(), /Payments: ₦1,490\.00 to ₦1,506\.91\. Withdrawals: ₦1,446\.00 to ₦1,462\.37/);
+    next = { before: null, status: jump }; await page.press('Check rate now'); assert.match(page.text(), /₦1,506\.91 to ₦1,700\.00 \(up 12\.8%\)/); assert.match(page.text(), /Use this new rate now\?/); assert.equal(api.posts('/accept').length, 0);
+    await page.press('Cancel'); await page.press('Use new rate'); await page.press('Confirm'); assert.equal(api.posts('/accept').length, 1); assert.match(page.text(), /The new rate is in use/); assert.doesNotMatch(page.text(), /paused/);
     await page.press('Allow withdrawals'); await page.write('We won the dispute'); await page.press('Allow withdrawals'); assert.equal(api.posts('/lift')[0].body.reason, 'We won the dispute'); assert.match(page.text(), /No accounts are stopped/);
   });
   now = jump; holds = [{ ...hold, own: true }];
-  await show('WithdrawalPauses', { canDecide: false }, handlers, async page => { assert.equal(page.button('Accept new rate'), undefined); assert.equal(page.button('Allow withdrawals'), undefined); });
+  await show('WithdrawalPauses', { canDecide: false }, handlers, async page => { assert.equal(page.button('Use new rate'), undefined); assert.equal(page.button('Check rate now'), undefined); assert.equal(page.button('Allow withdrawals'), undefined); });
   await show('WithdrawalPauses', { canDecide: true }, { ...handlers, '/admin/exchange-rate': () => refused(503, 'x') }, async page => { assert.match(page.text(), /rate could not be loaded/); assert.match(page.text(), /owner@example\.test/); });
 });
 test('the security log explains the new events in plain words', () => {
   const { noticeCopy, noticeLink } = source(lib + 'admin-security.ts', { session: { sessionFetch: async () => {} } }), text = (kind, detail) => noticeCopy({ kind, detail, actor: null }).join(' ');
-  assert.match(text('rate_paused', { reason: 'rate_too_old' }), /24 hours old\. Payments continue/); assert.match(text('dispute_opened', { reference: 'r1', held: 1 }), /r1 are stopped/); assert.match(text('dispute_opened', { reference: 'r1', held: 0 }), /does not match/);
+  assert.match(text('rate_problem', { reason: 'rate_too_old' }), /24 hours old\. Payments and withdrawals continue/); assert.match(text('dispute_opened', { reference: 'r1', held: 1 }), /r1 are stopped/); assert.match(text('dispute_opened', { reference: 'r1', held: 0 }), /does not match/);
   assert.match(text('dispute_closed', { reference: 'r1', resolution: 'declined' }), /stay stopped/); assert.equal(noticeLink('card_return_needed'), '/admin/review');
 });

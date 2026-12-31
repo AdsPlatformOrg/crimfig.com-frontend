@@ -580,7 +580,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
                     {walletStatus === 'ready' && balance.payRate !== null ? naira(balance.payRate) : 'Not available'}
                   </div>
                   <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '4px' }}>
-                    {walletStatus !== 'ready' ? 'Refresh to see the rate.' : balance.rate === null ? 'This is for adding money. Withdrawals are paused while we check the rate.' : `This is for adding money. Withdrawals use ${naira(balance.rate)}.`}
+                    {walletStatus !== 'ready' ? 'Refresh to see the rate.' : balance.rate === null ? 'This is for adding money.' : `This is for adding money. Withdrawals use ${naira(balance.rate)}.`}
                   </div>
                 </div>
 
