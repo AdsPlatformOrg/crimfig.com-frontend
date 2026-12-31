@@ -19,7 +19,7 @@ const details = {
   id: 'c1', title: 'Spring', status: 'active', moderationStatus: 'approved', budgetUsdCents: 5000, remainingBudgetUsdCents: 5000, adStacks: [{ id: 's1', name: 'Header' }],
   creatives: [{ id: 'a1', adStackId: 's1', headline: 'Fresh', bodyText: 'Body text', adType: 'image', imageUrl: '/a.webp', reviewStatus: 'rejected', rejectionReason: 'Too much text.', destinationUrl: 'https://example.test/' }],
 };
-let dom, root, previous, calls, pushed, failing, adId;
+let dom, root, previous, calls, pushed, failing, adId, listed;
 
 beforeEach(() => {
   dom = new JSDOM('<div id="root"></div>', { url: 'https://ads.example.test/campaigns', pretendToBeVisual: true });
@@ -31,7 +31,7 @@ beforeEach(() => {
   };
   previous = Object.fromEntries(Object.keys(values).map(name => [name, global[name]]));
   Object.assign(global, values);
-  calls = []; pushed = []; failing = false; adId = 'a1';
+  calls = []; pushed = []; failing = false; adId = 'a1'; listed = undefined;
   root = require('react-dom/client').createRoot(document.getElementById('root'));
 });
 afterEach(async () => {
@@ -50,7 +50,7 @@ const stubs = {
   'next/link': { __esModule: true, default: ({ children, ...props }) => h('a', props, children) },
   'dropdown-menu': { DropdownMenu: pass, DropdownMenuTrigger: ({ children }) => children, DropdownMenuContent: pass, DropdownMenuItem: item, DropdownMenuSeparator: () => null },
   'lib/campaigns-api': {
-    loadCampaignPage: async (...args) => { calls.push(['load', ...args]); if (failing) throw new Error('Service unavailable.'); return { items, total: 3, counts: { all: 3, active: 1 } }; },
+    loadCampaignPage: async (...args) => { calls.push(['load', ...args]); if (failing) throw new Error('Service unavailable.'); return listed ?? { items, total: 3, counts: { all: 3, active: 1 } }; },
     setCampaignStatus: async (...args) => { calls.push(['status', ...args]); return { status: args[1] }; },
   },
   'lib/ads-api-client': { adsApi: () => ({ details: async id => { calls.push(['details', id]); if (failing) throw new Error('Service unavailable.'); return details; },
@@ -244,4 +244,20 @@ test('campaign tables and preferences use the shared controls and readable text'
   }
   for (const file of [files[0], files[2], files[3]]) assert.match(read(file), /<ShadTable[^>]*pinLast/, file);
   assert.doesNotMatch(read('components/ui/table.tsx'), /0\.625rem/);
+});
+
+test('a new account sees one button and nothing to filter, but an empty filter keeps its controls', async () => {
+  listed = { items: [], total: 0, counts: { all: 0, active: 0, trash: 0 } };
+  await list();
+  assert.match(page(), /No campaigns yet/);
+  assert.deepEqual(all('button').map(element => element.textContent.trim()), ['Create Campaign']);
+  assert.equal(document.querySelector('[aria-label="Search campaigns"]'), null);
+  await click(button('Create Campaign'));
+  assert.deepEqual(pushed, ['/campaigns/new']);
+});
+
+test('campaigns that are all in Trash can still be found', async () => {
+  listed = { items: [], total: 0, counts: { all: 0, trash: 2 } };
+  await list();
+  assert.ok(button('Trash'));
 });

@@ -183,3 +183,17 @@ test('the wallet and its transactions can be loaded again after a failure', asyn
   await click(button('Try again'));
   assert.match(text(), /Ad spend/);
 });
+
+test('the report opens on four main numbers and keeps the rest one tap away', async () => {
+  await openReport();
+  const names = scope => [...document.querySelectorAll(scope + ' dt')].map(item => item.textContent);
+  assert.deepEqual(names('details'), ['Bonus credit spend', 'Bonus impressions', 'Posted debits', 'Posted credits', 'Observed clicks', 'Valid clicks', 'Billed clicks', 'Cost per billable click', 'Cost per 1,000 billable impressions']);
+  assert.deepEqual(names('').slice(0, 4), ['Event spend (cash)', 'Billable impressions', 'Billable clicks', 'Observed CTR']);
+  assert.equal(names('').length, 13);
+});
+
+test('Fund Wallet sits with the available balance', async () => {
+  await openBilling();
+  const fund = [...document.querySelectorAll('a')].find(link => link.textContent.includes('Fund Wallet'));
+  assert.match(fund.parentElement.textContent, /^Available wallet balance/);
+});

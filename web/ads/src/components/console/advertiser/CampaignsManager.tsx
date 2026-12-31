@@ -173,6 +173,8 @@ export function CampaignsManager() {
 
   const filtered = Boolean(search.trim()) || statusFilter !== 'all';
   const displayList = campaigns;
+  // With nothing to search, sort or filter, the empty message has the only button.
+  const noCampaigns = !isLoading && !loadError && !filtered && counts !== null && Object.values(counts).every(count => !count);
 
   const visibleCols = columnsConfig.filter((c) => c.visible);
 
@@ -187,10 +189,10 @@ export function CampaignsManager() {
             My Ad Campaigns
           </h1>
           <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: '4px 0 0' }}>
-            Filter by moderation status, customize performance columns, and manage live delivery.
+            See how your campaigns are doing and manage them.
           </p>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '10px', minWidth: 0 }}>
+        {!noCampaigns && <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '10px', minWidth: 0 }}>
           <Button
             type="button"
             variant="outline"
@@ -206,9 +208,11 @@ export function CampaignsManager() {
           >
             <Plus style={{ width: 16, height: 16 }} /> Create Campaign
           </Button>
-        </div>
+        </div>}
       </div>
 
+      {noCampaigns ? <EmptyState icon={BarChart3} title="No campaigns yet" description="Create a campaign to get started."
+        actionLabel="Create Campaign" onAction={() => router.push('/campaigns/new')} /> : <>
       <div className={styles.toolbar}>
         <div className={styles.search}>
           <Search size={16} aria-hidden="true" />
@@ -319,7 +323,7 @@ export function CampaignsManager() {
                   <TableCell colSpan={Math.max(1, visibleCols.length)}>
                     <EmptyState
                       icon={BarChart3}
-                      title={filtered ? 'No matching campaigns' : 'No campaigns yet'}
+                      title={filtered ? 'No matching campaigns' : 'No campaigns here'}
                       description={filtered ? 'Try another search or status filter.' : 'Create a campaign to get started.'}
                       actionLabel={filtered ? 'Clear filters' : 'Create Campaign'}
                       onAction={() => {
@@ -509,6 +513,7 @@ export function CampaignsManager() {
           </div>
         </nav>
       )}
+      </>}
       {/* Table Preferences Modal */}
       <TablePreferencesModal
         isOpen={isTablePrefsOpen}

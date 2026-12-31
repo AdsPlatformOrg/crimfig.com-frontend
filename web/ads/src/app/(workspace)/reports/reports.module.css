@@ -11,6 +11,7 @@
 .cards > .surface { align-content: start; }
 .cards dt { color: var(--text-secondary); font-size: .875rem; }
 .cards dd { margin: 0; font-size: 1rem; font-weight: 600; overflow-wrap: anywhere; }
+.more summary { display: list-item; width: fit-content; padding: .75rem 0; color: var(--text-primary); font-weight: 600; cursor: pointer; }
 .trend { display: flex; align-items: end; height: 6rem; gap: 2px; border-bottom: 1px solid var(--border-subtle); }
 .trend span { flex: 1; min-width: 0; background: var(--color-crimson); border-radius: .2rem .2rem 0 0; }
 .tableRegion { min-width: 0; font-variant-numeric: tabular-nums; }
