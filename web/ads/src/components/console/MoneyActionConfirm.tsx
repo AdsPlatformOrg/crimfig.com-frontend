@@ -1,9 +1,10 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { ActionFeedback } from '@/components/ui/action-feedback';
 import { sessionFetch } from '@/lib/session';
-import { Button, Field, Input } from '../ui';
+import { Button, Field } from '../ui';
+import { CodeInput } from '../../../../../shared/ui/code-input/CodeInput';
 import { DateTime } from '../../../../../shared/ui/datetime/DateTime';
 import { ecosystemOrigin } from '../../../../../shared/ui/origins';
 
@@ -45,7 +46,7 @@ export function MoneyActionConfirm({ action, run, onCancel }: {
   const [access, setAccess] = useState<Access>(), [loadError, setLoadError] = useState(false);
   const [code, setCode] = useState(''), [busy, setBusy] = useState(false), [confirmed, setConfirmed] = useState(false), [stale, setStale] = useState(false);
   const [problem, setProblem] = useState<{ variant: 'destructive' | 'warning'; title: string }>();
-  const flight = useRef(false), alive = useRef(true), heading = useRef<HTMLHeadingElement>(null);
+  const problemId = useId(), flight = useRef(false), alive = useRef(true), heading = useRef<HTMLHeadingElement>(null);
 
   const check = useCallback(async () => {
     setLoadError(false);
@@ -112,12 +113,11 @@ export function MoneyActionConfirm({ action, run, onCancel }: {
       {access?.authenticator === 'not_allowed' && <ActionFeedback variant="destructive" title="Your account cannot confirm this action">
         Only a Platform Admin with an authenticator app can confirm it.
       </ActionFeedback>}
-      {problem && <ActionFeedback variant={problem.variant} title={problem.title} />}
+      {problem && <div id={problemId}><ActionFeedback variant={problem.variant} title={problem.title} /></div>}
       <form onSubmit={submit} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16 }}>
         {access?.authenticator === 'ready' && !confirmed && !stale && (
           <Field label="6-digit code from your authenticator app" hint="Backup codes do not work here.">
-            <Input inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} disabled={busy} style={{ maxWidth: 200 }}
-              onChange={event => setCode(event.target.value.replace(/\D/g, ''))} />
+            <CodeInput value={code} disabled={busy} aria-invalid={problem ? true : undefined} aria-describedby={problem ? problemId : undefined} onChange={setCode} />
           </Field>
         )}
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>

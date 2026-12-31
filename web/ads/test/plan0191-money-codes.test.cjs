@@ -1,6 +1,8 @@
 const { test, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
+// React checks for a page when it loads. Without one it uses old browser workarounds that fail on focus.
+const blank = new JSDOM(''); Object.assign(global, { window: blank.window, document: blank.window.document }); if (!globalThis.navigator) global.navigator = blank.window.navigator; // Node 20 has none.
 const React = require('react');
 const { loadSource } = require('./fixtures/load-source.cjs');
 
@@ -58,9 +60,9 @@ test('a transfer shows its details and moves money only after the code is accept
   assert.equal(view.calls.length, 0);
   assert.match(view.text(), /Confirm transfer.*Amount\$12\.50.*FromPlatform Operating Reserve.*ToPromotional Ad Reserve.*ReasonFund promo/);
   assert.equal(view.button('Confirm').disabled, true);
-  await view.type(view.code, '12a34');
-  assert.equal(document.querySelector(view.code).value, '1234');
-  await view.type(view.code, '012345'); await view.press('Confirm');
+  await view.type(view.code, '1'); await view.type(view.code, '1a');
+  assert.equal(document.querySelector(view.code).value, '1');
+  await view.type(view.code, '012345'); assert.equal(view.calls.length, 0, 'a full code waits for the button'); await view.press('Confirm');
   const [confirm, transfer] = view.calls, details = { fromReserve: 'platform_operating_reserve', toReserve: 'promotional_ad_reserve', amountCents: 1250, reason: 'Fund promo' };
   assert.deepEqual(confirm, { url: codes, body: { requestId: confirm.body.requestId, kind: 'reserve_transfer', details, code: '012345' } });
   assert.deepEqual(transfer, { url: `${controls}/reserves/transfer`, body: { ...details, requestId: confirm.body.requestId } });

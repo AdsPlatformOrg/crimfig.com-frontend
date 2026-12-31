@@ -1,9 +1,11 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { createHash, createPublicKey, verify, webcrypto } = require('node:crypto');
+const { JSDOM } = require('jsdom');
+// React checks for a page when it loads. Without one it uses old browser workarounds that fail on focus.
+const blank = new JSDOM(''); Object.assign(global, { window: blank.window, document: blank.window.document }); if (!globalThis.navigator) global.navigator = blank.window.navigator; // Node 20 has none.
 const React = require('react');
 const { createRoot } = require('react-dom/client');
-const { JSDOM } = require('jsdom');
 const { loadSource } = require('./fixtures/load-source.cjs');
 
 const id = '12345678-1234-4234-8234-123456789099', reference = 'wd_' + 'a'.repeat(40), lib = '../../billing/src/lib/';
@@ -91,14 +93,14 @@ test('a publisher asks with one emailed code and then waits for approval', async
     await page.click('Email me a code'); assert.match(page.text(), /o\*\*\*@example\.test/); assert.doesNotMatch(page.text(), /authenticator|reference/i);
     const again = [...document.querySelectorAll('button')].find(b => /^Send a new code in \d+s$/.test(b.textContent)); assert.ok(again?.disabled, 'a new code waits a minute');
     assert.equal(api.posts('/api/v1/withdrawals').length, 0);
-    await page.type('#withdrawal-code', '012345'); await page.submit('#withdrawal-code');
+    await page.type('#withdrawal-code', '012345'); assert.equal(api.posts('/confirm').length, 0, 'a full code waits for the button'); await page.submit('#withdrawal-code');
     assert.equal(api.posts('/confirm')[0].body.code, '012345'); assert.equal(api.posts('/api/v1/withdrawals').length, 1); assert.equal(api.posts('/api/v1/withdrawals')[0].body.ownerProof.signature, 'auth-signature');
     assert.match(page.text(), /We received your request for \$5\.00/); assert.doesNotMatch(window.location.search, /withdrawal_request/); assert.equal(window.sessionStorage.length, 0);
   });
 });
 test('a wrong code moves no money; a lost reply is checked, never sent again', async () => {
   await promoter(asking({ [`/challenges/${id}/confirm`]: () => refused(403, 'raw text') }), async (page, api) => {
-    await ask(page); assert.match(page.text(), /wrong or has expired/); assert.ok(document.querySelector('#withdrawal-code')); assert.equal(api.posts('/api/v1/withdrawals').length, 0);
+    await ask(page); assert.match(page.text(), /wrong or has expired/); assert.equal(document.querySelector('#withdrawal-code').value, ''); assert.equal(document.activeElement.id, 'withdrawal-code'); assert.equal(api.posts('/api/v1/withdrawals').length, 0);
   });
   let found = true;
   await promoter(asking({ '/api/v1/withdrawals': c => { if (c.method === 'GET') return []; throw Error('reply lost'); },  }), async (page, api) => {
@@ -156,7 +158,7 @@ test('an admin sees who and where, and approves several with one code', async ()
     await page.click('Refresh'); assert.match(page.text(), /Ready to approve/);
     await page.click('Approve 2 withdrawals, $12.00');
     assert.match(page.text(), /Not included:.*\$7\.00 for second@example\.test/); assert.match(page.text(), /approving 1 withdrawal, \$5\.00 in total/, 'left out before the code is entered'); assert.equal(api.posts('/approvals').length, 0);
-    await page.type('#approval-code', '123456'); await page.submit('#approval-code');
+    await page.type('#approval-code', '123456'); assert.equal(api.posts('/approvals').length, 0, 'a full code waits for the button'); await page.submit('#approval-code');
     const [sent] = api.posts('/approvals'); assert.deepEqual(sent.body.covered, ['d'.repeat(64)]); assert.equal(sent.body.stepUp.signature, 'auth-signature'); assert.equal(sent.body.items.length, 1);
     assert.equal(sent.body.items[0].proof.keyId, (await store.read()).keyId); assert.equal(sent.body.items[0].proof.digest, 'd'.repeat(64)); assert.match(page.text(), /Approved 1 withdrawal, \$5\.00 in total/); assert.match(page.text(), /No withdrawals are waiting/);
   });
