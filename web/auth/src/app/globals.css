@@ -302,7 +302,8 @@ body {
 }
 
 /* Login/signup own their light surface without changing the saved console theme. */
-.auth-entry[data-theme="light"] { --bg-page:#fff; --bg-surface:#F5F6F8; --bg-elevated:#fff; --text-primary:#171B2A; --text-secondary:#475569; --text-muted:#475569; --border-subtle:#E2E8F0; color-scheme:light; background:var(--bg-surface); color:var(--text-primary); min-height:100dvh; display:flex; align-items:center; justify-content:center; padding:24px 16px; }
+/* This card is light in both app themes, so every colour that dark mode changes is set back here. */
+.auth-entry[data-theme="light"] { --text-link:#d4143a; --color-crimson:#d4143a; --badge-bg:#f1f5f9; --bg-page:#fff; --bg-surface:#F5F6F8; --bg-elevated:#fff; --text-primary:#171B2A; --text-secondary:#475569; --text-muted:#475569; --border-subtle:#E2E8F0; color-scheme:light; background:var(--bg-surface); color:var(--text-primary); min-height:100dvh; display:flex; align-items:center; justify-content:center; padding:24px 16px; }
 .auth-entry .auth-entry-card { width:100%; max-width:440px; padding:28px; background:var(--bg-elevated); border:1px solid var(--border-subtle); box-shadow:var(--shadow-md); border-radius:var(--radius-lg); }
 .auth-entry h1 { font-size:22px; line-height:1.35; }
 .auth-entry form { display:flex; flex-direction:column; gap:18px; }
@@ -328,6 +329,8 @@ body {
 .auth-entry-error { font-size:14px; line-height:1.5; margin:8px 0 0; color:#991B1B; overflow-wrap:anywhere; }
 .auth-entry form .cf-alert { margin-bottom:0; }
 .auth-entry .cf-alert { margin-bottom:18px; font-size:14px; overflow-wrap:anywhere; }
+.auth-entry .cf-alert--info { color:#1E3A8A; background:var(--color-info-bg); }
+.auth-entry .cf-alert--warning { color:#854D0E; background:var(--color-warning-bg); }
 .auth-entry .cf-alert--success { color:#166534; background:#F0FDF4; }
 .auth-entry .cf-alert--destructive { color:#991B1B; background:#FEF2F2; }
 .auth-entry-help-link { text-align:center; margin:12px 0 0; }

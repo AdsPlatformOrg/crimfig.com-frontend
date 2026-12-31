@@ -898,7 +898,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
 
             {isLoadingTransactions && <p role="status" style={{ color: 'var(--text-muted)' }}>Refreshing transaction history…</p>}
             {!isLoadingTransactions && !ledgerError && transactions.length === 0 && <p style={{ color: 'var(--text-muted)' }}>No transactions recorded.</p>}
-            <Card
+            {transactions.length > 0 && <Card
               className="theme-card"
               style={{
                 borderRadius: '12px',
@@ -907,7 +907,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
                 overflow: 'hidden'
               }}
             >
-              <Table>
+              <Table phoneCards aria-label="All transactions">
                   <TableHeader>
                     <TableRow style={{ backgroundColor: 'var(--bg-page)', color: 'var(--text-muted)' }}>
                       <TableHead>Type</TableHead>
@@ -928,12 +928,12 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
                           </Badge>
                         </TableCell>
                         <TableCell style={{ fontWeight: 500 }}>{t.description}</TableCell>
-                        <TableCell style={{ fontFamily: 'monospace', fontSize: '11px', color: 'var(--text-muted)' }}>{t.reference}</TableCell>
-                        <TableCell style={{ fontWeight: 700, color: t.type === 'wallet_fund' || t.type === 'rewards_credit' ? 'var(--color-success)' : 'var(--text-primary)' }}>
+                        <TableCell data-label="Reference" style={{ fontFamily: 'monospace', fontSize: '11px', color: 'var(--text-muted)' }}>{t.reference}</TableCell>
+                        <TableCell data-label="Amount (USD)" style={{ fontWeight: 700, color: t.type === 'wallet_fund' || t.type === 'rewards_credit' ? 'var(--color-success)' : 'var(--text-primary)' }}>
                           ${t.amountUsd.toFixed(2)}
                         </TableCell>
-                        <TableCell style={{ color: 'var(--text-secondary)' }}>{t.amountNgn === null ? '—' : `₦${t.amountNgn.toLocaleString()}`}</TableCell>
-                        <TableCell style={{ color: 'var(--text-muted)', fontSize: '12px' }}><DateTime value={t.createdAt} time /></TableCell>
+                        <TableCell data-label="Amount (NGN)" style={{ color: 'var(--text-secondary)' }}>{t.amountNgn === null ? '—' : `₦${t.amountNgn.toLocaleString()}`}</TableCell>
+                        <TableCell data-label="Date" style={{ color: 'var(--text-muted)', fontSize: '12px' }}><DateTime value={t.createdAt} time /></TableCell>
                         <TableCell>
                           <Badge variant={t.status === 'completed' ? 'secondary' : 'outline'}>
                             {t.status}
@@ -944,7 +944,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
                     ))}
                   </TableBody>
               </Table>
-            </Card>
+            </Card>}
           </div>
         )}
 
