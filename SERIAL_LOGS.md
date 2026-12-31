@@ -2,6 +2,11 @@
 
 Prior historical entries up to 2026-11-03 are archived in `frontend/SERIAL_LOGS_ARCHIVE_20261103.md`.
 
+## 2026-12-31 - PLAN-0220 Register a computer on Security
+- Billing Admin: registering a computer moved from Money to review to Security, and every active Platform Admin can ask. Money to review keeps withdrawals and held earnings, with a short link to Security.
+- Admins see when they can approve withdrawals: 48 hours after getting access or registering, whichever is later. The gateway enforces it.
+- Verification: screen tests plan0187, plan0194 and plan0196; pages checked at 320, 375 and 1280 px, light and dark, with made-up data. Not checked signed in.
+
 ## 2026-12-28 - PLAN-0181 shared form controls in Ads
 - Added shared field, select, checkbox, radio, switch and feedback components, and moved AdStation, Promoter Hub, rewards, campaign, creative and dashboard screens to them. Submitted data, validation, permissions and routes are unchanged.
 - Fixed unreadable dark alerts, split table headers, hidden row actions, dashboard alert links and phone layouts. Campaign lists show as cards on phones.
