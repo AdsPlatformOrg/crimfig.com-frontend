@@ -15,8 +15,8 @@ export async function partnerLinks<T>(path: string, method = 'GET', body?: unkno
   return result.data as T;
 }
 
-export const conversionNames = { sale: 'sale', signup: 'sign-up' } as const;
-export type ConversionType = keyof typeof conversionNames;
+export const idTypes = { nin: 'NIN', passport: 'International passport', drivers_licence: "Driver's licence", voters_card: "Voter's card" } as const;
+export type IdType = keyof typeof idTypes;
 export const dollars = (cents: number) => (cents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
 export const errorText = (error: unknown) => error instanceof Error ? error.message : 'Something went wrong. Try again.';
 

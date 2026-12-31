@@ -8,31 +8,33 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
-import { conversionNames, dollars, errorText, partnerLinks, type ConversionType } from '../../partner-links/partner-links.local';
+import { dollars, errorText, idTypes, partnerLinks, type IdType } from '../../partner-links/partner-links.local';
 import styles from '../../partner-links/partner-links.local.module.css';
 
-type IdCheck = 'not_started' | 'passed' | 'failed';
+type IdCheck = 'not_started' | 'waiting' | 'passed' | 'failed';
+interface Me { idCheck: IdCheck; reason: string | null }
 interface Offer {
-  id: string; title: string; page: string; conversionType: ConversionType; commissionUsdCents: number;
+  id: string; title: string; page: string; conversion: string; commissionUsdCents: number;
   available: boolean; link: { path: string; openings: number } | null;
 }
 
-function IdCheckForm({ failed, onChecked }: { failed: boolean; onChecked: (result: IdCheck) => void }) {
+function IdCheckForm({ reason, onSent }: { reason: string | null; onSent: (me: Me) => void }) {
+  const [fullName, setFullName] = useState('');
+  const [idType, setIdType] = useState<IdType>('nin');
   const [dateOfBirth, setDateOfBirth] = useState('');
-  const [testId, setTestId] = useState('');
+  const [idNumber, setIdNumber] = useState('');
   const [promisesLabels, setPromisesLabels] = useState(false);
   const [checking, setChecking] = useState(false);
-  const [error, setError] = useState(failed ? 'The ID check did not pass. You can try again.' : '');
+  const [error, setError] = useState('');
 
   async function submit(event: FormEvent) {
     event.preventDefault();
     setError(''); setChecking(true);
     try {
-      const { idCheck } = await partnerLinks<{ idCheck: IdCheck }>('me', 'POST', { dateOfBirth, country: 'NG', testId: testId.trim(), promisesLabels });
-      if (idCheck === 'failed') setError('The ID check did not pass. You can try again.');
-      else onChecked(idCheck);
-    } catch (problem) { setError(errorText(problem)); } finally { setChecking(false); }
+      onSent(await partnerLinks<Me>('me', 'POST', { fullName, dateOfBirth, country: 'NG', idType, idNumber, promisesLabels }));
+    } catch (problem) { setError(errorText(problem)); setChecking(false); }
   }
 
   return (
@@ -43,17 +45,26 @@ function IdCheckForm({ failed, onChecked }: { failed: boolean; onChecked: (resul
       </CardHeader>
       <CardContent>
         <form className="cf-section" noValidate onSubmit={submit}>
+          {reason && <ActionFeedback variant="destructive" title="We could not confirm your ID">{reason}</ActionFeedback>}
           <div className={styles.fields}>
-            <Field label="Date of birth" required hint="Used for the age check only. It is not saved.">
+            <Field label="Full name" required hint="As it is on your ID.">
+              <Input autoComplete="off" maxLength={120} value={fullName} onChange={event => setFullName(event.target.value)} />
+            </Field>
+            <Field label="Date of birth" required>
               <Input type="date" autoComplete="off" value={dateOfBirth} onChange={event => setDateOfBirth(event.target.value)} />
             </Field>
-            <Field label="Test ID" required hint="Type TEST-PASS or TEST-FAIL. Never type a real ID number here.">
-              <Input autoComplete="off" value={testId} onChange={event => setTestId(event.target.value)} />
+            <Field label="Type of ID" required>
+              <Select value={idType} onChange={event => setIdType(event.target.value as IdType)}>
+                {Object.entries(idTypes).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
+              </Select>
+            </Field>
+            <Field label="ID number" required hint="Make one up that starts with TEST-. Never use a real one here.">
+              <Input autoComplete="off" maxLength={30} placeholder="TEST-12345" value={idNumber} onChange={event => setIdNumber(event.target.value)} />
             </Field>
           </div>
           <Checkbox checked={promisesLabels} onChange={event => setPromisesLabels(event.target.checked)}
             label="I will mark every post with my link as a paid promotion." />
-          <div className={styles.actions}><Button type="submit" loading={checking} disabled={checking}>Check my ID</Button></div>
+          <div className={styles.actions}><Button type="submit" loading={checking} disabled={checking}>Send my details</Button></div>
           {error && <ActionFeedback variant="destructive" title={error} />}
         </form>
       </CardContent>
@@ -64,9 +75,8 @@ function IdCheckForm({ failed, onChecked }: { failed: boolean; onChecked: (resul
 function OfferCard({ offer, onSaved }: { offer: Offer; onSaved: (offer: Offer) => void }) {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ variant: 'success' | 'destructive'; title: string } | null>(null);
-  const action = offer.conversionType === 'sale' ? 'buy' : 'sign up';
   const address = offer.link ? new URL(offer.link.path, window.location.origin).href : '';
-  const message = `Paid promotion: ${offer.title}. I may earn a commission if you ${action} through this link. ${address}`;
+  const message = `Paid promotion: ${offer.title}. I may earn a commission if you use this link. ${address}`;
 
   async function getLink() {
     setBusy(true); setResult(null);
@@ -86,7 +96,7 @@ function OfferCard({ offer, onSaved }: { offer: Offer; onSaved: (offer: Offer) =
           <CardTitle>{offer.title}</CardTitle>
           {!offer.available && <Badge variant="warning">Stopped</Badge>}
         </div>
-        <p className="cf-muted">The advertiser pays {dollars(offer.commissionUsdCents)} for each confirmed {conversionNames[offer.conversionType]}. Your share of it is not set yet.</p>
+        <p className="cf-muted">The advertiser pays {dollars(offer.commissionUsdCents)} for each confirmed result: {offer.conversion}. Your share of it is not set yet.</p>
       </CardHeader>
       <CardContent className="cf-section">
         <p className={`cf-muted ${styles.address}`}>Opens {offer.page}</p>
@@ -108,15 +118,15 @@ function OfferCard({ offer, onSaved }: { offer: Offer; onSaved: (offer: Offer) =
 }
 
 export default function PartnerPage() {
-  const [idCheck, setIdCheck] = useState<IdCheck | null>(null);
+  const [me, setMe] = useState<Me | null>(null);
   const [offers, setOffers] = useState<Offer[] | null>(null);
   const [error, setError] = useState('');
   const load = useCallback(async () => {
     setError('');
     try {
-      const me = await partnerLinks<{ idCheck: IdCheck }>('me');
-      if (me.idCheck === 'passed') setOffers(await partnerLinks<Offer[]>('offers'));
-      setIdCheck(me.idCheck);
+      const current = await partnerLinks<Me>('me');
+      if (current.idCheck === 'passed') setOffers(await partnerLinks<Offer[]>('offers'));
+      setMe(current);
     } catch (problem) { setError(errorText(problem)); }
   }, []);
   useEffect(() => { void load(); }, [load]);
@@ -125,12 +135,19 @@ export default function PartnerPage() {
     <div className={styles.page}>
       <header className={styles.intro}>
         <h1 className="cf-page-title">Partner links</h1>
-        <p className="cf-muted">Share a link and earn when someone buys or signs up. Clicks do not earn money.</p>
+        <p className="cf-muted">Share a link and earn when someone does what the advertiser asks, such as placing an order. Clicks do not earn money.</p>
       </header>
-      <ActionFeedback variant="info" title="Test version on this computer">The ID check is pretend, and no money moves.</ActionFeedback>
+      <ActionFeedback variant="info" title="Test version on this computer">Use made-up details only. No money moves.</ActionFeedback>
       {error ? <ActionFeedback variant="destructive" title={error} action={<Button type="button" variant="outline" onClick={() => void load()}>Try again</Button>} />
-        : !idCheck ? <div role="status" aria-label="Loading"><Skeleton className={styles.loading} /></div>
-        : idCheck !== 'passed' ? <IdCheckForm failed={idCheck === 'failed'} onChecked={() => { setIdCheck(null); void load(); }} />
+        : !me ? <div role="status" aria-label="Loading"><Skeleton className={styles.loading} /></div>
+        : me.idCheck === 'waiting' ? <Card>
+          <CardHeader>
+            <div className={styles.heading}><CardTitle>We are checking your ID</CardTitle><Badge variant="warning">Waiting</Badge></div>
+            <p className="cf-muted">CrimFig staff check your details. You can get links after they pass.</p>
+          </CardHeader>
+          <CardContent><Button type="button" variant="outline" onClick={() => void load()}>Check again</Button></CardContent>
+        </Card>
+        : me.idCheck !== 'passed' ? <IdCheckForm reason={me.reason} onSent={setMe} />
         : <>
           <div className={styles.heading}>
             <h2 className="cf-section-title">Offers</h2>

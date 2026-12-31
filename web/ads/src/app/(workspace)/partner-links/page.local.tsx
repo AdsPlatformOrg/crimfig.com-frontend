@@ -9,17 +9,18 @@ import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
-import { centsFrom, errorText, partnerLinks, type ConversionType } from './partner-links.local';
+import { centsFrom, errorText, partnerLinks } from './partner-links.local';
 import styles from './partner-links.local.module.css';
 
-interface Offer { creativeId: string; conversionType: ConversionType; commissionUsdCents: number; active: boolean; partners: number }
+interface Offer { creativeId: string; conversion: string; commissionUsdCents: number; active: boolean; partners: number }
 interface Campaign { id: string; title: string; running: boolean; pages: { creativeId: string; url: string }[]; offer: Offer | null }
 
 function CampaignOffer({ campaign, onSaved }: { campaign: Campaign; onSaved: (campaign: Campaign) => void }) {
   const { offer, pages } = campaign;
   const pageStillApproved = pages.some(page => page.creativeId === offer?.creativeId);
   const [creativeId, setCreativeId] = useState((pageStillApproved ? offer?.creativeId : pages[0]?.creativeId) ?? '');
-  const [conversionType, setConversionType] = useState<ConversionType>(offer?.conversionType ?? 'sale');
+  const [conversion, setConversion] = useState(offer?.conversion ?? '');
+  const [conversionError, setConversionError] = useState('');
   const [commission, setCommission] = useState(offer ? (offer.commissionUsdCents / 100).toFixed(2) : '');
   const [commissionError, setCommissionError] = useState('');
   const [saving, setSaving] = useState<'save' | 'stop' | null>(null);
@@ -28,11 +29,16 @@ function CampaignOffer({ campaign, onSaved }: { campaign: Campaign; onSaved: (ca
 
   async function save(active: boolean) {
     const cents = centsFrom(commission);
-    if (active && cents === null) { setCommissionError('Enter an amount from 0.01 to 9999.99.'); setResult(null); return; }
-    setCommissionError(''); setResult(null); setSaving(active ? 'save' : 'stop');
+    if (active) {
+      const problem = conversion.trim().length < 3 ? 'Say what you pay for, such as a paid order.' : '';
+      setConversionError(problem);
+      setCommissionError(cents === null ? 'Enter an amount from 0.01 to 9999.99.' : '');
+      if (problem || cents === null) { setResult(null); return; }
+    }
+    setResult(null); setSaving(active ? 'save' : 'stop');
     try {
-      const body = active ? { creativeId, conversionType, commissionUsdCents: cents, active }
-        : { creativeId: offer!.creativeId, conversionType: offer!.conversionType, commissionUsdCents: offer!.commissionUsdCents, active };
+      const body = active ? { creativeId, conversion, commissionUsdCents: cents, active }
+        : { creativeId: offer!.creativeId, conversion: offer!.conversion, commissionUsdCents: offer!.commissionUsdCents, active };
       onSaved(await partnerLinks<Campaign>(`campaigns/${campaign.id}/offer`, 'PUT', body));
       setResult({ variant: 'success', title: !active ? 'Offer stopped. Partner links for it no longer open.' : live ? 'Changes saved.' : 'Offer started. Partners can now share it.' });
     } catch (error) {
@@ -58,13 +64,10 @@ function CampaignOffer({ campaign, onSaved }: { campaign: Campaign; onSaved: (ca
                   {pages.map(page => <option key={page.creativeId} value={page.creativeId}>{page.url}</option>)}
                 </Select>
               </Field>
-              <Field label="Pay for each">
-                <Select value={conversionType} onChange={event => setConversionType(event.target.value as ConversionType)}>
-                  <option value="sale">Sale</option>
-                  <option value="signup">Sign-up</option>
-                </Select>
+              <Field label="Pay for each" required error={conversionError} hint="Any result you can confirm, on your website or app.">
+                <Input autoComplete="off" maxLength={60} placeholder="Paid order" value={conversion} onChange={event => setConversion(event.target.value)} />
               </Field>
-              <Field label="Commission in US dollars" required error={commissionError}>
+              <Field label="Commission in US dollars" required error={commissionError} hint="The same amount for every confirmed result.">
                 <Input inputMode="decimal" autoComplete="off" placeholder="5.00" value={commission} onChange={event => setCommission(event.target.value)} />
               </Field>
             </div>
@@ -94,9 +97,9 @@ export default function AdvertiserPartnerLinksPage() {
     <div className={styles.page}>
       <header className={styles.intro}>
         <h1 className="cf-page-title">Partner links</h1>
-        <p className="cf-muted">Let partners share your page. You pay only for a confirmed sale or sign-up, never for clicks.</p>
+        <p className="cf-muted">Let partners share your page. You choose the result you pay for, such as a paid order or booking. You never pay for clicks.</p>
       </header>
-      <ActionFeedback variant="info" title="Test version on this computer">Sales are not counted yet and no money moves.</ActionFeedback>
+      <ActionFeedback variant="info" title="Test version on this computer">Results are not tracked yet and no money moves.</ActionFeedback>
       {error ? <ActionFeedback variant="destructive" title={error} action={<Button type="button" variant="outline" onClick={() => void load()}>Try again</Button>} />
         : !campaigns ? <div role="status" aria-label="Loading campaigns"><Skeleton className={styles.loading} /></div>
         : campaigns.length === 0 ? <p className="cf-empty-state">You need an approved, running campaign before you can offer commission.</p>

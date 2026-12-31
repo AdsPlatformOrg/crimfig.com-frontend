@@ -38,7 +38,7 @@ test('no released file mentions affiliate or partner links, and old addresses go
 
 test('locked files are used only by other locked files', () => {
   const locked = files(path.join(ads, 'src')).filter((file) => /\.local\.(tsx?|module\.css)$/.test(file));
-  assert.ok(locked.length >= 4);
+  assert.ok(locked.length >= 6);
   const released = files(path.join(ads, 'src')).filter((file) => /\.tsx?$/.test(file) && !locked.includes(file));
   assert.deepEqual(released.filter((file) => /from\s+['"][^'"]*\.local(\.module\.css)?['"]|import\(['"][^'"]*\.local/.test(fs.readFileSync(file, 'utf8'))), []);
 });
