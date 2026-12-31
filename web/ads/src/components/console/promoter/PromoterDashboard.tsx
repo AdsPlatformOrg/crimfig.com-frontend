@@ -16,6 +16,8 @@ import {
 } from 'lucide-react';
 import { apiData } from '../../../lib/api-data';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../../ui/card';
+import { nothingEarnedYet, publisherSteps } from '../../../lib/start-steps';
+import { StartHere } from '../StartHere';
 import { Button } from '../../ui/button';
 import { Badge } from '../../ui/badge';
 import { formatDay } from '../../../../../../shared/ui/datetime/dates';
@@ -115,7 +117,7 @@ export function PromoterDashboard() {
     ...(summary?.timeseries.map((point) => point.impressions) ?? [0]),
   );
 
-  return (
+  const reports = (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
       {/* Header & Period Filter */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px' }}>
@@ -349,5 +351,9 @@ export function PromoterDashboard() {
       </div>
     </div>
   );
+
+  return summary && nothingEarnedYet(summary)
+    ? <StartHere title="Publisher Hub" load={publisherSteps} help="/how-to-use#publishers">{reports}</StartHere>
+    : reports;
 }
 

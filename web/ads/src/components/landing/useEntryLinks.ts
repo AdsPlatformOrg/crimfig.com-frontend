@@ -19,10 +19,10 @@ export function useEntryLinks() {
   };
   return {
     signedIn,
-    dashboard: '/dashboard',
-    // The dashboard sends signed-out people to the sign-in page, and lets signed-in people straight in.
-    signIn: '/dashboard',
-    signUp: signUp('/dashboard'),
+    dashboard: '/start',
+    // Sends signed-out people to the sign-in page, then opens the place they used last or asks what they want to do.
+    signIn: '/start',
+    signUp: signUp('/start'),
     advertise: signedIn ? '/dashboard' : signUp('/dashboard'),
     earn: signedIn ? '/publisher' : signUp('/publisher'),
   };
