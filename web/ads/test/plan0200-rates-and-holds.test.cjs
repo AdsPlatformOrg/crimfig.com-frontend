@@ -57,7 +57,7 @@ test('the withdrawal form says when each deposit is ready and shows every rate t
   await withdraw({ '/availability': () => ({ ...access, waiting: [{ amountUsdCents: 3000, readyAt: '2027-01-05T00:00:00.000Z' }] }), '/quote': quote([{ depositId: null, amountUsdCents: 500, rate: '1462.37' }, { depositId: id, amountUsdCents: 500, rate: '1396.69' }]) }, async page => {
     assert.match(page.text(), /\$30\.00 can be withdrawn from 2027-01-05/); assert.doesNotMatch(page.text(), /cards outside Nigeria/);
     await page.set(page.window.document.querySelector('#billing-withdraw-amount'), '10'); await page.press('Continue');
-    assert.match(page.text(), /for \$5\.00₦1,462\.37/); assert.match(page.text(), /for \$5\.00₦1,396\.69/); assert.match(page.text(), /lower than today’s rate of ₦1,462\.37/); assert.doesNotMatch(page.text(), /monierate/i);
+    assert.match(page.text(), /\$5\.00 at today’s rate₦1,462\.37/); assert.match(page.text(), /\$5\.00 at the rate when you added it₦1,396\.69/); assert.match(page.text(), /lower than today’s rate of ₦1,462\.37/); assert.doesNotMatch(page.text(), /monierate/i);
   });
   await withdraw({ '/quote': quote([{ depositId: null, amountUsdCents: 1000, rate: '1462.37' }]) }, async page => {
     await page.set(page.window.document.querySelector('#billing-withdraw-amount'), '10'); await page.press('Continue'); assert.match(page.text(), /CrimFig rate for \$1₦1,462\.37/); assert.doesNotMatch(page.text(), /lower than today/);

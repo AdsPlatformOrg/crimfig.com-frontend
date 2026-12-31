@@ -3,6 +3,7 @@
 import { SubscriptionCheckout, CheckoutPlan } from './SubscriptionCheckout';
 import { SubscriptionPreferences } from './SubscriptionPreferences';
 import { WithdrawalForm } from './WithdrawalForm';
+import { MoreInfo } from './MoreInfo';
 import { RewardsHub } from './RewardsHub';
 import { BillingShell } from './BillingShell';
 import { BillingSupportHub } from './BillingSupportHub';
@@ -640,9 +641,10 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
                     borderBottom: '1px solid var(--border-subtle)'
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                  <div className="tw:min-w-0" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                     <div
                       style={{
+                        flexShrink: 0,
                         width: '36px',
                         height: '36px',
                         borderRadius: '8px',
@@ -655,13 +657,13 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
                     >
                       {tx.type === 'wallet_fund' ? <ArrowDownLeft style={{ width: 18, height: 18 }} /> : tx.type === 'rewards_credit' ? <Gift style={{ width: 18, height: 18 }} /> : <ArrowUpRight style={{ width: 18, height: 18 }} />}
                     </div>
-                    <div>
+                    <div className="tw:min-w-0">
                       <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)' }}>{tx.description}</div>
-                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}><DateTime value={tx.createdAt} time /> • Ref: {tx.reference}</div>
+                      <div className="tw:[overflow-wrap:anywhere]" style={{ fontSize: '11px', color: 'var(--text-muted)' }}><DateTime value={tx.createdAt} time /> • Ref: {tx.reference}</div>
                     </div>
                   </div>
 
-                  <div style={{ textAlign: 'right' }}>
+                  <div className="tw:shrink-0 tw:pl-3" style={{ textAlign: 'right' }}>
                     <div style={{ fontSize: '14px', fontWeight: 700, color: tx.type === 'wallet_fund' || tx.type === 'rewards_credit' ? 'var(--color-success)' : 'var(--text-primary)' }}>
                       {tx.status === 'completed' ? (tx.type === 'wallet_fund' || tx.type === 'rewards_credit' ? '+' : '-') : ''}${tx.amountUsd.toFixed(2)} USD {tx.status !== 'completed' ? `(${tx.status})` : ''}
                     </div>
@@ -1000,11 +1002,14 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
                   </div>
                   <p id="billing-fund-total" aria-live="polite" className="tw:mt-2 tw:mb-0 tw:text-sm">
                     {fundAmountUsd > MAX_DEPOSIT_USD ? `You can add up to $${MAX_DEPOSIT_USD.toLocaleString('en-US')} at a time.` : balance.payRate === null ? 'We could not get the CrimFig rate. Try again shortly.'
-                      : <>You pay <strong>{naira(fundAmountUsd * balance.payRate)}</strong>. CrimFig rate: {naira(balance.payRate)} for $1. The price is kept for 30 minutes after you continue.</>}
+                      : <>You pay <strong>{naira(fundAmountUsd * balance.payRate)}</strong>. CrimFig rate: {naira(balance.payRate)} for $1.</>}
                   </p>
                 </div>
 
-                <p id="billing-fund-terms" className="tw:m-0 tw:text-sm">You can spend this money at once and withdraw what is left after 7 days. If you pay with a card from outside Nigeria, what you do not spend can only go back to that card, in naira, less the card fee.</p>
+                <div>
+                  <p id="billing-fund-terms" className="tw:m-0 tw:text-xs tw:text-[var(--text-secondary)]">Card from outside Nigeria? Money you do not spend can only go back to that card, in naira, less the card fee.</p>
+                  <MoreInfo><p>The price is kept for 30 minutes after you continue.</p><p>You can spend this money at once. With other ways to pay, you can withdraw what is left after 7 days.</p></MoreInfo>
+                </div>
 
                 <details><summary>Payment options</summary>
                   <label htmlFor="billing-fund-method" style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-primary)', display: 'block', marginBottom: '6px' }}>Payment Method</label>

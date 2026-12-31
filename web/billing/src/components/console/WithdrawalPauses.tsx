@@ -48,11 +48,11 @@ export function WithdrawalPauses({ canDecide }: { canDecide: boolean }) {
     {failed.holds ? <p className={css.text}>Disputes could not be loaded. Refresh to try again.</p> : !holds ? <p role="status" className={css.quiet}>Loading disputes…</p> : !holds.length ? <p className={css.text}>No accounts are stopped.</p>
       : <ul className={css.list}>{holds.map(hold => <li key={hold.id} className={css.entry}>
         <span className={css.text}><strong>{hold.ownerEmail}</strong></span>
-        <p className={css.quiet}>Payment {hold.reference}. Dispute {hold.disputeId}: {hold.resolution ?? hold.disputeStatus}. Stopped <DateTime value={hold.placedAt} time /></p>
+        <p className={css.quiet}>Payment {hold.reference}. Dispute {hold.disputeId}: {(hold.resolution ?? hold.disputeStatus).replace(/-/g, ' ')}. Stopped <DateTime value={hold.placedAt} time /></p>
         {hold.own ? <p className={css.quiet}>This is your own account. Another admin must decide.</p> : canDecide && (open === hold.id
           ? <ReasonForm question="Why can this account withdraw again?" action="Allow withdrawals" busy={busy} onCancel={() => setOpen(null)}
             onSend={reason => void send(async () => (await liftHold(hold.id, reason)).stillHeld ? 'Saved. Another dispute still stops this account.' : 'This account can withdraw again.')} />
-          : <Button type="button" variant="outline" disabled={busy} onClick={() => start(hold.id)}>Allow withdrawals</Button>)}
+          : <div className={css.row}><Button type="button" variant="outline" disabled={busy} onClick={() => start(hold.id)}>Allow withdrawals</Button></div>)}
       </li>)}</ul>}
   </CardContent></Card>;
 }
