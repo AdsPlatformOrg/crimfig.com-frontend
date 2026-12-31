@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Globe, Smartphone, Share2, ShieldCheck, Clock, ArrowRight } from 'lucide-react';
+import { Globe, Smartphone, ArrowRight } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../../../../../components/ui/card';
 import { Button } from '../../../../../components/ui/button';
 import { Badge } from '../../../../../components/ui/badge';
@@ -64,28 +64,6 @@ export default function CrimFigAdNetworkGetStartedPage() {
                 <li>Existing registered application information remains available in Mobile Apps.</li>
               </ul>
 
-            </CardContent>
-          </Card>
-
-          {/* 3. Affiliate Link */}
-          <Card>
-            <CardHeader>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Share2 size={18} style={{ color: 'var(--color-crimson)' }} />
-                <Badge variant="outline">Coming Soon</Badge>
-              </div>
-              <CardTitle style={{ fontSize: '16px', marginTop: '8px' }}>Get an Affiliate Link for Affiliate Ads</CardTitle>
-              <CardDescription style={{ fontSize: '12px' }}>
-                New affiliate link issuance is coming soon. You can still view existing approved links.
-              </CardDescription>
-            </CardHeader>
-            <CardContent style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              <p>Read the link rules on the Affiliate Links page before sharing an approved link.</p>
-              <Button asChild size="sm" variant="outline">
-                <Link href="/publisher/individuals">
-                  View Affiliate Link Status <ArrowRight size={14} />
-                </Link>
-              </Button>
             </CardContent>
           </Card>
         </div>

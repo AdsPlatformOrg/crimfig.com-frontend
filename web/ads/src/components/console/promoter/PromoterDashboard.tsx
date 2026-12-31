@@ -320,7 +320,7 @@ export function PromoterDashboard() {
               <Sparkles size={16} style={{ color: 'var(--color-crimson)' }} />
             </div>
             <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-secondary)' }}>
-              Set up Website or Mobile App ad slots, or review Affiliate Link terms.
+              Set up ad slots on your website.
             </p>
             <Button asChild variant="outline" size="sm">
               <Link href="/publisher/ad-network/get-started">
