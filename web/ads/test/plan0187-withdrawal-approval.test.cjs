@@ -135,13 +135,12 @@ async function admin(handlers, run) {
   const store = memory();
   // By default this computer counts as registered as soon as it is set up.
   const computers = async () => ({ keyIds: [(await store.read())?.keyId].filter(Boolean), canReview: true });
-  // PLAN-0194: Auth keeps the request for this computer.
-  const asked = [], overview = () => ({ actorId: 'actor', canRequest: true, registrationRunning: true, otherApprovers: 1, authenticator: 'ready', authenticatorReadyFrom: null, own: asked, waiting: [], registered: [] });
-  const approvalComputers = async c => { if (c.method === 'GET') return overview(); asked.unshift({ id: c.body.requestId, keyId: (await store.read()).keyId, state: 'waiting', requestedAt: '2026-01-01T00:00:00Z', expiresAt: '2026-01-04T00:00:00Z', usableFrom: null }); return { id: c.body.requestId, state: 'waiting' }; };
-  const api = server({ '/admin/withdrawals/computers': computers, '/platform-access/approval-computers': approvalComputers, ...handlers }), real = loadSource(lib + 'reviewer-device.ts', { 'withdrawal-api': {} });
+  const api = server({ '/admin/withdrawals/computers': computers, ...handlers }), real = loadSource(lib + 'reviewer-device.ts', { 'withdrawal-api': {} });
   await browser(async page => {
-    const { WithdrawalRequests } = loadSource('../../billing/src/components/console/WithdrawalRequests.tsx', { session: { sessionFetch: api.sessionFetch }, ...lang,
-      'reviewer-device': { ...real, reviewerDevice: () => real.reviewerDevice(store), createReviewerDevice: () => real.createReviewerDevice(store), replaceReviewerDevice: () => real.replaceReviewerDevice(store) } });
+    const { WithdrawalRequests } = loadSource('../../billing/src/components/console/WithdrawalRequests.tsx', { session: { sessionFetch: api.sessionFetch }, ...lang, 'next/link': { __esModule: true, default: props => React.createElement('a', props) },
+      'reviewer-device': { ...real, reviewerDevice: () => real.reviewerDevice(store) } });
+    // PLAN-0220: the Security page sets up the computer.
+    page.register = () => real.createReviewerDevice(store);
     page.pick = async n => { await React.act(async () => document.querySelectorAll('input[type=checkbox]')[n].click()); };
     await page.render(React.createElement(WithdrawalRequests)); await run(page, api, store);
   });
@@ -153,9 +152,9 @@ test('an admin sees who and where, and approves several with one code', async ()
     for (const shown of ['owner@example.test', 'Owner Name, Test Bank, account ending 1234', '$5.00', 'Available: $9.00', 'Real money', 'Account changed recently', 'Another admin must decide']) assert.ok(page.text().includes(shown), shown);
     assert.equal(document.querySelectorAll('input[type=checkbox]')[2].disabled, true);
     await page.pick(0); await page.pick(1); assert.equal(document.querySelector('#approval-code'), null, 'this computer must be set up first');
-    await page.click('Set up this computer'); assert.ok(page.text().includes((await store.read()).keyId.slice(-8)));
-    assert.match(page.text(), /must be registered before you can approve/); assert.equal(page.button('Approve 2 withdrawals, $12.00'), undefined, 'a new key is not registered yet');
-    await page.click('Refresh'); assert.match(page.text(), /Ready to approve/);
+    assert.match(page.text(), /not ready to approve/); assert.equal(document.querySelector('a').getAttribute('href'), '/admin/security#computers'); assert.equal(page.button('Set up this computer'), undefined, 'registration is on Security');
+    assert.match(page.text(), /must be registered before you can approve/); assert.equal(page.button('Approve 2 withdrawals, $12.00'), undefined);
+    await page.register(); await page.click('Refresh'); assert.doesNotMatch(page.text(), /not ready to approve/);
     await page.click('Approve 2 withdrawals, $12.00');
     assert.match(page.text(), /Not included:.*\$7\.00 for second@example\.test/); assert.match(page.text(), /approving 1 withdrawal, \$5\.00 in total/, 'left out before the code is entered'); assert.equal(api.posts('/approvals').length, 0);
     await page.type('#approval-code', '123456'); assert.equal(api.posts('/approvals').length, 0, 'a full code waits for the button'); await page.submit('#approval-code');
@@ -166,7 +165,7 @@ test('an admin sees who and where, and approves several with one code', async ()
 test('nothing is approved when the list changed, the code is wrong or details are missing', async () => {
   let items = [waiting()], start = c => ({ challengeId: id, items: [{ ...c.body.items[0], amountUsdCents: 50000 }], leftOut: [] });
   await admin({ '/admin/withdrawals': () => queue(items), '/withdrawal-reviews': c => start(c), [`/challenges/${id}/confirm`]: () => refused(403, 'x') }, async (page, api) => {
-    const changed = start; start = () => refused(403, 'raw'); await page.click('Set up this computer'); await page.click('Refresh'); await page.pick(0); await page.click('Approve 1 withdrawal, $5.00'); assert.match(page.text(), /Set up your authenticator app/);
+    const changed = start; start = () => refused(403, 'raw'); await page.register(); await page.click('Refresh'); await page.pick(0); await page.click('Approve 1 withdrawal, $5.00'); assert.match(page.text(), /Set up your authenticator app/);
     start = changed; await page.click('Approve 1 withdrawal, $5.00'); assert.match(page.text(), /list changed/); assert.equal(document.querySelector('#approval-code'), null);
     start = c => ({ challengeId: id, items: [{ ...c.body.items[0], amountUsdCents: 500 }], leftOut: [] }); await page.click('Approve 1 withdrawal, $5.00');
     await page.type('#approval-code', '000000'); await page.submit('#approval-code'); assert.match(page.text(), /wrong or has expired/); assert.equal(api.posts('/approvals').length, 0); assert.doesNotMatch(page.text(), /Approved 1/);
@@ -174,13 +173,13 @@ test('nothing is approved when the list changed, the code is wrong or details ar
     items = [waiting({ approved: true })]; await page.click('Refresh'); assert.equal(document.querySelector('input[type=checkbox]').disabled, true); assert.match(page.text(), /waiting to be sent/);
   });
 });
-test('someone who cannot approve yet still sees how to set up and register this computer', async () => {
+test('someone who cannot approve yet is sent to Security', async () => {
   let status = { keyIds: [], canReview: false };
   await admin({ '/admin/withdrawals/computers': () => status, '/admin/withdrawals': () => assert.fail('the list is closed to them') }, async (page, api, store) => {
-    assert.match(page.text(), /Not set up/); assert.match(page.text(), /appear here when your account can approve/);
-    await page.click('Set up this computer'); const { keyId } = await store.read(); assert.match(page.text(), /Waiting for approval/);
-    status = { keyIds: [keyId], canReview: false }; await page.click('Refresh'); assert.match(page.text(), /your account cannot approve yet/i);
-    status = { keyIds: ['device-other'], canReview: false }; await page.click('Refresh'); assert.match(page.text(), /Waiting for approval/);
+    const sent = () => { assert.match(page.text(), /not ready to approve/); assert.match(page.text(), /appear here when your account can approve/); assert.equal(document.querySelector('a').getAttribute('href'), '/admin/security#computers'); };
+    sent(); const { keyId } = await page.register();
+    status = { keyIds: [keyId], canReview: false }; await page.click('Refresh'); sent();
+    status = { keyIds: ['device-other'], canReview: false }; await page.click('Refresh'); sent();
   });
 });
 test('refusing needs a reason and says the money went back', async () => {

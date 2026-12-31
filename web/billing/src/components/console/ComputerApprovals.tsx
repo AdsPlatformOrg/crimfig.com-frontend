@@ -38,7 +38,7 @@ export function ComputerApprovals({ overview, onChanged }: { overview: ComputerO
     flight.current = true; setBusy(true); setError(null);
     try {
       if (choice.kind === 'approve') await approveComputer(choice.id, code, ending); else if (choice.kind === 'refuse') await refuseComputer(choice.id); else await removeComputer(choice.id, needsCode ? code : undefined);
-      setDone(choice.kind === 'approve' ? `Approved the computer for ${choice.email}. It can be used 48 hours after it is registered.` : choice.kind === 'refuse' ? `Refused the computer for ${choice.email}.` : `Removing the computer for ${choice.email}. This usually takes under a minute.`);
+      setDone(choice.kind === 'approve' ? `Approved the computer for ${choice.email}. It can be used 48 hours after it is registered, by someone with Withdrawal approvals access.` : choice.kind === 'refuse' ? `Refused the computer for ${choice.email}.` : `Removing the computer for ${choice.email}. This usually takes under a minute.`);
       setChoice(null); setEnding(''); setCode('');
     } catch (problem) {
       const message = problem instanceof Error ? problem.message : 'This could not be confirmed. Refresh to check.';
