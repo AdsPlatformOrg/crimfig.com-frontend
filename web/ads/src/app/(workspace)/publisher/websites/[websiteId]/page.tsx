@@ -258,7 +258,7 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
     return (
       <div style={{ padding: '24px 0', display: 'flex', flexDirection: 'column', gap: '16px' }}>
         <Button variant="ghost" size="sm" onClick={() => router.push('/publisher/websites')} style={{ width: 'fit-content', paddingLeft: 0 }}>
-          <ArrowLeft style={{ width: 16, height: 16, marginRight: 6 }} /> Back to Registered Websites
+          <ArrowLeft style={{ width: 16, height: 16, marginRight: 6 }} /> Back to your websites
         </Button>
         <ActionFeedback variant="destructive" title={error || 'Website not found.'} />
       </div>
@@ -290,7 +290,7 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
           onClick={() => router.push('/publisher/websites')}
           style={{ paddingLeft: 0, marginBottom: '8px', color: 'var(--text-secondary)' }}
         >
-          <ArrowLeft style={{ width: 15, height: 15, marginRight: 6 }} /> Back to Registered Websites
+          <ArrowLeft style={{ width: 15, height: 15, marginRight: 6 }} /> Back to your websites
         </Button>
 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>
@@ -352,7 +352,7 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
                 color: isOwnershipVerified ? 'var(--color-success)' : website.verificationStatus === 'failed' ? 'var(--color-error)' : 'var(--color-warning)',
               }}
             >
-              {isOwnershipVerified ? 'Verified Domain' : 'Verification Required'}
+              {isOwnershipVerified ? 'Verified' : 'Not verified yet'}
             </span>
           </div>
           <p style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '8px', margin: 0 }}>
