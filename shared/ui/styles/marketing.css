@@ -170,6 +170,7 @@
 .cf-ads-about .cf-marketing-section + .cf-marketing-section {
   border-top: 1px solid var(--border-subtle);
 }
+.cf-ads-about #what-we-do img { object-position: 50% 15%; }
 .cf-ads-about #better-connections {
   background: color-mix(in srgb, var(--bg-page) 96%, var(--color-crimson));
 }
@@ -265,4 +266,6 @@
 .cf-footer-list h2 { margin: 0 0 .5rem; color: var(--text-primary); font-size: .875rem; font-weight: 600; }
 .cf-footer-list ul { display: grid; margin: 0; padding: 0; list-style: none; }
 .cf-footer-list a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text-secondary); font-size: .875rem; text-decoration: none; }
-.cf-footer-list a:hover { color: var(--color-crimson); text-decoration: underline; }
+.cf-footer-list a:hover { color: var(--text-link); text-decoration: underline; }
+
+.cf-not-found h1 { font-size: clamp(2rem, 5vw, 3rem); }

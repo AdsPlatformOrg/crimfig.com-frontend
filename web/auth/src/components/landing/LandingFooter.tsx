@@ -55,7 +55,7 @@ export function LandingFooter() {
               <li><Link href="/forgot-password" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Reset Password</Link></li>
               <li><Link href="/faq" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Account FAQ</Link></li>
               <li><a href={helpUrl()} style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Help &amp; Support</a></li>
-              <li><a href="mailto:support@crimfig.com" style={{ color: 'var(--color-crimson)', textDecoration: 'none', fontWeight: 600 }}>support@crimfig.com</a></li>
+              <li><a href="mailto:support@crimfig.com" style={{ color: 'var(--text-link)', textDecoration: 'none', fontWeight: 600 }}>support@crimfig.com</a></li>
             </ul>
           </div>
 
