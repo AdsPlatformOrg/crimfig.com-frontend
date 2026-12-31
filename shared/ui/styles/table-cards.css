@@ -29,6 +29,9 @@
     padding: 0 !important;
     overflow-wrap: anywhere;
   }
+  .cf-table--cards > tbody > tr > td .cf-badge {
+    white-space: normal;
+  }
   .cf-table--cards > tbody > tr > td[data-label] {
     grid-column: auto;
   }
