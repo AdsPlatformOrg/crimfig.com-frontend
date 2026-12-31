@@ -1,5 +1,6 @@
 import { billingData } from './billing-api';
 import type { AdminActionProof } from './reviewer-device';
+import { pauseReason } from './withdrawal-pauses';
 
 export interface Person { you: boolean; name: string }
 export interface SharedRequest { requestId: string; expiresAt: string; people: Person[] }
@@ -54,6 +55,10 @@ export function noticeCopy({ kind, detail, actor }: Pick<SecurityNotice, 'kind' 
     paystack_balance_low: ['Paystack balance is too low', 'An approved withdrawal is waiting. Add money to Paystack.'], payout_unconfirmed: ['A withdrawal result is not confirmed', 'Its money stays locked and nothing is sent again. Check the transfer in Paystack.'],
     device_registered: ['Approval computer registered', 'It can be used 48 hours after registration.'], device_revoked: ['Approval computer removed', 'It can no longer approve withdrawals.'],
     withdrawal_checks_stopped: ['Withdrawal checks are not running', 'Withdrawals wait until the checks run again.'],
+    rate_paused: ['Withdrawals are paused', `${pauseReason(String(detail.reason ?? ''))} Payments continue at the last good CrimFig rate.`],
+    dispute_opened: ['A card payment was disputed', detail.held ? `Withdrawals for the account that paid ${detail.reference} are stopped.` : `Payment ${detail.reference} does not match a CrimFig account. Check it in Paystack.`],
+    dispute_closed: ['A payment dispute was closed', `Payment ${detail.reference}. Result: ${detail.resolution}. Withdrawals stay stopped until an administrator allows them.`],
+    card_return_needed: ['A card return is waiting for approval', `${detail.amountUsdCents ? `${usd(detail.amountUsdCents)}. ` : ''}Open Money to review.`],
     approval_needed: ['A withdrawal is waiting for approval', `${detail.amountUsdCents ? `${usd(detail.amountUsdCents)}. ` : ''}Open Money to review.`], approval_reminder: ['Withdrawals are still waiting for approval', 'Open Money to review.'],
     computer_waiting: ['An approval computer is waiting for you', 'Open Money to review to approve or refuse it.'], computer_refused: ['Your approval computer was refused', 'You can ask again from the computer you want to use.'],
     computer_expired: ['Your approval computer request expired', 'You can ask again from the computer you want to use.'], computer_failed: ['Your approval computer could not be registered', 'Ask again from that computer.'],
@@ -69,4 +74,4 @@ export function emailText({ emailed, securityAddresses, sent, failed, waiting }:
   return counts ? `Email${sent + failed + waiting === 1 ? '' : 's'} to ${people || 'administrators'}: ${counts}` : 'No email was sent';
 }
 /** Where to act on an open entry. */
-export const noticeLink = (kind: string) => /^(approval_|computer_)/.test(kind) ? '/admin/review' : null;
+export const noticeLink = (kind: string) => /^(approval_|computer_|card_return_)/.test(kind) ? '/admin/review' : null;

@@ -96,7 +96,7 @@ test('explicit submission preserves the durable request identity on the only POS
 
 test('safe setup/quote codes are actionable but raw provider messages are never displayed',async()=>{
  for(const code of ['PROVIDER_GATEWAY_NOT_CONFIGURED','PROVIDER_WORKLOAD_NOT_CONFIGURED','PROVIDER_RECEIPT_KEYS_NOT_CONFIGURED','FUNDING_QUOTE_UNAVAILABLE']){
-  await assert.rejects(api(async()=>new Response(JSON.stringify({code,message:'sk_live_secret provider debug',fundingOutcome:'not_started'}),{status:503})).startFunding(5,false,requestId),error=>{assert.equal(error.uncertain,false);assert.doesNotMatch(error.message,/sk_live_secret|provider debug/);assert.match(error.message,/Checkout|conversion/);return true;});
+  await assert.rejects(api(async()=>new Response(JSON.stringify({code,message:'sk_live_secret provider debug',fundingOutcome:'not_started'}),{status:503})).startFunding(5,false,requestId),error=>{assert.equal(error.uncertain,false);assert.doesNotMatch(error.message,/sk_live_secret|provider debug/);assert.match(error.message,/Checkout|CrimFig rate/);return true;});
  }
  await assert.rejects(api(async()=>new Response(JSON.stringify({code:'UNKNOWN',message:'private secret',fundingOutcome:'not_started'}),{status:503})).startFunding(5,false,requestId),error=>error.uncertain===true&&!error.message.includes('private secret'));
 });

@@ -34,14 +34,26 @@ export function fundingRequest(search: string): { kind: 'none' | 'invalid'; requ
   if (!values.every(validFundingRequestId) || new Set(values.map(value => value.toLowerCase())).size !== 1) return { kind: 'invalid' };
   return { kind: 'valid', requestId: values[0].toLowerCase() };
 }
-type FundingAttempt = { kind: 'checkout' | 'pending' | 'completed'; requestId: string; reference: string; amountUsd: number; url?: string };
+/** Billing refuses more than this. */
+export const MAX_DEPOSIT_USD = 1000;
+/** Changes together with the words about card returns in the deposit window. Billing saves it with the payment. */
+export const CARD_RETURN_TERMS = '2026-12-31';
+/** The exact price Billing saved for one checkout. An older Billing API does not send it. */
+export type FundingPrice = { amountNgn: number; rate: number; endsAt: string };
+type FundingAttempt = { kind: 'checkout' | 'pending' | 'expired' | 'completed'; requestId: string; reference: string; amountUsd: number; url?: string; price?: FundingPrice };
+function fundingPrice(data: any): { price?: FundingPrice } {
+  if (data.quoteExpiresAt === undefined) return {};
+  if (![data.amountNgn, data.rate].every(value => Number.isFinite(value) && value > 0) || !Number.isFinite(Date.parse(data.quoteExpiresAt))) throw new Error('Funding request recovery could not be validated.');
+  return { price: { amountNgn: data.amountNgn, rate: data.rate, endsAt: data.quoteExpiresAt } };
+}
 function fundingAttempt(data: any, requestId: string): FundingAttempt {
   if (data?.requestId !== requestId.toLowerCase() || !validFundingReference(data.reference) ||
       !['pending', 'completed'].includes(data.status) || typeof data.transactionId !== 'string' || !data.transactionId ||
       !Number.isFinite(data.amountUsd) || data.amountUsd < 1 || data.amountUsd * 100 > 2147483647 || Math.abs(data.amountUsd * 100 - Math.round(data.amountUsd * 100)) > 0.000001 ||
       typeof data.checkoutReady !== 'boolean' || (data.status === 'completed' && data.checkoutReady)) throw new Error('Funding request recovery could not be validated.');
-  if (data.checkoutReady) return { kind: 'checkout', requestId, reference: data.reference, amountUsd: data.amountUsd, url: checkoutUrl(data.authorizationUrl) };
-  return { kind: data.status === 'completed' ? 'completed' : 'pending', requestId, reference: data.reference, amountUsd: data.amountUsd };
+  const shared = { requestId, reference: data.reference, amountUsd: data.amountUsd, ...fundingPrice(data) };
+  if (data.checkoutReady) return { kind: 'checkout', ...shared, url: checkoutUrl(data.authorizationUrl) };
+  return { kind: data.status === 'completed' ? 'completed' : data.expired === true ? 'expired' : 'pending', ...shared };
 }
 export async function recoverFundingRequest(requestId: string): Promise<FundingAttempt | { kind: 'missing'; requestId: string }> {
   if (!validFundingRequestId(requestId)) throw new Error('Invalid funding request ID.');
@@ -52,7 +64,7 @@ export async function recoverFundingRequest(requestId: string): Promise<FundingA
   if (body?.status !== 'success') throw new Error('Funding request recovery could not be validated.');
   return fundingAttempt(body.data, requestId);
 }
-const fundingSetupMessages:Record<string,string>={PROVIDER_GATEWAY_NOT_CONFIGURED:'Checkout is not configured yet. Please contact support.',PROVIDER_WORKLOAD_NOT_CONFIGURED:'Checkout connection setup is incomplete. Please contact support.',PROVIDER_RECEIPT_KEYS_NOT_CONFIGURED:'Checkout verification setup is incomplete. Please contact support.',FUNDING_GATEWAY_NOT_READY:'Checkout setup is unavailable. Please contact support.',FUNDING_QUOTE_UNAVAILABLE:'A fresh conversion quote is unavailable. Please try again shortly.',FUNDING_RETURN_URL_NOT_CONFIGURED:'The payment return page is not configured for this environment. Please contact support.'};
+const fundingSetupMessages:Record<string,string>={PROVIDER_GATEWAY_NOT_CONFIGURED:'Checkout is not configured yet. Please contact support.',PROVIDER_WORKLOAD_NOT_CONFIGURED:'Checkout connection setup is incomplete. Please contact support.',PROVIDER_RECEIPT_KEYS_NOT_CONFIGURED:'Checkout verification setup is incomplete. Please contact support.',FUNDING_GATEWAY_NOT_READY:'Checkout setup is unavailable. Please contact support.',FUNDING_QUOTE_UNAVAILABLE:'We could not get the CrimFig rate, so this payment did not start. Try again shortly.',FUNDING_RETURN_URL_NOT_CONFIGURED:'The payment return page is not configured for this environment. Please contact support.'};
 export class FundingStartError extends Error {
   constructor(message: string, readonly uncertain: boolean, readonly reference?: string) { super(message); }
 }
@@ -64,12 +76,13 @@ export async function startFunding(amountUsd: number, saveCard: boolean, request
   }
   let res: Response;
   try {
-    res = await sessionFetch('/api/v1/wallet/fund', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(30000), body: JSON.stringify({ amountUsd, saveCard, requestId }) });
+    res = await sessionFetch('/api/v1/wallet/fund', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(30000), body: JSON.stringify({ amountUsd, saveCard, requestId, cardReturnTerms: CARD_RETURN_TERMS }) });
   } catch { throw new FundingStartError('Payment initialization could not be confirmed. Retry this same request or check its status; it may still complete.', true); }
   let json: any;
   try { json = await res.json(); } catch { throw new FundingStartError('Payment initialization could not be confirmed. Review pending transactions.', true); }
   if (!res.ok) {
     if (res.status === 403 && json?.code === 'EMAIL_NOT_CONFIRMED') throw new FundingStartError('Confirm your email before you add money. Nothing was charged.', false);
+    if (res.status === 400 && json?.code === 'FUNDING_LIMIT') throw new FundingStartError(typeof json.message === 'string' && json.message.length <= 200 ? json.message : 'This is more than you can add right now. Nothing was charged.', false);
     if(res.status===503&&typeof json?.code==='string'&&Object.hasOwn(fundingSetupMessages,json.code))throw new FundingStartError(fundingSetupMessages[json.code],json?.fundingOutcome!=='not_started');
     throw new FundingStartError('Payment initialization could not be confirmed. Check the payment status before trying again.',
       ![400, 401, 403].includes(res.status), validFundingReference(json?.reference) ? json.reference : undefined);

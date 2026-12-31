@@ -8,6 +8,7 @@ import { useAdminSecurity } from './BillingAdminShell';
 import { SecurityLog } from './SecurityLog';
 import { SecuritySetup } from './SecuritySetup';
 import { SecurityStops } from './SecurityStops';
+import { WithdrawalPauses } from './WithdrawalPauses';
 import css from './AdminPages.module.css';
 
 export function SecurityCenter() {
@@ -24,6 +25,7 @@ export function SecurityCenter() {
     {!status && !failed && <p role="status">Loading security status…</p>}
     {status && !status.available && <Alert variant="warning" className={css.section}><AlertDescription>Withdrawal safety status could not be loaded. Withdrawals may be stopped. {retry}</AlertDescription></Alert>}
     {status?.available && <SecurityStops status={status} onChanged={async () => { await load(); watch.refresh(); }} />}
+    <WithdrawalPauses canDecide={status?.you.canReview === true} />
     <SecurityLog onRead={watch.refresh} />
     {status && <SecuritySetup people={status.setup} />}
   </>;

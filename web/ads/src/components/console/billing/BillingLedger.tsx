@@ -86,7 +86,7 @@ export function BillingLedger() {
         <Metric
           label="Available wallet balance"
           value={formatUsd(wallet.availableUsd)}
-          note={`≈ ₦${Math.round(wallet.availableUsd * wallet.exchangeRate).toLocaleString('en-US')}`}
+          note={wallet.exchangeRate === null ? 'Naira value is not available right now' : `≈ ₦${Math.round(wallet.availableUsd * wallet.exchangeRate).toLocaleString('en-US')}`}
           icon={DollarSign}
         />
         <Metric
@@ -97,7 +97,7 @@ export function BillingLedger() {
         />
         {/* The overview only returns active reservations, so this is not lifetime spend. */}
         <Metric label="Spent by these campaigns" value={formatUsd(spentUsd)} note="Finished campaigns are not included" icon={TrendingUp} />
-        <Metric label="Reference exchange rate" value={`₦${naira.format(wallet.exchangeRate)}`} note="Estimate only; see Billing for final charges." icon={RefreshCw} />
+        <Metric label="CrimFig rate for $1" value={wallet.exchangeRate === null ? 'Not available' : `₦${naira.format(wallet.exchangeRate)}`} note="Estimate only. Billing shows the final amount." icon={RefreshCw} />
       </div>
 
       <div className={styles.actions}>
