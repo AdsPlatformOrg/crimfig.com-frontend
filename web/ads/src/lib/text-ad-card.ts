@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 /**
  * The same drawing code the ad script uses on websites, so a preview looks like the real ad.
  * Copied from the backend: `api/ads-api/src/modules/delivery/text-ad-card.ts`. Change both together.
