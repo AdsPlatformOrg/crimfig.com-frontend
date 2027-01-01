@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import { referrerPolicyHeaders } from '../../shared/ui/referrer-policy';
 import {billingBackends} from './src/lib/backend-origins';
 
 const nextConfig: NextConfig = {
@@ -8,6 +9,7 @@ const nextConfig: NextConfig = {
     // Old address. It showed the Rewards page.
     return [{ source: '/rewards/leaderboard', destination: '/rewards', permanent: false }];
   },
+  headers: referrerPolicyHeaders,
   async rewrites() {
     const {billing:backendUrl,auth:authBackendUrl}=billingBackends(process.env);
 

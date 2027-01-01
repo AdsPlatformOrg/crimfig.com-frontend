@@ -43,6 +43,8 @@ async function open(app, first, check) {
     '@crimfig/session': {},
     '../lib/session': { dashboardSession: () => client, loginUrl: () => login },
     '../lib/consent': { consentSession: () => client },
+    '../lib/login-return': { safeExplicitLoginReturnUrl: (value) => value },
+    '../../../../shared/ui/origins': { returnAddress: (href) => href },
     './ui/button': { Button: ({ asChild, ...props }) => (asChild ? props.children : React.createElement('button', props)) },
     './CrimFigLogo': { CrimFigLogo: () => React.createElement('img', { alt: 'CrimFig' }) },
     '../../../../shared/ui/session-notice': compile(path.resolve(web, '../shared/ui/session-notice.tsx'), react),

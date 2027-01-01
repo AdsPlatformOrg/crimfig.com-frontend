@@ -153,7 +153,7 @@ test("Ads and Billing pass locale to Auth and preserve the original return state
     const { loginUrl } = load(`${app}/src/lib/session.ts`, env, {window:{location:{origin,href}}});
     const login = new URL(loginUrl());
     assert.equal(login.searchParams.get("lang"), "fr");
-    assert.equal(loginDestination(login.searchParams), href + "&view=console");
+    assert.equal(loginDestination(login.searchParams), href);
   }
 });
 

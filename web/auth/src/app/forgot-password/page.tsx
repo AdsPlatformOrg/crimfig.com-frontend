@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { getApiUrl } from '@/lib/config';
+import { authEntryLink } from '@/lib/auth-entry';
 import { getAuthEntryCopy, getForgotPasswordCopy } from '@/lib/auth-copy';
 import { useLanguage } from '../../../../../shared/ui/localization/LocalizationProvider';
 import { LanguagePicker } from '../../../../../shared/ui/localization/LanguagePicker';
@@ -21,6 +22,9 @@ export default function ForgotPasswordPage() {
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState('');
+  // Keeps the page someone was opening when they go back to sign in from here.
+  const [search, setSearch] = useState('');
+  useEffect(() => { setSearch(window.location.search); }, []);
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -62,7 +66,7 @@ export default function ForgotPasswordPage() {
             <Button type="submit" loading={loading} disabled={loading}>{loading ? copy.sending : copy.sendLink}</Button>
           </form>
         )}
-        <p className="auth-entry-footer">{!submitted && `${copy.rememberPassword} `}<Link href="/login">{copy.backToSignIn}</Link></p>
+        <p className="auth-entry-footer">{!submitted && `${copy.rememberPassword} `}<Link href={authEntryLink('/login', search)}>{copy.backToSignIn}</Link></p>
         <AuthHelpLink />
       </Card>
     </main>

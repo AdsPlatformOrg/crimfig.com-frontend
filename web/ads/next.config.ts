@@ -1,6 +1,7 @@
 import { backendOrigin } from '../../shared/ui/backend-origin';
 import { billingBackends } from '../billing/src/lib/backend-origins';
 import type { NextConfig } from 'next';
+import { referrerPolicyHeaders } from '../../shared/ui/referrer-policy';
 import { localPageExtensions } from './local-only';
 
 const nextConfig: NextConfig = {
@@ -23,6 +24,7 @@ const nextConfig: NextConfig = {
       { source: '/adstation', destination: '/publisher/adstation', permanent: false },
     ];
   },
+  headers: referrerPolicyHeaders,
   async rewrites() {
     const backendUrl = backendOrigin('ads',process.env);
     const authUrl = backendOrigin('auth',process.env);
