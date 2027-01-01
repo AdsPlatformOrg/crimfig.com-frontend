@@ -38,7 +38,7 @@ export async function loadDisputeHolds(): Promise<DisputeHold[]> {
   return data;
 }
 const send = (reason: string): RequestInit => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reason: reason.trim() }) });
-const problems = { 403: 'You need the Withdrawal approvals permission.', 404: 'This is no longer waiting. Refresh the page.', 409: (message: string) => message };
+const problems = { 403: 'You need Approve withdrawals.', 404: 'This is no longer waiting. Refresh the page.', 409: (message: string) => message };
 export async function acceptRate(rateId: string) {
   const data = await step<{ buyRate: number; sellRate: number }>(`/api/v1/admin/exchange-rate/${rateId}/accept`, { method: 'POST' }, problems);
   if (!Number.isFinite(data.buyRate) || !Number.isFinite(data.sellRate)) throw new Error('The rate could not be confirmed. Refresh to check.');

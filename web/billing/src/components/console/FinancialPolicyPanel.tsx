@@ -8,7 +8,7 @@ import { PolicyView, financialPolicyFigures as figures, validateFinancialPolicy 
 
 export function FinancialPolicyPanel() {
   const [policy, setPolicy] = useState<PolicyView | null>(null);
-  const [state, setState] = useState<'loading' | 'ready' | 'unavailable' | 'hidden'>('loading');
+  const [state, setState] = useState<'loading' | 'ready' | 'unavailable'>('loading');
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
@@ -16,9 +16,6 @@ export function FinancialPolicyPanel() {
     setState('loading'); setPolicy(null);
     void (async () => {
       try {
-        const staff = await billingData<{ roles: string[] }>('/api/v1/ecosystem/staff-status');
-        if (!active) return;
-        if (!staff.roles?.includes('super_admin')) { setState('hidden'); return; }
         const data = await billingData<PolicyView>('/api/v1/admin/security/policy');
         validateFinancialPolicy(data);
         if (active) { setPolicy(data); setState('ready'); }
@@ -26,8 +23,6 @@ export function FinancialPolicyPanel() {
     })();
     return () => { active = false; };
   }, [attempt]);
-
-  if (state === 'hidden') return null;
 
   return (<>
     <Card style={{ marginBottom: 24 }}>

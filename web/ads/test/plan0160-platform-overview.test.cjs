@@ -102,7 +102,7 @@ async function mountOverview(sessionFetch) {
 
 test('PLAN-0160 Admin navigation exposes Platform Overview first for staff roles', () => {
   const { workspaceNavigation, resolveWorkspaceContext } = loadTsx('src/lib/workspace-navigation.ts', {});
-  const adminNav = workspaceNavigation('admin', ['ads_admin']);
+  const adminNav = workspaceNavigation('admin', ['moderation', 'admin_overview']);
   assert.equal(adminNav[0].id, 'admin_overview');
   assert.equal(adminNav[0].href, '/admin/overview');
   assert.equal(adminNav[0].label, 'Home');

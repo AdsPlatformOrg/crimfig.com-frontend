@@ -11,16 +11,18 @@ import { Input } from '@/components/ui/input';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
 import { reportPreset } from '@/lib/daily-reports';
 import styles from './reports.module.css';
+import { missingAccess, useAdminAccess } from '../../../../../../../shared/ui/admin-access';
 import { DateTime } from '../../../../../../../shared/ui/datetime/DateTime';
 import { formatDayRange } from '../../../../../../../shared/ui/datetime/dates';
 import { useLanguage } from '../../../../../../../shared/ui/localization/LocalizationProvider';
 
+/** Each view's last value is its id in the server's list of admin pages. */
 const views = [
-  ['overview', 'Overview', ['super_admin','ads_admin','ads_finance','ads_support','report_auditor','report_contact_reveal'], 'a staff role in Ads'],
-  ['delivery', 'Delivery & Traffic Quality', ['super_admin','ads_admin'], 'Platform Admin or Ads Administrator'],
-  ['finance', 'Finance & Reconciliation', ['super_admin','ads_finance'], 'Platform Admin or Ads Finance'],
-  ['contacts', 'Account contacts', ['super_admin','ads_support','ads_admin','report_auditor'], 'Platform Admin, Ads Administrator, Ads Support or Report Auditor'],
-  ['access', 'Report Access Audit', ['super_admin','report_auditor'], 'Platform Admin or Report Auditor'],
+  ['overview', 'Overview', 'admin_reports'],
+  ['delivery', 'Delivery & Traffic Quality', 'report_delivery'],
+  ['finance', 'Finance & Reconciliation', 'report_finance'],
+  ['contacts', 'Account contacts', 'report_contacts'],
+  ['access', 'Report Access Audit', 'report_access'],
 ] as const;
 const metricLabels: Record<string,string> = {
   paid_serves: 'Paid ad serves', promo_serves: 'Promo ad serves', quarantined_serves: 'Quarantined paid serves',
@@ -51,7 +53,8 @@ function ReportContent({ query }: { query: string }) {
   const router = useRouter();
   const params = new URLSearchParams(query);
   const view = views.some(([id]) => id === params.get('view')) ? params.get('view')! : 'overview';
-  const [roles, setRoles] = useState<string[]>();
+  const { access, refresh } = useAdminAccess();
+  const [refused, setRefused] = useState(false);
   const [data, setData] = useState<any>();
   const [error, setError] = useState('');
   const [revision, setRevision] = useState(0);
@@ -64,34 +67,29 @@ function ReportContent({ query }: { query: string }) {
   const alive = useRef(true);
   const [integrity, setIntegrity] = useState<{ variant: 'success' | 'warning' | 'destructive'; title: string }>();
   const [checkingIntegrity, setCheckingIntegrity] = useState(false);
-  const allowed = (required: readonly string[]) => roles?.some(role => required.includes(role)) ?? false;
-  const current = views.find(([id]) => id === view)!;
-  const missing = `You need ${current[3]} to open this report. An admin with Manage admin access can give it to you.`;
+  const current = views.find(([id]) => id === view)![2];
+  const allowed = access.open.includes(current);
+  const canReveal = access.open.includes('report_contact_reveal');
   const page = Number(params.get('page') ?? '1');
 
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   useEffect(() => {
-    const controller = new AbortController();
-    void sessionFetch('/api/v1/ecosystem/staff-status', { signal: controller.signal, cache: 'no-store' }).then(async response => {
-      if (!response.ok) throw new Error();
-      const body = await response.json();
-      if (!body.data?.isStaff || !Array.isArray(body.data.roles)) throw new Error();
-      if (!controller.signal.aborted) setRoles(body.data.roles);
-    }).catch(() => { if (!controller.signal.aborted) setError('Report permissions could not be verified.'); });
-    return () => controller.abort();
-  }, [revision]);
-  useEffect(() => {
-    if (!roles || !allowed(current[2])) return;
+    if (!allowed) return;
     const controller = new AbortController();
     const filters = view === 'delivery' || view === 'finance'
       ? new URLSearchParams({ from, to }) : new URLSearchParams({ page: String(page) });
     void request('/api/v1/admin/reports/' + view + '?' + filters, { signal: controller.signal }).then(result => {
-      if (!controller.signal.aborted) { setData(result); setError(''); }
-    }).catch(reason => { if (!controller.signal.aborted) setError(reason instanceof Refused ? missing : 'The report could not be loaded. Please try again.'); });
+      if (!controller.signal.aborted) { setData(result); setError(''); setRefused(false); }
+    }).catch(reason => {
+      if (controller.signal.aborted) return;
+      // The access changed after the menu was drawn. Ask again, so the message and the menu are right.
+      if (reason instanceof Refused) { setRefused(true); refresh(); }
+      else setError('The report could not be loaded. Please try again.');
+    });
     return () => controller.abort();
     // Form edits are applied through the URL before querying.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [roles, view, revision, query]);
+  }, [allowed, view, revision, query]);
   useEffect(() => {
     if (!reveal) return;
     const timer = window.setTimeout(() => setReveal(undefined), 30000);
@@ -121,13 +119,12 @@ function ReportContent({ query }: { query: string }) {
     <h1 className="cf-page-title">Reports</h1>
     <nav className={styles.tabs} aria-label="Admin report views">{views.map(([id, label, required]) => {
       const next = new URLSearchParams(query); next.set('view', id); next.delete('page');
-      return allowed(required) ? <Link key={id} href={'/admin/reports?' + next} aria-current={id === view ? 'page' : undefined}>{label}</Link> : <span key={id} aria-disabled="true">{label}</span>;
+      return access.open.includes(required) ? <Link key={id} href={'/admin/reports?' + next} aria-current={id === view ? 'page' : undefined}>{label}</Link> : <span key={id} aria-disabled="true">{label}</span>;
     })}</nav>
-    {error && <div role="alert"><p>{error}</p><Button variant="outline" onClick={() => { setRoles(undefined); setData(undefined); setRevision(value => value + 1); }}>Try again</Button></div>}
-    {!roles && !error && <p role="status">Checking report permissions…</p>}
-    {roles && !allowed(current[2]) && <p role="status">{missing}</p>}
-    {roles && allowed(current[2]) && !data && !error && <p role="status">Loading report…</p>}
-    {data && <>
+    {error && <div role="alert"><p>{error}</p><Button variant="outline" onClick={() => { setError(''); setData(undefined); setRevision(value => value + 1); }}>Try again</Button></div>}
+    {(!allowed || refused) && <p role="status">{missingAccess(access, current)}</p>}
+    {allowed && !refused && !data && !error && <p role="status">Loading report…</p>}
+    {allowed && data && <>
       {(view === 'delivery' || view === 'finance') && <form className={styles.filters} onSubmit={event => {
         event.preventDefault(); const next = new URLSearchParams({ view, from, to }); router.push('/admin/reports?' + next);
       }}><label>From<Input type="date" required value={from} max={to} onChange={event => setFrom(event.target.value)} /></label><label>To<Input type="date" required value={to} min={from} onChange={event => setTo(event.target.value)} /></label><Button type="submit">Apply</Button></form>}
@@ -140,9 +137,9 @@ function ReportContent({ query }: { query: string }) {
         {view === 'delivery' ? <Link href="/admin/click-audit">Open Click Audit</Link> : <p>{data.basis} These totals show postings and their current status.</p>}
       </>}
       {view === 'contacts' && <>
-        {roles?.includes('report_contact_reveal') && <label className={styles.reason}>Investigation reason<select value={reason} onChange={event => { setReason(event.target.value); setReveal(undefined); }}><option value="">Choose a reason</option><option value="account_support">Account support</option><option value="payment_investigation">Payment investigation</option><option value="policy_review">Policy review</option></select></label>}
+        {canReveal && <label className={styles.reason}>Investigation reason<select value={reason} onChange={event => { setReason(event.target.value); setReveal(undefined); }}><option value="">Choose a reason</option><option value="account_support">Account support</option><option value="payment_investigation">Payment investigation</option><option value="policy_review">Policy review</option></select></label>}
         <div className={styles.table}><Table><TableHeader><TableRow><TableHead>Account reference</TableHead><TableHead>Email</TableHead><TableHead>Phone</TableHead></TableRow></TableHeader><TableBody>{(data as Contact[]).map(contact => <TableRow key={contact.id}><TableCell>{contact.id}</TableCell>{(['email','phone'] as const).map(field => <TableCell key={field}>
-          {reveal?.key === contact.id + ':' + field ? <><span>{reveal.value}</span><Button size="sm" variant="outline" onClick={() => setReveal(undefined)}>Hide {field}</Button></> : <><span>{contact[field] ?? 'Unavailable'}</span>{roles?.includes('report_contact_reveal') && contact[field === 'email' ? 'has_email' : 'has_phone'] && <Button size="sm" variant="outline" disabled={!reason || revealing} onClick={() => void showContact(contact, field)}>Show {field}</Button>}</>}
+          {reveal?.key === contact.id + ':' + field ? <><span>{reveal.value}</span><Button size="sm" variant="outline" onClick={() => setReveal(undefined)}>Hide {field}</Button></> : <><span>{contact[field] ?? 'Unavailable'}</span>{canReveal && contact[field === 'email' ? 'has_email' : 'has_phone'] && <Button size="sm" variant="outline" disabled={!reason || revealing} onClick={() => void showContact(contact, field)}>Show {field}</Button>}</>}
         </TableCell>)}</TableRow>)}</TableBody></Table></div>
       </>}
       {view === 'access' && <>

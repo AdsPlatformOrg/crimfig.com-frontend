@@ -23,7 +23,7 @@ export function HeldEarnings({ onCount }: { onCount: (count: number) => void }) 
   const [open, setOpen] = useState<{ item: HeldEarning; action: Action } | null>(null), [reason, setReason] = useState(''), flight = useRef(false), count = useRef(onCount); count.current = onCount;
   const load = useCallback(async () => {
     try { const data = await loadHeldEarnings(); setItems(data.items); setMore(data.more); count.current(data.items.length); }
-    catch { setItems(null); setError('Held earnings could not be loaded. You may need the Withdrawal approvals permission.'); }
+    catch { setItems(null); setError('Held earnings could not be loaded. You may need Approve withdrawals.'); }
   }, []);
   useEffect(() => { void load(); }, [load]);
   const start = (item: HeldEarning, action: Action) => { setOpen({ item, action }); setReason(''); setError(null); setDone(null); };

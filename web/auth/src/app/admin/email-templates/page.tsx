@@ -107,5 +107,5 @@ function EmailTemplateList() {
 }
 
 export default function EmailTemplatesPage() {
-  return <AuthAdminGuard requiredRole="super_admin"><EmailTemplateList /></AuthAdminGuard>;
+  return <AuthAdminGuard page="email_templates"><EmailTemplateList /></AuthAdminGuard>;
 }

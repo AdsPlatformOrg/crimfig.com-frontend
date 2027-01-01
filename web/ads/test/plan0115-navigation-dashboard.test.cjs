@@ -55,28 +55,14 @@ test('Publisher Hub has eight menu items and keeps its other pages under the rig
   }
 });
 
-test('Admin keeps every page it had, with the same roles', () => {
+test('Admin shows exactly the pages the server opens', () => {
   const { workspaceNavigation, resolveWorkspaceContext } = loadWorkspaceNavigation();
-  const all = workspaceNavigation('admin', ['super_admin'], origins);
+  const all = workspaceNavigation('admin', undefined, origins);
   assert.deepEqual(labels(all), ['Home', 'Reviews', 'Support', 'Websites and slots', 'House ads', 'Ad checks', 'Reports', 'Rewards', 'Access', 'Billing admin', 'Security', 'System']);
-  // Copied from the menu this one replaced.
-  const ads = ['super_admin', 'ads_admin'], review = [...ads, 'ads_reviewer'], campaigns = [...review, 'ads_manager', 'ads_support'], finance = ['super_admin', 'ads_finance'];
-  const reports = [...ads, 'ads_finance', 'ads_support', 'report_auditor', 'report_contact_reveal'];
-  const before = {
-    '/admin/overview': [...reports, 'ads_reviewer', 'ads_manager'], '/admin/access': ['super_admin'], '/admin/env-keys': ['super_admin'],
-    'https://billing.example.test/admin': ['super_admin'], 'https://billing.example.test/admin/security': ['super_admin'], '/admin/reports': reports, '/admin/rewards/controls': finance, '/admin/rewards/cfig': finance,
-    '/admin/rewards/cfig/policies': finance, '/admin/rewards/cfig/reserve': finance, '/admin/moderation': campaigns, '/admin/campaigns/readiness': campaigns,
-    '/admin/websites/review': review, '/admin/auction-logs': review, '/admin/adstation': ads, '/admin/house-ads': ads, '/admin/house-ads/performance': ads,
-    '/admin/ad-feedback': ads, '/admin/click-audit': ads, '/admin/websites': ads, '/admin/ad-slots': ads, '/admin/traffic-quality': [...ads, 'ads_finance'],
-    '/admin/support': ['super_admin', 'ads_support'], '/admin/tests': ads,
-  };
-  for (const role of ['super_admin', 'ads_admin', 'ads_reviewer', 'ads_manager', 'ads_support', 'ads_finance', 'report_auditor', 'report_contact_reveal', 'billing_admin']) {
-    const shown = pages(workspaceNavigation('admin', [role], origins)).map(page => page.href).filter(href => !href.startsWith(origins.auth)).sort();
-    assert.deepEqual(shown, Object.keys(before).filter(href => before[href].includes(role)).sort(), role);
-  }
+  for (const { id } of pages(all)) assert.deepEqual(pages(workspaceNavigation('admin', [id], origins)).map(page => page.id), [id]);
   assert.equal(workspaceNavigation('admin', [], origins).length, 0);
   // An item opens the first tab this person may see.
-  assert.equal(workspaceNavigation('admin', ['ads_finance'], origins).find(item => item.id === 'ad_checks').href, '/admin/traffic-quality');
+  assert.equal(workspaceNavigation('admin', ['admin_traffic_quality'], origins).find(item => item.id === 'ad_checks').href, '/admin/traffic-quality');
   for (const page of pages(all).filter(page => page.href.startsWith('/'))) assert.deepEqual(Array.from(resolveWorkspaceContext(page.href)), ['admin', page.id], page.href);
 });
 

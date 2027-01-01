@@ -40,7 +40,7 @@ export async function loadCardReturnsToReview(): Promise<CardReturnToReview[]> {
   if (!Array.isArray(data) || data.some(item => typeof item?.ownerEmail !== 'string' || typeof item.own !== 'boolean')) throw new Error('Card returns could not be loaded.');
   return data.map(item => row(item));
 }
-const staff = { 403: 'You need the Withdrawal approvals permission.', 409: said };
+const staff = { 403: 'You need Approve withdrawals.', 409: said };
 export async function decideCardReturn(id: string, decision: 'approve' | 'refuse', reason = ''): Promise<CardReturn> {
   return row(await step<CardReturn>(`/api/v1/admin/card-returns/${id}/${decision}`, post(decision === 'refuse' ? { reason: reason.trim() } : {}), staff), id);
 }

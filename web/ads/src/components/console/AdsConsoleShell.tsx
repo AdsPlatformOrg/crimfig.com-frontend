@@ -8,13 +8,13 @@ import { AccountMenu } from '../../../../../shared/ui/account-menu';
 import { ConfirmEmailNotice } from '../../../../../shared/ui/confirm-email/ConfirmEmailNotice';
 import { AppFrame } from '../../../../../shared/ui/frame/AppFrame';
 import type { FramePlace } from '../../../../../shared/ui/frame/menu';
-import { customerPages } from '../../../../../shared/ui/frame/pages';
+import { useAdminAccess } from '../../../../../shared/ui/admin-access';
+import { customerPages, staffPages } from '../../../../../shared/ui/frame/pages';
 import { PLACES } from '../../../../../shared/ui/frame/places';
 import { LanguagePicker } from '../../../../../shared/ui/localization/LanguagePicker';
 import { publishedLocales } from '../../../../../shared/ui/localization/locale';
 import { ecosystemOrigin } from '../../../../../shared/ui/origins';
 import { securityBadge, SecurityAlertBar, useSecurityWatch } from '../../../../../shared/ui/security-alert';
-import { apiData } from '../../lib/api-data';
 import { signOutWarning, tidyCampaignDrafts } from '../../lib/campaign-draft';
 import { dashboardSession, sessionFetch } from '../../lib/session';
 import { placeOf, rememberPlace } from '../../lib/start-place';
@@ -40,8 +40,7 @@ const STEP_FORM = /^\/campaigns\/(new|[^/]+\/edit)$|\/(adverts|slots)\/new$|\/ad
 /** Ads' menu: Advertiser Studio, Publisher Hub and Admin, in the shared frame. */
 export function AdsConsoleShell({ children, role, activeNavId, pendingSession = false }: AdsConsoleShellProps) {
   const pathname = usePathname();
-  const [staffRoles, setStaffRoles] = useState<string[]>([]);
-  const [isStaffUser, setIsStaffUser] = useState<boolean>(false);
+  const { access: { open } } = useAdminAccess();
   const [supportUnread, setSupportUnread] = useState(0);
   const [lastPages, setLastPages] = useState<Partial<Record<WorkspaceRole, string>>>({});
   const origins = {
@@ -51,34 +50,14 @@ export function AdsConsoleShell({ children, role, activeNavId, pendingSession = 
 
   useEffect(() => {
     if (pendingSession) return;
-    let active = true;
-    async function checkStaff() {
-      try {
-        const res = await apiData<{ isStaff: boolean; roles: string[] }>('/api/v1/ecosystem/staff-status').catch(() => null);
-        if (active && res) {
-          setIsStaffUser(Boolean(res.isStaff));
-          setStaffRoles(Array.isArray(res.roles) ? res.roles : []);
-        }
-      } catch {
-        // Safe default: non-staff
-      }
-    }
-    void checkStaff();
-    return () => {
-      active = false;
-    };
-  }, [pendingSession]);
-
-  useEffect(() => {
-    if (pendingSession) return;
     void dashboardSession().getProfile()
       .then(({ userId }) => tidyCampaignDrafts(localStorage, userId))
       .catch(() => { /* Drafts stay until we know whose they are. */ });
   }, [pendingSession]);
 
-  const security = useSecurityWatch(sessionFetch, '/api/v1/ads/billing/security-status', role === 'admin' && !pendingSession && staffRoles.includes('super_admin'));
-  // The link needs Billing access. Someone without it sees neither the link nor the bar.
-  const items = workspaceNavigation(role, staffRoles, origins).filter(item => item.id !== 'security' || security.state !== 'none');
+  const security = useSecurityWatch(sessionFetch, '/api/v1/ads/billing/security-status', role === 'admin' && !pendingSession && open.includes('security'));
+  // Billing can still refuse. Then neither the link nor the bar shows.
+  const items = workspaceNavigation(role, open, origins).filter(item => item.id !== 'security' || security.state !== 'none');
   const canReadSupport = role === 'admin' && !pendingSession && items.some(item => item.id === 'admin_support');
   useEffect(() => {
     if (!canReadSupport) return;
@@ -122,10 +101,12 @@ export function AdsConsoleShell({ children, role, activeNavId, pendingSession = 
   useEffect(() => {
     if (openPlace && !pendingSession) void rememberPlace(openPlace);
   }, [pendingSession, openPlace]);
+  const here = { ads: '', billing: origins.billing, account: origins.auth };
+  const admin = staffPages(here, open);
   const placeHref = (place: WorkspaceRole) => {
     if (place === role) return HOME[place];
-    const pages = workspaceNavigation(place, staffRoles, origins).flatMap((item): { id: string; href: string }[] => item.tabs ?? [item]);
-    return pages.find(page => page.id === lastPages[place])?.href ?? HOME[place];
+    const pages = workspaceNavigation(place, open, origins).flatMap((item): { id: string; href: string }[] => item.tabs ?? [item]);
+    return pages.find(page => page.id === lastPages[place])?.href ?? (place === 'admin' ? admin[0]?.pages[0].href : undefined) ?? HOME[place];
   };
 
   const places: FramePlace[] = [
@@ -133,16 +114,10 @@ export function AdsConsoleShell({ children, role, activeNavId, pendingSession = 
     { ...PLACES.promoter, href: placeHref('promoter') },
     { ...PLACES.billing, href: `${origins.billing}/dashboard` },
     { ...PLACES.account, href: `${origins.auth}/profile` },
-    ...(isStaffUser || role === 'admin' ? [{ ...PLACES.admin, href: placeHref('admin') }] : []),
+    ...(admin.length || role === 'admin' ? [{ ...PLACES.admin, href: placeHref('admin') }] : []),
   ];
 
-  const adminPages = workspaceNavigation('admin', staffRoles, origins).flatMap(item => item.tabs
-    ? item.tabs.map(tab => ({ label: tab.label, href: tab.href, words: item.label }))
-    : [{ label: item.label, href: item.href }]);
-  const find = [
-    ...customerPages({ ads: '', billing: origins.billing, account: origins.auth }),
-    ...(isStaffUser && adminPages.length ? [{ id: 'admin', label: PLACES.admin.label, pages: adminPages }] : []),
-  ];
+  const find = [...customerPages(here), ...admin];
 
   const section = items.find(item => item.id === activeNavId || item.tabs?.some(tab => tab.id === activeNavId));
   const menu = items.map(item => item.id === 'admin_support' && supportUnread > 0 ? {
