@@ -234,7 +234,7 @@ export default function AdStackDetailPage() {
                       {/* Headline & Body */}
                       <TableCell style={{ padding: '12px var(--cf-table-pad)', verticalAlign: 'middle' }}>
                         <div style={{ fontWeight: 700, color: 'var(--text-primary)' }}>
-                          <Link href={withCampaignReturnTo(`/campaigns/${id}/stacks/${stackId}/ads/${ad.id}`, returnTo)} style={{ color: 'inherit' }}>{ad.headline || 'Image ad'}</Link>
+                          <Link href={withCampaignReturnTo(`/campaigns/${id}/stacks/${stackId}/ads/${ad.id}`, returnTo)} style={{ color: 'inherit' }}>{ad.headline || (ad.adType === 'text' ? 'Text ad' : 'Image ad')}</Link>
                         </div>
                         {ad.bodyText && (
                           <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px', maxWidth: '300px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -251,7 +251,7 @@ export default function AdStackDetailPage() {
                       {/* Format */}
                       <TableCell style={{ padding: '12px var(--cf-table-pad)', verticalAlign: 'middle' }}>
                         <Badge variant="outline" style={{ textTransform: 'uppercase', fontWeight: 600 }}>
-                          {ad.adFormat || ad.adType}
+                          {ad.adType === 'text' ? 'text' : ad.adFormat || ad.adType}
                         </Badge>
                       </TableCell>
 

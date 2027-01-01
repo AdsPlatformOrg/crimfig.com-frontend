@@ -12,6 +12,7 @@ import {Card,CardContent} from '../ui/card';
 import {Input} from '../ui/input';
 import {Field} from '@/components/ui/field';
 import {Select} from '@/components/ui/select';
+import {Checkbox} from '@/components/ui/checkbox';
 import {Tabs, TabsContent, TabsList, TabsTrigger} from '../ui/tabs';
 import {Table,TableBody,TableCell,TableHead,TableHeader,TableRow} from '../ui/table';
 import {AdSizePolicy,type AdSizeMode} from './AdSizePolicy';
@@ -29,7 +30,7 @@ type WebsiteStatus = {
   verificationExpiresAt?: string | null;
   isSuspended?: boolean;
 };
-type Snapshot={websiteId:string;slotId?:string;slots:Slot[];websiteStatus?:WebsiteStatus};
+type Snapshot={websiteId:string;slotId?:string;slots:Slot[];adTypes?:string[];websiteStatus?:WebsiteStatus};
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const statusTabs = [
   ['all', 'Current slots'],
@@ -91,6 +92,8 @@ const createBlocked = (website?: WebsiteStatus) => !!website
   && (website.verificationStatus !== 'verified' || !!website.isSuspended || website.policyStatus === 'suspended');
 
 function ids(slot?:Slot):string[]{try{const value=JSON.parse(slot?.allowedPresetIds??'[]');return Array.isArray(value)?value:[];}catch{return [];}}
+/** Nothing saved means pictures only. */
+function adTypes(slot?:Slot):string[]{try{const value=JSON.parse(slot?.allowedAdTypes??'["image"]');return Array.isArray(value)?value:['image'];}catch{return ['image'];}}
 export function WebsiteAdSlots({websiteId,slotId,mode='list',created=false}:{websiteId:string;slotId?:string;mode?:'list'|'new'|'detail';created?:boolean}){
   const router=useRouter(),base=`/publisher/websites/${websiteId}/slots`;
   const [snapshot,setSnapshot]=useState<Snapshot|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[query,setQuery]=useState(''),[status,setStatus]=useState('all'),[sort,setSort]=useState<'name'|'updatedAt'>('updatedAt');
@@ -105,9 +108,10 @@ export function WebsiteAdSlots({websiteId,slotId,mode='list',created=false}:{web
   const [recovery,setRecovery]=useState<{body:Record<string,unknown>;target?:string}|null>(null);
   const sequence=useRef(0),lock=useRef(false),mutation=useRef<{key:string;requestId:string}|null>(null);
   const slots=snapshot?.websiteId===websiteId&&snapshot.slotId===slotId?snapshot.slots:[],slot=slots.find(item=>item.id===slotId);
-  const websiteStatus = snapshot?.websiteId === websiteId ? snapshot.websiteStatus : undefined;
-  const websiteStep = websiteNextStep(websiteStatus);
   const loaded=snapshot?.websiteId===websiteId&&snapshot.slotId===slotId;
+  const websiteStatus = snapshot?.websiteId === websiteId ? snapshot.websiteStatus : undefined;
+  const textOpen = loaded && !!snapshot?.adTypes?.includes('text');
+  const websiteStep = websiteNextStep(websiteStatus);
   const creating=mode==='new'||(mode==='list'&&loaded&&!slots.length);
   const installationOpen=installationChoice??(!!slot&&slot.installationStatus!=='verified');
   const load=useCallback(async()=>{
@@ -116,7 +120,7 @@ export function WebsiteAdSlots({websiteId,slotId,mode='list',created=false}:{web
     try{
       const response=await sessionFetch(`/api/v1/publisher/websites/${websiteId}/slots`,{cache:'no-store'}),json=await response.json();
       if(!response.ok||!Array.isArray(json.data))throw new Error(json.message||'Ad slots could not be loaded.');
-      if(current===sequence.current)setSnapshot({websiteId,slotId,slots:json.data,websiteStatus:json.websiteStatus});
+      if(current===sequence.current)setSnapshot({websiteId,slotId,slots:json.data,websiteStatus:json.websiteStatus,adTypes:Array.isArray(json.availableAdTypes)?json.availableAdTypes:['image']});
     }catch(error){if(current===sequence.current)setError(error instanceof Error?error.message:'Ad slots unavailable.');}
     finally{if(current===sequence.current)setLoading(false);}
   },[websiteId,slotId]);
@@ -185,7 +189,7 @@ export function WebsiteAdSlots({websiteId,slotId,mode='list',created=false}:{web
     if(decision==='retire')return mutate('retire',{});
     if(decision==='duplicate')return mutate('create',{
       websiteId,name:(slot.name+' copy').slice(0,150),slotType:'network',format:'general',
-      allowedPresetIds:ids(slot),allowedAdTypes:['image'],responsive:true,
+      allowedPresetIds:ids(slot),allowedAdTypes:textOpen&&adTypes(slot).includes('text')?['image','text']:['image'],responsive:true,
     });
     return mutate('update',{lifecycleStatus:decision==='resume'?'active':'paused'});
   }
@@ -229,7 +233,7 @@ export function WebsiteAdSlots({websiteId,slotId,mode='list',created=false}:{web
     </>}
     {creating&&loaded&&(websiteStatus&&createBlocked(websiteStatus)
       ? <CreateBlocked website={websiteStatus} websiteId={websiteId} />
-      : <SlotForm key={websiteId} busy={busy} otherSlots={slots} onSave={values=>void mutate('create',{...values,websiteId})} />)}
+      : <SlotForm key={websiteId} textOpen={textOpen} busy={busy} otherSlots={slots} onSave={values=>void mutate('create',{...values,websiteId})} />)}
     {mode==='detail'&&!loading&&!error&&!slot&&<p>This ad slot is unavailable for this website.</p>}
     {mode==='detail'&&slot&&<>
       <Card variant="outline" className={styles.overview}>
@@ -274,7 +278,7 @@ export function WebsiteAdSlots({websiteId,slotId,mode='list',created=false}:{web
         </div>
         <section className={styles.settings} aria-labelledby={installationId+'-settings'}>
           <h2 id={installationId+'-settings'}>Slot settings</h2>
-          <SlotForm key={slot.id+':'+slot.updatedAt} slot={slot} busy={busy} otherSlots={slots.filter(item=>item.id!==slot.id)} onSave={values=>void mutate('update',values)} />
+          <SlotForm key={slot.id+':'+slot.updatedAt} slot={slot} textOpen={textOpen} busy={busy} otherSlots={slots.filter(item=>item.id!==slot.id)} onSave={values=>void mutate('update',values)} />
         </section>
         {slot.slotType!=='consideration'&&<section className={styles.confirm} aria-labelledby={installationId+'-sponsors'}>
           <h2 id={installationId+'-sponsors'}>Sell this space to your own sponsors</h2>
@@ -312,15 +316,16 @@ function OwnerSlotInstallation({slotId, slotTagId, websiteId}: {slotId: string; 
     wordPressSetup={<>Connect the Crimfig Ads plugin in <Link href={`/publisher/websites/${encodeURIComponent(websiteId)}#wordpress-setup`}>WordPress setup for this website</Link>.</>} />;
 }
 
-function SlotForm({slot,otherSlots,busy,onSave}:{slot?:Slot;otherSlots:Slot[];busy:boolean;onSave:(value:Record<string,unknown>)=>void}){
+function SlotForm({slot,textOpen,otherSlots,busy,onSave}:{slot?:Slot;textOpen:boolean;otherSlots:Slot[];busy:boolean;onSave:(value:Record<string,unknown>)=>void}){
   const initial=ids(slot),[name,setName]=useState(slot?.name??''),[policy,setPolicy]=useState<AdSizeMode>(initial.length===0?'dynamic':'selected'),[selected,setSelected]=useState(initial);
   const sells=canSell(slot?.slotType);
+  const hadText=adTypes(slot).includes('text'),[text,setText]=useState(hadText);
   const valid=name.trim().length>0&&name.trim().length<=150&&(policy==='dynamic'||selected.length>0);
   const sameName = otherSlots.some(item => !item.retiredAt && item.name.trim().toLowerCase() === name.trim().toLowerCase());
   const [deliveryMode, setDeliveryMode] = useState(slot?.slotDeliveryPreference ?? '');
   const selectedSizes = policy === 'dynamic' ? [] : selected;
   const sizesChanged = selectedSizes.length !== initial.length || selectedSizes.some(size => !initial.includes(size));
-  return <form className={styles.form} onSubmit={event=>{event.preventDefault();if(valid)onSave({name:name.trim(),...(!slot?{slotType:'network',format:'general',allowedAdTypes:['image'],responsive:true}:{}),...(!slot||sizesChanged?{allowedPresetIds:selectedSizes}:{}),...(sells&&deliveryMode!==(slot?.slotDeliveryPreference??'')?{slotDeliveryPreference:deliveryMode||null}:{})});}}>
+  return <form className={styles.form} onSubmit={event=>{event.preventDefault();if(valid)onSave({name:name.trim(),...(!slot?{slotType:'network',format:'general',allowedAdTypes:textOpen&&text?['image','text']:['image'],responsive:true}:textOpen&&text!==hadText?{allowedAdTypes:text?['image','text']:['image']}:{}),...(!slot||sizesChanged?{allowedPresetIds:selectedSizes}:{}),...(sells&&deliveryMode!==(slot?.slotDeliveryPreference??'')?{slotDeliveryPreference:deliveryMode||null}:{})});}}>
     <Field label="Slot name" hint={sameName
       ? <span role="status">You already have a slot with this name. You can keep it, but a different name is easier to tell apart.</span>
       : 'Say where the ad goes, such as Header or Sidebar. Only you see this.'}><Input required maxLength={150} value={name} onChange={event=>setName(event.target.value)} /></Field>
@@ -330,7 +335,11 @@ function SlotForm({slot,otherSlots,busy,onSave}:{slot?:Slot;otherSlots:Slot[];bu
     </Select></Field>}
     <AdSizePolicy context="publisher" value={policy} selected={selected} maxWidth={slot?.width} maxHeight={slot?.height}
       onChange={(mode,sizes)=>{setPolicy(mode);if(mode!=='dynamic')setSelected(sizes);}} />
-    <p>This slot shows image ads.</p>
+    {textOpen?<fieldset className={styles.adTypes}><legend className="cf-field-label">Ads this slot can show</legend>
+      <Checkbox label="Picture ads" hint="Always on." checked disabled readOnly />
+      <Checkbox label="Text ads" hint="Short words with a link, drawn to fit your slot. They pay the same as picture ads, and more ads can compete for your space." checked={text} disabled={busy} onChange={event=>setText(event.target.checked)} />
+      {sells&&<p className="cf-field-hint">Your own sponsor ads stay pictures only.</p>}
+    </fieldset>:<p>This slot shows image ads.</p>}
     <Button type="submit" loading={busy} disabled={busy||!valid}>{busy?'Saving…':slot?'Save settings':'Create ad slot'}</Button>
   </form>;
 }

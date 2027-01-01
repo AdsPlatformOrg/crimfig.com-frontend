@@ -1,6 +1,7 @@
 import { ApiError } from '@crimfig/api-client';
 import { allDay, inherited, type DailySchedule } from "./daily-schedule";
 import { apiData, arrayData, jsonBody } from "./api-data";
+import type { TextAdRules } from "./text-ads";
 import { adsApi } from './ads-api-client';
 import type { CampaignRecord, AddCreativeInput, CampaignListSort } from '@crimfig/api-client/src/ads-operations';
 
@@ -60,6 +61,8 @@ export interface CreationCapabilities {
   videoAuthoringEnabled: boolean;
   allowedVideoPlacements: string[];
   supportedAdTypes: AdType[];
+  /** Null while text ads are closed. */
+  textAds?: TextAdRules | null;
 }
 
 export function campaignView<T extends Partial<CampaignRecord> & { id: string; title: string; validClicksCount?: number; billedClicksCount?: number }>(c: T) {
@@ -140,7 +143,8 @@ export async function loadCreationCapabilities(): Promise<CreationCapabilities> 
       : [],
     supportedAdTypes: Array.isArray(data?.supportedAdTypes)
       ? data.supportedAdTypes
-      : ["text", "image"],
+      : ["image"],
+    textAds: data?.textAds ?? null,
   };
 }
 

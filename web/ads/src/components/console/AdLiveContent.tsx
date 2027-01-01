@@ -12,7 +12,7 @@ function presets(value?: string | null): string[] {
   try { const ids = JSON.parse(value ?? '[]'); return Array.isArray(ids) ? ids : []; } catch { return []; }
 }
 
-/** Wording and sizes of an approved ad. Only what changed is sent, and it goes live without a review. */
+/** Wording and sizes of an approved image or video ad. A text ad is all wording, so it goes through a reviewed replacement. Only what changed is sent, and it goes live without a review. */
 export function AdLiveContent({ campaign, ad, open, onSaving, onSaved }: {
   campaign: CampaignDetails;
   ad: CampaignDetails['creatives'][number];
@@ -69,7 +69,7 @@ export function AdLiveContent({ campaign, ad, open, onSaving, onSaved }: {
     <summary style={{ minHeight: 44, cursor: 'pointer' }}>Edit wording and sizes</summary>
     <form onSubmit={save} style={{ display: 'grid', gap: 12, paddingBlock: 12 }}>
       <p className="cf-field-hint">These changes go live when saved. Your ad keeps running. To change the image or link, use Replace creative.</p>
-      <Field label="Headline"><Input required={ad.adType === 'text'} maxLength={100} value={headline} onChange={event => setHeadline(event.target.value)} /></Field>
+      <Field label="Headline"><Input maxLength={100} value={headline} onChange={event => setHeadline(event.target.value)} /></Field>
       <Field label="Body text"><Textarea maxLength={2000} value={bodyText} onChange={event => setBodyText(event.target.value)} /></Field>
       <Field label="Button text"><Input maxLength={50} value={ctaText} onChange={event => setCtaText(event.target.value)} /></Field>
       {ad.adType === 'image' && <AdSizePolicy value={policy} selected={sizes} image={creativeToReplace(campaign, ad)?.imageSpecs}

@@ -9,6 +9,7 @@ import { MediaPreview } from '@/components/MediaPreview';
 import { Button, Card } from '@/components/ui';
 import { ActionFeedback } from '@/components/ui/action-feedback';
 import { adsApi } from '@/lib/ads-api-client';
+import { TextAdPreview } from '@/components/console/TextAdPreview';
 import { AdLiveContent } from '@/components/console/AdLiveContent';
 import { ReplaceCreativeModal } from '@/components/console/ReplaceCreativeModal';
 import { ReviewStatusBadge } from '@/components/console/StatusBadges';
@@ -62,7 +63,7 @@ export default function CampaignAdDetails() {
       action={<Button asChild variant="outline"><Link href={stackHref}>Back to ad group</Link></Button>} />
   );
 
-  const title = ad.headline || 'Image ad';
+  const title = ad.headline || (ad.adType === 'text' ? 'Text ad' : 'Image ad');
   const replacement = creativeToReplace(campaign, ad);
   const replaceButton = replacement && <Button variant="outline" onClick={() => setReplacing(true)}>Replace creative</Button>;
   const rejected = ad.reviewStatus === 'rejected';
@@ -106,7 +107,7 @@ export default function CampaignAdDetails() {
       <Card className={styles.details}>
         {ad.imageUrl && <MediaPreview source={ad.imageUrl} />}
         <div className={styles.text}>
-          {ad.bodyText && <p>{ad.bodyText}</p>}
+          {ad.adType === 'text' ? <TextAdPreview ad={ad} /> : ad.bodyText && <p>{ad.bodyText}</p>}
           <dl>
             <dt>Ad type</dt><dd>{ad.adType}</dd>
             <dt>Review status</dt>
@@ -116,7 +117,8 @@ export default function CampaignAdDetails() {
           {!rejected && replaceButton}
         </div>
       </Card>
-      {editable && <Card style={{ padding: 16 }}>
+      {editable && ad.adType === 'text' && <p className="cf-field-hint">To change the words or the link, use Replace creative. Your current ad keeps running until we approve the new version.</p>}
+      {editable && ad.adType !== 'text' && <Card style={{ padding: 16 }}>
         <AdLiveContent campaign={campaign} ad={ad} open={openWording} onSaving={() => setWordingSaved(false)}
           onSaved={() => { setWordingSaved(true); setAttempt(value => value + 1); }} />
         {newVersion && newVersion.reviewStatus !== 'rejected' && <p className="cf-field-hint">Your new version keeps its own wording, and uses it once approved.</p>}
@@ -127,6 +129,7 @@ export default function CampaignAdDetails() {
         <Card className={styles.details}>
           {newVersion.imageUrl && <MediaPreview source={newVersion.imageUrl} />}
           <div className={styles.text}>
+            {newVersion.adType === 'text' && <TextAdPreview ad={newVersion} />}
             <p>{newVersion.reviewStatus === 'rejected'
               ? 'This version was rejected. Your current ad has not changed.'
               : 'Your current ad stays until this version is approved.'}</p>

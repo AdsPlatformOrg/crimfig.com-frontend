@@ -11,4 +11,4 @@
 .media img,.media video {display:block;max-width:100%;max-height:280px;object-fit:contain}
 .words {min-width:0;overflow-wrap:anywhere}
 .choice {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
-@media(min-width:700px){.ad{flex-direction:row}.media{flex:0 0 280px}}
+@media(min-width:700px){.ad:not([data-text]){flex-direction:row}.media{flex:0 0 280px}}

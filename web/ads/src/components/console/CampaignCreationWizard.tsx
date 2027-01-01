@@ -1,4 +1,5 @@
 "use client";
+import { textAdProblem } from "../../lib/text-ads";
 import {ApiError} from '@crimfig/api-client';
 import Link from "next/link";
 
@@ -528,6 +529,15 @@ export function CampaignCreationWizard({
 
           const label = `${stack.name}, ad ${index + 1}`;
 
+          if (ad.adType === "text" && capabilities?.textAds) {
+            const problem = textAdProblem(ad, capabilities.textAds);
+            if (problem) {
+              setError(`${label}: ${problem}`);
+              return false;
+            }
+            continue;
+          }
+
           if (ad.adType !== "image") {
             setError(`${label}: replace this legacy ad with an image.`);
             return false;
@@ -667,7 +677,7 @@ export function CampaignCreationWizard({
 
   async function submit(sendForReview=true) {
     if(submitBusy.current || mediaBusy || submissionUncertain || !requestId) return;
-    if (stacks.some(stack => stack.ads.some(ad => ad.adType !== "image"))) {
+    if (stacks.some(stack => stack.ads.some(ad => ad.adType !== "image" && !(ad.adType === "text" && capabilities?.textAds)))) {
       setError("Replace legacy ads with images before saving or submitting.");
       return;
     }

@@ -103,9 +103,12 @@ test('Negative-first & Valid: Add an Advert page enforces readiness, disables Co
         return React.createElement('input', props);
       },
     },
+    '@/components/console/TextAdFields': {},
+    '@/lib/text-ads': {},
     '@/lib/ads-api-client': {
       adsApi: () => ({
         details: async () => campaignReply,
+        capabilities: async () => ({ supportedAdTypes: ['image'], textAds: null }),
         liveCreativeAddition: async (id, body) => {
           liveCalls.push({ id, body });
           if (nextAddShouldFail) {
