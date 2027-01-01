@@ -116,7 +116,7 @@ test('Negative & Positive: HowToUseGuide rejects broken/missing local guide asse
     assert.doesNotMatch(el.textContent, /Audience ratings|Love, Like, Dislike/i);
     assert.match(el.textContent, /You earn from valid views and clicks on the paid ads/);
     assert.doesNotMatch(el.textContent, /55%|30%|15%|55\/30\/15/);
-    assert.match(el.textContent, /72-hour traffic-quality review window/);
+    assert.match(el.textContent, /we are still checking them/);
     assert.equal(el.querySelectorAll('article').length, 8);
     assert.match(el.textContent, /Check installation/);
     assert.doesNotMatch(el.textContent, /Dynamic Ad Slot|Page SDK|Slot markup/);

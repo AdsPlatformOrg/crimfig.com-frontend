@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 const AUTH_FAQ_ITEMS = [
   {
     q: 'Do I need separate logins for Ads and Billing?',
-    a: 'No. Your CrimFig account gives you one sign-in across CrimFig Ads, CrimFig Billing, and upcoming CrimFig services.',
+    a: 'No. Your CrimFig account gives you one sign-in across CrimFig Ads and CrimFig Billing.',
   },
   {
     q: 'Does CrimFig sell my personal details?',
@@ -19,10 +19,6 @@ const AUTH_FAQ_ITEMS = [
   {
     q: 'How can I reset a forgotten password or recover access?',
     a: 'Select Forgot Password on the sign-in screen to receive a recovery email, or reach out via Help & Support or support@crimfig.com.',
-  },
-  {
-    q: 'When will two-step verification and team access launch?',
-    a: 'Optional two-step sign-in protection and team member invitations are planned upcoming updates and will appear inside your account security settings when ready.',
   },
 ] as const;
 

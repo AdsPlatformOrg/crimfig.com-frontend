@@ -1,12 +1,14 @@
-// JED's Google tag, for the public landing page only, after the visitor accepts advertising cookies.
+// JED's Google tag, for the two pages below only, after the visitor accepts advertising cookies.
 // Google's current install code has no config line.
 export const GOOGLE_TAG_ID = 'GTM-NHZKGPKB';
-const LIVE_HOST = 'ads.crimfig.com';
+/** The only live pages that may carry the tag. Never add a page that holds a password, a code or a signed-in session. */
+const LIVE_PAGES: Record<string, string> = { 'ads.crimfig.com': '/', 'auth.crimfig.com': '/signup/success' };
 const SCRIPT_ID = 'google-tag';
 
 /** Adds the tag once per page load. Call it only after consent. Staging and local visits are never counted. */
 export function loadGoogleTag(): void {
-  if (window.location.hostname !== LIVE_HOST || document.getElementById(SCRIPT_ID)) return;
+  const { hostname, pathname } = window.location;
+  if (LIVE_PAGES[hostname] !== pathname || document.getElementById(SCRIPT_ID)) return;
   const setup = document.createElement('script');
   setup.textContent = "window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} "
     // Tells Google what the visitor agreed to. The popup asks about advertising only, not analytics.
