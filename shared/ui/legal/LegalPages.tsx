@@ -84,12 +84,12 @@ const DocIcons = {
 export const CRIMFIG_ENTITY_NAME = 'CRIMFIG';
 export const CRIMFIG_LEGAL_EMAIL = 'support@crimfig.com';
 export const CRIMFIG_EFFECTIVE_DATE = 'November 23, 2026';
-/** Terms and Ad Policy: the day Promoters became Publishers. */
+/** Ad Policy: the day Promoters became Publishers. */
 export const CRIMFIG_PUBLISHER_TERMS_DATE = 'December 30, 2026';
-/** Refund Policy: the day the 7-day wait, card returns and CrimFig rates were added. */
-export const CRIMFIG_WALLET_TERMS_DATE = 'January 1, 2027';
 /** Privacy and Cookie Policy: the day the sign-up success page joined the optional Google advertising cookies. */
 export const CRIMFIG_AD_COOKIES_DATE = 'January 1, 2027';
+/** Terms, Refund Policy and Data Deletion: the day their words were made shorter, and the wait, card returns and CrimFig rates were added. */
+export const CRIMFIG_WALLET_TERMS_DATE = 'January 1, 2027';
 
 export const LEGAL_FOOTER_LINKS = [
   { href: '/terms', label: 'Terms of Use' },
@@ -126,7 +126,7 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
     case 'terms':
       return {
         title: 'Terms of Use',
-        subtitle: `Effective Date: ${CRIMFIG_PUBLISHER_TERMS_DATE} • Last Updated: ${CRIMFIG_PUBLISHER_TERMS_DATE} • Applies across ${appName} & CRIMFIG Ecosystem`,
+        subtitle: `Effective Date: ${CRIMFIG_WALLET_TERMS_DATE} • Last Updated: ${CRIMFIG_WALLET_TERMS_DATE} • Applies across ${appName} & CRIMFIG Ecosystem`,
         icon: DocIcons.terms,
         sections: [
           {
@@ -150,7 +150,7 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
           {
             heading: '4. Advertiser Campaigns, Escrow & Budgets',
             paragraphs: [
-              'Advertisers fund wallets via authorized payment channels (such as Paystack). Campaign budgets are reserved inside atomic USD escrow and consumed only against verified, non-fraudulent serves or clicks.',
+              'Advertisers fund wallets via authorized payment channels (such as Paystack). We set your campaign budget aside in USD and use it only for valid views or clicks.',
               'Campaign creatives, landing pages, and promotions must comply with our Ad Content & Traffic Policy. Any unused escrow released back to your CrimFig wallet is subject to our Refund & Payout Policy.',
             ],
           },
@@ -158,7 +158,7 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
             heading: '5. Publishers, Ad Embeds & Invalid Traffic',
             paragraphs: [
               'A Publisher is any person or business that shows CrimFig ads on a website or app, or earns by sharing CrimFig links. Publishers were previously called Promoters. Any earlier mention of a Promoter in our terms, policies, messages or records means a Publisher. The change of name does not affect your account, earnings, rights or duties.',
-              'Publishers integrating CrimFig slots on verified websites must maintain legitimate human audiences. Automated bots, self-clicking, coordinated click groups, and traffic manipulation are strictly prohibited and subject to 72-hour GIVT/SIVT clearance checks, earnings forfeiture, or suspension.',
+              'Publishers integrating CrimFig slots on verified websites must maintain legitimate human audiences. Automated bots, self-clicking, coordinated click groups, and traffic manipulation are strictly prohibited. We check traffic before earnings clear. Fake traffic can lead to lost earnings or suspension.',
             ],
           },
           {
@@ -170,7 +170,7 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
           {
             heading: '7. Informal Dispute Resolution & Contact',
             paragraphs: [
-              `Before initiating any formal claim against ${CRIMFIG_ENTITY_NAME}, you agree to submit a written notice to ${CRIMFIG_LEGAL_EMAIL} (or via Help & Support) and allow 30 days to work toward an informal resolution. For any legal inquiries or formal notices (pending company registration address updates), contact ${CRIMFIG_LEGAL_EMAIL}.`,
+              `Before initiating any formal claim against ${CRIMFIG_ENTITY_NAME}, you agree to submit a written notice to ${CRIMFIG_LEGAL_EMAIL} (or via Help & Support) and allow 30 days to work toward an informal resolution. For any legal inquiries or formal notices, contact ${CRIMFIG_LEGAL_EMAIL}.`,
             ],
           },
         ],
@@ -194,16 +194,16 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
               'We collect only data strictly needed to run authentication, prevent ad fraud, and process billing or payouts:',
             ],
             bullets: [
-              'Account & Identity Data: Email address, optional phone number, salted/hashed password credentials, and staff role assignments.',
+              'Account Data: Email address, password (stored in protected form) and phone number if you give one.',
               'Financial & Payout Data: Wallet ledger records, transaction references, and verified payout destination details. Card credentials are processed by PCI-DSS compliant processors (Paystack) and are never stored by CRIMFIG.',
-              'Ad Delivery & Traffic Quality Telemetry: Hashed/minimized network signals, user-agent headers, viewability timings, and interaction checks used solely for GIVT/SIVT fraud filtering—never sold to third-party data brokers.',
+              'Ad Data: Device, browser, network and ad activity details, used to stop fake views and clicks. We never sell them.',
               'Advertising Data (only if you accept): When you accept advertising cookies, Google receives your IP address, browser details, the page address and an advertising cookie identifier.',
             ],
           },
           {
             heading: '3. Data Protection & Optional Advertising Cookies',
             paragraphs: [
-              `${CRIMFIG_ENTITY_NAME} uses TLS encryption in transit, hashed credentials, and role-scoped access controls. We do not sell your personal information.`,
+              'We protect your data and limit who can see it. We do not sell your personal information.',
               'We use Google advertising cookies on our public pages only if you accept them. They measure how our own ads perform and let Google show you CrimFig ads on other sites. Our legal basis is your consent, and you can withdraw it at any time through Cookie settings at the bottom of the CrimFig Ads home page (ads.crimfig.com). Google may process this data outside the UK. See our Cookie Policy for details.',
               'We do not load these cookies in signed-in workspaces, on sign-in or billing pages, or in ads shown on publisher websites. If you accepted them, they also load after you sign up.',
             ],
@@ -239,19 +239,19 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
           {
             heading: '2. Authentication & Security Cookies',
             paragraphs: [
-              'HttpOnly, secure session and refresh cookies keep single sign-on sessions authenticated cleanly across *.crimfig.com portals, coordinate multi-tab token renewal, and protect against cross-site request forgery.',
+              'These cookies keep you signed in and protect your account.',
             ],
           },
           {
             heading: '3. Functional Local Storage Preferences',
             paragraphs: [
-              'CrimFig apps store your chosen color theme (light or dark) and interface language preference locally in your browser so pages load consistently. CrimFig Ads also stores a simple marker that you are signed in, so its public pages can offer your dashboard. It contains no personal details and is removed when you sign out.',
+              'We remember your theme, your language and whether you are signed in.',
             ],
           },
           {
             heading: '4. Publisher Ad Embed Privacy',
             paragraphs: [
-              'The CrimFig website embed loader operates without planting cross-site third-party ad-targeting cookies on visitors.',
+              'Our ads on other websites do not set ad-targeting cookies.',
             ],
           },
           {
@@ -349,7 +349,7 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
           {
             heading: '5. Chargebacks & Payment Reversals',
             paragraphs: [
-              'If a funding payment or deposit is reversed or charged back after advertisements have already been delivered, the exact amount already spent on served ads will be recovered from the account, resulting in a negative account balance charge or deduction. Future deposits or publisher earnings automatically offset any negative deficit before funds become usable.',
+              'If a payment is reversed after your ads have run, you still owe the amount spent. We take it from your balance, later deposits or earnings.',
             ],
           },
         ],
@@ -358,7 +358,7 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
     case 'data-deletion':
       return {
         title: 'Data Deletion & Account Closure',
-        subtitle: `Last Updated: ${CRIMFIG_EFFECTIVE_DATE} • Fulfilled within 30 Days`,
+        subtitle: `Last Updated: ${CRIMFIG_WALLET_TERMS_DATE} • Fulfilled within 30 Days`,
         icon: DocIcons.deletion,
         sections: [
           {
@@ -370,13 +370,13 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
           {
             heading: '2. 30-Day Deletion Fulfillment',
             paragraphs: [
-              `Upon verifying account ownership, ${CRIMFIG_ENTITY_NAME} deletes or anonymizes personal profile, credential, and contact records within 30 days and revokes active SSO tokens across all CrimFig apps.`,
+              'Once we confirm the account is yours, we delete or anonymize your personal data within 30 days and sign you out everywhere.',
             ],
           },
           {
             heading: '3. Statutory Retention Exception (Up to 6 Years)',
             paragraphs: [
-              'Where required under UK statutory financial/tax rules and UK GDPR exemptions (Article 17(3)(b) and (e)), immutable transaction ledgers, settlement audit receipts, and chargeback/fraud defense records are retained securely in locked audit storage for up to 6 years.',
+              'We keep payment, tax and fraud records for up to 6 years where UK law requires it.',
             ],
           },
         ],

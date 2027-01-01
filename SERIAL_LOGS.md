@@ -3,6 +3,8 @@
 Prior historical entries up to 2026-11-03 are archived in `frontend/SERIAL_LOGS_ARCHIVE_20261103.md`.
 
 ## 2026-12-31 - PLAN-0200 CrimFig rates, 7-day wait and card returns (built, not released)
+
+- 2027-01-01: the Security page shows the 5-day pause and has "Set rate by hand" with the percent, a second look for large changes and an authenticator code. Checked at 375 and 1280 px with made-up data.
 - Billing shows the CrimFig rates, the naira total before payment, waiting deposits, both rates in a mixed withdrawal, and returns to cards outside Nigeria. Notes sit under "More info"; the card-return rule stays visible before payment.
 - Staff get a Card returns tab, a Check rate now button with a simple confirmation for changes over 5%, and accounts stopped by a dispute.
 - Billing and Ads show dollars when a naira value is not available. Long payment references no longer stretch the wallet page on phones.

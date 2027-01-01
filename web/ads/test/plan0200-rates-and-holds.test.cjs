@@ -106,8 +106,29 @@ test('an admin checks the rate by hand, confirms a sudden change simply, and all
   await show('WithdrawalPauses', { canDecide: false }, handlers, async page => { assert.equal(page.button('Use new rate'), undefined); assert.equal(page.button('Check rate now'), undefined); assert.equal(page.button('Allow withdrawals'), undefined); });
   await show('WithdrawalPauses', { canDecide: true }, { ...handlers, '/admin/exchange-rate': () => refused(503, 'x') }, async page => { assert.match(page.text(), /rate could not be loaded/); assert.match(page.text(), /owner@example\.test/); });
 });
+test('any Platform Admin ends a pause by setting the rate, with a code, a percent and a second look', async () => {
+  const last = { rateId: id, rate: 1450, buyRate: 1471.75, sellRate: 1428.25, at: '2026-12-26T00:00:00Z', manual: false, setBy: null };
+  const paused = { ...rate, problem: 'last_rate_too_old', buyRate: null, sellRate: null, paused: true, canSet: true, officialRate: 1400, last };
+  let now = paused, lost = true, authenticator = { authenticator: 'ready', readyFrom: null }, wrong = false;
+  const handlers = { '/admin/exchange-rate/manual': () => { if (lost) { lost = false; return refused(503, 'raw'); } now = { ...rate, paused: false, canSet: true, officialRate: 1400, last: { ...last, rateId: other, rate: 1600, manual: true, setBy: 'ada@example.test' } }; return { rateId: other, buyRate: 1624, sellRate: 1576 }; },
+    '/action-confirmations/status': () => authenticator, '/action-confirmations': c => wrong ? refused(403, 'That code was not accepted', 'CODE_REJECTED') : { requestId: c.body.requestId, expiresAt: '2027-01-01T00:00:00Z' }, '/admin/exchange-rate': () => now, '/admin/withdrawal-holds': () => [] };
+  await show('WithdrawalPauses', { canDecide: false }, handlers, async (page, api) => {
+    const field = name => page.window.document.querySelector(`input[id$="${name}"]`), submit = () => page.button('Use this rate');
+    assert.match(page.text(), /are paused\. The last good rate is more than 5 days old/); assert.match(page.text(), /or when you set one/); assert.equal(page.button('Check rate now'), undefined);
+    await page.press('Set rate by hand'); await page.set(field('-rate'), '1,470'); assert.match(page.text(), /Payments: ₦1,492\.05\. Withdrawals: ₦1,447\.95\. Up 1\.4%/); assert.equal(page.window.document.querySelector('input[type=checkbox]'), null);
+    await page.set(field('-code'), '123456'); assert.equal(submit().disabled, false); await page.set(field('-rate'), '1600'); assert.match(page.text(), /more than 5% away/); assert.equal(submit().disabled, true);
+    await page.click(page.window.document.querySelector('input[type=checkbox]')); wrong = true; await page.press('Use this rate'); assert.match(page.text(), /code was not accepted/); assert.equal(api.posts('/manual').length, 0);
+    wrong = false; await page.set(field('-code'), '654321'); await page.press('Use this rate'); assert.match(page.text(), /could not see if the rate was saved/); await page.press('Try again');
+    const [first, second] = api.posts('/manual').map(c => c.body); assert.deepEqual(first, second); assert.deepEqual({ ...first, requestId: 0 }, { requestId: 0, rate: '1600', replaces: id, largeChange: true });
+    const sent = api.posts('/action-confirmations').at(-1).body; assert.deepEqual(sent, { requestId: first.requestId, kind: 'rate_set', details: { rate: '1600', replaces: id, largeChange: true }, code: '654321' });
+    assert.match(page.text(), /The new rate is in use\. Payments: ₦1,624\.00/); assert.match(page.text(), /Set by hand by ada@example\.test/); assert.doesNotMatch(page.text(), /are paused/);
+  });
+  now = paused; authenticator = { authenticator: 'missing', readyFrom: null };
+  await show('WithdrawalPauses', { canDecide: true }, handlers, async page => { await page.press('Set rate by hand'); assert.match(page.text(), /Set up your authenticator app/); assert.equal(page.button('Use this rate').disabled, true); });
+  now = { ...rate, paused: false, canSet: false, last }; await show('WithdrawalPauses', { canDecide: true }, handlers, async page => assert.equal(page.button('Set rate by hand'), undefined));
+});
 test('the security log explains the new events in plain words', () => {
   const { noticeCopy, noticeLink } = source(lib + 'admin-security.ts', { session: { sessionFetch: async () => {} } }), text = (kind, detail) => noticeCopy({ kind, detail, actor: null }).join(' ');
-  assert.match(text('rate_problem', { reason: 'rate_too_old' }), /24 hours old\. Payments and withdrawals continue/); assert.match(text('rate_check_failed', { reason: 'check_failed' }), /rate check failed No usable answer came back\. The last good rate stays/); assert.match(text('dispute_opened', { reference: 'r1', held: 1 }), /r1 are stopped/); assert.match(text('dispute_opened', { reference: 'r1', held: 0 }), /does not match/);
+  assert.match(text('rate_problem', { reason: 'rate_too_old' }), /24 hours old\. New ones wait for a good rate/); assert.match(text('rate_check_failed', { reason: 'check_failed' }), /rate check failed No usable answer came back\. The last good rate stays/); assert.match(text('rate_set_by_hand', { rate: 1470.5, previousRate: 1450 }), /₦1470\.5\. Before: ₦1450/); assert.match(text('dispute_opened', { reference: 'r1', held: 1 }), /r1 are stopped/); assert.match(text('dispute_opened', { reference: 'r1', held: 0 }), /does not match/);
   assert.match(text('dispute_closed', { reference: 'r1', resolution: 'declined' }), /stay stopped/); assert.equal(noticeLink('card_return_needed'), '/admin/review');
 });
