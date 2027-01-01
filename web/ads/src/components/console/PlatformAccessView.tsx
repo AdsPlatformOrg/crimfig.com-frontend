@@ -7,6 +7,7 @@ import {
   Button,
   Card,
   CardContent,
+  Checkbox,
   Dialog,
   DialogDescription,
   DialogOverlay,
@@ -14,6 +15,7 @@ import {
   DialogPortal,
   DialogTitle,
   Field,
+  Input,
   SearchSelect,
   Select,
   Table,
@@ -52,6 +54,12 @@ type Proposal = {
   approved_by?: string | null;
   state: string;
   expires_at: string;
+  created_at?: string;
+  decided_at?: string | null;
+  grant_expires_at?: string | null;
+  /** Rows with the same group are one request. Older requests have none. */
+  group_id?: string | null;
+  choices?: Choice[] | null;
 };
 type Grant = {
   id: string;
@@ -80,8 +88,14 @@ type Overview = {
     approver_id?: string | null;
     reason: string;
     created_at: string;
+    group_id?: string | null;
+    choices?: Choice[] | null;
   }[];
 };
+type Choice = "platform_admin" | "manage_access" | "approve_withdrawals";
+type Computer = { email: string; state: string; usableFrom: string | null };
+/** What the form removes: whole choices, or one older or independent role. */
+type Removal = { choices: Choice[] } | { grant: Grant };
 const endpoint = "/api/v1/auth/platform-access";
 type Authenticator = {
   authenticator?: "ready" | "waiting" | "missing" | "not_allowed";
@@ -94,6 +108,37 @@ const SERVICES: Record<string, string> = {
   auth_finance: "Withdrawal approvals",
 };
 const service = (scope: string) => SERVICES[scope] ?? scope;
+const ADVANCED: { key: Choice; label: string; danger: string }[] = [
+  {
+    key: "approve_withdrawals",
+    label: "Approve withdrawals",
+    danger: "Can send money out of CrimFig. It cannot be called back.",
+  },
+  {
+    key: "manage_access",
+    label: "Manage admin access",
+    danger:
+      "Can give and remove admin access, reset authenticators and confirm computers.",
+  },
+];
+const CHOICE_LABELS: Record<Choice, string> = {
+  platform_admin: "Platform Admin",
+  approve_withdrawals: "Approve withdrawals",
+  manage_access: "Manage admin access",
+};
+const isAdvanced = (choice: Choice) => choice !== "platform_admin";
+/** The Advanced powers come first, so a reviewer sees them first. */
+const inOrder = (choices: Choice[]) =>
+  [...choices].sort((a, b) => Number(isAdvanced(b)) - Number(isAdvanced(a)));
+/** One entry for each group, in the order of the list. */
+function grouped<T extends { id: string; group_id?: string | null }>(
+  list: T[],
+  key = (item: T) => item.group_id || item.id,
+) {
+  return Array.from(
+    new Map(list.map((item) => [key(item), item] as const)).values(),
+  );
+}
 const words = (value: string) => {
   const text = value.replace(/_/g, " ").toLowerCase();
   return text.charAt(0).toUpperCase() + text.slice(1);
@@ -118,6 +163,41 @@ const requestState = (proposal: Proposal) =>
     ? "expired"
     : proposal.state;
 
+/** Reads the saved rows back as what was chosen on this page. */
+function readAccess(grants: Grant[]) {
+  const current = grants.filter(live),
+    find = (role: string, scope: string) =>
+      current.find((item) => item.role_key === role && item.scope === scope),
+    manage = find("super_admin", "auth"),
+    parts = [
+      find("super_admin", "ads"),
+      find("super_admin", "billing"),
+      manage ?? find("platform_admin", "auth"),
+    ],
+    held = parts.filter((item): item is Grant => Boolean(item)),
+    dates = held.flatMap((item) => (item.expires_at ? [item.expires_at] : []));
+  return {
+    platform: !held.length
+      ? null
+      : held.length === parts.length
+        ? ("full" as const)
+        : ("part" as const),
+    has: held.map((item) => service(item.scope)),
+    ends: dates.sort((a, b) => Date.parse(a) - Date.parse(b))[0] ?? null,
+    advanced: {
+      manage_access: manage,
+      approve_withdrawals: find("super_admin", "auth_finance"),
+    } as Partial<Record<Choice, Grant>>,
+    /** Approving needs Billing too, so giving the missing part switches on a money power. */
+    withdrawalsNext:
+      Boolean(find("super_admin", "auth_finance")) &&
+      !find("super_admin", "billing"),
+    others: current.filter(
+      (item) => !["super_admin", "platform_admin"].includes(item.role_key),
+    ),
+  };
+}
+
 /** Name first, email under it. The email alone when no name is saved. */
 function Person({ account }: { account?: Account }) {
   if (!account) return <span className="cf-muted">Unknown account</span>;
@@ -140,16 +220,19 @@ export function PlatformAccessView() {
     [message, setMessage] = useState(""),
     [formError, setFormError] = useState(""),
     [busy, setBusy] = useState(false);
-  const [tab, setTab] = useState("staff"),
+  const [tab, setTab] = useState("people"),
     [formOpen, setFormOpen] = useState(false),
     [viewing, setViewing] = useState(""),
     [resets, setResets] = useState(0);
   // The account ID. `found` keeps the details of a searched account that is not in the loaded list.
   const [target, setTarget] = useState(""),
     [found, setFound] = useState<Account>(),
-    [role, setRole] = useState("super_admin"),
+    [role, setRole] = useState("platform_admin"),
     [scope, setScope] = useState("auth"),
-    [action, setAction] = useState("grant"),
+    [ticked, setTicked] = useState<Choice[]>([]),
+    [endDate, setEndDate] = useState(""),
+    [removal, setRemoval] = useState<Removal>(),
+    [computers, setComputers] = useState<Computer[] | null>(),
     [code, setCode] = useState(""),
     [reviewCodes, setReviewCodes] = useState<Record<string, string>>({});
   const [mine, setMine] = useState<Authenticator>();
@@ -178,6 +261,10 @@ export function PlatformAccessView() {
     const ticket = ++generation.current;
     try {
       const res = await sessionFetch(endpoint, { cache: "no-store" });
+      if (res.status === 403)
+        throw Error(
+          "You do not have permission to open this page. It needs Manage admin access.",
+        );
       if (!res.ok)
         throw Error(
           "Platform access is unavailable or this account does not have permission.",
@@ -279,18 +366,12 @@ export function PlatformAccessView() {
     setBusy(true);
     setFormError("");
     setMessage("");
-    const details = {
-        targetUserId: target,
-        roleKey: role,
-        scope,
-        action,
-        reason: NO_REASON,
-      },
+    const { path, ...details } = request(),
       fingerprint = JSON.stringify(details);
     if (!pending.current || pending.current.fingerprint !== fingerprint)
       pending.current = { id: crypto.randomUUID(), fingerprint };
     try {
-      await send(endpoint + "/proposals", {
+      await send(endpoint + path, {
         ...details,
         code,
         requestId: pending.current.id,
@@ -301,7 +382,7 @@ export function PlatformAccessView() {
       setTab("reviews");
       setError("");
       setMessage(
-        `Change requested. A different Platform Admin must review it${within(data?.proposalValidityMinutes)}.`,
+        `Change requested. Another admin with Manage admin access must review it${within(data?.proposalValidityMinutes)}.`,
       );
       await load();
     } catch (e) {
@@ -314,6 +395,49 @@ export function PlatformAccessView() {
       setBusy(false);
     }
   }
+  /** Platform Admin and its Advanced powers go as one change. Any other role is one saved row, as before. */
+  function request() {
+    if (removal && "grant" in removal)
+      return {
+        path: "/proposals",
+        targetUserId: target,
+        roleKey: removal.grant.role_key,
+        scope: removal.grant.scope,
+        action: "revoke",
+        reason: NO_REASON,
+      };
+    if (removal)
+      return {
+        path: "/changes",
+        targetUserId: target,
+        action: "revoke",
+        choices: removal.choices,
+      };
+    // The access lasts to the end of the chosen day.
+    const until = endDate
+      ? new Date(endDate + "T23:59:59").toISOString()
+      : undefined;
+    if (role !== "platform_admin")
+      return {
+        path: "/proposals",
+        targetUserId: target,
+        roleKey: role,
+        scope,
+        action: "grant",
+        reason: NO_REASON,
+        ...(until && { grantExpiresAt: until }),
+      };
+    // Someone who is already a Platform Admin only gets the ticked powers, which cannot outlast Platform Admin.
+    const adding = targetAccess.platform === "full" && ticks.length > 0,
+      ends = until ?? (adding ? targetAccess.ends : null);
+    return {
+      path: "/changes",
+      targetUserId: target,
+      action: "grant",
+      choices: adding ? ticks : ["platform_admin" as const, ...ticks],
+      ...(ends && { grantExpiresAt: new Date(ends).toISOString() }),
+    };
+  }
   async function decide(proposal: Proposal, decision: "approve" | "reject") {
     if (busyRef.current) return;
     busyRef.current = true;
@@ -322,7 +446,12 @@ export function PlatformAccessView() {
     setRefused("");
     setMessage("");
     try {
-      await send(endpoint + "/proposals/" + proposal.id + "/decision", {
+      await send(
+        endpoint +
+          (proposal.group_id
+            ? "/changes/" + proposal.group_id
+            : "/proposals/" + proposal.id) +
+          "/decision", {
         decision,
         code: reviewCodes[proposal.id] || "",
       });
@@ -341,7 +470,15 @@ export function PlatformAccessView() {
       setBusy(false);
     }
   }
-  const roles = data?.roles ?? [],
+  const targetAccess = readAccess(
+      (data?.grants ?? []).filter((item) => item.user_id === target),
+    ),
+    ticks = ticked.filter((choice) => !targetAccess.advanced[choice]),
+    // Platform Admin is given as a whole, so its parts are not separate roles here.
+    roles = data?.roles ?? [],
+    otherRoles = roles.filter(
+      (item) => !["super_admin", "platform_admin"].includes(item.key),
+    ),
     selected = roles.find((item) => item.key === role),
     roleName = (key: string) =>
       roles.find((item) => item.key === key)?.label ?? words(key),
@@ -349,12 +486,23 @@ export function PlatformAccessView() {
       const account = id ? accounts.get(id) : undefined;
       return account?.name || account?.email || "Unknown account";
     };
-  const open = (data?.requests ?? []).filter(
-      (item) => requestState(item) === "pending",
+  const requests = grouped(data?.requests ?? []),
+    open = requests.filter((item) => requestState(item) === "pending"),
+    closed = requests.filter((item) => requestState(item) !== "pending"),
+    audit = grouped(data?.audit ?? [], (item) =>
+      item.group_id ? item.group_id + item.action : item.id,
     ),
-    closed = (data?.requests ?? []).filter(
-      (item) => requestState(item) !== "pending",
-    ),
+    accessName = (item: {
+      role_key: string;
+      scope: string;
+      choices?: Choice[] | null;
+    }) =>
+      item.choices?.length
+        ? inOrder(item.choices)
+            .reverse()
+            .map((choice) => CHOICE_LABELS[choice])
+            .join(" + ")
+        : roleName(item.role_key) + " · " + service(item.scope),
     waiting = open.length + resets,
     blocked =
       mine?.authenticator === "waiting" ||
@@ -380,21 +528,51 @@ export function PlatformAccessView() {
     viewed = staff.find(([id]) => id === viewing),
     chosenAccount =
       accounts.get(target) ?? (found?.id === target ? found : undefined);
-  function startChange(grant?: Grant) {
-    if (grant) {
-      setTarget(grant.user_id);
-      setRole(grant.role_key);
-      setScope(grant.scope);
-      setAction("revoke");
-    } else {
-      setTarget("");
-      setAction("grant");
-    }
+  function startChange(next: { person?: string; removal?: Removal } = {}) {
+    setTarget(next.person ?? "");
+    setRemoval(next.removal);
+    setRole("platform_admin");
+    setTicked([]);
+    setEndDate("");
     setFormError("");
     setMessage("");
     setViewing("");
     setFormOpen(true);
   }
+  function tick(choice: Choice, on: boolean) {
+    setTicked((values) =>
+      on ? [...values, choice] : values.filter((value) => value !== choice),
+    );
+    if (choice === "approve_withdrawals" && on && !computers)
+      void loadComputers();
+  }
+  /** Only a note for the admin, so a failed read blocks nothing. */
+  async function loadComputers() {
+    setComputers(undefined);
+    try {
+      const res = await sessionFetch(endpoint + "/approval-computers", {
+        cache: "no-store",
+      });
+      const body = await res.json();
+      setComputers(
+        res.ok && Array.isArray(body.data?.registered)
+          ? body.data.registered
+          : null,
+      );
+    } catch {
+      setComputers(null);
+    }
+  }
+  const theirComputers = (computers ?? []).filter(
+      (item) => item.state === "registered" && item.email === chosenAccount?.email,
+    ),
+    tomorrow = new Date(Date.now() + 86_400_000).toLocaleDateString("en-CA"),
+    removes = removal
+      ? "grant" in removal
+        ? accessName(removal.grant)
+        : accessName({ role_key: "", scope: "", choices: removal.choices })
+      : "",
+    viewedAccess = viewed && readAccess(viewed[1]);
   return (
     <section
       aria-labelledby="platform-access-heading"
@@ -406,7 +584,7 @@ export function PlatformAccessView() {
             Platform access
           </h1>
           <p>
-            See who can manage Crimfig. Every change needs a second admin.
+            See who can manage CrimFig. Every change needs a second admin.
           </p>
         </div>
         <div className="cf-report-actions">
@@ -438,18 +616,18 @@ export function PlatformAccessView() {
       {data && (
         <Tabs value={tab} onValueChange={setTab}>
           <TabsList aria-label="Platform access sections">
-            <TabsTrigger value="staff">Staff</TabsTrigger>
+            <TabsTrigger value="people">People</TabsTrigger>
             <TabsTrigger value="reviews">
               {waiting ? `Needs review (${waiting})` : "Needs review"}
             </TabsTrigger>
             <TabsTrigger value="history">History</TabsTrigger>
           </TabsList>
 
-          <TabsContent value="staff">
+          <TabsContent value="people">
             {!staff.length ? (
               <p>No one has staff access yet.</p>
             ) : (
-              <Table scrollLabel="Staff" phoneCards>
+              <Table scrollLabel="People" phoneCards>
                 <TableHeader>
                   <TableRow>
                     <TableHead>Person</TableHead>
@@ -461,23 +639,36 @@ export function PlatformAccessView() {
                 </TableHeader>
                 <TableBody>
                   {staff.map(([id, grants]) => {
-                    const current = grants.filter(live);
+                    const access = readAccess(grants);
                     return (
                       <TableRow key={id}>
                         <TableCell className={styles.person}>
                           <Person account={accounts.get(id)} />
                         </TableCell>
                         <TableCell>
-                          {current.length ? (
-                            <div className="tw:flex tw:flex-wrap tw:gap-2">
-                              {current.map((grant) => (
-                                <Badge key={grant.id} variant="outline">
-                                  {roleName(grant.role_key)} ·{" "}
-                                  {service(grant.scope)}
-                                </Badge>
-                              ))}
-                            </div>
-                          ) : (
+                          <div className="tw:flex tw:flex-wrap tw:gap-2">
+                            {access.platform && (
+                              <Badge>
+                                {access.platform === "full"
+                                  ? "Platform Admin"
+                                  : "Platform Admin, incomplete"}
+                              </Badge>
+                            )}
+                            {ADVANCED.filter(
+                              ({ key }) => access.advanced[key],
+                            ).map(({ key, label }) => (
+                              <Badge key={key} variant="warning">
+                                {access.platform ? "+ " : ""}
+                                {label}
+                              </Badge>
+                            ))}
+                            {access.others.map((grant) => (
+                              <Badge key={grant.id} variant="outline">
+                                {roleName(grant.role_key)}
+                              </Badge>
+                            ))}
+                          </div>
+                          {!grants.some(live) && (
                             <span className="cf-muted">No current access</span>
                           )}
                         </TableCell>
@@ -526,9 +717,46 @@ export function PlatformAccessView() {
                         <Person account={accounts.get(proposal.target_user_id)} />
                         <h3>
                           {proposal.action === "grant" ? "Give" : "Remove"}{" "}
-                          {roleName(proposal.role_key)} ·{" "}
-                          {service(proposal.scope)}
+                          {accessName(proposal)}
                         </h3>
+                        {proposal.action === "grant" &&
+                          ADVANCED.filter(({ key }) =>
+                            proposal.choices?.includes(key),
+                          ).map(({ key, label, danger }) => (
+                            <div key={key} className={styles.summary}>
+                              <div>
+                                <Badge variant="warning">{label}</Badge>
+                              </div>
+                              <p>{danger}</p>
+                            </div>
+                          ))}
+                        {proposal.action === "grant" &&
+                          proposal.choices?.includes("platform_admin") &&
+                          !proposal.choices.includes("approve_withdrawals") &&
+                          readAccess(
+                            data.grants.filter(
+                              (item) =>
+                                item.user_id === proposal.target_user_id,
+                            ),
+                          ).withdrawalsNext && (
+                            <ActionFeedback
+                              variant="warning"
+                              title="This also lets them approve withdrawals"
+                            >
+                              They already have that permission. It starts to
+                              work once they have Billing.
+                            </ActionFeedback>
+                          )}
+                        {proposal.action === "revoke" &&
+                          proposal.choices?.includes("platform_admin") && (
+                            <p>This also removes every Advanced power.</p>
+                          )}
+                        {proposal.grant_expires_at && (
+                          <p>
+                            Access ends{" "}
+                            <DateTime value={proposal.grant_expires_at} time />.
+                          </p>
+                        )}
                         {proposal.reason !== NO_REASON && <p>{proposal.reason}</p>}
                         <p>
                           Asked by {who(proposal.requested_by)}. Review by{" "}
@@ -538,6 +766,9 @@ export function PlatformAccessView() {
                           <p>
                             A different Platform Admin must review your request.
                           </p>
+                        ) : proposal.action === "grant" &&
+                          proposal.target_user_id === data.actorId ? (
+                          <p>You cannot approve access for yourself.</p>
                         ) : (
                           <>
                             {!accounts.has(proposal.target_user_id) && (
@@ -603,7 +834,7 @@ export function PlatformAccessView() {
                       <TableHead>Result</TableHead>
                       <TableHead>Asked by</TableHead>
                       <TableHead>Decided by</TableHead>
-                      <TableHead>Reason</TableHead>
+                      <TableHead>When</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -614,7 +845,7 @@ export function PlatformAccessView() {
                         </TableCell>
                         <TableCell data-label="Change">
                           {item.action === "grant" ? "Give" : "Remove"}{" "}
-                          {roleName(item.role_key)} · {service(item.scope)}
+                          {accessName(item)}
                         </TableCell>
                         <TableCell data-label="Result">
                           <Badge variant="outline">
@@ -627,14 +858,23 @@ export function PlatformAccessView() {
                         <TableCell data-label="Decided by">
                           {item.approved_by ? who(item.approved_by) : "No one"}
                         </TableCell>
-                        <TableCell data-label="Reason">{item.reason}</TableCell>
+                        <TableCell data-label="When">
+                          <DateTime
+                            value={
+                              item.decided_at ??
+                              item.created_at ??
+                              item.expires_at
+                            }
+                            time
+                          />
+                        </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
                 </Table>
               )}
               <h2>Audit log</h2>
-              {!data.audit.length ? (
+              {!audit.length ? (
                 <p>Nothing has been recorded yet.</p>
               ) : (
                 <Table scrollLabel="Audit log" phoneCards>
@@ -649,7 +889,7 @@ export function PlatformAccessView() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {data.audit.map((event) => {
+                    {audit.map((event) => {
                       const by = event.approver_id ?? event.actor_id;
                       return (
                         <TableRow key={event.id}>
@@ -662,7 +902,7 @@ export function PlatformAccessView() {
                             {words(event.action)}
                           </TableCell>
                           <TableCell data-label="Access">
-                            {roleName(event.role_key)} · {service(event.scope)}
+                            {accessName(event)}
                           </TableCell>
                           <TableCell data-label="By">
                             {by ? who(by) : "Not recorded"}
@@ -671,7 +911,7 @@ export function PlatformAccessView() {
                             <DateTime value={event.created_at} time />
                           </TableCell>
                           <TableCell data-label="Reason">
-                            {event.reason}
+                            {event.reason === NO_REASON ? "None" : event.reason}
                           </TableCell>
                         </TableRow>
                       );
@@ -707,38 +947,120 @@ export function PlatformAccessView() {
                   Account {words(viewed[1][0].account_status).toLowerCase()}.
                   Two-step sign-in {viewed[1][0].mfa_enabled ? "on" : "off"}.
                 </p>
-                {viewed[1].map((grant) => (
+                {viewedAccess?.platform && (
+                  <div className={styles.summary + " " + styles.row}>
+                    <div>
+                      <strong>
+                        {viewedAccess.platform === "full"
+                          ? "Platform Admin"
+                          : "Platform Admin, incomplete"}
+                      </strong>
+                      <p className="cf-muted">
+                        {viewedAccess.platform === "full"
+                          ? "Every normal admin page"
+                          : "Has only: " + viewedAccess.has.join(", ")}
+                        {viewedAccess.ends && (
+                          <>
+                            {" "}
+                            · Ends <DateTime value={viewedAccess.ends} time />
+                          </>
+                        )}
+                      </p>
+                      {viewedAccess.platform === "part" &&
+                        viewedAccess.withdrawalsNext && (
+                          <p>
+                            Completing this also lets them approve withdrawals.
+                          </p>
+                        )}
+                    </div>
+                    <div className="tw:flex tw:flex-wrap tw:gap-2">
+                      {viewedAccess.platform === "part" && (
+                        <Button onClick={() => startChange({ person: viewed[0] })}>
+                          Complete access
+                        </Button>
+                      )}
+                      <Button
+                        variant="outline"
+                        aria-label="Remove Platform Admin"
+                        onClick={() =>
+                          startChange({
+                            person: viewed[0],
+                            removal: { choices: ["platform_admin"] },
+                          })
+                        }
+                      >
+                        Remove
+                      </Button>
+                    </div>
+                  </div>
+                )}
+                {ADVANCED.map(({ key, label }) => {
+                  const grant = viewedAccess?.advanced[key];
+                  return (
+                    grant && (
+                      <div
+                        key={key}
+                        className={styles.summary + " " + styles.row}
+                      >
+                        <div>
+                          <strong>{label}</strong>
+                          <p className="cf-muted">
+                            Platform Admin Advanced
+                            {grant.expires_at && (
+                              <>
+                                {" "}
+                                · Ends <DateTime value={grant.expires_at} time />
+                              </>
+                            )}
+                          </p>
+                        </div>
+                        <Button
+                          variant="outline"
+                          aria-label={"Remove " + label}
+                          onClick={() =>
+                            startChange({
+                              person: viewed[0],
+                              removal: { choices: [key] },
+                            })
+                          }
+                        >
+                          Remove
+                        </Button>
+                      </div>
+                    )
+                  );
+                })}
+                {viewedAccess?.others.map((grant) => (
                   <div
                     key={grant.id}
                     className={styles.summary + " " + styles.row}
                   >
                     <div>
-                      <strong>
-                        {roleName(grant.role_key)} · {service(grant.scope)}
-                      </strong>
+                      <strong>{roleName(grant.role_key)}</strong>
                       <p className="cf-muted">
-                        {grant.state === "active" && past(grant.expires_at)
-                          ? "Expired"
-                          : words(grant.state)}
+                        {service(grant.scope)}
                         {grant.expires_at && (
                           <>
                             {" "}
-                            · {past(grant.expires_at) ? "Ended" : "Ends"}{" "}
-                            <DateTime value={grant.expires_at} time />
+                            · Ends <DateTime value={grant.expires_at} time />
                           </>
                         )}
                       </p>
                     </div>
-                    {live(grant) && (
-                      <Button
-                        variant="outline"
-                        onClick={() => startChange(grant)}
-                      >
-                        Remove access
-                      </Button>
-                    )}
+                    <Button
+                      variant="outline"
+                      aria-label={"Remove " + roleName(grant.role_key)}
+                      onClick={() =>
+                        startChange({ person: viewed[0], removal: { grant } })
+                      }
+                    >
+                      Remove
+                    </Button>
                   </div>
                 ))}
+                {!viewed[1].some(live) && (
+                  <p>No current access. Past changes are in History.</p>
+                )}
                 <div>
                   <span className="cf-muted">Account ID</span>
                   <p className="cf-report-id">{viewed[0]}</p>
@@ -769,7 +1091,7 @@ export function PlatformAccessView() {
           >
             <div className={styles.heading}>
               <DialogTitle className="cf-section-title">
-                {action === "grant" ? "Give access" : "Remove access"}
+                {removal ? "Remove access" : "Give access"}
               </DialogTitle>
               <DialogDescription className="cf-muted">
                 Another admin must approve this
@@ -788,20 +1110,39 @@ export function PlatformAccessView() {
                   <ActionFeedback variant="destructive" title={formError} />
                 </div>
               )}
-              {action === "revoke" ? (
-                <div className={styles.summary}>
-                  <Person account={chosenAccount} />
-                  {!chosenAccount && (
-                    <span className="cf-report-id">{target}</span>
-                  )}
-                  <span>
-                    {roleName(role)} · {service(scope)}
-                  </span>
-                </div>
+              {removal ? (
+                <>
+                  <div className={styles.summary}>
+                    <Person account={chosenAccount} />
+                    {!chosenAccount && (
+                      <span className="cf-report-id">{target}</span>
+                    )}
+                    <span>{removes}</span>
+                  </div>
+                  {"choices" in removal &&
+                    removal.choices.includes("platform_admin") && (
+                      <p>
+                        This removes every Platform Admin page and every
+                        Advanced power.
+                        {targetAccess.others.length > 0 &&
+                          ` They keep: ${targetAccess.others.map((item) => roleName(item.role_key)).join(", ")}.`}
+                      </p>
+                    )}
+                  {"choices" in removal &&
+                    targetAccess.advanced.approve_withdrawals &&
+                    removal.choices.some((choice) =>
+                      ["platform_admin", "approve_withdrawals"].includes(choice),
+                    ) && (
+                      <p>
+                        If this account runs the paid ad rewards, rewards will
+                        stop.
+                      </p>
+                    )}
+                </>
               ) : (
                 <>
                   <Field
-                    label="Account"
+                    label="Person"
                     hint={
                       chosenAccount
                         ? [chosenAccount.email, words(chosenAccount.status)]
@@ -823,36 +1164,116 @@ export function PlatformAccessView() {
                       }}
                     />
                   </Field>
-                  <div className={styles.pair}>
-                    <Field label="Role">
-                      <Select
-                        value={role}
-                        onChange={(e) => {
-                          const next = roles.find(
-                            (item) => item.key === e.target.value,
-                          );
-                          setRole(e.target.value);
-                          if (next && !next.scopes.includes(scope))
-                            setScope(next.scopes[0]);
-                        }}
-                      >
-                        {roles.map((item) => (
-                          <option key={item.key} value={item.key}>
-                            {item.label}
-                          </option>
-                        ))}
-                      </Select>
-                    </Field>
-                    <Field label="Service">
-                      <Select value={scope} onChange={(e) => setScope(e.target.value)}>
-                        {(selected?.scopes ?? []).map((value) => (
-                          <option key={value} value={value}>
-                            {service(value)}
-                          </option>
-                        ))}
-                      </Select>
-                    </Field>
-                  </div>
+                  <Field label="Access">
+                    <Select
+                      value={role}
+                      onChange={(e) => {
+                        const next = otherRoles.find(
+                          (item) => item.key === e.target.value,
+                        );
+                        setRole(e.target.value);
+                        setTicked([]);
+                        if (next) setScope(next.scopes[0]);
+                      }}
+                    >
+                      <option value="platform_admin">Platform Admin</option>
+                      {otherRoles.map((item) => (
+                        <option key={item.key} value={item.key}>
+                          {item.label}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+                  {role === "platform_admin" ? (
+                    <>
+                      <div className={styles.summary}>
+                        <strong>What this includes</strong>
+                        <ul className={styles.list}>
+                          <li>Every Ads admin page, and CrimFig&apos;s own funds</li>
+                          <li>Billing pages, to see withdrawals but not approve them</li>
+                          <li>Support, error monitor and email templates</li>
+                        </ul>
+                      </div>
+                      {targetAccess.withdrawalsNext && (
+                        <ActionFeedback
+                          variant="warning"
+                          title="This also lets them approve withdrawals"
+                        />
+                      )}
+                      <details className={styles.advanced}>
+                        <summary>
+                          Advanced{ticks.length > 0 && ` (${ticks.length} ticked)`}
+                        </summary>
+                        <div className={styles.form}>
+                          {ADVANCED.map(({ key, label, danger }) => {
+                            const has = Boolean(targetAccess.advanced[key]);
+                            return (
+                              <Checkbox
+                                key={key}
+                                label={label}
+                                hint={has ? "They already have this." : danger}
+                                disabled={busy || has}
+                                checked={has || ticked.includes(key)}
+                                onChange={(e) => tick(key, e.target.checked)}
+                              />
+                            );
+                          })}
+                          {ticks.includes("approve_withdrawals") &&
+                            chosenAccount && (
+                              <p role="status">
+                                {computers === undefined ? (
+                                  "Checking their registered computers…"
+                                ) : computers === null ? (
+                                  "Their registered computers could not be checked."
+                                ) : theirComputers.length ? (
+                                  <>
+                                    They already have{" "}
+                                    {theirComputers.length === 1
+                                      ? "a registered computer"
+                                      : `${theirComputers.length} registered computers`}
+                                    . Approve only if you know about{" "}
+                                    {theirComputers.length === 1 ? "it" : "them"}.
+                                  </>
+                                ) : (
+                                  "They have no registered computer yet. They need one to approve withdrawals."
+                                )}
+                              </p>
+                            )}
+                        </div>
+                      </details>
+                    </>
+                  ) : (
+                    (selected?.scopes.length ?? 0) > 1 && (
+                      <Field label="Service">
+                        <Select
+                          value={scope}
+                          onChange={(e) => setScope(e.target.value)}
+                        >
+                          {selected?.scopes.map((value) => (
+                            <option key={value} value={value}>
+                              {service(value)}
+                            </option>
+                          ))}
+                        </Select>
+                      </Field>
+                    )
+                  )}
+                  <Field
+                    label="End date (optional)"
+                    hint={
+                      role === "platform_admin"
+                        ? "Access ends after this day. Advanced powers never last longer than Platform Admin."
+                        : "Access ends after this day."
+                    }
+                  >
+                    <Input
+                      type="date"
+                      min={tomorrow}
+                      disabled={busy}
+                      value={endDate}
+                      onChange={(e) => setEndDate(e.target.value)}
+                    />
+                  </Field>
                 </>
               )}
               <Field
