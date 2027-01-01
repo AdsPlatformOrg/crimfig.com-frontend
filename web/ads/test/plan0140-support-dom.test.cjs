@@ -1,5 +1,5 @@
 const {test}=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');const vm=require('node:vm');const ts=require('typescript');const React=require('react');const {JSDOM}=require('jsdom');
-function load(file,deps={}){const exports={};vm.runInNewContext(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true,target:ts.ScriptTarget.ES2020}}).outputText,{exports,require:n=>deps[n]??require(n),window:global.window,navigator:{clipboard:{writeText:async text=>{copied.push(text);}}},crypto:require('node:crypto').webcrypto,URLSearchParams,setTimeout});return exports;}
+function load(file,deps={}){const exports={};vm.runInNewContext(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true,target:ts.ScriptTarget.ES2020}}).outputText,{exports,require:n=>deps[n]??require(n),window:global.window,navigator:{clipboard:{writeText:async text=>{copied.push(text);}}},crypto:require('node:crypto').webcrypto,URLSearchParams,setTimeout,clearTimeout});return exports;}
 async function fixture(run,url='https://ads.example.test/support'){const dom=new JSDOM('<div id="root"></div>',{url});const old={window:global.window,document:global.document,act:global.IS_REACT_ACT_ENVIRONMENT};global.window=dom.window;global.document=dom.window.document;global.IS_REACT_ACT_ENVIRONMENT=true;const {createRoot}=require('react-dom/client');const root=createRoot(document.getElementById('root'));try{await run(root,document.getElementById('root'),dom.window);}finally{await React.act(()=>root.unmount());global.window=old.window;global.document=old.document;global.IS_REACT_ACT_ENVIRONMENT=old.act;dom.window.close();}}
 const copied=[];
 const TICKET='11111111-1111-4111-8111-111111111111',OTHER='22222222-2222-4222-8222-222222222222';
@@ -97,7 +97,10 @@ test('opening a request adds one Back step, and Back returns to its row in the l
  await React.act(() => link.click()); await settle();
  assert.equal(win.location.pathname + win.location.search, `/support/${OTHER}?workspace=promoter`);
  assert.equal(win.history.length, before + 1);
+ assert.equal(win.document.activeElement.tagName, 'H2');
  assert.match(win.document.activeElement.textContent, /Request #02/);
+ await React.act(() => link.click());
+ assert.equal(win.history.length, before + 1, 'a second click on the open request adds no step');
  await React.act(() => new Promise(done => { win.addEventListener('popstate', () => done(), { once: true }); win.history.back(); })); await settle();
  assert.equal(win.location.pathname, '/support');
  assert.equal(win.document.activeElement.getAttribute('href'), `/support/${OTHER}`);
@@ -109,6 +112,7 @@ test('links in old emails still open the same request', async () => fixture(asyn
  await showPage(root, { request: service().request, admin: true });
  assert.equal(win.location.href, `https://ads.example.test/admin/support/${TICKET}`);
  assert.equal(win.history.length, before);
+ assert.equal(win.document.activeElement.tagName, 'H2');
  assert.match(win.document.activeElement.textContent, /Request #01/);
 }, `https://ads.example.test/admin/support?ticket=${TICKET}`));
 
@@ -121,6 +125,6 @@ for (const [name, id, status, words] of [
  const { request, sent } = service({ [TICKET]: status });
  await showPage(root, { request });
  assert.match(el.textContent, words);
- assert.match(win.document.activeElement.textContent, /request/);
+ assert.equal(win.document.activeElement.tagName, 'H2');
  if (!status) assert.equal(sent.some(call => call.includes('not-a-request')), false);
 }, `https://ads.example.test/support/${id}`));

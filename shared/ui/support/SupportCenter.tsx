@@ -247,6 +247,7 @@ export function SupportCenter({
     [listPath],
   );
   const show = (id: string | null) => {
+    if (id === ticketId) return;
     setNotice('');
     window.history.pushState(null, '', address(id));
   };
@@ -260,9 +261,10 @@ export function SupportCenter({
   // Emails sent before requests had their own address use `?ticket=`.
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get('ticket');
-    if (!ticketId && id && TICKET_ID.test(id)) {
-      window.history.replaceState(null, '', address(id));
-    }
+    if (ticketId || !id || !TICKET_ID.test(id)) return;
+    // The router starts watching the address just after the first render.
+    const timer = setTimeout(() => window.history.replaceState(null, '', address(id)), 0);
+    return () => clearTimeout(timer);
   }, [address, ticketId]);
 
   useEffect(() => {
