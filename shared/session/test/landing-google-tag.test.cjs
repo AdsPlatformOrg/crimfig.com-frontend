@@ -6,19 +6,20 @@ const Module = require('node:module');
 const ts = require('typescript');
 
 const adsRoot = path.resolve(__dirname, '../../../web/ads');
+const sharedUi = path.resolve(__dirname, '../../ui');
 const { JSDOM } = Module.createRequire(path.join(adsRoot, 'package.json'))('jsdom');
 
 function open(url) {
   // Scripts run, but nothing is fetched from Google.
   const dom = new JSDOM('<!doctype html><html><head><title>x</title></head><body><a id="out" href="/dashboard"><b>Go</b></a><a id="hash" href="/#partners">Down</a><a id="tab" href="/docs" target="_blank">Docs</a></body></html>', { url, runScripts: 'dangerously' });
-  const code = ts.transpileModule(fs.readFileSync(path.join(adsRoot, 'src/lib/google-tag.ts'), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
+  const code = ts.transpileModule(fs.readFileSync(path.join(sharedUi, 'google-tag.ts'), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
   const tag = dom.window.eval(`(function(){const exports={};${code};return exports;})()`);
   const googleScripts = () => [...dom.window.document.querySelectorAll('script[src*="googletagmanager"]')];
   return { dom, tag, googleScripts };
 }
 
 test('the Google tag stays off staging, local and lookalike addresses', () => {
-  for (const url of ['https://staging-ads.crimfig.com/', 'http://localhost:3005/', 'https://auth.crimfig.com/', 'https://ads.crimfig.com.example.test/']) {
+  for (const url of ['https://staging-ads.crimfig.com/', 'http://localhost:3005/', 'https://ads.crimfig.com/dashboard', 'https://auth.crimfig.com/', 'https://auth.crimfig.com/signup', 'https://auth.crimfig.com/login', 'https://staging-auth.crimfig.com/signup/success', 'https://ads.crimfig.com.example.test/']) {
     const { dom, tag, googleScripts } = open(url);
     tag.loadGoogleTag();
     assert.equal(googleScripts().length, 0, url);
@@ -84,8 +85,8 @@ async function popup(url, saved) {
     return exports;
   };
   const { CookieConsent } = compile('src/components/landing/CookieConsent.tsx', {
-    '../../lib/cookie-choice': compile('src/lib/cookie-choice.ts', {}),
-    '../../lib/google-tag': compile('src/lib/google-tag.ts', {}),
+    '../../../../../shared/ui/cookie-choice': compile('../../shared/ui/cookie-choice.ts', {}),
+    '../../../../../shared/ui/google-tag': compile('../../shared/ui/google-tag.ts', {}),
     '../ui/button': { Button: ({ variant, ...props }) => React.createElement('button', props) },
     './usePreviewCopy': { usePreviewCopy: () => (text) => text },
   });
@@ -126,7 +127,7 @@ test('nothing loads from Google before an answer, after Reject, or when a saved 
     assert.equal(page.shown(), false);
     assert.equal(page.tags(), 0);
     assert.equal(page.choice(), 'rejected');
-    assert.equal(page.win.document.cookie, 'keep=1');
+    assert.equal(page.win.document.cookie, 'keep=1; crimfig-cookie-choice=rejected');
   } finally { await page.close(); }
 });
 
@@ -172,5 +173,5 @@ test('only the landing page popup loads the tag', () => {
     }
   };
   walk(path.join(adsRoot, 'src'));
-  assert.deepEqual(users.sort(), ['src/components/landing/CookieConsent.tsx', 'src/lib/google-tag.ts']);
+  assert.deepEqual(users.sort(), ['src/components/landing/CookieConsent.tsx']);
 });

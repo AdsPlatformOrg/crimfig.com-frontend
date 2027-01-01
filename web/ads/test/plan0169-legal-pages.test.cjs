@@ -34,7 +34,7 @@ test('Negative-first: PLAN-0169 legal pages omit unregistered street address, co
     assert.doesNotMatch(html, /Federal Republic of Nigeria|Delaware|cookie consent banner required/i);
     assert.match(html, /CRIMFIG/);
     // PLAN-0203: the pages whose wording changed on December 30 carry that day (Publisher rename, advertising cookies).
-    assert.match(html, kind === 'data-deletion' ? /November 23, 2026/ : kind === 'refund-policy' ? /January 1, 2027/ : /December 30, 2026/);
+    assert.match(html, kind === 'data-deletion' ? /November 23, 2026/ : ['privacy', 'cookies', 'refund-policy'].includes(kind) ? /January 1, 2027/ : /December 30, 2026/);
   }
   const cookiesHtml = renderToStaticMarkup(React.createElement(LegalDocumentPage, { kind: 'cookies', appName: 'CrimFig Ads' }));
   assert.match(cookiesHtml, /Strictly essential cookies/i);

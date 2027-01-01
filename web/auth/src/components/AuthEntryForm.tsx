@@ -9,6 +9,8 @@ import { getAuthEntryCopy } from '../lib/auth-copy';
 import { getApiUrl } from '../lib/config';
 import { loginDestination } from '../lib/login-return';
 import { saveMfaChallenge } from '../lib/mfa';
+import { openSignupSuccess } from '../lib/signup-success';
+import { clearRefusedGoogleAdCookies } from '../lib/google-ad-choice';
 import { AuthEntryError, authEntryLink, authEntryResponse, missingPasswordRequirements } from '../lib/auth-entry';
 import { AuthBrandHeader } from './AuthBrandHeader';
 import { AlreadySignedIn } from './AlreadySignedIn';
@@ -28,7 +30,7 @@ export function AuthEntryForm({mode}:{mode:'login'|'signup'}){
  const [fieldErrors,setFieldErrors]=useState<FieldErrors>({});
  const form=useRef<HTMLFormElement>(null),focusProblem=useRef(false);
  const alive=useRef(true);
- useEffect(()=>{alive.current=true;setSearch(window.location.search);return()=>{alive.current=false;};},[]);
+ useEffect(()=>{alive.current=true;setSearch(window.location.search);clearRefusedGoogleAdCookies();return()=>{alive.current=false;};},[]);
  // Move to the first field with a problem once it is enabled again.
  useEffect(()=>{if(loading||!focusProblem.current)return;focusProblem.current=false;form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();},[loading,fieldErrors]);
  function showFieldErrors(errors:FieldErrors){focusProblem.current=true;setFieldErrors(errors);}
@@ -52,7 +54,9 @@ export function AuthEntryForm({mode}:{mode:'login'|'signup'}){
    const request=()=>fetch(getApiUrl(`/api/v1/auth/${mode}`),{method:'POST',credentials:'include',redirect:'error',signal:AbortSignal.timeout(10000),headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email.trim(),password})});
    const response=signup?await request():await withBrowserRefreshLock(window.location.origin,request);
    const data=await authEntryResponse(response);if(!alive.current)return;
-   if(signup){if(typeof data.userId!=='string'||!data.userId)throw new AuthEntryError('unconfirmed');setPassword('');setCreated(true);return;}
+   if(signup){if(typeof data.userId!=='string'||!data.userId)throw new AuthEntryError('unconfirmed');setPassword('');
+    // The message shows here only when this browser cannot hand over to the success page.
+    if(!openSignupSuccess(window.location.search,locale))setCreated(true);return;}
    const params=new URLSearchParams(window.location.search);
    if(data.requiresMfa===true){saveMfaChallenge(data.mfaChallengeToken,data.signInMethods);window.location.assign(authEntryLink('/login',window.location.search).replace('/login','/mfa-challenge'));}
    else {if(data.requiresMfa!==false||typeof data.accessToken!=='string'||!data.accessToken)throw new AuthEntryError('unconfirmed');window.location.assign(loginDestination(params));}
