@@ -57,7 +57,7 @@ export function SignupSuccess() {
             <a href="/login" onClick={(event) => { event.preventDefault(); window.location.assign(arrival.signInLink); }}>{copy.signInButton}</a>
           </Button>
         </div>
-        <AuthHelpLink />
+        <AuthHelpLink locale={locale} />
       </Card>
     </main>
   );
