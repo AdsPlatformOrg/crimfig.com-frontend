@@ -56,6 +56,7 @@ export function noticeCopy({ kind, detail, actor }: Pick<SecurityNotice, 'kind' 
     device_registered: ['Approval computer registered', 'It can approve 48 hours after registration, if its owner has had Withdrawal approvals access for 48 hours.'], device_revoked: ['Approval computer removed', 'It can no longer approve withdrawals.'],
     withdrawal_checks_stopped: ['Withdrawal checks are not running', 'Withdrawals wait until the checks run again.'],
     rate_problem: ['Check the CrimFig rate', `${rateReason(String(detail.reason ?? ''))} Payments and withdrawals continue at the last good rate.`],
+    rate_check_failed: ['A rate check failed', `${rateReason(String(detail.reason ?? ''))} The last good rate stays in use.`],
     dispute_opened: ['A card payment was disputed', detail.held ? `Withdrawals for the account that paid ${detail.reference} are stopped.` : `Payment ${detail.reference} does not match a CrimFig account. Check it in Paystack.`],
     dispute_closed: ['A payment dispute was closed', `Payment ${detail.reference}. Result: ${detail.resolution}. Withdrawals stay stopped until an administrator allows them.`],
     card_return_needed: ['A card return is waiting for approval', `${detail.amountUsdCents ? `${usd(detail.amountUsdCents)}. ` : ''}Open Money to review.`],

@@ -8,7 +8,7 @@ export interface DisputeHold { id: string; ownerEmail: string; reference: string
 
 const optional = (value: unknown) => value === null || (Number.isFinite(value) && Number(value) > 0);
 const reasons: Record<string, string> = {
-  no_rate: 'No rate has been received yet.', rate_too_old: 'The newest rate is more than 24 hours old.', official_rate_missing: 'The official rate used for comparison is missing.', buy_not_above_sell: 'The rate did not make sense.',
+  no_rate: 'No rate has been received yet.', rate_too_old: 'The newest rate was already more than 24 hours old.', last_rate_too_old: 'The last good rate is more than 5 days old.', check_failed: 'No usable answer came back.', official_rate_missing: 'The official rate used for comparison is missing.', buy_not_above_sell: 'The rate did not make sense.',
   below_official_rate: 'The rate is below the official rate.', too_far_above_official_rate: 'The rate is more than 15% above the official rate.', sudden_change: 'The rate changed by more than 5% at once.',
 };
 export const rateReason = (reason: string | null) => reasons[reason ?? ''] ?? 'The newest rate could not be used.';

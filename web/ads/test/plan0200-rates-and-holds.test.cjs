@@ -108,6 +108,6 @@ test('an admin checks the rate by hand, confirms a sudden change simply, and all
 });
 test('the security log explains the new events in plain words', () => {
   const { noticeCopy, noticeLink } = source(lib + 'admin-security.ts', { session: { sessionFetch: async () => {} } }), text = (kind, detail) => noticeCopy({ kind, detail, actor: null }).join(' ');
-  assert.match(text('rate_problem', { reason: 'rate_too_old' }), /24 hours old\. Payments and withdrawals continue/); assert.match(text('dispute_opened', { reference: 'r1', held: 1 }), /r1 are stopped/); assert.match(text('dispute_opened', { reference: 'r1', held: 0 }), /does not match/);
+  assert.match(text('rate_problem', { reason: 'rate_too_old' }), /24 hours old\. Payments and withdrawals continue/); assert.match(text('rate_check_failed', { reason: 'check_failed' }), /rate check failed No usable answer came back\. The last good rate stays/); assert.match(text('dispute_opened', { reference: 'r1', held: 1 }), /r1 are stopped/); assert.match(text('dispute_opened', { reference: 'r1', held: 0 }), /does not match/);
   assert.match(text('dispute_closed', { reference: 'r1', resolution: 'declined' }), /stay stopped/); assert.equal(noticeLink('card_return_needed'), '/admin/review');
 });
