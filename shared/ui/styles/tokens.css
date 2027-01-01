@@ -59,7 +59,20 @@
   --text-body-lg: 1rem;
   --text-body: 0.875rem;
   --text-sm: 0.75rem;
-  --text-xs: 0.625rem;
+  --text-xs: 0.75rem;
+
+  /* Stats and tables (PLAN-0225). Phone sizes; desktop sizes are at the end of this file. */
+  --type-page-title: 1.125rem;
+  --type-stat: 1.125rem;
+  --type-balance: 1.75rem;
+  --type-table: 0.8125rem;
+  --type-table-small: 0.6875rem; /* 11px, for stats and tables only */
+  --type-input: 1rem; /* iPhones zoom in on anything smaller */
+  --table-pad-y: 10px;
+  --border-row: #e2e8f0;
+  --text-good: #166534;
+  --status-problem-bg: #fee2e2;
+  --status-problem-text: #991b1b;
 
   /* Spacing */
   --space-1: 4px;
@@ -131,6 +144,11 @@
   --text-muted: #8b9ab0;
   --text-link: #ff6685;
   --badge-bg: #1e293b;
+  /* --border-subtle matches the card here, so rows need a lighter line. */
+  --border-row: #334155;
+  --text-good: #bbf7d0;
+  --status-problem-bg: #7f1d1d;
+  --status-problem-text: #fecaca;
   --color-crimson: #e31b45;
 
   /* shadcn dark theme mappings */
@@ -153,4 +171,12 @@
   --border: 217 33% 17%;
   --input: 217 33% 17%;
   --ring: 348 83% 50%;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --type-page-title: 1.25rem;
+    --type-stat: 1.375rem;
+    --type-input: 0.875rem;
+  }
 }

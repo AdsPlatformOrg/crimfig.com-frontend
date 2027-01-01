@@ -24,7 +24,6 @@
 .views { display: flex; flex-wrap: wrap; gap: .375rem; }
 .views a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 .625rem; border-radius: .5rem; color: var(--text-primary); }
 .views a[aria-current='page'] { background: var(--bg-surface); font-weight: 700; text-decoration: underline; }
-.tableRegion th, .tableRegion td { font-size: .875rem; padding-block: .5rem; }
 .tableRegion th:not(:first-child), .tableRegion td { text-align: end; }
 .rowLabel { text-align: start; }
 @media (max-width: 640px) {

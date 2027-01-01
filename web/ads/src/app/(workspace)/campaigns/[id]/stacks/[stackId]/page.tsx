@@ -184,7 +184,7 @@ export default function AdStackDetailPage() {
 
           <ShadTable scrollLabel="Ads" density="compact" pinLast style={{ width: '100%', borderCollapse: 'collapse', minWidth: '600px' }}>
             <TableHeader>
-              <TableRow style={{ backgroundColor: 'var(--bg-surface)', borderBottom: '1px solid var(--border-subtle)' }}>
+              <TableRow>
                 <TableHead style={{ width: '80px', padding: '12px var(--cf-table-pad)', textTransform: 'none' }}>Preview</TableHead>
                 <TableHead aria-sort={table.sortDirection('title')} style={{ padding: '12px var(--cf-table-pad)' }}>{table.sortButton('title', 'Headline & Body')}</TableHead>
                 <TableHead aria-sort={table.sortDirection('format')} style={{ width: '110px', padding: '12px var(--cf-table-pad)' }}>{table.sortButton('format', 'Format')}</TableHead>

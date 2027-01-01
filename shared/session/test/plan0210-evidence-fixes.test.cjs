@@ -14,7 +14,7 @@ test('sign-in cards stay readable in dark mode', () => {
 
 test('phone cards are shared by Ads and Billing, and the two lists use them', () => {
   for (const app of ['ads', 'billing'])
-    assert.match(read(`web/${app}/src/app/globals.css`), /shared\/ui\/styles\/table-cards\.css/);
+    assert.match(read(`web/${app}/src/app/globals.css`), /shared\/ui\/styles\/table\.css/);
   const billing = read('web/billing/src/components/console/BillingConsole.tsx');
   assert.match(billing, /<Table phoneCards aria-label="All transactions">/);
   for (const label of ['Reference', 'Amount (USD)', 'Amount (NGN)', 'Date']) assert.ok(billing.includes(`data-label="${label}"`), label);
