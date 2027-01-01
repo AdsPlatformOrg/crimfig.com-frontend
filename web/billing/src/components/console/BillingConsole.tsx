@@ -3,11 +3,12 @@
 import { SubscriptionCheckout, CheckoutPlan } from './SubscriptionCheckout';
 import { SubscriptionPreferences } from './SubscriptionPreferences';
 import { WithdrawalForm } from './WithdrawalForm';
+import { MoreInfo } from './MoreInfo';
 import { RewardsHub } from './RewardsHub';
 import { BillingShell } from './BillingShell';
 import { BillingSupportHub } from './BillingSupportHub';
 import { billingData, resolveBank, saveBank } from '../../lib/billing-api';
-import { fundingReturn, fundingRequest, recoverFundingRequest, verifyFundingReference, startFunding, FundingStartError, loadTransactions } from '../../lib/funding-api';
+import { fundingReturn, fundingRequest, MAX_DEPOSIT_USD, recoverFundingRequest, type FundingPrice, verifyFundingReference, startFunding, FundingStartError, loadTransactions } from '../../lib/funding-api';
 import { adsFundingCampaign, adsReturnPath, isAdsFundingContext, isAdsFundingEntry, readAdsFunding, saveAdsFunding, shouldReturnToAds } from '../../lib/ads-funding-return';
 import { walletView } from '../../lib/wallet-view';
 import { dashboardSession, sessionFetch } from '../../lib/session';
@@ -106,6 +107,7 @@ interface BillingConsoleProps {
   initialTab?: BillingTab;
 }
 
+const naira = (value: number) => new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN' }).format(value);
 const API_BASE = typeof window !== 'undefined' ? '' : (process.env.NEXT_PUBLIC_BILLING_API_URL || 'https://billing-api-production-bb4c.up.railway.app');
 
 export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: BillingConsoleProps) {
@@ -135,12 +137,12 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
 
   const [loadError, setLoadError] = useState<string | null>(null);
   // Wallet State
-  const [balance, setBalance] = useState({
+  const [balance, setBalance] = useState<ReturnType<typeof walletView>>({
     availableUsd: 0,
     lockedUsd: 0,
     totalUsd: 0,
-    rate: 0,
-    rateSource: 'Not loaded',
+    rate: null,
+    payRate: null,
   });
 
   // Rewards State
@@ -216,7 +218,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
   const [ledgerError, setLedgerError] = useState<string | null>(null);
   const [fundingCheck, setFundingCheck] = useState<{ phase: 'idle' | 'checking' | 'pending' | 'confirmed' | 'unavailable' | 'invalid'; reference: string | null }>({ phase: 'idle', reference: null });
   const [fundAttemptUncertain, setFundAttemptUncertain] = useState(false);
-  const [requestRecovery, setRequestRecovery] = useState<{ phase: 'none' | 'loading' | 'ready' | 'pending' | 'missing' | 'unavailable'; id: string | null; url: string | null }>({ phase: 'none', id: null, url: null });
+  const [requestRecovery, setRequestRecovery] = useState<{ phase: 'none' | 'loading' | 'ready' | 'pending' | 'expired' | 'missing' | 'unavailable'; id: string | null; url: string | null; price?: FundingPrice }>({ phase: 'none', id: null, url: null });
   const recoveryGeneration = useRef(0);
   const fundingIntent = useRef<FundingIntent|null>(null);
   const accountGeneration = useRef(0), verificationGeneration = useRef(0), lifecycleGeneration = useRef(0), fundingBusy = useRef(false);
@@ -279,8 +281,8 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
       // Optional recovery never overwrites a separately edited deposit amount.
       const url = new URL(window.location.href); url.searchParams.delete('trxref'); url.searchParams.set('reference', attempt.reference); url.searchParams.set('view', 'console');
       window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
-      if (attempt.kind === 'checkout') { setFundingCheck({ phase: 'idle', reference: null }); setRequestRecovery({ phase: 'ready', id: requestId, url: attempt.url! }); }
-      else { setRequestRecovery({ phase: 'pending', id: requestId, url: null }); void checkFunding(attempt.reference); }
+      if (attempt.kind === 'checkout') { setFundingCheck({ phase: 'idle', reference: null }); setRequestRecovery({ phase: 'ready', id: requestId, url: attempt.url!, price: attempt.price }); }
+      else { setRequestRecovery({ phase: attempt.kind === 'expired' ? 'expired' : 'pending', id: requestId, url: null }); void checkFunding(attempt.reference); }
     } catch { if (generation === recoveryGeneration.current) setRequestRecovery({ phase: 'unavailable', id: requestId, url: null }); }
   }, [checkFunding]);
   const invalidateRequests = useCallback(() => { lifecycleGeneration.current++; accountGeneration.current++; verificationGeneration.current++; recoveryGeneration.current++; }, []);
@@ -416,7 +418,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
   const handleFundSubmit = async (retrySame=false) => {
     if(fundingBusy.current || (fundAttemptUncertain&&!retrySame))return;
     if(typeof window.crypto?.randomUUID!=='function'){setPaymentError('Secure funding request creation is unavailable in this browser.');return;}
-    if(walletStatus!=='ready'||!Number.isFinite(fundAmountUsd)||fundAmountUsd<1)return;
+    if(walletStatus!=='ready'||balance.payRate===null||!Number.isFinite(fundAmountUsd)||fundAmountUsd<1||fundAmountUsd>MAX_DEPOSIT_USD)return;
     const saved:FundingIntent|null=retrySame?fundingIntent.current:{requestId:window.crypto.randomUUID(),amountUsd:fundAmountUsd,saveCard:saveCardPref};
     if(!saved){setPaymentError('Select Deposit to start a new payment.');return;}
     fundingIntent.current=saved;
@@ -431,8 +433,8 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
       if(lifecycle!==lifecycleGeneration.current)return;
       if (showAdsReturn) saveAdsFunding(window.sessionStorage, { requestId: saved.requestId, reference: checkout.reference });
       saved.reference=checkout.reference;setFundAttemptUncertain(false);
-      if(checkout.kind==='checkout'){if(dialogEpoch===fundDialogEpoch.current)window.location.assign(checkout.url!);else setRequestRecovery({phase:'ready',id:checkout.requestId,url:checkout.url!});}
-      else{setIsFundOpen(false);setRequestRecovery({phase:'pending',id:checkout.requestId,url:null});void checkFunding(checkout.reference);}
+      if(checkout.kind==='checkout'){if(dialogEpoch===fundDialogEpoch.current)window.location.assign(checkout.url!);else setRequestRecovery({phase:'ready',id:checkout.requestId,url:checkout.url!,price:checkout.price});}
+      else{setIsFundOpen(false);setRequestRecovery({phase:checkout.kind==='expired'?'expired':'pending',id:checkout.requestId,url:null});void checkFunding(checkout.reference);}
     }catch(error){
       if(lifecycle!==lifecycleGeneration.current)return;
       const uncertain=error instanceof FundingStartError?error.uncertain:true;
@@ -480,8 +482,9 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
         {(activeTab === 'transactions' || fundingCheck.phase !== 'idle' || requestRecovery.phase !== 'none' || fundAttemptUncertain) && <details className="billing-payment-help"><summary>Find or check a payment (optional)</summary><p>Previous payments remain in Transactions. A pending payment may still complete; a separate deposit creates a separate payment.</p>{activeTab !== 'transactions' && <Button type="button" variant="outline" onClick={()=>openTab('transactions')}>View transactions</Button>}
         {requestRecovery.phase !== 'none' && fundingCheck.phase !== 'confirmed' && <Alert variant="info" style={{ overflowWrap: 'anywhere' }}>
           <div>
-          <strong>{requestRecovery.phase === 'ready' ? 'Existing checkout recovered' : requestRecovery.phase === 'missing' ? 'Continue this funding request' : requestRecovery.phase === 'loading' ? 'Recovering funding request' : 'Funding request needs a status check'}</strong>
-          <p style={{ color: 'var(--text-secondary)', margin: '8px 0' }}>{requestRecovery.phase === 'ready' ? 'Continue the existing checkout without creating a new payment.' : requestRecovery.phase === 'missing' ? 'No matching request was found for this account. You can start a new deposit.' : 'Check this existing payment if you need help. It does not prevent you starting a separate deposit.'}</p>
+          <strong>{requestRecovery.phase === 'ready' ? 'Existing checkout recovered' : requestRecovery.phase === 'expired' ? 'This checkout has ended' : requestRecovery.phase === 'missing' ? 'Continue this funding request' : requestRecovery.phase === 'loading' ? 'Recovering funding request' : 'Funding request needs a status check'}</strong>
+          <p style={{ color: 'var(--text-secondary)', margin: '8px 0' }}>{requestRecovery.phase === 'ready' ? 'Continue the existing checkout without creating a new payment.' : requestRecovery.phase === 'expired' ? 'A price is kept for 30 minutes. If you did not pay, add money again to get a new price. If you paid, your money will still be added.' : requestRecovery.phase === 'missing' ? 'No matching request was found for this account. You can start a new deposit.' : 'Check this existing payment if you need help. It does not prevent you starting a separate deposit.'}</p>
+          {requestRecovery.phase === 'ready' && requestRecovery.price && <p className="tw:m-0 tw:mb-2">Pay {naira(requestRecovery.price.amountNgn)}. CrimFig rate: {naira(requestRecovery.price.rate)} for $1. This price ends <DateTime value={requestRecovery.price.endsAt} time />.</p>}
           {requestRecovery.id && <p style={{ color: 'var(--text-muted)', fontSize: 12 }}>Request: {requestRecovery.id}</p>}
           {requestRecovery.phase === 'ready' && requestRecovery.url && <Button type="button" variant="outline" size="sm" onClick={() => window.location.assign(requestRecovery.url!)}>Resume existing checkout</Button>}
           {requestRecovery.id && requestRecovery.phase !== 'loading' && <Button type="button" variant="outline" size="sm" onClick={() => void recoverRequest(requestRecovery.id!)}>Find existing payment</Button>}
@@ -532,7 +535,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
                     <span style={{ fontSize: '18px', fontWeight: 600, color: 'var(--text-muted)' }}>USD</span>
                   </div>
                   <div style={{ fontSize: '15px', color: 'var(--color-crimson)', fontWeight: 600, marginTop: '2px' }}>
-                    {walletStatus === 'ready' ? `≈ ₦${(balance.availableUsd * balance.rate).toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} NGN` : walletStatus === 'loading' ? 'Loading balance…' : 'Balance unavailable'}
+                    {walletStatus === 'ready' ? balance.rate === null ? 'The naira value is not available right now' : `≈ ${naira(balance.availableUsd * balance.rate)}` : walletStatus === 'loading' ? 'Loading balance…' : 'Balance unavailable'}
                   </div>
                 </div>
 
@@ -574,15 +577,15 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
                     <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                      Exchange rate
+                      CrimFig rate for $1
                     </div>
                   </div>
 
                   <div style={{ fontSize: '26px', fontWeight: 800, color: 'var(--text-primary)' }}>
-                    {walletStatus === 'ready' ? `$1.00 USD = ₦${balance.rate.toLocaleString()} NGN` : 'Rate unavailable'}
+                    {walletStatus === 'ready' && balance.payRate !== null ? naira(balance.payRate) : 'Not available'}
                   </div>
                   <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '4px' }}>
-                    We fix the exact amount when you start a payment.
+                    {walletStatus !== 'ready' ? 'Refresh to see the rate.' : balance.rate === null ? 'This is for adding money.' : `This is for adding money. Withdrawals use ${naira(balance.rate)}.`}
                   </div>
                 </div>
 
@@ -638,9 +641,10 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
                     borderBottom: '1px solid var(--border-subtle)'
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                  <div className="tw:min-w-0" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                     <div
                       style={{
+                        flexShrink: 0,
                         width: '36px',
                         height: '36px',
                         borderRadius: '8px',
@@ -653,13 +657,13 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
                     >
                       {tx.type === 'wallet_fund' ? <ArrowDownLeft style={{ width: 18, height: 18 }} /> : tx.type === 'rewards_credit' ? <Gift style={{ width: 18, height: 18 }} /> : <ArrowUpRight style={{ width: 18, height: 18 }} />}
                     </div>
-                    <div>
+                    <div className="tw:min-w-0">
                       <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)' }}>{tx.description}</div>
-                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}><DateTime value={tx.createdAt} time /> • Ref: {tx.reference}</div>
+                      <div className="tw:[overflow-wrap:anywhere]" style={{ fontSize: '11px', color: 'var(--text-muted)' }}><DateTime value={tx.createdAt} time /> • Ref: {tx.reference}</div>
                     </div>
                   </div>
 
-                  <div style={{ textAlign: 'right' }}>
+                  <div className="tw:shrink-0 tw:pl-3" style={{ textAlign: 'right' }}>
                     <div style={{ fontSize: '14px', fontWeight: 700, color: tx.type === 'wallet_fund' || tx.type === 'rewards_credit' ? 'var(--color-success)' : 'var(--text-primary)' }}>
                       {tx.status === 'completed' ? (tx.type === 'wallet_fund' || tx.type === 'rewards_credit' ? '+' : '-') : ''}${tx.amountUsd.toFixed(2)} USD {tx.status !== 'completed' ? `(${tx.status})` : ''}
                     </div>
@@ -920,7 +924,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
                       <TableRow key={t.id}>
                         <TableCell>
                           <Badge variant="secondary">
-                            {transactionLabel(t.type)}
+                            {t.reference?.startsWith('cr_') ? 'card return' : transactionLabel(t.type)}
                           </Badge>
                         </TableCell>
                         <TableCell style={{ fontWeight: 500 }}>{t.description}</TableCell>
@@ -984,15 +988,23 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
                       disabled={isProcessingPayment||fundAttemptUncertain}
                       type="number"
                       min={1}
+                      max={MAX_DEPOSIT_USD}
+                      aria-describedby="billing-fund-total billing-fund-terms"
                       step={0.01}
                       value={fundAmountUsd}
                       onChange={(e) => setFundAmountUsd(Number(e.target.value))}
                       style={{ paddingLeft: '28px', fontSize: '16px', fontWeight: 700 }}
                     />
                   </div>
-                  <div style={{ fontSize: '12px', color: 'var(--color-crimson)', fontWeight: 600, marginTop: '4px' }}>
-                    ≈ ₦{(fundAmountUsd * balance.rate).toLocaleString()} NGN (at ₦{balance.rate}/$)
-                  </div>
+                  <p id="billing-fund-total" aria-live="polite" className="tw:mt-2 tw:mb-0 tw:text-sm">
+                    {fundAmountUsd > MAX_DEPOSIT_USD ? `You can add up to $${MAX_DEPOSIT_USD.toLocaleString('en-US')} at a time.` : balance.payRate === null ? 'We could not get the CrimFig rate. Try again shortly.'
+                      : <>You pay <strong>{naira(fundAmountUsd * balance.payRate)}</strong>. CrimFig rate: {naira(balance.payRate)} for $1.</>}
+                  </p>
+                </div>
+
+                <div>
+                  <p id="billing-fund-terms" className="tw:m-0 tw:text-xs tw:text-[var(--text-secondary)]">Card from outside Nigeria? Money you do not spend can only go back to that card, in naira, less the card fee.</p>
+                  <MoreInfo><p>The price is kept for 30 minutes after you continue.</p><p>You can spend this money at once. With other ways to pay, you can withdraw what is left after 7 days.</p></MoreInfo>
                 </div>
 
                 <details><summary>Payment options</summary>
@@ -1024,7 +1036,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
 
                 <Button
                   type="button"
-                  disabled={isProcessingPayment || fundAttemptUncertain || walletStatus !== 'ready' || !Number.isFinite(fundAmountUsd) || fundAmountUsd < 1}
+                  disabled={isProcessingPayment || fundAttemptUncertain || walletStatus !== 'ready' || balance.payRate === null || !Number.isFinite(fundAmountUsd) || fundAmountUsd < 1 || fundAmountUsd > MAX_DEPOSIT_USD}
                   loading={isProcessingPayment}
                   onClick={() => void handleFundSubmit()}
                   style={{ marginTop: '8px' }}

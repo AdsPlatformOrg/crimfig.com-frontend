@@ -1,6 +1,7 @@
 'use client';
 import React, { useEffect, useRef, useState } from 'react';
 import { recoverSubscription, startSubscription, subscriptionRequest, SubscriptionPayment } from '../../lib/subscription-api';
+import { DateTime } from '../../../../../shared/ui/datetime/DateTime';
 import { Alert, AlertDescription } from '../ui/alert';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
@@ -56,7 +57,7 @@ export function SubscriptionCheckout({ plan, onConfirmed }: { plan: CheckoutPlan
       <p style={{ overflowWrap: 'anywhere', fontSize: 12 }}>Request: {requestId}</p>
       {payment && <p>${(payment.amountUsdCents / 100).toFixed(2)} · ₦{(payment.amountNgnKobo / 100).toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>}
       <Button style={{ width: '100%' }} type="button" disabled={busy} loading={busy} onClick={() => void run(false)}>{busy ? 'Checking…' : 'Check subscription payment'}</Button>
-      {payment?.status === 'pending' && payment.checkoutUrl && <p><a href={payment.checkoutUrl}>Continue to Paystack checkout</a></p>}
+      {payment?.status === 'pending' && payment.checkoutUrl && <p><a href={payment.checkoutUrl}>Continue to Paystack checkout</a>{payment.quoteExpiresAt && <> This price ends <DateTime value={payment.quoteExpiresAt} time />.</>}</p>}
       {payment?.status === 'completed' && <Button style={{ width: '100%' }} variant="outline" type="button" onClick={() => {
         const url = new URL(window.location.href); ['subscription_request', 'reference', 'trxref'].forEach(key => url.searchParams.delete(key));
         window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`); setRequestId(null); setPayment(null);

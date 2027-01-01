@@ -63,7 +63,7 @@ test('Positive: PLAN-0169 legal docs contain exact owner policy rules and all 3 
 
   const refundHtml = renderToStaticMarkup(React.createElement(LegalDocumentPage, { kind: 'refund-policy', appName: 'CrimFig Billing' }));
   assert.match(refundHtml, /up to 30 days/);
-  assert.match(refundHtml, /withdrawn immediately/);
+  assert.match(refundHtml, /withdrawn 7 days after the payment/); assert.match(refundHtml, /back to that card, in naira, less the card processing fee/); assert.doesNotMatch(refundHtml.replace(/<[^>]*>/g, " "), /immediately|monierate|parallel|1\.5/i);
   assert.match(refundHtml, /you still owe the amount spent/);
 
   const privacyHtml = renderToStaticMarkup(React.createElement(LegalDocumentPage, { kind: 'privacy', appName: 'CrimFig Auth' }));

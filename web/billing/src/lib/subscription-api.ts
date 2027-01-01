@@ -3,6 +3,8 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{1
 export interface SubscriptionPayment {
   requestId: string; reference: string; status: 'pending' | 'completed'; subscriptionId: string | null;
   amountUsdCents: number; amountNgnKobo: number; checkoutUrl: string | null;
+  /** When this price ends. An older Billing API does not send it. */
+  quoteExpiresAt?: string | null;
 }
 export function subscriptionRequest(search: string) {
   const values = new URLSearchParams(search).getAll('subscription_request');
@@ -15,6 +17,7 @@ export function validateSubscriptionPayment(data: SubscriptionPayment, requestId
     !['pending', 'completed'].includes(data.status) ||
     [data.amountUsdCents, data.amountNgnKobo].some(value => !Number.isSafeInteger(value) || value <= 0 || value > 2147483647) ||
     (data.status === 'completed' && (typeof data.subscriptionId !== 'string' || !uuid.test(data.subscriptionId) || data.checkoutUrl !== null)) ||
+    (data.quoteExpiresAt != null && !Number.isFinite(Date.parse(data.quoteExpiresAt))) ||
     (data.status === 'pending' && data.subscriptionId !== null)) throw new Error('Subscription confirmation could not be validated.');
   if (data.checkoutUrl !== null) {
     const url = new URL(data.checkoutUrl);

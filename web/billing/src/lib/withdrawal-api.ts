@@ -7,6 +7,8 @@ export interface WithdrawalQuote {
   amountUsdCents: number; grossKobo: number; netKobo: number;
   transferFeeKobo: number; stampDutyKobo: number; totalFeeKobo: number;
   rate: number; expiresAt: string;
+  /** Which money pays this out, and the naira for $1 of each part. An older Billing API does not send it. */
+  split?: { depositId: string | null; amountUsdCents: number; rate: string }[];
 }
 export interface WithdrawalStatus { reference: string; status: string; confirmation?: string; refund?: { grossUsdCents: number; refundUsdCents: number; retainedUsdCents: number; retainedKobo: number } }
 
@@ -43,13 +45,21 @@ const cents = (value: unknown): value is number => Number.isSafeInteger(value) &
 export const availabilityReasons = ['not_open', 'temporarily_unavailable', 'account_not_active', 'email_not_verified', 'bank_account_needed', 'waiting_period', 'below_minimum', 'contact_support'] as const;
 export interface WithdrawalAvailability {
   available: boolean; reason: typeof availabilityReasons[number] | null; availableUsdCents: number | null; readyAt: string | null; minimumUsdCents: number; maximumUsdCents: number;
+  /** Deposits still in their 7-day wait. */
+  waiting: { amountUsdCents: number; readyAt: string }[];
+  /** Unspent money from cards outside Nigeria. It only goes back to the same card. */
+  cardDeposits: { depositId: string; amountUsdCents: number; canReturn: boolean }[];
 }
 export async function withdrawalAvailability(): Promise<WithdrawalAvailability> {
   const data = await billingData<WithdrawalAvailability>('/api/v1/withdrawals/availability');
   if (!data || typeof data.available !== 'boolean' || data.available !== (data.reason === null) || (data.reason !== null && !availabilityReasons.includes(data.reason))
     || !(cents(data.availableUsdCents) || (data.availableUsdCents === null && !data.available)) || !cents(data.minimumUsdCents) || !cents(data.maximumUsdCents)
     || (data.reason === 'waiting_period' && !Number.isFinite(Date.parse(data.readyAt ?? '')))) throw new Error('Withdrawal availability could not be confirmed.');
-  return data;
+  // An older Billing API does not send these two lists.
+  const waiting = data.waiting ?? [], cardDeposits = data.cardDeposits ?? [];
+  if (!Array.isArray(waiting) || waiting.some(item => !cents(item?.amountUsdCents) || !Number.isFinite(Date.parse(item.readyAt)))
+    || !Array.isArray(cardDeposits) || cardDeposits.some(item => !uuid.test(item?.depositId) || !cents(item.amountUsdCents) || typeof item.canReturn !== 'boolean')) throw new Error('Withdrawal availability could not be confirmed.');
+  return { ...data, waiting, cardDeposits };
 }
 const states = ['pending', 'processing', 'completed', 'failed', 'reversed', 'cancelled'];
 export interface WithdrawalRow {
@@ -73,12 +83,19 @@ export function validateWithdrawalQuote(data: WithdrawalQuote, input: { requestI
       !/^wd_[a-f0-9]{40}$/.test(data.reference) || money.some(n => !Number.isSafeInteger(n) || n < 0 || n > 2147483647) ||
       data.amountUsdCents !== Math.round(input.amountUsd * 100) || data.netKobo <= 0 ||
       data.grossKobo !== data.netKobo + data.totalFeeKobo || data.totalFeeKobo !== data.transferFeeKobo + data.stampDutyKobo ||
-      !Number.isFinite(data.rate) || data.rate <= 0 || !Number.isFinite(Date.parse(data.expiresAt)) || Date.parse(data.expiresAt) <= Date.now()) {
+      !Number.isFinite(data.rate) || data.rate <= 0 || !Number.isFinite(Date.parse(data.expiresAt)) || Date.parse(data.expiresAt) <= Date.now() ||
+      (data.split !== undefined && (!Array.isArray(data.split) || data.split.some(part => !cents(part?.amountUsdCents) || !(Number(part.rate) > 0)) || data.split.reduce((sum, part) => sum + part.amountUsdCents, 0) !== data.amountUsdCents))) {
     throw new Error('A current, matching payout quote could not be confirmed.');
   }
   return data;
 }
 const post = (body: unknown): RequestInit => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+/** One line for each different rate in a withdrawal, highest first. */
+export function payoutRates(quote: WithdrawalQuote): { rate: number; amountUsdCents: number }[] {
+  const sums = new Map<number, number>();
+  for (const part of quote.split?.length ? quote.split : [{ rate: String(quote.rate), amountUsdCents: quote.amountUsdCents }]) sums.set(Number(part.rate), (sums.get(Number(part.rate)) ?? 0) + part.amountUsdCents);
+  return [...sums].map(([rate, amountUsdCents]) => ({ rate, amountUsdCents })).sort((a, b) => b.rate - a.rate);
+}
 export async function quoteWithdrawal(input: { requestId: string; bankAccountId: string; amountUsd: number }) {
   return validateWithdrawalQuote(await step('/api/v1/withdrawals/quote', post(input), { 400: said, 409: 'This withdrawal cannot be prepared. Check your bank account, or try a slightly different amount.' }), input);
 }
