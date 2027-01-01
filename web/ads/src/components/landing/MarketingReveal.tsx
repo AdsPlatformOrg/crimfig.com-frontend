@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, type ReactNode } from 'react';
+import { startScrollSettle } from './scroll-settle';
 
 export function MarketingReveal({ children, className }: { children: ReactNode; className?: string }) {
   const main = useRef<HTMLElement>(null);
@@ -34,6 +35,8 @@ export function MarketingReveal({ children, className }: { children: ReactNode; 
       animations.forEach((animation) => animation.cancel());
     };
   }, []);
+
+  useEffect(() => (main.current ? startScrollSettle(main.current) : undefined), []);
 
   return <main ref={main} className={className}>{children}</main>;
 }
