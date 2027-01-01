@@ -46,6 +46,30 @@ const categoryLabels: Record<string, string> = {
   other: 'General Inquiry',
 };
 
+const TICKET_ID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+type OpenProblem = 'missing' | 'denied' | 'failed';
+const problemText: Record<OpenProblem, { title: string; text: string }> = {
+  missing: {
+    title: 'We could not find this request',
+    text: 'The link may be wrong, or the request may belong to another account.',
+  },
+  denied: {
+    title: 'You do not have access to this request',
+    text: 'Sign in with the account that can open it, or go back to your requests.',
+  },
+  failed: {
+    title: 'We could not open this request',
+    text: 'Check your connection and try again.',
+  },
+};
+
+class SupportError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+  }
+}
+
 const readable = (s?: string) => (s ?? '').replaceAll('_', ' ');
 
 function statusBadgeClass(status: string): string {
@@ -64,23 +88,28 @@ function statusBadgeClass(status: string): string {
 
 export function SupportCenter({
   request,
+  path,
   admin = false,
   defaultCategory = 'technical',
   ticketAction,
 }: {
   request: Request;
+  /** The page address now, from the app's router. It decides which request is open. */
+  path: string;
   admin?: boolean;
   defaultCategory?: SupportCategory;
   /** One more staff action on the open ticket, supplied by the app. */
   ticketAction?: (ticket: { id: string; created_at: string }) => React.ReactNode;
 }) {
   const [tickets, setTickets] = useState<Ticket[]>([]);
-  const [selected, setSelected] = useState<Ticket | null>(null);
+  const [opened, setOpened] = useState<Ticket | null>(null);
   const [loading, setLoading] = useState(true);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [openProblem, setOpenProblem] = useState<{ id: string; kind: OpenProblem } | null>(null);
+  const [linkStatus, setLinkStatus] = useState('');
 
   const [subject, setSubject] = useState('');
   const [body, setBody] = useState('');
@@ -105,13 +134,24 @@ export function SupportCenter({
   const keys = useRef(new Map<string, string>());
   const generation = useRef(0);
 
+  const listPath = admin ? '/admin/support' : '/support';
+  const ticketId = path.startsWith(listPath + '/')
+    ? path.slice(listPath.length + 1).replace(/\/+$/, '').toLowerCase() || null
+    : null;
+  // Only what belongs to the address shows, so one request never appears under another's link.
+  const selected = opened && opened.id === ticketId ? opened : null;
+  const problem = openProblem && openProblem.id === ticketId ? openProblem.kind : null;
+  const heading = useRef<HTMLHeadingElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const shownId = useRef<string | null>(null);
+
   const base = '/api/v1/auth/support/' + (admin ? 'admin/' : '') + 'tickets';
 
   const api = useCallback(
     async (path: string, init?: RequestInit) => {
       const res = await request(path, init);
       if (!res.ok) {
-        throw new Error(
+        throw new SupportError(
           res.status === 404
             ? 'Request not found.'
             : res.status === 403
@@ -119,6 +159,7 @@ export function SupportCenter({
               : res.status === 409
                 ? 'This request changed or the retry key conflicts. Refresh and review before trying again.'
                 : 'Support is unavailable. Your written message has been kept. Please retry.',
+          res.status,
         );
       }
       return (await res.json()).data;
@@ -161,10 +202,11 @@ export function SupportCenter({
     async (id: string) => {
       const current = ++openRequest.current;
       setError('');
+      setOpenProblem(null);
       try {
         const ticket = await api(base + '/' + id);
         if (current !== openRequest.current) return;
-        setSelected(ticket);
+        setOpened(ticket);
         setEditStatus(ticket.status);
         setEditPriority(ticket.priority);
         setAssign(ticket.assigned_to_staff_id || '');
@@ -186,16 +228,65 @@ export function SupportCenter({
           }
         }
       } catch (e) {
-        if (current === openRequest.current) setError((e as Error).message);
+        if (current !== openRequest.current) return;
+        const code = e instanceof SupportError ? e.status : 0;
+        setOpened(null);
+        setOpenProblem({ id, kind: code === 404 || code === 400 ? 'missing' : code === 403 ? 'denied' : 'failed' });
       }
     },
     [admin, api, base],
   );
 
+  // Keeps the rest of the address, such as the Ads workspace, and drops the old `?ticket=`.
+  const address = useCallback(
+    (id: string | null) => {
+      const query = new URLSearchParams(window.location.search);
+      query.delete('ticket');
+      return listPath + (id ? '/' + id : '') + (query.size ? '?' + query : '');
+    },
+    [listPath],
+  );
+  const show = (id: string | null) => {
+    setNotice('');
+    window.history.pushState(null, '', address(id));
+  };
+  const follow = (id: string | null) => (e: React.MouseEvent) => {
+    // A new tab or window opens the link itself.
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    show(id);
+  };
+
+  // Emails sent before requests had their own address use `?ticket=`.
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get('ticket');
-    if (id && /^[0-9a-f-]{36}$/i.test(id)) void open(id);
-  }, [open]);
+    if (!ticketId && id && TICKET_ID.test(id)) {
+      window.history.replaceState(null, '', address(id));
+    }
+  }, [address, ticketId]);
+
+  useEffect(() => {
+    openRequest.current++;
+    setOpened(null);
+    setOpenProblem(null);
+    setLinkStatus('');
+    if (!ticketId) return;
+    if (TICKET_ID.test(ticketId)) void open(ticketId);
+    else setOpenProblem({ id: ticketId, kind: 'missing' });
+  }, [open, ticketId]);
+
+  // Move to the request once it shows, and back to its row in the list after that.
+  const settled = !!selected || !!problem;
+  useEffect(() => {
+    if (ticketId && settled && shownId.current !== ticketId) {
+      shownId.current = ticketId;
+      heading.current?.focus();
+    } else if (!ticketId && shownId.current) {
+      const rows = list.current?.querySelectorAll<HTMLElement>('a[data-ticket]') ?? [];
+      Array.from(rows).find((row) => row.dataset.ticket === shownId.current)?.focus();
+      shownId.current = null;
+    }
+  }, [settled, ticketId]);
 
   const mutation = async (
     path: string,
@@ -255,7 +346,7 @@ export function SupportCenter({
         data.ticket_number +
         ' received. An email acknowledgement is queued.',
       );
-      await open(data.id);
+      window.history.pushState(null, '', address(data.id));
       await load();
     }
   }
@@ -284,6 +375,15 @@ export function SupportCenter({
       setTimeout(() => setCopiedEmail(false), 2500);
     } catch {
       setCopiedEmail(false);
+    }
+  }
+
+  async function copyLink(id: string) {
+    try {
+      await navigator.clipboard.writeText(window.location.origin + listPath + '/' + id);
+      setLinkStatus('Link copied');
+    } catch {
+      setLinkStatus('Could not copy. Copy the address from your browser.');
     }
   }
 
@@ -323,7 +423,7 @@ export function SupportCenter({
   };
 
   return (
-    <section className={styles.root} aria-busy={pending}>
+    <section className={ticketId ? `${styles.root} ${styles.oneRequest}` : styles.root} aria-busy={pending}>
       <header className={styles.header}>
         <div>
           <h1>{admin ? 'Support Center' : 'Help & Support'}</h1>
@@ -374,7 +474,7 @@ export function SupportCenter({
       )}
 
       <div className={styles.layout}>
-        <div className={styles.column}>
+        <div ref={list} className={`${styles.column} ${styles.listColumn}`}>
           {admin && (
             <form
               className={styles.filters}
@@ -490,17 +590,15 @@ export function SupportCenter({
                 {tickets.map((t) => (
                   <li key={t.id}>
                     <a
-                      href={'?ticket=' + t.id}
-                      aria-current={selected?.id === t.id ? 'page' : undefined}
+                      href={listPath + '/' + t.id}
+                      data-ticket={t.id}
+                      aria-current={ticketId === t.id ? 'page' : undefined}
                       className={
-                        selected?.id === t.id
+                        ticketId === t.id
                           ? `${styles.ticketLink} ${styles.ticketLinkActive}`
                           : styles.ticketLink
                       }
-                      onClick={(e) => {
-                        e.preventDefault();
-                        void open(t.id);
-                      }}
+                      onClick={follow(t.id)}
                     >
                       <div className={styles.ticketTop}>
                         <strong className={styles.ticketTitle}>
@@ -598,10 +696,15 @@ export function SupportCenter({
         </div>
 
         <div className={styles.column}>
+          {ticketId && (
+            <a href={listPath} className={styles.backLink} onClick={follow(null)}>
+              {admin ? 'Back to requests' : 'Back to my requests'}
+            </a>
+          )}
           {selected ? (
             <article className={styles.detailCard}>
               <div className={styles.detailHeader}>
-                <h2>
+                <h2 ref={heading} tabIndex={-1} className={styles.requestHeading}>
                   <span className={styles.ticketRef}>
                     {selected.ticket_number}
                   </span>{' '}
@@ -620,6 +723,18 @@ export function SupportCenter({
                 · Last update:{' '}
                 {new Date(selected.updated_at).toLocaleString()}
               </p>
+              <div className={styles.linkRow}>
+                <button
+                  type="button"
+                  className={styles.secondaryButton}
+                  onClick={() => void copyLink(selected.id)}
+                >
+                  Copy link
+                </button>
+                <span role="status" className={styles.mutedText}>
+                  {linkStatus}
+                </span>
+              </div>
 
               <ol className={styles.thread}>
                 {selected.messages?.map((m) => (
@@ -787,6 +902,28 @@ export function SupportCenter({
                 </details>
               )}
             </article>
+          ) : problem ? (
+            <div className={styles.detailPlaceholder}>
+              <h2 ref={heading} tabIndex={-1} className={styles.requestHeading}>
+                {problemText[problem].title}
+              </h2>
+              <p className={styles.mutedText}>{problemText[problem].text}</p>
+              {problem === 'failed' && ticketId && (
+                <button
+                  type="button"
+                  className={styles.secondaryButton}
+                  onClick={() => void open(ticketId)}
+                >
+                  Try again
+                </button>
+              )}
+            </div>
+          ) : ticketId ? (
+            <div className={styles.detailPlaceholder}>
+              <p role="status" className={styles.mutedText}>
+                Opening request...
+              </p>
+            </div>
           ) : (
             <div className={styles.detailPlaceholder}>
               <h2>Conversation</h2>

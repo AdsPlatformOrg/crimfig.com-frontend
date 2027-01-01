@@ -1,11 +1,13 @@
 'use client';
 
 import React from 'react';
+import { usePathname } from 'next/navigation';
 import { SupportCenter, SUPPORT_EMAIL } from '../../../../../shared/ui/support/SupportCenter';
 import { sessionFetch } from '../../lib/session';
 import { Card } from '../ui/card';
 
 export function BillingSupportHub() {
+  const path = usePathname();
   const faqs = [
     {
       q: 'How does wallet funding work?',
@@ -31,7 +33,7 @@ export function BillingSupportHub() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', width: '100%' }}>
-      <SupportCenter request={sessionFetch} defaultCategory="billing" />
+      <SupportCenter request={sessionFetch} path={path} defaultCategory="billing" />
 
       <div style={{ maxWidth: '1200px', width: '100%', marginInline: 'auto', paddingInline: '16px', boxSizing: 'border-box' }}>
         <Card className="theme-card" style={{ padding: '20px' }}>
