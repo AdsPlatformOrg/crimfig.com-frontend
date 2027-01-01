@@ -166,9 +166,9 @@ export const PROMOTER_GUIDE_STEPS: readonly GuideStep[] = [
     stepNumber: 4,
     title: 'Track Earnings & Withdraw',
     summary:
-      'You earn from valid views and clicks on the paid ads on your website. Track 72-hour traffic-quality clearance in Earnings report, then withdraw in Billing.',
+      'You earn from valid views and clicks on the paid ads on your website. Follow your earnings in Earnings report, then withdraw in Billing.',
     checklist: [
-      'Check Confirmed and Pending (72-hour traffic-quality review window) earnings.',
+      'Check Confirmed and Pending (we are still checking them) earnings.',
       'Open Billing, click Withdraw to Bank, enter an amount, and click Continue.',
       'Check the fees and what you receive, then click Email me a code.',
     ],
