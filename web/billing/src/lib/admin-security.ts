@@ -55,7 +55,8 @@ export function noticeCopy({ kind, detail, actor }: Pick<SecurityNotice, 'kind' 
     paystack_balance_low: ['Paystack balance is too low', 'An approved withdrawal is waiting. Add money to Paystack.'], payout_unconfirmed: ['A withdrawal result is not confirmed', 'Its money stays locked and nothing is sent again. Check the transfer in Paystack.'],
     device_registered: ['Approval computer registered', 'It can approve 48 hours after registration, if its owner has had Withdrawal approvals access for 48 hours.'], device_revoked: ['Approval computer removed', 'It can no longer approve withdrawals.'],
     withdrawal_checks_stopped: ['Withdrawal checks are not running', 'Withdrawals wait until the checks run again.'],
-    rate_problem: ['Payments and withdrawals were paused', `${rateReason(String(detail.reason ?? ''))} New ones wait for a good rate or one set by a Platform Admin.`],
+    rate_problem: ['Payments and withdrawals were paused', `${rateReason(String(detail.reason ?? ''))} New ones wait for a good rate, or one that two Platform Admins set.`],
+    rate_approval_needed: ['A rate is waiting for your approval', `Market rate for $1: ₦${detail.rate}.${detail.previousRate ? ` Last rate: ₦${detail.previousRate}.` : ''}`],
     rate_set_by_hand: ['The rate was set by hand', `Market rate for $1: ₦${detail.rate}.${detail.previousRate ? ` Before: ₦${detail.previousRate}.` : ''}`],
     rate_check_failed: ['A rate check failed', `${rateReason(String(detail.reason ?? ''))} The last good rate stays in use until it is 5 days old.`],
     dispute_opened: ['A card payment was disputed', detail.held ? `Withdrawals for the account that paid ${detail.reference} are stopped.` : `Payment ${detail.reference} does not match a CrimFig account. Check it in Paystack.`],
@@ -76,4 +77,4 @@ export function emailText({ emailed, securityAddresses, sent, failed, waiting }:
   return counts ? `Email${sent + failed + waiting === 1 ? '' : 's'} to ${people || 'administrators'}: ${counts}` : 'No email was sent';
 }
 /** Where to act on an open entry. */
-export const noticeLink = (kind: string) => /^(approval_|card_return_)/.test(kind) ? '/admin/review' : kind.startsWith('computer_') ? '/admin/security#computers' : null;
+export const noticeLink = (kind: string) => /^(approval_|card_return_)/.test(kind) ? '/admin/review' : kind === 'rate_approval_needed' ? '/admin/security#rate' : kind.startsWith('computer_') ? '/admin/security#computers' : null;

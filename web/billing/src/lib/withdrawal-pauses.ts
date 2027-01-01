@@ -4,9 +4,12 @@ import { step } from './withdrawal-api';
 /** Staff only. The CrimFig rate, and accounts whose withdrawals wait for a dispute. */
 export interface WaitingRate { rateId: string; buyRate: number; sellRate: number; officialRate: number; lastBuyRate: number | null; lastSellRate: number | null }
 export interface RateStatus { problem: string | null; buyRate: number | null; sellRate: number | null; providerUpdatedAt: string | null; lastCheckedAt: string | null; waiting: WaitingRate | null;
-  /** New payments and withdrawals wait: no good rate for 5 days. The last four are missing from an older Billing API. */
+  /** New payments and withdrawals wait: no good rate for 5 days. These are missing from an older Billing API. */
   paused?: boolean; canSet?: boolean; officialRate?: number | null;
-  last?: { rateId: string; rate: number; buyRate: number; sellRate: number; at: string; manual: boolean; setBy: string | null } | null }
+  last?: { rateId: string; rate: number; buyRate: number; sellRate: number; at: string; manual: boolean; enteredBy: string | null; approvedBy: string | null } | null;
+  proposal?: RateProposal | null }
+/** A rate one Platform Admin entered. It is not used until another one approves it. */
+export interface RateProposal { id: string; rate: number; buyRate: number; sellRate: number; lastRate: number | null; officialRate: number | null; largeChange: boolean; enteredBy: string; enteredAt: string; expiresAt: string; own: boolean; canApprove: boolean }
 export interface DisputeHold { id: string; ownerEmail: string; reference: string; disputeId: string; disputeStatus: string; resolution: string | null; placedAt: string; own: boolean }
 
 const optional = (value: unknown) => value === null || (Number.isFinite(value) && Number(value) > 0);
@@ -18,6 +21,7 @@ export const rateReason = (reason: string | null) => reasons[reason ?? ''] ?? 'T
 function rateStatus(data: RateStatus): RateStatus {
   if (!data || (data.problem !== null && typeof data.problem !== 'string') || !optional(data.buyRate) || !optional(data.sellRate) || (data.buyRate === null) !== (data.sellRate === null)
     || (data.last && (typeof data.last.rateId !== 'string' || ![data.last.rate, data.last.buyRate, data.last.sellRate].every(n => Number.isFinite(n) && n > 0)))
+    || (data.proposal && (typeof data.proposal.id !== 'string' || typeof data.proposal.canApprove !== 'boolean' || ![data.proposal.rate, data.proposal.buyRate, data.proposal.sellRate].every(n => Number.isFinite(n) && n > 0)))
     || (data.waiting && (typeof data.waiting.rateId !== 'string' || ![data.waiting.buyRate, data.waiting.sellRate, data.waiting.officialRate].every(n => Number.isFinite(n) && n > 0)))) throw new Error('The rate could not be loaded.');
   return data;
 }
@@ -48,12 +52,21 @@ export interface NewRate { requestId: string; rate: string; replaces: string | n
 export async function confirmRate({ requestId, ...details }: NewRate, code: string) {
   await step(confirmations, post({ requestId, kind: 'rate_set', details, code }), spoken);
 }
-/** Sending the same request again is safe: it is saved once. */
-export async function setRate(input: NewRate): Promise<{ buyRate: number; sellRate: number }> {
-  const data = await step<{ buyRate: number; sellRate: number }>('/api/v1/admin/exchange-rate/manual', post(input), { ...spoken, ...Object.fromEntries([500, 502, 503, 504].map(status => [status, 'We could not see if the rate was saved. Try again. It is only saved once.'])) });
+const manual = '/api/v1/admin/exchange-rate/manual', unsure = { ...spoken, 404: 'This is no longer waiting. Refresh the page.', ...Object.fromEntries([500, 502, 503, 504].map(status => [status, 'We could not see if this was saved. Try again. It is only saved once.'])) };
+/** Asks another Platform Admin to approve. Sending the same request again is safe: it is saved once. */
+export async function enterRate(input: NewRate) {
+  const data = await step<{ id: string; status: string }>(manual, post(input), unsure);
+  if (data.id !== input.requestId) throw new Error('This could not be confirmed. Refresh to check.');
+}
+/** The code is good for approving exactly this rate. */
+export const confirmApproval = (requestId: string, proposal: RateProposal, code: string) =>
+  step(confirmations, post({ requestId, kind: 'rate_approve', details: { proposalId: proposal.id, rate: proposal.rate.toFixed(2) }, code }), spoken);
+export async function approveRate(requestId: string, proposal: RateProposal) {
+  const data = await step<{ buyRate: number; sellRate: number }>(`${manual}/${proposal.id}/approve`, post({ requestId }), unsure);
   if (!Number.isFinite(data.buyRate) || !Number.isFinite(data.sellRate)) throw new Error('The rate could not be confirmed. Refresh to check.');
   return data;
 }
+export const cancelRate = (id: string) => step<{ id: string }>(`${manual}/${id}/cancel`, post({}), unsure);
 export const SPREAD = 0.015;
 /** What the server also checks: more than 5% from the last rate, below the official rate, or more than 15% above it. */
 export function needsSecondLook(rate: number, last: number | null, official: number | null) {
