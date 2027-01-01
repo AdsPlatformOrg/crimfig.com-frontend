@@ -19,3 +19,13 @@ export function ecosystemOrigin(app: 'auth' | 'ads' | 'billing', configured?: st
 export function helpUrl() {
  return `${ecosystemOrigin('ads', process.env.NEXT_PUBLIC_ADS_WEB_URL, process.env.NEXT_PUBLIC_AUTH_WEB_URL)}/help`;
 }
+/** Page sections that other pages link to. Anything else after # is dropped, so nothing private travels through sign-in. */
+const LINKED_SECTIONS = ['computers', 'rate', 'ownership-verification', 'paid-ad-approval', 'wordpress-setup', 'website-suitability-review', 'wording'];
+/** The address to come back to after sign-in: the same page, the same view and a known section. */
+export function returnAddress(href: string) {
+ const back = new URL(href);
+ // The home pages of Ads and Billing open the signed-in area only when asked to.
+ if (back.pathname === '/') back.searchParams.set('view', 'console');
+ if (!LINKED_SECTIONS.includes(back.hash.slice(1))) back.hash = '';
+ return back.href;
+}

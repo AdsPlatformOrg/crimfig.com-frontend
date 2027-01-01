@@ -3,7 +3,15 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { SessionSnapshot } from '@crimfig/session';
 import { consentSession as sessionClient } from '../lib/consent';
-function loginUrl() { const url = new URL('/login', window.location.origin); url.searchParams.set('return_to', window.location.href); return url.href; }
+import { safeExplicitLoginReturnUrl } from '../lib/login-return';
+import { returnAddress } from '../../../../shared/ui/origins';
+/** Only a page sign-in may return to is passed on, so a one-time link never leaves its token in this address. */
+function loginUrl() {
+  const url = new URL('/login', window.location.origin);
+  const back = safeExplicitLoginReturnUrl(returnAddress(window.location.href));
+  if (back) url.searchParams.set('return_to', back);
+  return url.href;
+}
 import { Button } from './ui/button';
 import { CrimFigLogo } from './CrimFigLogo';
 import { SessionNotice, SessionNoticePage } from '../../../../shared/ui/session-notice';

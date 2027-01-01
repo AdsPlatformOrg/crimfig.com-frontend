@@ -6,8 +6,19 @@ Prior historical entries up to 2026-11-03 are archived in `frontend/SERIAL_LOGS_
 
 - `/admin/access` gives Platform Admin in one request, with Approve withdrawals and Manage admin access under a closed Advanced section. Nothing there is ticked by default. Other roles still use the old request.
 - One card for each request in Needs review and one line for each in History. The reviewer is warned when completing someone's access also lets them approve withdrawals.
+- `/admin/reports` opens Account contacts and Report Access Audit for Platform Admins. A refused report says which access is missing and who can give it.
 - Needs the PLAN-0224 backend, which must be released first.
 - Checked in a browser with made-up data at 375px and 1280px, light and dark, with an approval made by keyboard.
+
+## 2026-12-31 - PLAN-0200 CrimFig rates, 7-day wait and card returns (built, not released)
+
+- 2027-01-01: the Security page shows the 5-day pause, "Enter rate by hand", and the waiting rate for another Platform Admin to approve. Both steps need an authenticator code. Checked at 375 and 1280 px with made-up data.
+- Billing shows the CrimFig rates, the naira total before payment, waiting deposits, both rates in a mixed withdrawal, and returns to cards outside Nigeria. Notes sit under "More info"; the card-return rule stays visible before payment.
+- Staff get a Card returns tab, a Check rate now button with a simple confirmation for changes over 5%, and accounts stopped by a dispute.
+- Billing and Ads show dollars when a naira value is not available. Long payment references no longer stretch the wallet page on phones.
+- The refund policy (January 1, 2027) covers the 7-day wait, card returns, rates and disputes. Public text never names the rate source or the margin.
+- Release this before the backend: the older screens reject an empty naira value.
+- Verification: type checks, PLAN-0200 and PLAN-0196 screen tests (13/13), and made-up data in a browser at 320, 375 and 1280 px. The Check rate now button came later and has screen tests only. Lint not run.
 
 ## 2026-12-31 - PLAN-0220 Register a computer on Security
 - Billing Admin: registering a computer moved from Money to review to Security, and every active Platform Admin can ask. Money to review keeps withdrawals and held earnings, with a short link to Security.

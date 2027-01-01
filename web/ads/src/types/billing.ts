@@ -10,8 +10,9 @@ export interface WalletBalance {
   lockedUsd: number;
   totalUsdCents: number;
   totalUsd: number;
-  exchangeRate: number;
-  estimatedNgn: number;
+  /** Both are empty while there is no safe naira rate. */
+  exchangeRate: number | null;
+  estimatedNgn: number | null;
 }
 
 export interface EscrowAllocation {

@@ -88,7 +88,7 @@ export const CRIMFIG_EFFECTIVE_DATE = 'November 23, 2026';
 export const CRIMFIG_PUBLISHER_TERMS_DATE = 'December 30, 2026';
 /** Privacy and Cookie Policy: the day the sign-up success page joined the optional Google advertising cookies. */
 export const CRIMFIG_AD_COOKIES_DATE = 'January 1, 2027';
-/** Terms, Refund Policy and Data Deletion: the day their words were made shorter. */
+/** Terms, Refund Policy and Data Deletion: the day their words were made shorter, and the wait, card returns and CrimFig rates were added. */
 export const CRIMFIG_WALLET_TERMS_DATE = 'January 1, 2027';
 
 export const LEGAL_FOOTER_LINKS = [
@@ -326,19 +326,28 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
             ],
           },
           {
-            heading: '2. Refunds Credit Your CrimFig Wallet (Immediate Withdrawal)',
+            heading: '2. Refunds Credit Your CrimFig Wallet',
             paragraphs: [
-              'Approved refunds are credited directly into your CrimFig Billing wallet balance. Once refunded to your wallet, eligible funds can be withdrawn immediately through standard CrimFig payout withdrawals (subject to existing withdrawal rules and minimums).',
+              'Approved refunds are credited to your CrimFig wallet. Withdrawals from your wallet follow section 3.',
             ],
           },
           {
-            heading: '3. Applicable Fees & Charges',
+            heading: '3. Withdrawing Money You Added',
+            paragraphs: [
+              'You can spend money you add at once. What you do not spend can be withdrawn 7 days after the payment.',
+              'Unspent money from a card issued outside Nigeria can only go back to that card, in naira, less the card processing fee for that payment. We check every request first. If you paid with such a card before January 1, 2027, contact support.',
+              'Payments and withdrawals use different CrimFig rates, and rates can change. We show the exact amount before you confirm. If you withdraw money you added but did not spend, we use the rate from when you added it or the current withdrawal rate, whichever is lower.',
+              'If a payment is disputed with the bank, withdrawals from the account are paused while we check it.',
+            ],
+          },
+          {
+            heading: '4. Applicable Fees & Charges',
             paragraphs: [
               'Additional payment-processor, currency conversion, or administrative fees and charges may apply and may be deducted from gross refund or withdrawal amounts as confirmed prior to completion.',
             ],
           },
           {
-            heading: '4. Chargebacks & Payment Reversals',
+            heading: '5. Chargebacks & Payment Reversals',
             paragraphs: [
               'If a payment is reversed after your ads have run, you still owe the amount spent. We take it from your balance, later deposits or earnings.',
             ],

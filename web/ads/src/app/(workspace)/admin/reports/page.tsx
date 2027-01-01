@@ -16,11 +16,11 @@ import { formatDayRange } from '../../../../../../../shared/ui/datetime/dates';
 import { useLanguage } from '../../../../../../../shared/ui/localization/LocalizationProvider';
 
 const views = [
-  ['overview', 'Overview', ['super_admin','ads_admin','ads_finance','ads_support','report_auditor','report_contact_reveal']],
-  ['delivery', 'Delivery & Traffic Quality', ['super_admin','ads_admin']],
-  ['finance', 'Finance & Reconciliation', ['super_admin','ads_finance']],
-  ['contacts', 'Account contacts', ['ads_support','ads_admin','report_auditor']],
-  ['access', 'Report Access Audit', ['report_auditor']],
+  ['overview', 'Overview', ['super_admin','ads_admin','ads_finance','ads_support','report_auditor','report_contact_reveal'], 'a staff role in Ads'],
+  ['delivery', 'Delivery & Traffic Quality', ['super_admin','ads_admin'], 'Platform Admin or Ads Administrator'],
+  ['finance', 'Finance & Reconciliation', ['super_admin','ads_finance'], 'Platform Admin or Ads Finance'],
+  ['contacts', 'Account contacts', ['super_admin','ads_support','ads_admin','report_auditor'], 'Platform Admin, Ads Administrator, Ads Support or Report Auditor'],
+  ['access', 'Report Access Audit', ['super_admin','report_auditor'], 'Platform Admin or Report Auditor'],
 ] as const;
 const metricLabels: Record<string,string> = {
   paid_serves: 'Paid ad serves', promo_serves: 'Promo ad serves', quarantined_serves: 'Quarantined paid serves',
@@ -29,9 +29,12 @@ const metricLabels: Record<string,string> = {
 type Contact = { id: string; email: string | null; phone: string | null; has_email: boolean; has_phone: boolean };
 type Audit = { position: string; actor_id: string | null; actor_roles: string[]; action: string; outcome: string; created_at: string; correlation_id: string; reason_code: string | null };
 
+class Refused extends Error {}
+
 async function request(path: string, init?: RequestInit) {
   const response = await sessionFetch(path, { cache: 'no-store', ...init });
-  if (!response.ok) throw new Error(response.status === 403 ? 'Your account does not have access to this report.' : 'The report could not be loaded. Please try again.');
+  if (response.status === 403) throw new Refused();
+  if (!response.ok) throw new Error('The report could not be loaded. Please try again.');
   const body = await response.json();
   if (body.status !== 'success') throw new Error('Report unavailable.');
   return body.data;
@@ -63,6 +66,7 @@ function ReportContent({ query }: { query: string }) {
   const [checkingIntegrity, setCheckingIntegrity] = useState(false);
   const allowed = (required: readonly string[]) => roles?.some(role => required.includes(role)) ?? false;
   const current = views.find(([id]) => id === view)!;
+  const missing = `You need ${current[3]} to open this report. An admin with Manage admin access can give it to you.`;
   const page = Number(params.get('page') ?? '1');
 
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
@@ -83,7 +87,7 @@ function ReportContent({ query }: { query: string }) {
       ? new URLSearchParams({ from, to }) : new URLSearchParams({ page: String(page) });
     void request('/api/v1/admin/reports/' + view + '?' + filters, { signal: controller.signal }).then(result => {
       if (!controller.signal.aborted) { setData(result); setError(''); }
-    }).catch(() => { if (!controller.signal.aborted) setError('The report could not be loaded. Please try again.'); });
+    }).catch(reason => { if (!controller.signal.aborted) setError(reason instanceof Refused ? missing : 'The report could not be loaded. Please try again.'); });
     return () => controller.abort();
     // Form edits are applied through the URL before querying.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -121,7 +125,7 @@ function ReportContent({ query }: { query: string }) {
     })}</nav>
     {error && <div role="alert"><p>{error}</p><Button variant="outline" onClick={() => { setRoles(undefined); setData(undefined); setRevision(value => value + 1); }}>Try again</Button></div>}
     {!roles && !error && <p role="status">Checking report permissions…</p>}
-    {roles && !allowed(current[2]) && <p>Your account does not have access to this report.</p>}
+    {roles && !allowed(current[2]) && <p role="status">{missing}</p>}
     {roles && allowed(current[2]) && !data && !error && <p role="status">Loading report…</p>}
     {data && <>
       {(view === 'delivery' || view === 'finance') && <form className={styles.filters} onSubmit={event => {

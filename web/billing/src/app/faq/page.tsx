@@ -9,20 +9,24 @@ export const metadata: Metadata = {
 
 const BILLING_FAQ_ITEMS = [
   {
-    q: 'How do I add funds to my CrimFig wallet?',
-    a: 'Open your Billing dashboard and click Add Funds. Payments are entered in USD and converted for checkout using Paystack.',
+    q: 'How do I add money to my wallet?',
+    a: 'Confirm your email first. Then open Billing, click Fund Wallet and choose an amount in US dollars. You pay in naira, and you see the total before you pay.',
   },
   {
-    q: 'What is the minimum amount needed to launch an ad campaign or withdraw earnings?',
-    a: 'Campaign budgets start at $5 USD. Publishers can request bank withdrawals once cleared earnings reach $10 USD.',
+    q: 'What is the smallest campaign budget or withdrawal?',
+    a: 'Both are $5.',
   },
   {
-    q: 'How long does publisher revenue clearance take?',
-    a: 'Qualified ad earnings clear after a 72-hour review period before moving into your withdrawable balance.',
+    q: 'When can I withdraw my earnings?',
+    a: 'Usually 72 hours after you earn them, once our checks are done.',
   },
   {
-    q: 'How do refunds or payment questions work?',
-    a: 'Approved refunds are credited back to your CrimFig wallet and can be requested or tracked via Help & Support or support@crimfig.com.',
+    q: 'When can I withdraw money I added?',
+    a: 'You can spend it at once. You can withdraw what you did not spend after 7 days. Money from a card outside Nigeria can only go back to that card, in naira, less the card fee.',
+  },
+  {
+    q: 'How do I ask for a refund?',
+    a: 'Write to us in Help & Support or email support@crimfig.com. It can take up to 30 days. Approved refunds go to your CrimFig wallet.',
   },
 ] as const;
 
@@ -51,7 +55,7 @@ export default function BillingFaqPage() {
             CrimFig Billing FAQ
           </h1>
           <p style={{ margin: 0, fontSize: '15px', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-            Clear answers on wallet deposits, publisher payouts, clearance times, and support.
+            Answers about adding money, earnings, withdrawals and refunds.
           </p>
         </header>
 
