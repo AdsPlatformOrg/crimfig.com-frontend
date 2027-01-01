@@ -24,6 +24,8 @@
   --text-secondary: #475569;
   --text-muted: #64748b;
   --badge-bg: #f1f5f9;
+  /* Red words and links. Lighter in dark mode, so they stay readable. */
+  --text-link: #d4143a;
 
   /* Neutrals */
   --color-gray-900: #0f172a;
@@ -126,7 +128,8 @@
   --border-hover: #334155;
   --text-primary: #f8fafc;
   --text-secondary: #94a3b8;
-  --text-muted: #64748b;
+  --text-muted: #8b9ab0;
+  --text-link: #ff6685;
   --badge-bg: #1e293b;
   --color-crimson: #e31b45;
 

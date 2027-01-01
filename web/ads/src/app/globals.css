@@ -7,6 +7,7 @@
 @import "../../../../shared/ui/styles/tokens.css";
 @import "../../../../shared/ui/styles/tailwind-theme.css";
 @import "../../../../shared/ui/header.css";
+@import "../../../../shared/ui/styles/table-cards.css";
 @source "../components/console";
 @source "../components/ui";
 @source "../../../../shared/ui";
@@ -180,7 +181,7 @@ body {
   min-width: 0;
   padding: 0;
   background: transparent;
-  color: var(--color-crimson);
+  color: var(--text-link);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -311,60 +312,6 @@ body {
   box-shadow: inset -1px 0 0 var(--border-subtle);
 }
 
-/* Rows become cards on phones. Cells with data-label show it above their value; the last cell holds the row actions. */
-@media (max-width: 640px) {
-  .cf-table--cards thead {
-    display: none;
-  }
-  .cf-table--cards,
-  .cf-table--cards > tbody {
-    display: block;
-  }
-  .cf-table--cards > tbody {
-    padding: 12px;
-  }
-  .cf-table--cards > tbody > tr {
-    position: relative;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    padding: 16px;
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
-    background: var(--bg-surface);
-  }
-  .cf-table--cards > tbody > tr + tr {
-    margin-top: 12px;
-  }
-  .cf-table--cards > tbody > tr > :is(th, td) {
-    display: block;
-    grid-column: 1 / -1;
-    padding: 0 !important;
-  }
-  .cf-table--cards > tbody > tr > td[data-label] {
-    grid-column: auto;
-  }
-  .cf-table--cards > tbody > tr > td[data-label]::before {
-    content: attr(data-label);
-    display: block;
-    color: var(--text-secondary);
-  }
-  .cf-table--cards > tbody > tr > td:first-child:not([colspan]) {
-    font-size: 14px;
-  }
-  .cf-table--cards.cf-table--pin-last > tbody > tr > td:first-child:not([colspan]) {
-    padding-inline-end: 92px !important;
-  }
-  .cf-table--cards.cf-table--pin-last > tbody > tr > td:last-child:not([colspan]) {
-    position: absolute;
-    inset-block-start: 4px;
-    inset-inline-end: 4px;
-    grid-column: auto;
-    width: auto;
-    background: none;
-    box-shadow: none;
-  }
-}
 .cf-badge {
   display: inline-flex;
   align-items: center;
@@ -380,6 +327,7 @@ body {
   background: rgba(212, 20, 58, 0.1);
   color: var(--color-crimson-dark);
 }
+[data-theme="dark"] .cf-badge--default { color: var(--text-link); }
 .cf-badge--secondary {
   background: var(--badge-bg);
   color: var(--text-secondary);
@@ -845,7 +793,7 @@ button.cf-search-select-button:focus-visible,
 }
 .cf-site-nav-link:hover,
 .cf-site-nav-link:focus-visible {
-  color: var(--color-crimson);
+  color: var(--text-link);
   text-decoration: none;
 }
 .cf-site-actions {
@@ -1008,7 +956,7 @@ button.cf-search-select-button:focus-visible,
   font-size: 15px;
 }
 .cf-image-drop-compact svg {
-  color: var(--color-crimson);
+  color: var(--text-link);
 }
 .cf-image-drop-compact:hover,
 .cf-image-drop-compact:focus-within,

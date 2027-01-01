@@ -4,6 +4,10 @@ import {billingBackends} from './src/lib/backend-origins';
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   transpilePackages: [],
+  async redirects() {
+    // Old address. It showed the Rewards page.
+    return [{ source: '/rewards/leaderboard', destination: '/rewards', permanent: false }];
+  },
   async rewrites() {
     const {billing:backendUrl,auth:authBackendUrl}=billingBackends(process.env);
 

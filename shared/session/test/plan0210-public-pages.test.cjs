@@ -49,6 +49,8 @@ async function entryLinks({ signedIn, locale = 'en' }) {
 test('new people create an account, then land on the side they chose', async () => {
   const links = await entryLinks({ signedIn: false });
   assert.equal(links.signedIn, false);
+  assert.equal(links.signIn, '/start');
+  assert.equal(links.signUp, 'https://auth.crimfig.com/signup?return_to=https%3A%2F%2Fads.crimfig.com%2Fstart');
   assert.equal(links.advertise, 'https://auth.crimfig.com/signup?return_to=https%3A%2F%2Fads.crimfig.com%2Fdashboard');
   assert.equal(links.earn, 'https://auth.crimfig.com/signup?return_to=https%3A%2F%2Fads.crimfig.com%2Fpublisher');
   assert.match((await entryLinks({ signedIn: false, locale: 'fr' })).earn, /&lang=fr$/);

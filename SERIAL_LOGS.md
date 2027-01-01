@@ -6,8 +6,14 @@ Prior historical entries up to 2026-11-03 are archived in `frontend/SERIAL_LOGS_
 - Billing shows the CrimFig rates, the naira total before payment, waiting deposits, both rates in a mixed withdrawal, and returns to cards outside Nigeria. Notes sit under "More info"; the card-return rule stays visible before payment.
 - Staff get a Card returns tab, a Check rate now button with a simple confirmation for changes over 5%, and accounts stopped by a dispute.
 - Billing and Ads show dollars when a naira value is not available. Long payment references no longer stretch the wallet page on phones.
+- The refund policy (January 1, 2027) covers the 7-day wait, card returns, rates and disputes. Public text never names the rate source or the margin.
 - Release this before the backend: the older screens reject an empty naira value.
 - Verification: type checks, PLAN-0200 and PLAN-0196 screen tests (13/13), and made-up data in a browser at 320, 375 and 1280 px. The Check rate now button came later and has screen tests only. Lint not run.
+
+## 2026-12-31 - PLAN-0220 Register a computer on Security
+- Billing Admin: registering a computer moved from Money to review to Security, and every active Platform Admin can ask. Money to review keeps withdrawals and held earnings, with a short link to Security.
+- Admins see when they can approve withdrawals: 48 hours after getting access or registering, whichever is later. The gateway enforces it.
+- Verification: screen tests plan0187, plan0194 and plan0196; pages checked at 320, 375 and 1280 px, light and dark, with made-up data. Not checked signed in.
 
 ## 2026-12-28 - PLAN-0181 shared form controls in Ads
 - Added shared field, select, checkbox, radio, switch and feedback components, and moved AdStation, Promoter Hub, rewards, campaign, creative and dashboard screens to them. Submitted data, validation, permissions and routes are unchanged.

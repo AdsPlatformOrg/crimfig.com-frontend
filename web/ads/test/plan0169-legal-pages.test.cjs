@@ -18,6 +18,7 @@ function loadLegalModule() {
   const iconStub = new Proxy({}, { get: (_t, k) => (props) => React.createElement('span', { 'data-icon': String(k), ...props }) });
   const deps = {
     react: React,
+    '../origins': { helpUrl: () => 'https://ads.crimfig.com/help' },
     'lucide-react': iconStub,
     'next/link': { __esModule: true, default: ({ href, children, ...rest }) => React.createElement('a', { href, ...rest }, children) },
   };
@@ -33,7 +34,7 @@ test('Negative-first: PLAN-0169 legal pages omit unregistered street address, co
     assert.doesNotMatch(html, /Federal Republic of Nigeria|Delaware|cookie consent banner required/i);
     assert.match(html, /CRIMFIG/);
     // PLAN-0203: the pages whose wording changed on December 30 carry that day (Publisher rename, advertising cookies).
-    assert.match(html, kind !== 'data-deletion' ? /December 30, 2026/ : /November 23, 2026/);
+    assert.match(html, kind === 'data-deletion' ? /November 23, 2026/ : kind === 'refund-policy' ? /January 1, 2027/ : /December 30, 2026/);
   }
   const cookiesHtml = renderToStaticMarkup(React.createElement(LegalDocumentPage, { kind: 'cookies', appName: 'CrimFig Ads' }));
   assert.match(cookiesHtml, /Strictly essential cookies/i);
@@ -62,7 +63,7 @@ test('Positive: PLAN-0169 legal docs contain exact owner policy rules and all 3 
 
   const refundHtml = renderToStaticMarkup(React.createElement(LegalDocumentPage, { kind: 'refund-policy', appName: 'CrimFig Billing' }));
   assert.match(refundHtml, /up to 30 days/);
-  assert.match(refundHtml, /withdrawn immediately/);
+  assert.match(refundHtml, /withdrawn 7 days after the payment/); assert.match(refundHtml, /back to that card, in naira, less the card processing fee/); assert.doesNotMatch(refundHtml.replace(/<[^>]*>/g, " "), /immediately|monierate|parallel|1\.5/i);
   assert.match(refundHtml, /negative account balance/);
 
   const privacyHtml = renderToStaticMarkup(React.createElement(LegalDocumentPage, { kind: 'privacy', appName: 'CrimFig Auth' }));

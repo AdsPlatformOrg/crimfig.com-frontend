@@ -2,7 +2,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 // React checks for a page when it loads. Without one it uses old browser workarounds that fail on focus.
-const blank = new JSDOM(''); Object.assign(global, { window: blank.window, document: blank.window.document });
+const blank = new JSDOM(''); Object.assign(global, { window: blank.window, document: blank.window.document }); if (!globalThis.navigator) global.navigator = blank.window.navigator; // Node 20 has none.
 const React = require('react');
 const { createRoot } = require('react-dom/client');
 const { loadSource } = require('./fixtures/load-source.cjs');
@@ -45,7 +45,7 @@ test('with no authenticator the code is sent once on opening, then signs in', as
   assert.match(page.text(), /We sent a code to j•••@example\.test/); assert.doesNotMatch(page.text(), /authenticator/i); assert.equal(page.button('Ask for a reset'), undefined);
   assert.equal(document.activeElement, page.field()); assert.equal(page.field().getAttribute('inputmode'), 'numeric'); assert.equal(page.field().getAttribute('autocomplete'), 'one-time-code');
   await page.type('12'); await page.submit(); assert.equal(page.calls.length, 1); assert.match(page.text(), /Enter the 6-digit code from the email/);
-  await page.type(' 012 345 '); await page.submit(); assert.equal(page.calls.at(-1).path, '/api/v1/mfa/email-code/verify'); assert.deepEqual(page.calls.at(-1).body, { code: '012345' });
+  await page.type(' 012 345 '); await page.settle(); assert.equal(page.calls.length, 2, 'the last digit sends it once, without the button'); assert.equal(page.button('Checking…').disabled, true, 'it cannot be sent again while the next page opens'); await page.submit(); assert.equal(page.calls.length, 2); assert.equal(page.calls.at(-1).path, '/api/v1/mfa/email-code/verify'); assert.deepEqual(page.calls.at(-1).body, { code: '012345' });
   assert.equal(window.location.hash, '#done'); assert.deepEqual(page.stored(), {});
 }));
 
@@ -54,7 +54,8 @@ test('with an authenticator nothing is emailed until asked, and either way can b
   await page.click('Email me a code instead'); assert.equal(page.calls.length, 1); assert.match(page.text(), /We sent a code/);
   await page.click('Use my authenticator app instead'); assert.match(page.text(), /Open your authenticator app/);
   await page.click('Email me a code instead'); assert.equal(page.calls.length, 1, 'going back does not send another email');
-  await page.click('Use my authenticator app instead'); await page.type('ABCD1234'); await page.submit(); assert.equal(page.calls.at(-1).path, '/api/v1/mfa/verify'); assert.equal(window.location.hash, '#done');
+  await page.click('Use my authenticator app instead'); await page.type('ABCD1234'); assert.equal(page.field().value, '', 'a backup code is not turned into a wrong code');
+  await page.click('Use a backup code'); await page.type('ABCD12'); await page.submit(); assert.match(page.text(), /all 8 characters/); await page.type('abcd-1234'); assert.equal(page.calls.length, 1, 'a backup code waits for the button'); await page.submit(); assert.equal(page.calls.at(-1).path, '/api/v1/mfa/verify'); assert.deepEqual(page.calls.at(-1).body, { code: 'ABCD1234' }); assert.equal(window.location.hash, '#done');
 }));
 
 test('an older sign-in reply or a non-staff account is offered the authenticator only', async () => {
@@ -62,7 +63,7 @@ test('an older sign-in reply or a non-staff account is offered the authenticator
 });
 
 test('a wrong code can be retried, and a new code can be sent after the wait', async () => open(['email'], path => path.endsWith('/verify') ? json({ code: 'CODE_REJECTED', message: 'SECRET' }, 403) : sentOk(), async page => {
-  await page.type('111111'); await page.submit(); assert.match(page.text(), /wrong or has expired/); assert.doesNotMatch(page.text(), /SECRET/); assert.equal(page.field().value, ''); assert.equal(page.field().getAttribute('aria-invalid'), 'true'); assert.equal(document.activeElement, page.field());
+  await page.type('111111'); await page.settle(); assert.equal(page.calls.filter(c => c.path.endsWith('/verify')).length, 1, 'a refused code is not sent again'); assert.match(page.text(), /wrong or has expired/); assert.doesNotMatch(page.text(), /SECRET/); assert.equal(page.field().value, ''); assert.equal(page.field().getAttribute('aria-invalid'), 'true'); assert.equal(document.activeElement, page.field());
   assert.equal(page.button('Send a new code').disabled, true); assert.match(page.button('Send a new code').textContent, /\(\d+s\)/);
   await page.later(60_000); await page.click('Send a new code'); assert.equal(page.calls.filter(c => c.path.endsWith('/email-code')).length, 2); assert.doesNotMatch(page.text(), /wrong or has expired/);
 }));
@@ -78,6 +79,6 @@ test('each failure to send is explained, without a field that cannot work', asyn
 
 test('French and Spanish are complete', () => {
   const copy = loadSource('../../auth/src/lib/auth-copy.ts');
-  for (const read of [copy.getMfaChallengeCopy, copy.getMfaProblemCopy]) { const en = read('en'); for (const locale of ['fr', 'es']) { const other = read(locale); assert.deepEqual(Object.keys(other).sort(), Object.keys(en).sort()); for (const key of Object.keys(en).filter(k => k.startsWith('email') || k.startsWith('use'))) assert.notEqual(other[key], en[key], `${locale} ${key}`); } }
+  for (const read of [copy.getMfaChallengeCopy, copy.getMfaProblemCopy]) { const en = read('en'); for (const locale of ['fr', 'es']) { const other = read(locale); assert.deepEqual(Object.keys(other).sort(), Object.keys(en).sort()); for (const key of Object.keys(en).filter(k => k.startsWith('email') || k.startsWith('use') || k.startsWith('backup') || k === 'enterBackup')) assert.notEqual(other[key], en[key], `${locale} ${key}`); } }
   for (const locale of ['en', 'fr', 'es']) assert.ok(copy.getMfaChallengeCopy(locale).emailSent.includes('{email}'));
 });

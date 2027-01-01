@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { approveComputer, type ComputerOverview, KEY_ENDING, refuseComputer, removeComputer } from '../../lib/approval-computers';
 import { useDialog } from '../../lib/use-dialog';
+import { CodeInput } from '../../../../../shared/ui/code-input/CodeInput';
 import { DateTime } from '../../../../../shared/ui/datetime/DateTime';
 import { Alert, AlertDescription } from '../ui/alert';
 import { Badge } from '../ui/badge';
@@ -37,7 +38,7 @@ export function ComputerApprovals({ overview, onChanged }: { overview: ComputerO
     flight.current = true; setBusy(true); setError(null);
     try {
       if (choice.kind === 'approve') await approveComputer(choice.id, code, ending); else if (choice.kind === 'refuse') await refuseComputer(choice.id); else await removeComputer(choice.id, needsCode ? code : undefined);
-      setDone(choice.kind === 'approve' ? `Approved the computer for ${choice.email}. It can be used 48 hours after it is registered.` : choice.kind === 'refuse' ? `Refused the computer for ${choice.email}.` : `Removing the computer for ${choice.email}. This usually takes under a minute.`);
+      setDone(choice.kind === 'approve' ? `Approved the computer for ${choice.email}. It can be used 48 hours after it is registered, by someone with Withdrawal approvals access.` : choice.kind === 'refuse' ? `Refused the computer for ${choice.email}.` : `Removing the computer for ${choice.email}. This usually takes under a minute.`);
       setChoice(null); setEnding(''); setCode('');
     } catch (problem) {
       const message = problem instanceof Error ? problem.message : 'This could not be confirmed. Refresh to check.';
@@ -72,14 +73,14 @@ export function ComputerApprovals({ overview, onChanged }: { overview: ComputerO
         <form onSubmit={submit} style={stack}>
           <h2 id="computer-dialog" style={{ margin: 0, fontSize: 20 }}>{words[choice.kind][0]}</h2>
           <p style={wrap}>For <strong>{choice.email}</strong>.</p>
-          {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
+          {error && <Alert variant="destructive" id="computer-error"><AlertDescription>{error}</AlertDescription></Alert>}
           {choice.kind === 'approve' && <><p style={wrap}>Call them, or use a chat you trust. Do not use contact details from an email about this request.</p>
             <label htmlFor="computer-ending">Last {KEY_ENDING} characters of their key ID</label>
             <Input id="computer-ending" required autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={KEY_ENDING} value={ending} disabled={busy} aria-describedby="computer-ending-help" onChange={e => setEnding(e.target.value.toLowerCase().replace(/[^a-f0-9]/g, '').slice(0, KEY_ENDING))} />
             <p id="computer-ending-help" style={quiet}>Numbers and the letters a to f. Five wrong tries close the request.</p></>}
           {choice.kind === 'remove' && <p style={wrap}>It can no longer approve withdrawals, and its key cannot be used again. To use this computer later, its owner has to ask again and wait 48 hours.</p>}
           {needsCode && <><label htmlFor="computer-code">Code from your authenticator app</label>
-          <Input id="computer-code" required inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} disabled={busy} onChange={e => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} /></>}
+          <CodeInput id="computer-code" required value={code} disabled={busy} aria-invalid={error && !keyRejected(error) ? true : undefined} aria-describedby={error ? 'computer-error' : undefined} onChange={setCode} /></>}
           <div style={row}><Button type="button" variant="outline" disabled={busy} onClick={close}>Cancel</Button>
             <Button type="submit" variant={choice.kind === 'approve' ? 'default' : 'destructive'} loading={busy} disabled={busy || (needsCode && code.length !== 6) || (choice.kind === 'approve' && ending.length !== KEY_ENDING)}>{busy ? 'Please wait…' : words[choice.kind][1]}</Button></div>
         </form>

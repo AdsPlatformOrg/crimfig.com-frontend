@@ -174,20 +174,6 @@ export default function CrimFigAdNetworkDashboardPage() {
               </Button>
             </CardContent>
           </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle style={{ fontSize: '15px' }}>Affiliate &amp; Creator Links</CardTitle>
-              <CardDescription style={{ fontSize: '12px' }}>
-                Review affiliate link eligibility, governance status, and traffic rules.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Button asChild variant="outline" size="sm">
-                <Link href="/publisher/individuals">Open Affiliate Links</Link>
-              </Button>
-            </CardContent>
-          </Card>
         </div>
       </div>
   );

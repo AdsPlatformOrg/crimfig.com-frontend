@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { helpUrl } from '../../../../../shared/ui/origins';
 
 export const metadata: Metadata = {
   title: 'Account FAQ — CrimFig Auth',
@@ -37,12 +38,12 @@ export default function AuthFaqPage() {
     >
       <div style={{ maxWidth: '820px', margin: '0 auto', display: 'grid', gap: '24px' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
-          <Link href="/" style={{ fontSize: '14px', fontWeight: 600, color: 'var(--color-crimson)', textDecoration: 'none' }}>
+          <Link href="/" style={{ fontSize: '14px', fontWeight: 600, color: 'var(--text-link)', textDecoration: 'none' }}>
             &larr; Back to CrimFig Auth
           </Link>
-          <Link href="/support" style={{ fontSize: '14px', fontWeight: 600, color: 'var(--text-secondary)', textDecoration: 'none' }}>
+          <a href={helpUrl()} style={{ fontSize: '14px', fontWeight: 600, color: 'var(--text-secondary)', textDecoration: 'none' }}>
             Help &amp; Support
-          </Link>
+          </a>
         </div>
 
         <header>

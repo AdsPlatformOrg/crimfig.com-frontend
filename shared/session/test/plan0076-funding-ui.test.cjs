@@ -99,7 +99,7 @@ test('bank directory failure is local to bank setup and retry can load options',
  const {app}=billing({},'',async()=>{if(++calls===1)throw Error('gateway unavailable');return [{name:'Fixture Bank',code:'001'}];},'bank_accounts');
  await ready(app);
  assert.equal(calls,0);
- button(app,'Add Bank Account').props.onClick();
+ button(app,'Add bank account').props.onClick();
  await ready(app);
  assert.match(app.nodes().filter(n=>n.props.role==='alert').map(text).join(' '),/Bank directory is temporarily unavailable/);
  button(app,'Retry bank list').props.onClick();

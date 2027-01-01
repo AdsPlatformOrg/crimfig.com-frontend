@@ -20,7 +20,7 @@ export const TAB_PATHS: Record<BillingTab, string> = {
   support: '/support',
 };
 
-/** The page an address shows. `/rewards/leaderboard` is an old address that still works. */
+/** The page an address shows. The old `/rewards/leaderboard` address goes to `/rewards` (next.config.ts). */
 export function tabForPath(path: string): BillingTab {
   const found = (Object.keys(TAB_PATHS) as BillingTab[]).find(tab => path === TAB_PATHS[tab] || path.startsWith(`${TAB_PATHS[tab]}/`));
   return found ?? 'overview';

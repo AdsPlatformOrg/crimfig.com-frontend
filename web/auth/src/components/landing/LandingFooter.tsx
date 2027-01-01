@@ -3,7 +3,7 @@
 import { LanguagePicker } from '../../../../../shared/ui/localization/LanguagePicker';
 import { LegalFooterLinks } from '../../../../../shared/ui/legal/LegalPages';
 
-import { ecosystemOrigin } from '../../../../../shared/ui/origins';
+import { ecosystemOrigin, helpUrl } from '../../../../../shared/ui/origins';
 import React from 'react';
 import Link from 'next/link';
 import { ShieldCheck, ArrowUpRight } from 'lucide-react';
@@ -54,8 +54,8 @@ export function LandingFooter() {
               <li><Link href="/signup" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Create Account</Link></li>
               <li><Link href="/forgot-password" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Reset Password</Link></li>
               <li><Link href="/faq" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Account FAQ</Link></li>
-              <li><Link href="/support" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Help &amp; Support</Link></li>
-              <li><a href="mailto:support@crimfig.com" style={{ color: 'var(--color-crimson)', textDecoration: 'none', fontWeight: 600 }}>support@crimfig.com</a></li>
+              <li><a href={helpUrl()} style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Help &amp; Support</a></li>
+              <li><a href="mailto:support@crimfig.com" style={{ color: 'var(--text-link)', textDecoration: 'none', fontWeight: 600 }}>support@crimfig.com</a></li>
             </ul>
           </div>
 
