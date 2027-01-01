@@ -15,6 +15,7 @@ export type AuthEntryCopy = {
   creatingAccountButton: string;
   alreadyHaveAccount: string;
   newToCrimFig: string;
+  accountCreatedTitle: string;
   accountCreated: string;
   alreadySignedIn: string;
   continueSignedIn: string;
@@ -50,6 +51,7 @@ const EN: AuthEntryCopy = {
   alreadySignedIn: 'You are already signed in.',
   continueSignedIn: 'Continue',
   otherAccount: 'Or sign in with another account:',
+  accountCreatedTitle: 'Check your email',
   accountCreated: 'Account created. You can sign in now. We are sending you an email. Open the link in it to confirm your address before you add money.',
   backToSignIn: 'Back to sign in',
   emailMissing: 'Enter your email address.',
@@ -96,6 +98,7 @@ const FR: AuthEntryCopy = {
   alreadySignedIn: 'Vous êtes déjà connecté.',
   continueSignedIn: 'Continuer',
   otherAccount: 'Ou connectez-vous avec un autre compte :',
+  accountCreatedTitle: 'Consultez vos e-mails',
   accountCreated: 'Compte créé. Vous pouvez vous connecter. Nous vous envoyons un e-mail. Ouvrez le lien qu’il contient pour confirmer votre adresse avant d’ajouter de l’argent.',
   backToSignIn: 'Retour à la connexion',
   emailMissing: 'Saisissez votre adresse e-mail.',
@@ -142,6 +145,7 @@ const ES: AuthEntryCopy = {
   alreadySignedIn: 'Ya has iniciado sesión.',
   continueSignedIn: 'Continuar',
   otherAccount: 'O inicia sesión con otra cuenta:',
+  accountCreatedTitle: 'Revisa tu correo',
   accountCreated: 'Cuenta creada. Ya puedes iniciar sesión. Te estamos enviando un correo. Abre su enlace para confirmar tu dirección antes de añadir dinero.',
   backToSignIn: 'Volver a iniciar sesión',
   emailMissing: 'Ingresa tu correo electrónico.',
