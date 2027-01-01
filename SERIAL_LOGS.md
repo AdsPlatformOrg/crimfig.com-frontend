@@ -2,6 +2,14 @@
 
 Prior historical entries up to 2026-11-03 are archived in `frontend/SERIAL_LOGS_ARCHIVE_20261103.md`.
 
+## 2027-01-01 - PLAN-0224 New access page (phase 1)
+
+- `/admin/access` gives Platform Admin in one request, with Approve withdrawals and Manage admin access under a closed Advanced section. Nothing there is ticked by default. Other roles still use the old request.
+- One card for each request in Needs review and one line for each in History. The reviewer is warned when completing someone's access also lets them approve withdrawals.
+- `/admin/reports` opens Account contacts and Report Access Audit for Platform Admins. A refused report says which access is missing and who can give it.
+- Needs the PLAN-0224 backend, which must be released first.
+- Checked in a browser with made-up data at 375px and 1280px, light and dark, with an approval made by keyboard.
+
 ## 2026-12-31 - PLAN-0200 CrimFig rates, 7-day wait and card returns (built, not released)
 
 - 2027-01-01: the Security page shows the 5-day pause, "Enter rate by hand", and the waiting rate for another Platform Admin to approve. Both steps need an authenticator code. Checked at 375 and 1280 px with made-up data.
