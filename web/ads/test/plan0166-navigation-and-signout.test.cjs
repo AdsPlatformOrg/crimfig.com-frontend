@@ -92,6 +92,8 @@ for (const app of ['ads', 'auth', 'billing']) {
         dashboardSession: () => stubClient,
         loginUrl: () => `https://auth.crimfig.com/login?return_to=https%3A%2F%2F${app}.crimfig.com%2Fdashboard`,
       },
+      '../lib/login-return': { safeExplicitLoginReturnUrl: (value) => value },
+      '../../../../shared/ui/origins': { returnAddress: (href) => href },
       '../lib/consent': {
         consentSession: () => stubClient,
       },

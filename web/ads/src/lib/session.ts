@@ -1,6 +1,6 @@
 "use client";
 
-import { ecosystemOrigin } from '../../../../shared/ui/origins';
+import { ecosystemOrigin, returnAddress } from '../../../../shared/ui/origins';
 import { supportedLocale } from '../../../../shared/ui/localization/locale';
 
 import { clearCampaignDrafts } from "./campaign-draft";
@@ -45,9 +45,7 @@ export function sessionFetch(input: string | URL, init?: RequestInit) {
 export function loginUrl() {
   const auth = ecosystemOrigin('auth',process.env.NEXT_PUBLIC_AUTH_WEB_URL);
   const url = new URL("/login", auth);
-  const back = new URL(window.location.href);
-  back.searchParams.set("view", "console");
-  back.hash = "";
+  const back = new URL(returnAddress(window.location.href));
   url.searchParams.set("return_to", back.href);
   const locale = supportedLocale(back.searchParams.get('lang') ?? window.document?.documentElement.lang);
   if (locale && locale !== 'en') url.searchParams.set('lang', locale);
