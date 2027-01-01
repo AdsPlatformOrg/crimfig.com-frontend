@@ -269,3 +269,25 @@
 .cf-footer-list a:hover { color: var(--text-link); text-decoration: underline; }
 
 .cf-not-found h1 { font-size: clamp(2rem, 5vw, 3rem); }
+
+/* Phones, Ads home and About: a stop close to a heading settles with the heading under the menu. PLAN-0229.
+   It settles on headings, not whole sections, because tall sections pull readers back from their middle. */
+@media (max-width: 47.99rem) and (prefers-reduced-motion: no-preference) {
+  html:has(.cf-ads-landing, .cf-ads-about) {
+    scroll-snap-type: y proximity;
+    scroll-padding-top: 69px;
+    /* Browsers settle from a share of the space between the paddings. Less space means a lighter pull. */
+    scroll-padding-bottom: 40svh;
+  }
+  /* The French and Spanish notice makes the menu taller. */
+  html:has(.cf-ads-landing, .cf-ads-about):has(.cf-site-header > p) { scroll-padding-top: 137px; }
+  /* The padding above already clears the menu. */
+  :is(.cf-ads-landing, .cf-ads-about) .cf-marketing-section { scroll-margin-top: 0; }
+  /* No settle point on the opening section: the page already stops at its top. */
+  .cf-ads-landing .cf-marketing-section .cf-marketing-copy,
+  .cf-ads-about .cf-marketing-section:not(#who-we-are) .cf-marketing-copy {
+    scroll-snap-align: start;
+    /* Matches the section's top padding. */
+    scroll-margin-top: clamp(3rem, 8vw, 7rem);
+  }
+}
