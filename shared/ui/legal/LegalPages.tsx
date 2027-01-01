@@ -205,7 +205,7 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
             paragraphs: [
               `${CRIMFIG_ENTITY_NAME} uses TLS encryption in transit, hashed credentials, and role-scoped access controls. We do not sell your personal information.`,
               'We use Google advertising cookies on our public pages only if you accept them. They measure how our own ads perform and let Google show you CrimFig ads on other sites. Our legal basis is your consent, and you can withdraw it at any time through Cookie settings at the bottom of the CrimFig Ads home page (ads.crimfig.com). Google may process this data outside the UK. See our Cookie Policy for details.',
-              'We do not load these cookies in signed-in workspaces, on sign-in or billing pages, or in ads shown on publisher websites. If you accepted them, they also load on the page shown right after you create an account, so we can count sign-ups that came from our ads. We do not send Google your email address or password.',
+              'We do not load these cookies in signed-in workspaces, on sign-in or billing pages, or in ads shown on publisher websites. If you accepted them, they also load after you sign up.',
             ],
           },
           {
@@ -263,8 +263,8 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
               'What they do: measure how our own ads perform, and let Google show you CrimFig ads on other sites.',
               'Cookies used: _gcl_au and other cookies starting with _gcl on crimfig.com, kept for up to 90 days, matching items in your browser storage (such as _gcl_ls), and cookies Google sets on its own domains, such as doubleclick.net. Google explains how it uses this data at policies.google.com/technologies/partner-sites.',
               'Changing your mind: choose Cookie settings at the bottom of the CrimFig Ads home page (ads.crimfig.com). If you reject, we delete the advertising cookies and storage items on crimfig.com. You can delete cookies on Google domains in your browser settings.',
-              'Where they load: our public pages, and the page shown right after you create an account, so we can count sign-ups that came from our ads.',
-              'Your answer is saved in your browser, including in a small cookie (crimfig-cookie-choice) that lets our other crimfig.com sites respect it. We ask again after about six months.',
+              'If you accept, they also load after you sign up.',
+              'Your answer is saved in your browser and applies to all CrimFig sites. We ask again after about six months.',
             ],
           },
         ],
