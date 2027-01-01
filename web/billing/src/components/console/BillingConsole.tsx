@@ -9,6 +9,8 @@ import { BillingShell } from './BillingShell';
 import { BillingSupportHub } from './BillingSupportHub';
 import { billingData, resolveBank, saveBank } from '../../lib/billing-api';
 import { fundingReturn, fundingRequest, MAX_DEPOSIT_USD, recoverFundingRequest, type FundingPrice, verifyFundingReference, startFunding, FundingStartError, loadTransactions } from '../../lib/funding-api';
+import { cardName, loadSavedCards, type SavedCard } from '../../lib/saved-cards';
+import { cardCss, PayWith, SavedCardList } from './SavedCards';
 import { adsFundingCampaign, adsReturnPath, isAdsFundingContext, isAdsFundingEntry, readAdsFunding, saveAdsFunding, shouldReturnToAds } from '../../lib/ads-funding-return';
 import { walletView } from '../../lib/wallet-view';
 import { dashboardSession, sessionFetch } from '../../lib/session';
@@ -45,17 +47,6 @@ import { Card } from '../ui/card';
 import { Input } from '../ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table';
 import { DateTime } from '../../../../../shared/ui/datetime/DateTime';
-
-interface SavedCard {
-  id: string;
-  provider: 'paystack' | 'stripe';
-  cardBrand: string;
-  last4: string;
-  expMonth: string;
-  expYear: string;
-  bank?: string;
-  isDefault: boolean;
-}
 
 interface Subscription {
   id: string;
@@ -100,7 +91,7 @@ interface RewardItem {
   status: 'available' | 'redeemed';
 }
 
-type FundingIntent={requestId:string;amountUsd:number;saveCard:boolean;reference?:string};
+type FundingIntent={requestId:string;amountUsd:number;saveCard:boolean;card?:SavedCard;reference?:string};
 
 interface BillingConsoleProps {
   onReturnToLanding?: () => void;
@@ -159,7 +150,8 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
   const [paymentError, setPaymentError] = useState<string | null>(null);
   const fundDialogEpoch=useRef(0);
-  const closeDeposit=()=>{fundDialogEpoch.current++;setIsFundOpen(false);};
+  const [bankCheckUrl,setBankCheckUrl]=useState<string|null>(null);
+  const closeDeposit=()=>{fundDialogEpoch.current++;setIsFundOpen(false);setBankCheckUrl(null);};
 
   // Withdrawal Modal
   const [isWithdrawOpen, setIsWithdrawOpen] = useState(false);
@@ -216,7 +208,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
 
   const [walletStatus, setWalletStatus] = useState<'loading' | 'ready' | 'unavailable'>('loading');
   const [ledgerError, setLedgerError] = useState<string | null>(null);
-  const [fundingCheck, setFundingCheck] = useState<{ phase: 'idle' | 'checking' | 'pending' | 'confirmed' | 'unavailable' | 'invalid'; reference: string | null }>({ phase: 'idle', reference: null });
+  const [fundingCheck, setFundingCheck] = useState<{ phase: 'idle' | 'checking' | 'pending' | 'confirmed' | 'declined' | 'unavailable' | 'invalid'; reference: string | null; message?: string }>({ phase: 'idle', reference: null });
   const [fundAttemptUncertain, setFundAttemptUncertain] = useState(false);
   const [requestRecovery, setRequestRecovery] = useState<{ phase: 'none' | 'loading' | 'ready' | 'pending' | 'expired' | 'missing' | 'unavailable'; id: string | null; url: string | null; price?: FundingPrice }>({ phase: 'none', id: null, url: null });
   const recoveryGeneration = useRef(0);
@@ -224,6 +216,10 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
   const accountGeneration = useRef(0), verificationGeneration = useRef(0), lifecycleGeneration = useRef(0), fundingBusy = useRef(false);
   const fundingPoll=useRef<{reference:string|null;attempts:number}>({reference:null,attempts:0});
   const inFlightVerification = useRef<{ reference: string; promise: ReturnType<typeof verifyFundingReference> } | null>(null);
+  const refreshCards = useCallback(async () => {
+    const next = await loadSavedCards();
+    setCards(next); setSelectedCardId(id => next.some(card => card.id === id) ? id : 'new');
+  }, []);
   const refreshAccountData = useCallback(async () => {
     const generation = ++accountGeneration.current;
     setWalletStatus('loading'); setIsLoadingTransactions(true); setLedgerError(null);
@@ -252,11 +248,12 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
         window.location.replace(new URL(adsReturnPath(readAdsFunding(window.sessionStorage)), adsBase).href);
         return;
       }
-      setFundingCheck({ phase: result.status, reference });
-      if (result.status === 'confirmed') { if(fundingIntent.current?.reference===reference){setFundAttemptUncertain(false);fundingIntent.current=null;} await refreshAccountData(); }
+      setFundingCheck({ phase: result.status, reference, message: result.message });
+      if (result.status === 'confirmed') { if(fundingIntent.current?.reference===reference){setFundAttemptUncertain(false);fundingIntent.current=null;} await Promise.all([refreshAccountData(), refreshCards().catch(() => undefined)]); }
+      if (result.status === 'declined') { if(fundingIntent.current?.reference===reference){setFundAttemptUncertain(false);fundingIntent.current=null;} setRequestRecovery({ phase: 'none', id: null, url: null }); await refreshAccountData(); }
     } catch { if (generation === verificationGeneration.current) setFundingCheck({ phase: 'unavailable', reference }); }
     finally { if (inFlightVerification.current === request) inFlightVerification.current = null; }
-  }, [adsBase, refreshAccountData]);
+  }, [adsBase, refreshAccountData, refreshCards]);
   useEffect(()=>{
     if(fundingCheck.phase!=='pending'||!fundingCheck.reference)return;
     if(fundingPoll.current.reference!==fundingCheck.reference)fundingPoll.current={reference:fundingCheck.reference,attempts:0};
@@ -330,17 +327,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
       setIsLoadingAccounts(true);
 
       try {
-        const cardsRes = await sessionFetch(`${API_BASE}/api/v1/cards`, {
-          headers: {  }
-        });
-        if (!cardsRes.ok) throw new Error('Billing data unavailable');
-        if (cardsRes.ok) {
-          const json = await cardsRes.json();
-          if (json.data && Array.isArray(json.data)) {
-            setCards(json.data.map((card: any) => ({ ...card, cardBrand: card.brand })));
-            setSelectedCardId('new');
-          }
-        }
+        await refreshCards();
       } catch (e) {
         console.error('Failed to load cards:', e);
         setLoadError('Saved card or bank-account data could not be loaded.');
@@ -380,7 +367,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
       } catch { setLoadError('Some billing data could not be loaded.'); }
     })();
     loadBillingData();
-  }, []);
+  }, [refreshCards]);
 
   useEffect(() => {
     if (isAddBankOpen && bankDirectoryStatus === 'idle') void loadBankDirectory();
@@ -413,13 +400,14 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
   // A new deposit is an explicit new intent; recovery of an older payment is optional.
   const openDeposit = () => {
     if(fundingBusy.current)return;
-    ++recoveryGeneration.current;fundDialogEpoch.current++;fundingIntent.current=null;setFundAttemptUncertain(false);setPaymentError(null);setIsFundOpen(true);
+    ++recoveryGeneration.current;fundDialogEpoch.current++;fundingIntent.current=null;setFundAttemptUncertain(false);setPaymentError(null);setBankCheckUrl(null);setIsFundOpen(true);
   };
+  const selectedCard = cards.find(card => card.id === selectedCardId);
   const handleFundSubmit = async (retrySame=false) => {
     if(fundingBusy.current || (fundAttemptUncertain&&!retrySame))return;
     if(typeof window.crypto?.randomUUID!=='function'){setPaymentError('Secure funding request creation is unavailable in this browser.');return;}
     if(walletStatus!=='ready'||balance.payRate===null||!Number.isFinite(fundAmountUsd)||fundAmountUsd<1||fundAmountUsd>MAX_DEPOSIT_USD)return;
-    const saved:FundingIntent|null=retrySame?fundingIntent.current:{requestId:window.crypto.randomUUID(),amountUsd:fundAmountUsd,saveCard:saveCardPref};
+    const saved:FundingIntent|null=retrySame?fundingIntent.current:{requestId:window.crypto.randomUUID(),amountUsd:fundAmountUsd,saveCard:saveCardPref&&!selectedCard,card:selectedCard};
     if(!saved){setPaymentError('Select Deposit to start a new payment.');return;}
     fundingIntent.current=saved;
     const lifecycle=lifecycleGeneration.current,dialogEpoch=fundDialogEpoch.current;
@@ -429,11 +417,16 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
       window.history.replaceState(window.history.state,'',`${url.pathname}${url.search}${url.hash}`);
       if (showAdsReturn) saveAdsFunding(window.sessionStorage, { requestId: saved.requestId, reference: null });
       setRequestRecovery({phase:'loading',id:saved.requestId,url:null});
-      const checkout=await startFunding(saved.amountUsd,saved.saveCard,saved.requestId);
+      const checkout=await startFunding(saved.amountUsd,saved.saveCard,saved.requestId,saved.card?.id);
       if(lifecycle!==lifecycleGeneration.current)return;
       if (showAdsReturn) saveAdsFunding(window.sessionStorage, { requestId: saved.requestId, reference: checkout.reference });
       saved.reference=checkout.reference;setFundAttemptUncertain(false);
-      if(checkout.kind==='checkout'){if(dialogEpoch===fundDialogEpoch.current)window.location.assign(checkout.url!);else setRequestRecovery({phase:'ready',id:checkout.requestId,url:checkout.url!,price:checkout.price});}
+      if(checkout.kind==='declined'){
+        if(dialogEpoch!==fundDialogEpoch.current)setFundingCheck({phase:'declined',reference:checkout.reference,message:checkout.message});
+        throw new FundingStartError(`${checkout.message} Try again or choose another way to pay.`,false);
+      }
+      if(checkout.bankCheck){if(dialogEpoch===fundDialogEpoch.current)setBankCheckUrl(checkout.url!);setRequestRecovery({phase:'ready',id:checkout.requestId,url:checkout.url!,price:checkout.price});}
+      else if(checkout.kind==='checkout'){if(dialogEpoch===fundDialogEpoch.current)window.location.assign(checkout.url!);else setRequestRecovery({phase:'ready',id:checkout.requestId,url:checkout.url!,price:checkout.price});}
       else{setIsFundOpen(false);setRequestRecovery({phase:checkout.kind==='expired'?'expired':'pending',id:checkout.requestId,url:null});void checkFunding(checkout.reference);}
     }catch(error){
       if(lifecycle!==lifecycleGeneration.current)return;
@@ -479,6 +472,8 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
           <Button type="button" variant="outline" size="sm" style={{ flexShrink: 0 }} onClick={() => void refreshAccountData()}>Refresh account data</Button>
         </Alert>}
         {fundingCheck.phase==='confirmed'&&<Alert variant="success"><AlertDescription>Payment confirmed. Updated balance is shown when available.</AlertDescription></Alert>}
+        {fundingCheck.phase==='declined'&&<Alert variant="destructive"><div className={cardCss.next}><AlertDescription>{fundingCheck.message}</AlertDescription><Button type="button" variant="outline" size="sm" onClick={openDeposit}>Try again</Button></div></Alert>}
+        {fundingIntent.current?.card&&fundingIntent.current.reference===fundingCheck.reference&&['checking','pending','unavailable'].includes(fundingCheck.phase)&&<Alert variant="info"><div className={cardCss.next}><AlertDescription>We are checking your payment with {cardName(fundingIntent.current.card)}. It may still go through, so please do not pay again yet.</AlertDescription><Button type="button" variant="outline" size="sm" disabled={fundingCheck.phase==='checking'} loading={fundingCheck.phase==='checking'} onClick={()=>void checkFunding(fundingCheck.reference!)}>Check now</Button></div></Alert>}
         {(activeTab === 'transactions' || fundingCheck.phase !== 'idle' || requestRecovery.phase !== 'none' || fundAttemptUncertain) && <details className="billing-payment-help"><summary>Find or check a payment (optional)</summary><p>Previous payments remain in Transactions. A pending payment may still complete; a separate deposit creates a separate payment.</p>{activeTab !== 'transactions' && <Button type="button" variant="outline" onClick={()=>openTab('transactions')}>View transactions</Button>}
         {requestRecovery.phase !== 'none' && fundingCheck.phase !== 'confirmed' && <Alert variant="info" style={{ overflowWrap: 'anywhere' }}>
           <div>
@@ -490,7 +485,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
           {requestRecovery.id && requestRecovery.phase !== 'loading' && <Button type="button" variant="outline" size="sm" onClick={() => void recoverRequest(requestRecovery.id!)}>Find existing payment</Button>}
           </div>
         </Alert>}
-        {fundingCheck.phase !== 'idle' && <Alert variant={fundingCheck.phase === 'confirmed' ? 'success' : fundingCheck.phase === 'invalid' || fundingCheck.phase === 'unavailable' ? 'destructive' : 'info'} style={{ overflowWrap: 'anywhere' }}>
+        {!['idle', 'declined'].includes(fundingCheck.phase) && <Alert variant={fundingCheck.phase === 'confirmed' ? 'success' : fundingCheck.phase === 'invalid' || fundingCheck.phase === 'unavailable' ? 'destructive' : 'info'} style={{ overflowWrap: 'anywhere' }}>
           <div>
           <strong>{fundingCheck.phase === 'checking' ? 'Checking payment status' : fundingCheck.phase === 'confirmed' ? 'Payment confirmed by Billing' : fundingCheck.phase === 'pending' ? 'Payment is still pending' : fundingCheck.phase === 'invalid' ? 'Invalid payment return reference' : 'Payment status could not be confirmed'}</strong>
           <p style={{ color: 'var(--text-secondary)', margin: '8px 0' }}>{fundingCheck.phase === 'confirmed' ? 'The payment was recorded. Your balance and transaction history are refreshed separately below.' : 'This payment may still complete. Check it here, or deliberately start a separate deposit.'}</p>
@@ -682,60 +677,25 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
           <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
               <div>
-                <h2 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--text-primary)' }}>Saved cards</h2>
-                <p style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>Cards you saved when you added money. You cannot pay with a saved card yet.</p>
+                <h2 className="tw:m-0 tw:text-lg tw:font-bold">Saved cards</h2>
+                <p className="tw:m-0 tw:text-sm tw:text-ink-secondary">Choose one of these when you add money. We only charge a card when you press Pay.</p>
               </div>
               <Button
                 type="button"
                 disabled={walletStatus !== 'ready' || isProcessingPayment}
                 onClick={openDeposit}
               >
-                <Plus style={{ width: 16, height: 16 }} /> Add money and save a card
+                <Plus style={{ width: 16, height: 16 }} /> Add money
               </Button>
             </div>
 
-            {cards.length === 0 ? (
+            <SavedCardList cards={cards} onRemoved={id => { setCards(rows => rows.filter(card => card.id !== id)); setSelectedCardId(value => value === id ? 'new' : value); }} />
+            {cards.length === 0 && !isLoadingCards && !loadError && (
               <EmptyState
                 icon={CreditCard}
                 title="No saved cards yet"
-                description="You can save a card when you add money. Crimfig does not charge saved cards automatically."
+                description="Tick the box to save your card when you add money. Next time you can pay without typing it again."
               />
-            ) : (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '16px' }}>
-                {cards.map(c => (
-                  <div
-                    key={c.id}
-                    className="theme-card"
-                    style={{
-                      padding: '20px',
-                      borderRadius: '12px',
-                      border: '1px solid var(--border-subtle)',
-                      backgroundColor: 'var(--bg-surface)',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '12px'
-                    }}
-                  >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
-                      <span style={{ fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', color: 'var(--color-crimson)' }}>
-                        {c.provider}
-                      </span>
-                      {c.isDefault && (
-                      <Badge variant="secondary">
-                          Default
-                      </Badge>
-                      )}
-                    </div>
-                    <div style={{ fontSize: '20px', fontWeight: 700, letterSpacing: '0.1em', color: 'var(--text-primary)' }}>
-                      •••• •••• •••• {c.last4}
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12px', color: 'var(--text-secondary)' }}>
-                      <div>Expires: {c.expMonth}/{c.expYear}</div>
-                      <div>{c.bank || c.cardBrand}</div>
-                    </div>
-                  </div>
-                ))}
-              </div>
             )}
           </div>
         )}
@@ -967,7 +927,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
 
             <h3 style={{ fontSize: '20px', fontWeight: 700, color: 'var(--text-primary)' }}>Deposit to CrimFig Wallet</h3>
             <p style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '20px' }}>
-              Choose an amount and continue to secure Paystack checkout. Your wallet updates after payment is verified.
+              Your wallet updates after your payment is confirmed.
             </p>
 
             {paymentError && (
@@ -978,6 +938,11 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
                 {fundAttemptUncertain&&<><Button type="button" variant="outline" disabled={isProcessingPayment} onClick={()=>void handleFundSubmit(true)}>Retry same request</Button><Button type="button" variant="outline" disabled={isProcessingPayment} onClick={openDeposit}>Start a separate deposit</Button></>}
               </Alert>
             )}
+            {bankCheckUrl ? <Alert variant="info"><div className={cardCss.next}>
+              <strong>Your bank needs one more check</strong>
+              <AlertDescription>You will go to the Paystack page to finish this payment. Your card is charged only if you complete it.</AlertDescription>
+              <Button type="button" className={cardCss.wrap} onClick={() => window.location.assign(bankCheckUrl)}>Continue to your bank check</Button>
+            </div></Alert> :
               <ConfirmEmailNotice session={dashboardSession()} reason="deposit">
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 <div>
@@ -1007,45 +972,20 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
                   <MoreInfo><p>The price is kept for 30 minutes after you continue.</p><p>You can spend this money at once. With other ways to pay, you can withdraw what is left after 7 days.</p></MoreInfo>
                 </div>
 
-                <details><summary>Payment options</summary>
-                  <label htmlFor="billing-fund-method" style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-primary)', display: 'block', marginBottom: '6px' }}>Payment Method</label>
-                  <select id="billing-fund-method" className="cf-input" disabled={isProcessingPayment||fundAttemptUncertain}
-                    value={selectedCardId}
-                    onChange={(e) => setSelectedCardId(e.target.value)}
-                  >
-                    <option value="new">Paystack / Card Gateway (Visa, Mastercard, Verve)</option>
-                    {cards.map(c => (
-                      <option key={c.id} value={c.id} disabled>Saved {c.cardBrand} ending in •••• {c.last4}</option>
-                    ))}
-                  </select>
-                </details>
-
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <input
-                    type="checkbox"
-                    id="save_card"
-                    disabled={isProcessingPayment||fundAttemptUncertain}
-                    checked={saveCardPref}
-                    onChange={(e) => setSaveCardPref(e.target.checked)}
-                    style={{ cursor: 'pointer' }}
-                  />
-                  <label htmlFor="save_card" style={{ fontSize: '12px', color: 'var(--text-secondary)', cursor: 'pointer' }}>
-                    Save this card with Paystack for eligible future payments
-                  </label>
-                </div>
+                <PayWith cards={cards} value={selectedCard ? selectedCard.id : 'new'} onChange={setSelectedCardId} saveCard={saveCardPref} onSaveCard={setSaveCardPref} disabled={isProcessingPayment||fundAttemptUncertain} />
 
                 <Button
                   type="button"
                   disabled={isProcessingPayment || fundAttemptUncertain || walletStatus !== 'ready' || balance.payRate === null || !Number.isFinite(fundAmountUsd) || fundAmountUsd < 1 || fundAmountUsd > MAX_DEPOSIT_USD}
                   loading={isProcessingPayment}
                   onClick={() => void handleFundSubmit()}
-                  style={{ marginTop: '8px' }}
+                  className={cardCss.wrap}
                 >
                   {isProcessingPayment && <Loader2 style={{ width: 16, height: 16, animation: 'spin 0.75s linear infinite' }} />}
-                  {isProcessingPayment ? 'Processing...' : `Pay $${fundAmountUsd.toFixed(2)} USD`}
+                  {isProcessingPayment ? 'Processing...' : selectedCard ? `Pay $${fundAmountUsd.toFixed(2)} with ${cardName(selectedCard)}` : `Pay $${fundAmountUsd.toFixed(2)} USD`}
                 </Button>
               </div>
-              </ConfirmEmailNotice>
+              </ConfirmEmailNotice>}
           </div>
         </div>
       )}

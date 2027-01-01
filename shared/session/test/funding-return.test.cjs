@@ -100,3 +100,28 @@ test('safe setup/quote codes are actionable but raw provider messages are never 
  }
  await assert.rejects(api(async()=>new Response(JSON.stringify({code:'UNKNOWN',message:'private secret',fundingOutcome:'not_started'}),{status:503})).startFunding(5,false,requestId),error=>error.uncertain===true&&!error.message.includes('private secret'));
 });
+
+const cardId='12345678-1234-4234-8234-1234567890aa', cardPayment={requestId,reference,transactionId:'tx',amountUsd:5,savedCard:true,checkoutReady:false};
+test('PLAN0219 a saved-card payment sends the card ID once, and checkout sends none',async()=>{
+  for (const id of [cardId, undefined]) {
+    const bodies=[];await api(async(_url,init)=>{bodies.push(JSON.parse(init.body));return response({...cardPayment,status:'completed'});}).startFunding(5,false,requestId,id);
+    assert.equal(bodies.length,1);assert.equal(bodies[0].savedCardId,id);assert.equal(bodies[0].cardReturnTerms,'2026-12-31');
+  }
+});
+test('PLAN0219 paid, declined, unclear and bank check answers stay different',async()=>{
+  const start=data=>api(async()=>response({...cardPayment,...data})).startFunding(5,false,requestId,cardId);
+  assert.equal((await start({status:'completed'})).kind,'completed');assert.equal((await start({status:'pending'})).kind,'pending');
+  const declined=await start({status:'failed',message:'No money on this card.'});assert.equal(declined.kind,'declined');assert.equal(declined.message,'No money on this card.');
+  const check=await start({status:'pending',checkoutReady:true,bankCheck:true,authorizationUrl:'https://checkout.paystack.com/resume/x'});assert.equal(check.kind,'checkout');assert.equal(check.bankCheck,true);
+  await assert.rejects(start({status:'pending',checkoutReady:true,bankCheck:true,authorizationUrl:'https://foreign.test/x'}));
+  await assert.rejects(start({status:'failed',savedCard:undefined}),error=>error.uncertain===true);
+});
+test('PLAN0219 card refusals are plain and certain, and only when Billing says nothing started',async()=>{
+  const start=body=>api(async()=>new Response(JSON.stringify(body),{status:409})).startFunding(5,false,requestId,cardId);
+  await assert.rejects(start({code:'SAVED_CARD_BUSY',fundingOutcome:'not_started'}),error=>error.uncertain===false&&/still checking your last payment/.test(error.message));
+  await assert.rejects(start({code:'SAVED_CARD_BUSY'}),error=>error.uncertain===true);
+});
+test('PLAN0219 a failed lookup is declined only for the same reference',async()=>{
+  const check=data=>api(async()=>response({status:'failed',reference,transactionId:'tx',...data})).verifyFundingReference(reference);
+  assert.equal((await check({})).status,'declined');await assert.rejects(check({reference:'other'}));
+});

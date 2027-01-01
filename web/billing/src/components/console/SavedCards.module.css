@@ -1,0 +1,20 @@
+.choices { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.choices legend { margin-bottom: 8px; padding: 0; font-size: 14px; font-weight: 600; }
+.choice { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 10px 12px; border: 1px solid var(--border-hover); border-radius: 8px; cursor: pointer; }
+.choice:has(input:checked) { border-color: var(--color-crimson); }
+.choice:has(input:focus-visible) { outline: 2px solid var(--color-crimson); outline-offset: 2px; }
+.choice:has(input:disabled) { cursor: not-allowed; color: var(--text-secondary); }
+.choice input, .save input { flex-shrink: 0; width: 18px; height: 18px; margin: 0; accent-color: var(--color-crimson); }
+.choice span { min-width: 0; overflow-wrap: anywhere; }
+.choice strong, .choice small { display: block; font-size: 14px; line-height: 1.4; }
+.choice small { font-size: 13px; color: var(--text-secondary); }
+.save { display: flex; align-items: flex-start; gap: 10px; padding: 4px 0; font-size: 14px; line-height: 1.5; cursor: pointer; }
+.save input { margin-top: 2px; }
+.list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.card { display: grid; align-content: start; justify-items: start; gap: 12px; padding: 20px; border: 1px solid var(--border-hover); border-radius: 12px; background: var(--bg-surface); }
+.card p { margin: 0; font-size: 14px; color: var(--text-secondary); }
+.card [role='group'] { display: grid; gap: 12px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+/* A message with its next step. `button.wrap` beats the shared one-line button. */
+.next { display: grid; justify-items: start; gap: 10px; min-width: 0; }
+button.wrap { height: auto; padding-block: 10px; white-space: normal; }

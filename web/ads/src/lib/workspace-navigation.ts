@@ -218,7 +218,7 @@ export function resolveWorkspaceContext(
               "/support",
               "/billing",
               "/reports",
-            ].includes(path)
+            ].includes(path) || path.startsWith("/support/")
           ? utilityRole
           : "advertiser";
   if (role === "admin" && /^\/admin\/house-ads\/.*performance$/.test(path))
