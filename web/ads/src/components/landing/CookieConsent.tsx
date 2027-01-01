@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { readCookieChoice, saveCookieChoice, type CookieChoice } from '../../lib/cookie-choice';
-import { clearGoogleAdCookies, dropGoogleTagOnLeave, googleTagLoaded, loadGoogleTag } from '../../lib/google-tag';
+import { readCookieChoice, saveCookieChoice, syncSharedCookieChoice, type CookieChoice } from '../../../../../shared/ui/cookie-choice';
+import { clearGoogleAdCookies, dropGoogleTagOnLeave, googleTagLoaded, loadGoogleTag } from '../../../../../shared/ui/google-tag';
 import { Button } from '../ui/button';
 import { usePreviewCopy } from './usePreviewCopy';
 
@@ -25,6 +25,7 @@ export function CookieConsent() {
       setOpen(true);
       title.current?.focus();
     };
+    syncSharedCookieChoice();
     const choice = readCookieChoice();
     if (choice === 'accepted') loadGoogleTag();
     else clearGoogleAdCookies();
