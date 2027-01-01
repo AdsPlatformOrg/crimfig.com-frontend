@@ -19,8 +19,8 @@ export async function fetchBillingOverview(): Promise<{ wallet: WalletBalance; e
   const data = await apiData<any>('/api/v1/ads/billing/overview');
   const wallet = data?.wallet;
   if (![wallet?.availableUsdCents, wallet?.lockedUsdCents, wallet?.totalUsdCents].every(value => Number.isSafeInteger(value) && value >= 0) ||
-      wallet.totalUsdCents !== wallet.availableUsdCents + wallet.lockedUsdCents || !Number.isFinite(wallet.exchangeRate) || wallet.exchangeRate <= 0 ||
-      !Number.isFinite(wallet.estimatedNgn)) throw new Error('Invalid wallet response.');
+      wallet.totalUsdCents !== wallet.availableUsdCents + wallet.lockedUsdCents ||
+      (wallet.exchangeRate !== null && (!Number.isFinite(wallet.exchangeRate) || wallet.exchangeRate <= 0 || !Number.isFinite(wallet.estimatedNgn)))) throw new Error('Invalid wallet response.');
   const escrows = arrayData<any>(data?.campaignEscrows?.items).map(item => ({
     ...item,
     burnPercent: displayBurnPercent(item.consumedUsd, item.allocatedUsd),

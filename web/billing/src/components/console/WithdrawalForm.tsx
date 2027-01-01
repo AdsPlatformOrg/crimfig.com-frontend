@@ -1,12 +1,15 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { cancelUndispatchedWithdrawal, confirmFinancialCode, type EmailedCode, emailWithdrawalCode, listWithdrawals, prepareWithdrawalAuthorization, quoteWithdrawal, recoverWithdrawal, requestWithdrawal,
+import { cancelUndispatchedWithdrawal, confirmFinancialCode, type EmailedCode, emailWithdrawalCode, listWithdrawals, payoutRates, prepareWithdrawalAuthorization, quoteWithdrawal, recoverWithdrawal, requestWithdrawal,
   type WithdrawalAvailability, withdrawalAvailability, type WithdrawalQuote, withdrawalRequest, type WithdrawalRow, type WithdrawalStatus } from '../../lib/withdrawal-api';
 import { Alert, AlertDescription } from '../ui/alert';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { Input } from '../ui/input';
+import css from './AdminPages.module.css';
+import { CardReturns } from './CardReturns';
+import { MoreInfo } from './MoreInfo';
 import { CodeInput } from '../../../../../shared/ui/code-input/CodeInput';
 import { DateTime } from '../../../../../shared/ui/datetime/DateTime';
 
@@ -20,7 +23,7 @@ const reasons: Record<NonNullable<WithdrawalAvailability['reason']>, string> = {
   email_not_verified: 'Verify your email address before you withdraw.', bank_account_needed: 'Add a bank account in the Bank Accounts tab first.', waiting_period: 'You recently added a bank account or changed your sign-in details.',
   below_minimum: 'You do not have enough money available to withdraw yet.', contact_support: 'Your account cannot withdraw right now. Contact support.',
 };
-const statusText = (item: { status: string; confirmAgain?: boolean; refused?: boolean }) => item.confirmAgain ? 'The exchange rate changed. Confirm the new amount.'
+const statusText = (item: { status: string; confirmAgain?: boolean; refused?: boolean }) => item.confirmAgain ? 'The CrimFig rate changed. Confirm the new amount.'
   : item.refused ? 'Not approved. The money is back in your wallet.' : ({ pending: 'Waiting for approval', processing: 'On its way to your bank', completed: 'Paid', cancelled: 'Cancelled',
     failed: 'Not paid. The money is back in your wallet.', reversed: 'Returned by your bank. The money is back in your wallet.' } as Record<string, string>)[item.status] ?? 'Being checked';
 
@@ -36,7 +39,7 @@ export function WithdrawalForm({ banks, availableUsd, onRefresh }: { banks: Bank
   const load = useCallback(async () => {
     const [nextAccess, nextRows] = await Promise.allSettled([withdrawalAvailability(), listWithdrawals()]);
     if (!mounted.current) return;
-    setAccess(nextAccess.status === 'fulfilled' ? nextAccess.value : { available: false, reason: 'temporarily_unavailable', availableUsdCents: null, readyAt: null, minimumUsdCents: 500, maximumUsdCents: 0 });
+    setAccess(nextAccess.status === 'fulfilled' ? nextAccess.value : { available: false, reason: 'temporarily_unavailable', availableUsdCents: null, readyAt: null, minimumUsdCents: 500, maximumUsdCents: 0, waiting: [], cardDeposits: [] });
     if (nextRows.status === 'fulfilled') setRows(nextRows.value); else setError('Your withdrawals could not be loaded. Refresh the page.');
   }, []);
   useEffect(() => {
@@ -127,23 +130,27 @@ export function WithdrawalForm({ banks, availableUsd, onRefresh }: { banks: Bank
         <Button type="button" variant="ghost" disabled={busy} onClick={() => { restart(); setError(null); }}>Cancel</Button></div>
     </form> : quote ? <div style={stack}>
       <Card role="region" aria-label="Withdrawal details" variant="outline" style={{ padding: 16 }}>
-        <dl style={{ margin: 0, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 8 }}>
+        <dl style={{ margin: 0, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) fit-content(55%)', gap: 8 }}>
           <dt>From your wallet</dt><dd style={money}>{usd(quote.amountUsdCents)}</dd>
-          <dt>Rate for $1</dt><dd style={money}>{ngn(Math.round(quote.rate * 100))}</dd>
+          {payoutRates(quote).map((part, _, all) => <React.Fragment key={part.rate}><dt>{all.length === 1 ? 'CrimFig rate for $1' : `${usd(part.amountUsdCents)} at ${part.rate < quote.rate ? 'the rate when you added it' : 'today’s rate'}`}</dt><dd style={money}>{ngn(Math.round(part.rate * 100))}</dd></React.Fragment>)}
           <dt>Fees</dt><dd style={money}>{ngn(quote.totalFeeKobo)}</dd>
           <dt><strong>You receive about</strong></dt><dd style={money}><strong>{ngn(quote.netKobo)}</strong></dd>
           {bank && <><dt>Bank account</dt><dd style={money}>{bank.bankName} {bank.accountNumber}</dd></>}
         </dl>
       </Card>
-      <p style={quiet}>We use the exchange rate on the day we send it. If you would get over 2% less than this, we ask you first.</p>
-      <p style={quiet}>If your bank returns the money, we take off any bank charges we cannot get back.</p>
+      <MoreInfo>
+        {payoutRates(quote).some(part => part.rate < quote.rate) && <p>Earnings are paid at today’s rate. Money you added and did not spend is paid at the rate you added it at, when that is lower than today’s rate of {ngn(Math.round(quote.rate * 100))}.</p>}
+        <p>We use the CrimFig rate on the day we send it. If you would get over 2% less than this, we ask you first.</p>
+        <p>If your bank returns the money, we take off any bank charges we cannot get back.</p>
+      </MoreInfo>
       <Button type="button" loading={busy} disabled={busy} onClick={() => void sendCode()}>{busy ? 'Please wait…' : 'Email me a code'}</Button>
       <Button type="button" variant="outline" disabled={busy} onClick={() => { restart(); setError(null); }}>Change details</Button>
     </div> : <form onSubmit={start} noValidate style={stack}>
       {!access ? <p role="status" style={quiet}>Loading…</p> : <>
         {access.reason && <Alert variant="info"><AlertDescription>{reasons[access.reason]}{access.reason === 'waiting_period' && access.readyAt && <> You can withdraw from <DateTime value={access.readyAt} time />.</>}{access.reason === 'below_minimum' && ` The minimum is ${minimum}.`}</AlertDescription></Alert>}
         {access.availableUsdCents !== null && <p style={{ margin: 0 }}>You can withdraw: <strong>{usd(access.availableUsdCents)}</strong></p>}
-        {access.availableUsdCents !== null && availableUsd !== null && Math.round(availableUsd * 100) > access.availableUsdCents && <p style={quiet}>Your wallet has {usd(Math.round(availableUsd * 100))}. Only deposits and released earnings can be withdrawn.</p>}
+        {access.availableUsdCents !== null && availableUsd !== null && Math.round(availableUsd * 100) > access.availableUsdCents && <MoreInfo><p>Your wallet has {usd(Math.round(availableUsd * 100))}. Only released earnings and money you added more than 7 days ago can be withdrawn.</p></MoreInfo>}
+        {access.waiting.length > 0 && <ul aria-label="Money you can withdraw later" className={css.list}>{access.waiting.map((item, i) => <li key={`${item.readyAt}${i}`} className={css.quiet}>{usd(item.amountUsdCents)} can be withdrawn from <DateTime value={item.readyAt} time /></li>)}</ul>}
       </>}
       <label htmlFor="billing-withdraw-amount">Amount in US dollars</label>
       <Input id="billing-withdraw-amount" inputMode="decimal" autoComplete="off" required value={amount} disabled={busy || !open} aria-describedby="billing-withdraw-help" onChange={e => setAmount(e.target.value.trim())} />
@@ -156,6 +163,8 @@ export function WithdrawalForm({ banks, availableUsd, onRefresh }: { banks: Bank
       <p id="billing-withdraw-bank-help" style={quiet}>You can use a new bank account after 24 hours.</p>
       <Button type="submit" loading={busy} disabled={busy || !open || !amount || !bankId}>{busy ? 'Please wait…' : 'Continue'}</Button>
     </form>}
+
+    {!quote && !unconfirmed && access && <CardReturns deposits={access.cardDeposits} onChanged={async () => { await Promise.all([load(), onRefresh()]); }} />}
 
     {!quote && rows && rows.length > 0 && <section aria-labelledby="your-withdrawals" style={stack}>
       <h4 id="your-withdrawals" style={{ margin: 0, fontSize: 16 }}>Your withdrawals</h4>

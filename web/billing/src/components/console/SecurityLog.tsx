@@ -41,6 +41,7 @@ export function SecurityLog({ onRead }: { onRead: () => void }) {
       return <li key={`${entry.kind}:${entry.id}`} className={css.entry}>
         <div className={css.row}><strong>{title}</strong><Badge variant={variant}>{level}</Badge>{entry.open && <Badge variant="secondary">Needs action</Badge>}{fresh && <Badge variant="secondary">New</Badge>}</div>
         <p className={css.text}>{text}</p>
+        {typeof entry.detail.stack === 'string' && <details><summary className={css.quiet}>Stack trace</summary><pre className="tw:m-0 tw:whitespace-pre-wrap tw:text-xs tw:[overflow-wrap:anywhere]">{entry.detail.stack}</pre></details>}
         <p className={entry.failed ? `${css.quiet} ${css.failed}` : css.quiet}><DateTime value={entry.at} time />. {emailText(entry)}</p>
         {link && <div><Button asChild variant="outline" size="sm"><Link href={link}>Open</Link></Button></div>}
       </li>; })}</ul>}

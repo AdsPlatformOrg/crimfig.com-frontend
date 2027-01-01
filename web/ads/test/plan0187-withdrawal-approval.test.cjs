@@ -122,7 +122,7 @@ test('a waiting request can be cancelled, or confirmed again at the new rate', a
   current = row; await promoter({ ...handlers, [`/withdrawals/${reference}/cancel`]: () => refused(409, 'raw') }, async page => { await page.click('Cancel withdrawal of $5.00'); assert.match(page.text(), /no longer be cancelled/); assert.doesNotMatch(page.text(), /back in your wallet/); });
   current = { ...row, confirmAgain: true };
   await promoter(handlers, async (page, api) => {
-    assert.match(page.text(), /exchange rate changed/); await page.click('See the new amount');
+    assert.match(page.text(), /CrimFig rate changed/); await page.click('See the new amount');
     assert.deepEqual(api.calls.filter(c => c.method === 'POST').map(c => c.url.split('/').pop()), ['cancel', 'quote'], 'the old request ends first'); assert.equal(api.posts('/quote')[0].body.amountUsd, 5); assert.match(page.text(), /You receive about/);
   });
 });
