@@ -28,6 +28,8 @@ export type DailyReport = {
   daily: (Metrics & { date: string; incomplete: boolean })[];
   totals: Metrics;
   breakdown: Breakdown[];
+  /** Missing from an older server. */
+  byType?: (Metrics & { adType: string })[];
   comparison: { from: string; to: string; totals: Metrics } | null;
 };
 const day = (value: unknown) => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
@@ -72,6 +74,7 @@ export async function readDailyReport(role: ReportRole, filters: string, signal:
         ? !('campaign' in row) && !('creative' in row) &&
           [row.campaignId, row.creativeId].every(value => value === null || /^[0-9a-f]{64}$/.test(value))
         : [row.campaign, row.creative].every(value => value === null || typeof value === 'string'))) ||
+    (data.byType !== undefined && (!Array.isArray(data.byType) || !data.byType.every(row => metrics(row, role, ['adType']) && typeof row.adType === 'string'))) ||
     (data.comparison !== null && (!data.comparison || !day(data.comparison.from) ||
       !day(data.comparison.to) || !metrics(data.comparison.totals, role)))) {
     throw new Error('Report data is unavailable.');

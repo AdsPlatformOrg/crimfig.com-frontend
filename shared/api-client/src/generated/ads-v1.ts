@@ -3610,6 +3610,13 @@ export interface components {
                 imagePreparationEnabled?: boolean;
                 scheduleVersion?: number;
                 supportedAdTypes: ("text" | "image" | "video")[];
+                textAds?: ({
+                    bodyMax: number;
+                    buttons: string[];
+                    headlineMax: number;
+                } & {
+                    [key: string]: unknown;
+                }) | null;
                 videoAuthoringEnabled?: boolean;
             } & {
                 [key: string]: unknown;

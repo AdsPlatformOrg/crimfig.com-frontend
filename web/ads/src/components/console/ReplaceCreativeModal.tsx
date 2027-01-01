@@ -4,12 +4,14 @@ import {AdSizePolicy,type AdSizeMode} from './AdSizePolicy';
 import { adsApi } from '../../lib/ads-api-client';
 import type { ReplaceCreativeInput } from '@crimfig/api-client/src/ads-operations';
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { ActionFeedback } from "@/components/ui/action-feedback";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { textAdProblem, type TextAdRules } from "../../lib/text-ads";
+import { TextAdFields } from "./TextAdFields";
 import type { AdType } from "../../lib/campaigns-api";
 import { Modal } from "../../../../../shared/ui/modal/Modal";
 import { REVIEW_TIME } from "../../lib/campaign-editor";
@@ -71,6 +73,16 @@ export function ReplaceCreativeModal({
   const [error, setError] = useState<string | null>(null);
 
   const imageLabelId = React.useId();
+  const isText = creative?.adType === 'text';
+  const [textRules, setTextRules] = useState<TextAdRules | null>(null);
+  useEffect(() => {
+    if (!isOpen || !isText) return;
+    let active = true;
+    adsApi().capabilities().then(value => { if (active) setTextRules(value.textAds ?? null); }).catch(() => {});
+    return () => { active = false; };
+  }, [isOpen, isText]);
+  // While text ads are closed, an old text ad can only be replaced with an image.
+  const words = isText && textRules ? { headline, bodyText, ctaText, destinationUrl } : null;
 
   if (!isOpen || !creative) return null;
 
@@ -80,19 +92,27 @@ export function ReplaceCreativeModal({
     setError(null);
 
     try {
-      if (!mediaAssetId) throw new Error("Upload a prepared replacement image before submitting.");
+      const problem = words && textRules && textAdProblem(words, textRules);
+      if (problem) throw new Error(problem);
+      if (!words && !mediaAssetId) throw new Error("Upload a prepared replacement image before submitting.");
       const payload: ReplaceCreativeInput = {
         expectedRevision: creative.expectedRevision ?? 1,
         expectedUpdatedAt: creative.expectedUpdatedAt,
         requestId: crypto.randomUUID(),
-        headline: headline.trim() || undefined,
-        bodyText: bodyText.trim() || undefined,
-        ctaText: ctaText.trim() || undefined,
-        destinationUrl,
-        adType: "image",
-        adFormat: preparedFormat,
-        mediaAssetId,
-        sizePolicy,allowedPresetIds,
+        ...(words && textRules ? {
+          headline, bodyText, destinationUrl,
+          ctaText: textRules.buttons.includes(ctaText) ? ctaText : textRules.buttons[0],
+          adType: "text" as const,
+        } : {
+          headline: headline.trim() || undefined,
+          bodyText: bodyText.trim() || undefined,
+          ctaText: ctaText.trim() || undefined,
+          destinationUrl,
+          adType: "image" as const,
+          adFormat: preparedFormat,
+          mediaAssetId,
+          sizePolicy,allowedPresetIds,
+        }),
       };
 
       const updated = creative.createInStack
@@ -139,6 +159,12 @@ export function ReplaceCreativeModal({
             : creative.live || creative.createInStack ? `We review this ad before it can run. ${REVIEW_TIME}` : "Provide a compliant replacement creative for review.")}
       </ActionFeedback>
 
+      {words && textRules ? <TextAdFields value={words} rules={textRules} onChange={change => {
+        if (change.headline !== undefined) setHeadline(change.headline);
+        if (change.bodyText !== undefined) setBodyText(change.bodyText);
+        if (change.ctaText !== undefined) setCtaText(change.ctaText);
+        if (change.destinationUrl !== undefined) setDestinationUrl(change.destinationUrl);
+      }} /> : <>
       <AdSizePolicy value={sizePolicy} selected={allowedPresetIds} image={imageInfo} onChange={(mode,ids)=>{setSizePolicy(mode);setAllowedPresetIds(ids);}} />
       <div className="cf-field" role="group" aria-labelledby={imageLabelId}>
         <span id={imageLabelId} className="cf-field-label">Replacement image</span>
@@ -163,6 +189,7 @@ export function ReplaceCreativeModal({
       <Field label="Call-to-Action (CTA) Button Text">
         <Input type="text" value={ctaText} onChange={(e) => setCtaText(e.target.value)} />
       </Field>
+      </>}
     </Modal>
   );
 }

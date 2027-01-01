@@ -20,6 +20,7 @@ import { useLanguage } from '../../../../../../shared/ui/localization/Localizati
 
 const presets = [['7','Last 7 days'], ['30','Last 30 days'], ['today','Today'], ['yesterday','Yesterday'],
   ['month','This month'], ['last-month','Last month'], ['custom','Custom range']];
+const typeNames: Record<string, string> = { image: 'Picture ads', text: 'Text ads', video: 'Video ads' };
 const count = (value: string) => BigInt(value).toLocaleString('en-US');
 const percent = (value: number | null) => value === null ? 'Unavailable' : value.toFixed(2) + '%';
 const signed = (value: string, positive: boolean) => (positive ? '+' : '') + value.replace('-', '−');
@@ -42,7 +43,7 @@ function ReportWorkspace({ role, params }: { role: ReportRole; params: string })
   const [compare, setCompare] = useState(query.get('compare') === 'true');
   const [state, setState] = useState<{ report?: DailyReport; error?: string }>({});
   const [retry, setRetry] = useState(0);
-  const [groupBy, setGroupBy] = useState<'campaign' | 'ad'>('campaign');
+  const [groupBy, setGroupBy] = useState<'campaign' | 'ad' | 'type'>('campaign');
   const viewParam = query.get('view');
   const view = viewParam === 'daily' || viewParam === 'breakdown' ? viewParam : 'overview';
   const views = [
@@ -67,6 +68,9 @@ function ReportWorkspace({ role, params }: { role: ReportRole; params: string })
   }, [query, role, retry]);
   const report = state.report;
   const groups = report ? (groupBy === 'campaign' ? aggregateCampaigns(report.breakdown) : report.breakdown) : [];
+  // Only worth showing once something other than pictures has run.
+  const byType = report?.byType?.some(row => row.adType !== 'image') ? report.byType : null;
+  const showTypes = groupBy === 'type' && byType;
   const pageSize = 20;
   return (
     <div className={styles.root}>
@@ -122,11 +126,14 @@ function ReportWorkspace({ role, params }: { role: ReportRole; params: string })
         </section>}
         {view === 'breakdown' && <section className={styles.surface} aria-labelledby="report-breakdown-title">
           <div className={styles.sectionHeading}><h2 id="report-breakdown-title">Breakdown</h2>
-            <Field label="Group by"><Select value={groupBy} onChange={event => { setGroupBy(event.target.value === 'ad' ? 'ad' : 'campaign'); setPage(0); }}>
-              <option value="campaign">Campaign</option><option value="ad">Ad</option>
+            <Field label="Group by"><Select value={groupBy} onChange={event => { setGroupBy(event.target.value as typeof groupBy); setPage(0); }}>
+              <option value="campaign">Campaign</option><option value="ad">Ad</option>{byType && <option value="type">Ad type</option>}
             </Select></Field>
           </div>
-          {groups.length === 0 ? <p>No recorded activity in this period.</p> : <>
+          {showTypes ? <>
+            <ReportTable role={role} label="Ad type" rows={showTypes.map(row => ({ key: row.adType, label: typeNames[row.adType] ?? row.adType, metrics: row }))} />
+            <p className={styles.secondary}>Amounts that belong to no single ad are left out.</p>
+          </> : groups.length === 0 ? <p>No recorded activity in this period.</p> : <>
             <ReportTable role={role} label={groupBy === 'campaign' ? 'Campaign' : 'Campaign / Ad'} rows={groups.slice(page * pageSize, (page + 1) * pageSize).map(row => ({
               key: (row.campaignId ?? '') + ':' + (row.creativeId ?? ''),
               label: (promoter && row.campaignId ? 'Campaign ' + row.campaignId.slice(0, 12) : row.campaign || 'Campaign unavailable') + (groupBy === 'ad' ? ' / ' + (promoter && row.creativeId ? 'Ad ' + row.creativeId.slice(0, 12) : row.creative || (row.creativeId ? 'Untitled ad' : 'Campaign-level posting')) : ''),

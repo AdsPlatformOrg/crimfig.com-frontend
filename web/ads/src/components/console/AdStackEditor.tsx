@@ -2,6 +2,7 @@
 
 import { ImagePreparation } from "./ImagePreparation";
 import {AdSizePolicy,type AdSizeMode} from './AdSizePolicy';
+import { TextAdFields } from "./TextAdFields";
 import { ScheduleEditor } from "./ScheduleEditor";
 import { inherited, type DailySchedule } from "../../lib/daily-schedule";
 import { useEffect, useRef, useState } from "react";
@@ -291,7 +292,14 @@ export function AdStackEditor({
                 flexWrap: "wrap",
               }}
             >
-              {ad.adType === "image" ? (
+              {capabilities?.textAds && ad.adType !== "video" ? (
+                <div role="group" aria-label={`Type of ad ${adIndex + 1}`} className="tw:flex tw:flex-wrap tw:gap-2">
+                  <Button type="button" size="sm" variant={ad.adType === "image" ? "default" : "outline"} aria-pressed={ad.adType === "image"}
+                    onClick={() => ad.adType !== "image" && replaceWithImage(ad)}>Image ad</Button>
+                  <Button type="button" size="sm" variant={ad.adType === "text" ? "default" : "outline"} aria-pressed={ad.adType === "text"}
+                    onClick={() => ad.adType !== "text" && updateAd(ad.key, { adType: "text", adFormat: "card", sizePolicy: "dynamic", allowedPresetIds: [], mediaAssetId: undefined, mediaUrl: undefined, imageInfo: undefined })}>Text ad</Button>
+                </div>
+              ) : ad.adType === "image" ? (
                 <span>Image ad</span>
               ) : (
                 <Button type="button" variant="outline" size="sm" onClick={() => replaceWithImage(ad)}>
@@ -309,7 +317,9 @@ export function AdStackEditor({
               </Button>
             </div>
 
-            <fieldset disabled={ad.adType !== "image"} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
+            {ad.adType === "text" && capabilities?.textAds ? (
+              <TextAdFields value={ad} rules={capabilities.textAds} onChange={change => updateAd(ad.key, change)} />
+            ) : <fieldset disabled={ad.adType !== "image"} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
             <div
               style={{
                 display: "grid",
@@ -706,7 +716,7 @@ export function AdStackEditor({
                 </div>
               )}
             </div>
-            </fieldset>
+            </fieldset>}
           </article>
         ))}
       </div>
