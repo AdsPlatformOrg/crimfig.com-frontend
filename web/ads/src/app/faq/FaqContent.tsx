@@ -34,7 +34,7 @@ export const ADS_FAQ_ITEMS: readonly AdsFaqItem[] = [
   {
     question: '6. How much do publishers earn?',
     answer:
-      'Publisher earnings depend on verified billable impressions and eligible clicks generated on their placements, campaign pricing, and traffic quality, subject to applicable policies and adjustments.',
+      'It depends on your valid views and clicks, and what each campaign pays.',
   },
   {
     question: '7. When can publishers withdraw their earnings?',
@@ -49,7 +49,7 @@ export const ADS_FAQ_ITEMS: readonly AdsFaqItem[] = [
   {
     question: '9. How does CrimFig prevent invalid clicks and impressions?',
     answer:
-      'CrimFig uses advertising-event validation, duplicate detection, traffic-quality monitoring and ongoing reviews to identify invalid activity and protect advertisers and publishers.',
+      'We check views and clicks, and advertisers do not pay for invalid ones.',
   },
 ];
 
