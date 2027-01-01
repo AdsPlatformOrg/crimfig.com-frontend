@@ -1,4 +1,5 @@
 import React from 'react';
+import { helpUrl } from '../origins';
 
 function Glyph({ children, size = 28 }: { children: React.ReactNode; size?: number }) {
   return (
@@ -83,8 +84,10 @@ const DocIcons = {
 export const CRIMFIG_ENTITY_NAME = 'CRIMFIG';
 export const CRIMFIG_LEGAL_EMAIL = 'support@crimfig.com';
 export const CRIMFIG_EFFECTIVE_DATE = 'November 23, 2026';
-/** Terms, Ad Policy and Refund Policy: the day Promoters became Publishers. */
+/** Terms and Ad Policy: the day Promoters became Publishers. */
 export const CRIMFIG_PUBLISHER_TERMS_DATE = 'December 30, 2026';
+/** Refund Policy: the day the 7-day wait, card returns and CrimFig rates were added. */
+export const CRIMFIG_WALLET_TERMS_DATE = 'January 1, 2027';
 /** Privacy and Cookie Policy: the day optional Google advertising cookies were added. */
 export const CRIMFIG_AD_COOKIES_DATE = 'December 30, 2026';
 
@@ -312,7 +315,7 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
     case 'refund-policy':
       return {
         title: 'Refund, Escrow & Payout Policy',
-        subtitle: `Effective Date: ${CRIMFIG_PUBLISHER_TERMS_DATE} • Wallets, Withdrawals & Chargebacks`,
+        subtitle: `Effective Date: ${CRIMFIG_WALLET_TERMS_DATE} • Wallets, Withdrawals & Chargebacks`,
         icon: DocIcons.refund,
         sections: [
           {
@@ -322,19 +325,28 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
             ],
           },
           {
-            heading: '2. Refunds Credit Your CrimFig Wallet (Immediate Withdrawal)',
+            heading: '2. Refunds Credit Your CrimFig Wallet',
             paragraphs: [
-              'Approved refunds are credited directly into your CrimFig Billing wallet balance. Once refunded to your wallet, eligible funds can be withdrawn immediately through standard CrimFig payout withdrawals (subject to existing withdrawal rules and minimums).',
+              'Approved refunds are credited to your CrimFig wallet. Withdrawals from your wallet follow section 3.',
             ],
           },
           {
-            heading: '3. Applicable Fees & Charges',
+            heading: '3. Withdrawing Money You Added',
+            paragraphs: [
+              'You can spend money you add at once. What you do not spend can be withdrawn 7 days after the payment.',
+              'Unspent money from a card issued outside Nigeria can only go back to that card, in naira, less the card processing fee for that payment. We check every request first. If you paid with such a card before January 1, 2027, contact support.',
+              'Payments and withdrawals use different CrimFig rates, and rates can change. We show the exact amount before you confirm. If you withdraw money you added but did not spend, we use the rate from when you added it or the current withdrawal rate, whichever is lower.',
+              'If a payment is disputed with the bank, withdrawals from the account are paused while we check it.',
+            ],
+          },
+          {
+            heading: '4. Applicable Fees & Charges',
             paragraphs: [
               'Additional payment-processor, currency conversion, or administrative fees and charges may apply and may be deducted from gross refund or withdrawal amounts as confirmed prior to completion.',
             ],
           },
           {
-            heading: '4. Chargebacks & Payment Reversals',
+            heading: '5. Chargebacks & Payment Reversals',
             paragraphs: [
               'If a funding payment or deposit is reversed or charged back after advertisements have already been delivered, the exact amount already spent on served ads will be recovered from the account, resulting in a negative account balance charge or deduction. Future deposits or publisher earnings automatically offset any negative deficit before funds become usable.',
             ],
@@ -385,7 +397,6 @@ export function LegalDocumentPage({
   return (
     <div
       style={{
-        minHeight: '100dvh',
         backgroundColor: 'var(--bg-page)',
         color: 'var(--text-primary)',
         padding: '48px 16px 64px',
@@ -420,7 +431,7 @@ export function LegalDocumentPage({
               display: 'inline-flex',
               alignItems: 'center',
               gap: '8px',
-              color: 'var(--color-crimson)',
+              color: 'var(--text-link)',
               textDecoration: 'none',
               fontSize: '14px',
               fontWeight: 600,
@@ -432,7 +443,7 @@ export function LegalDocumentPage({
           </a>
 
           <a
-            href="/support"
+            href={helpUrl()}
             style={{
               display: 'inline-flex',
               alignItems: 'center',
@@ -501,7 +512,7 @@ export function LegalDocumentPage({
               href={item.href}
               style={{
                 color: item.href === `/${kind}` || (kind === 'terms' && item.href === '/terms')
-                  ? 'var(--color-crimson)'
+                  ? 'var(--text-link)'
                   : 'var(--text-secondary)',
                 textDecoration: 'none',
                 fontWeight: item.href === `/${kind}` || (kind === 'terms' && item.href === '/terms') ? 700 : 500,

@@ -71,7 +71,7 @@ export function LandingFooter() {
             <li><Link href={adsPreviewHref('/how-to-use', locale)}>{copy('How to Use')}</Link></li>
             <li><Link href={adsPreviewHref('/faq', locale)}>FAQs</Link></li>
             <li><a href={ecosystemOrigin('auth', process.env.NEXT_PUBLIC_AUTH_WEB_URL, process.env.NEXT_PUBLIC_AUTH_WEB_URL)}>{copy('CrimFig Account')}</a></li>
-            <li><a href="/support">{copy('Help & Support')}</a></li>
+            <li><Link href={adsPreviewHref('/help', locale)}>{copy('Help & Support')}</Link></li>
             <li><a href="mailto:support@crimfig.com">support@crimfig.com</a></li>
           </FooterList>
         </div>
@@ -93,7 +93,7 @@ export function LandingFooter() {
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
             <span>© 2026 CRIMFIG. All rights reserved.</span>
             <span>•</span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: 'var(--color-crimson)', fontWeight: 600 }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: 'var(--text-link)', fontWeight: 600 }}>
               <Heart style={{ width: 12, height: 12, fill: 'var(--color-crimson)' }} /> {copy("Built on a Foundation of Love")}
             </span>
           </div>

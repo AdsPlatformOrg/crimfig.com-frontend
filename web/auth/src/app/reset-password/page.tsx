@@ -4,19 +4,21 @@ import { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { getApiUrl } from '@/lib/config';
-import { getAuthEntryCopy, getResetPasswordCopy } from '@/lib/auth-copy';
+import { getAuthEntryCopy, getForgotPasswordCopy, getResetPasswordCopy } from '@/lib/auth-copy';
 import { missingPasswordRequirements } from '@/lib/auth-entry';
 import { useLanguage } from '../../../../../shared/ui/localization/LocalizationProvider';
 import { LanguagePicker } from '../../../../../shared/ui/localization/LanguagePicker';
 import { AuthBrandHeader } from '@/components/AuthBrandHeader';
+import { AuthHelpLink } from '@/components/AuthHelpLink';
+import { PasswordField } from '@/components/PasswordField';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
 
 function ResetPasswordContent() {
   const { locale } = useLanguage();
   const copy = getResetPasswordCopy(locale);
+  const linkCopy = getForgotPasswordCopy(locale);
   const rules = getAuthEntryCopy(locale);
   const searchParams = useSearchParams();
   const token = searchParams.get('token') || '';
@@ -25,6 +27,8 @@ function ResetPasswordContent() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [badLink, setBadLink] = useState(false);
   const [error, setError] = useState('');
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -45,12 +49,6 @@ function ResetPasswordContent() {
       return;
     }
 
-    if (!token) {
-      setError(copy.missingTokenError);
-      setLoading(false);
-      return;
-    }
-
     try {
       const res = await fetch(getApiUrl('/api/v1/auth/reset-password'), {
         method: 'POST',
@@ -58,90 +56,83 @@ function ResetPasswordContent() {
         body: JSON.stringify({ token, newPassword }),
       });
 
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || copy.failedError);
-
-      setSuccess(true);
-    } catch (err: any) {
-      setError(err.message);
+      if (res.ok) {
+        setNewPassword('');
+        setConfirmPassword('');
+        setSuccess(true);
+      } else if (res.status === 400) {
+        // The password already met every rule here, so the link is what the service refused.
+        setBadLink(true);
+      } else {
+        setError(res.status === 429 ? rules.problems.limited : copy.failedError);
+      }
+    } catch {
+      setError(copy.failedError);
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="auth-centered-container">
-      <Card className="glass-card" style={{ width: '100%', maxWidth: '420px', padding: '36px' }}>
+    <>
       <LanguagePicker publishedOnly />
-      <AuthBrandHeader
-        title={copy.title}
-        subtitle={copy.subtitle}
-      />
-
-      {error && (
-        <Alert variant="destructive" style={{ marginBottom: '20px' }}>
-          <span>{error}</span>
-        </Alert>
-      )}
-
+      <AuthBrandHeader appearance="light" title={copy.title} subtitle={success ? undefined : copy.subtitle} />
       {success ? (
-        <div>
-          <Alert variant="success" style={{ marginBottom: '24px', lineHeight: '1.5' }}>
-            <span>{copy.successMessage}</span>
-          </Alert>
-          <Button asChild className="cf-auth-full-button">
-            <Link href="/login">{copy.signInNow}</Link>
-          </Button>
+        <div className="auth-entry-actions">
+          <Alert variant="success">{copy.successMessage}</Alert>
+          <Button asChild><Link href="/login">{copy.signInNow}</Link></Button>
+        </div>
+      ) : !token || badLink ? (
+        <div className="auth-entry-actions">
+          <Alert variant="destructive">{copy.missingTokenError}</Alert>
+          <Button asChild><Link href="/forgot-password">{linkCopy.sendAgain}</Link></Button>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+        <form onSubmit={handleSubmit} aria-busy={loading}>
           <div>
-            <label htmlFor="new-password" style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--color-gray-400)', marginBottom: '6px', letterSpacing: '0.5px' }}>
-              {copy.newPasswordLabel}
-            </label>
-            <Input
+            <label htmlFor="new-password">{copy.newPasswordLabel}</label>
+            <PasswordField
               id="new-password"
-              type="password"
-              className="input-field"
+              visible={visible}
+              onToggle={() => setVisible(!visible)}
               value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
+              onChange={(event) => setNewPassword(event.target.value)}
               required
               autoComplete="new-password"
               aria-describedby="new-password-help"
             />
             <p id="new-password-help" className="auth-entry-help">{rules.passwordGuidance}</p>
           </div>
-
           <div>
-            <label htmlFor="confirm-new-password" style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--color-gray-400)', marginBottom: '6px', letterSpacing: '0.5px' }}>
-              CONFIRM NEW PASSWORD
-            </label>
-            <Input
+            <label htmlFor="confirm-new-password">{copy.confirmPasswordLabel}</label>
+            <PasswordField
               id="confirm-new-password"
-              type="password"
-              className="input-field"
-              placeholder="Re-enter new password"
+              visible={visible}
+              onToggle={() => setVisible(!visible)}
               value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
+              onChange={(event) => setConfirmPassword(event.target.value)}
               required
               autoComplete="new-password"
             />
           </div>
-
-          <Button type="submit" loading={loading} style={{ marginTop: '8px', width: '100%' }}>
-            {loading ? 'Resetting Password...' : 'Reset Password'}
-          </Button>
+          {error && <Alert variant="destructive">{error}</Alert>}
+          <Button type="submit" loading={loading} disabled={loading}>{loading ? copy.saving : copy.save}</Button>
         </form>
       )}
-      </Card>
-  </div>
+      {!success && <p className="auth-entry-footer"><Link href="/login">{linkCopy.backToSignIn}</Link></p>}
+      <AuthHelpLink />
+    </>
   );
 }
 
 export default function ResetPasswordPage() {
   return (
-    <Suspense fallback={<div style={{ color: 'var(--color-gray-400)' }}>Loading reset form...</div>}>
-      <ResetPasswordContent />
-    </Suspense>
+    <main className="auth-entry" data-theme="light">
+      <Card className="auth-entry-card">
+        <Suspense fallback={<p role="status" className="auth-entry-help">Loading…</p>}>
+          <ResetPasswordContent />
+        </Suspense>
+      </Card>
+    </main>
   );
 }

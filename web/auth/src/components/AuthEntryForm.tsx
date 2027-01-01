@@ -11,6 +11,8 @@ import { loginDestination } from '../lib/login-return';
 import { saveMfaChallenge } from '../lib/mfa';
 import { AuthEntryError, authEntryLink, authEntryResponse, missingPasswordRequirements } from '../lib/auth-entry';
 import { AuthBrandHeader } from './AuthBrandHeader';
+import { AlreadySignedIn } from './AlreadySignedIn';
+import { AuthHelpLink } from './AuthHelpLink';
 import { PasswordField } from './PasswordField';
 import { Alert } from './ui/alert';
 import { Button } from './ui/button';
@@ -66,6 +68,7 @@ export function AuthEntryForm({mode}:{mode:'login'|'signup'}){
  return <main className="auth-entry" data-theme="light"><Card className="auth-entry-card">
   {publishedLocales.length > 1 && <LanguagePicker publishedOnly />}
   <AuthBrandHeader appearance="light" title={signup?copy.signUpTitle:copy.signInTitle} subtitle={signup?copy.signUpSubtitle:copy.signInSubtitle}/>
+  {!signup&&<AlreadySignedIn/>}
   {created?<div><Alert variant="success">{copy.accountCreated}</Alert><Button asChild variant="secondary"><Link href={authEntryLink('/login',search)}>{copy.backToSignIn}</Link></Button></div>:<form ref={form} onSubmit={submit} aria-busy={loading} noValidate>
    <div><label htmlFor={`${prefix}-email`}>{copy.emailLabel}</label>
     <Input id={`${prefix}-email`} type="email" autoComplete="email" required value={email} onChange={event=>{setEmail(event.target.value);setFieldErrors(current=>({...current,email:undefined}));}} aria-invalid={fieldErrors.email?true:undefined} aria-describedby={fieldErrors.email?`${prefix}-email-error`:undefined} disabled={loading}/>
@@ -79,5 +82,6 @@ export function AuthEntryForm({mode}:{mode:'login'|'signup'}){
    <Button type="submit" loading={loading} disabled={loading}>{loading?(signup?copy.creatingAccountButton:copy.signingInButton):(signup?copy.createAccountButton:copy.signInButton)}</Button>
   </form>}
   <p className="auth-entry-footer">{signup?copy.alreadyHaveAccount:copy.newToCrimFig} <Link href={authEntryLink(signup?'/login':'/signup',search)}>{signup?copy.signInButton:copy.createAccountButton}</Link></p>
+  <AuthHelpLink/>
  </Card></main>;
 }

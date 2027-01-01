@@ -3,7 +3,7 @@
   "version": "0.0.1",
   "private": true,
   "scripts": {
-    "test": "node --test frame/*.test.cjs"
+    "test": "node --test frame/*.test.cjs code-input/*.test.cjs"
   },
   "dependencies": {
     "next-intl": "^4.15.3",

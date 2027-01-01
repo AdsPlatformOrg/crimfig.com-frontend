@@ -10,7 +10,7 @@ export const ADS_FAQ_ITEMS: readonly AdsFaqItem[] = [
   {
     question: '1. What is CrimFig Ads?',
     answer:
-      'CrimFig Ads is an advertising platform that helps businesses promote their products and services while allowing publishers, such as website owners, to earn from eligible advertising activity.',
+      'CrimFig Ads is an advertising platform that helps businesses promote their products and services while allowing publishers, such as website owners, to earn from the ads they show.',
   },
   {
     question: '2. How can I advertise on CrimFig?',
@@ -24,12 +24,12 @@ export const ADS_FAQ_ITEMS: readonly AdsFaqItem[] = [
   {
     question: '4. How does CrimFig charge advertisers?',
     answer:
-      'CrimFig supports Cost Per Mille (CPM), based on valid viewable impressions, and Cost Per Click (CPC), based on eligible clicks. Advertisers pay according to their selected pricing model and campaign budget.',
+      'You set the budget and choose how to pay. With CPM you pay for every 1,000 valid views of your ad. With CPC you pay for each valid click.',
   },
   {
     question: '5. How can website owners earn money with CrimFig Ads?',
     answer:
-      "Website owners can register their websites, complete verification, create ad slots and integrate CrimFig's advertising code. They earn when qualifying paid advertisements generate valid billable activity.",
+      "Add your website, prove it is yours and get it approved. Then create an ad slot and add its code to your website. You earn from valid views and clicks on paid ads.",
   },
   {
     question: '6. How much do publishers earn?',
@@ -126,14 +126,14 @@ export function FaqContent() {
             Need help with a campaign or placement? Visit Help &amp; Support or email{' '}
             <a
               href="mailto:support@crimfig.com"
-              style={{ color: 'var(--color-crimson)', fontWeight: 600, textDecoration: 'none' }}
+              style={{ color: 'var(--text-link)', fontWeight: 600, textDecoration: 'none' }}
             >
               support@crimfig.com
             </a>
             .
           </p>
           <Link
-            href="/support"
+            href="/help"
             style={{
               display: 'inline-flex',
               alignItems: 'center',

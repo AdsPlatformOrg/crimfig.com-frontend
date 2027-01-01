@@ -33,7 +33,7 @@ import {
 import { useDialog } from '../../lib/use-dialog';
 import { ConfirmEmailNotice } from '../../../../../shared/ui/confirm-email/ConfirmEmailNotice';
 import { useLanguage } from '../../../../../shared/ui/localization/LocalizationProvider';
-import { getBillingNavCopy } from '../../lib/billing-copy';
+import { getBillingNavCopy, transactionLabel } from '../../lib/billing-copy';
 import { SUBSCRIPTIONS_ON, TAB_PATHS, showSubscriptions, type BillingTab } from '../../lib/billing-tabs';
 import { ecosystemOrigin } from '../../../../../shared/ui/origins';
 import { EmptyState } from '../EmptyState';
@@ -479,7 +479,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
           <Button type="button" variant="outline" size="sm" style={{ flexShrink: 0 }} onClick={() => void refreshAccountData()}>Refresh account data</Button>
         </Alert>}
         {fundingCheck.phase==='confirmed'&&<Alert variant="success"><AlertDescription>Payment confirmed. Updated balance is shown when available.</AlertDescription></Alert>}
-        <details className="billing-payment-help"><summary>Find or check a payment (optional)</summary><p>Previous payments remain in Transactions. A pending payment may still complete; a separate deposit creates a separate payment.</p><Button type="button" variant="outline" onClick={()=>openTab('transactions')}>View transactions</Button>
+        {(activeTab === 'transactions' || fundingCheck.phase !== 'idle' || requestRecovery.phase !== 'none' || fundAttemptUncertain) && <details className="billing-payment-help"><summary>Find or check a payment (optional)</summary><p>Previous payments remain in Transactions. A pending payment may still complete; a separate deposit creates a separate payment.</p>{activeTab !== 'transactions' && <Button type="button" variant="outline" onClick={()=>openTab('transactions')}>View transactions</Button>}
         {requestRecovery.phase !== 'none' && fundingCheck.phase !== 'confirmed' && <Alert variant="info" style={{ overflowWrap: 'anywhere' }}>
           <div>
           <strong>{requestRecovery.phase === 'ready' ? 'Existing checkout recovered' : requestRecovery.phase === 'expired' ? 'This checkout has ended' : requestRecovery.phase === 'missing' ? 'Continue this funding request' : requestRecovery.phase === 'loading' ? 'Recovering funding request' : 'Funding request needs a status check'}</strong>
@@ -500,7 +500,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
           </div>
         </Alert>}
         {fundAttemptUncertain && fundingCheck.phase === 'idle' && <Alert variant="warning"><div>An earlier payment is unconfirmed and may still complete. Check it below or deliberately start a separate deposit. <Button type="button" variant="outline" size="sm" onClick={() => { closeDeposit(); openTab('transactions'); void refreshAccountData(); }}>Review transactions</Button></div></Alert>}
-        </details>
+        </details>}
         {/* TAB 1: OVERVIEW */}
         {activeTab === 'overview' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
@@ -682,25 +682,23 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
           <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
               <div>
-                <h2 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--text-primary)' }}>Tokenized Cards</h2>
-                <p style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>Saved payment authorizations from provider checkout. Saved-card charging is currently unavailable.</p>
+                <h2 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--text-primary)' }}>Saved cards</h2>
+                <p style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>Cards you saved when you added money. You cannot pay with a saved card yet.</p>
               </div>
               <Button
                 type="button"
                 disabled={walletStatus !== 'ready' || isProcessingPayment}
                 onClick={openDeposit}
               >
-                <Plus style={{ width: 16, height: 16 }} /> Add Card via Deposit
+                <Plus style={{ width: 16, height: 16 }} /> Add money and save a card
               </Button>
             </div>
 
             {cards.length === 0 ? (
               <EmptyState
                 icon={CreditCard}
-                title="No Saved Cards Found"
+                title="No saved cards yet"
                 description="You can save a card when you add money. Crimfig does not charge saved cards automatically."
-                actionLabel="Fund Wallet & Save Card"
-                onAction={openDeposit}
               />
             ) : (
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '16px' }}>
@@ -821,24 +819,22 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
           <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
               <div>
-                <h2 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--text-primary)' }}>Verified Payout Bank Accounts</h2>
+                <h2 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--text-primary)' }}>Bank accounts for withdrawals</h2>
                 <p style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>Saved account details are verified by the payment provider. Payout availability is shown separately.</p>
               </div>
               <Button
                 type="button"
                 onClick={() => setIsAddBankOpen(true)}
               >
-                <Plus style={{ width: 16, height: 16 }} /> Add Bank Account
+                <Plus style={{ width: 16, height: 16 }} /> Add bank account
               </Button>
             </div>
 
             {bankAccounts.length === 0 ? (
               <EmptyState
                 icon={Building2}
-                title="No Bank Accounts Connected"
-                description="Link your Nigerian commercial bank account to receive your withdrawals."
-                actionLabel="Link Bank Account"
-                onAction={() => setIsAddBankOpen(true)}
+                title="No bank accounts yet"
+                description="Add your Nigerian bank account to receive your withdrawals."
               />
             ) : (
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '16px' }}>
@@ -895,14 +891,14 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
           <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
               <div>
-                <h2 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--text-primary)' }}>Transaction Ledger</h2>
-                <p style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>Immutable ledger records of funding, payouts, charges, and reward redemptions.</p>
+                <h2 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--text-primary)' }}>All transactions</h2>
+                <p style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>Money added, withdrawals, charges and redeemed points.</p>
               </div>
             </div>
 
             {isLoadingTransactions && <p role="status" style={{ color: 'var(--text-muted)' }}>Refreshing transaction history…</p>}
             {!isLoadingTransactions && !ledgerError && transactions.length === 0 && <p style={{ color: 'var(--text-muted)' }}>No transactions recorded.</p>}
-            <Card
+            {transactions.length > 0 && <Card
               className="theme-card"
               style={{
                 borderRadius: '12px',
@@ -911,7 +907,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
                 overflow: 'hidden'
               }}
             >
-              <Table>
+              <Table phoneCards aria-label="All transactions">
                   <TableHeader>
                     <TableRow style={{ backgroundColor: 'var(--bg-page)', color: 'var(--text-muted)' }}>
                       <TableHead>Type</TableHead>
@@ -928,16 +924,16 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
                       <TableRow key={t.id}>
                         <TableCell>
                           <Badge variant="secondary">
-                            {t.reference?.startsWith('cr_') ? 'card return' : t.type.replace('_', ' ')}
+                            {t.reference?.startsWith('cr_') ? 'card return' : transactionLabel(t.type)}
                           </Badge>
                         </TableCell>
                         <TableCell style={{ fontWeight: 500 }}>{t.description}</TableCell>
-                        <TableCell style={{ fontFamily: 'monospace', fontSize: '11px', color: 'var(--text-muted)' }}>{t.reference}</TableCell>
-                        <TableCell style={{ fontWeight: 700, color: t.type === 'wallet_fund' || t.type === 'rewards_credit' ? 'var(--color-success)' : 'var(--text-primary)' }}>
+                        <TableCell data-label="Reference" style={{ fontFamily: 'monospace', fontSize: '11px', color: 'var(--text-muted)' }}>{t.reference}</TableCell>
+                        <TableCell data-label="Amount (USD)" style={{ fontWeight: 700, color: t.type === 'wallet_fund' || t.type === 'rewards_credit' ? 'var(--color-success)' : 'var(--text-primary)' }}>
                           ${t.amountUsd.toFixed(2)}
                         </TableCell>
-                        <TableCell style={{ color: 'var(--text-secondary)' }}>{t.amountNgn === null ? '—' : `₦${t.amountNgn.toLocaleString()}`}</TableCell>
-                        <TableCell style={{ color: 'var(--text-muted)', fontSize: '12px' }}><DateTime value={t.createdAt} time /></TableCell>
+                        <TableCell data-label="Amount (NGN)" style={{ color: 'var(--text-secondary)' }}>{t.amountNgn === null ? '—' : `₦${t.amountNgn.toLocaleString()}`}</TableCell>
+                        <TableCell data-label="Date" style={{ color: 'var(--text-muted)', fontSize: '12px' }}><DateTime value={t.createdAt} time /></TableCell>
                         <TableCell>
                           <Badge variant={t.status === 'completed' ? 'secondary' : 'outline'}>
                             {t.status}
@@ -948,7 +944,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
                     ))}
                   </TableBody>
               </Table>
-            </Card>
+            </Card>}
           </div>
         )}
 
@@ -1082,19 +1078,19 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
       {/* MODAL: ADD BANK ACCOUNT */}
       {isAddBankOpen && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 1300, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px', backgroundColor: 'rgba(15, 23, 42, 0.6)', backdropFilter: 'blur(4px)' }}>
-          <div ref={bankDialog} role="dialog" aria-modal="true" aria-label="Connect Bank Account" tabIndex={-1} className="theme-card" style={{ width: '100%', maxWidth: '480px', padding: '32px', backgroundColor: 'var(--bg-page)', position: 'relative', boxSizing: 'border-box', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto' }}>
+          <div ref={bankDialog} role="dialog" aria-modal="true" aria-label="Add bank account" tabIndex={-1} className="theme-card" style={{ width: '100%', maxWidth: '480px', padding: '32px', backgroundColor: 'var(--bg-page)', position: 'relative', boxSizing: 'border-box', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto' }}>
             <Button
               type="button"
               variant="ghost"
               size="icon"
-              aria-label="Close Connect Bank Account"
+              aria-label="Close Add bank account"
               onClick={() => setIsAddBankOpen(false)}
               style={{ position: 'absolute', top: '16px', right: '16px' }}
             >
               <X style={{ width: 20, height: 20 }} />
             </Button>
 
-            <h3 style={{ fontSize: '20px', fontWeight: 700, color: 'var(--text-primary)' }}>Connect Bank Account</h3>
+            <h3 style={{ fontSize: '20px', fontWeight: 700, color: 'var(--text-primary)' }}>Add bank account</h3>
             <p style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '20px' }}>
               Verify the account holder before saving this bank account.
             </p>

@@ -1,0 +1,106 @@
+/* One real field lies over the boxes. Unlayered on purpose, so an app's reset cannot remove this spacing. */
+.code {
+  position: relative;
+  width: 100%;
+  max-width: 328px;
+}
+
+.boxes {
+  display: flex;
+  gap: 8px;
+}
+
+.box {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 48px;
+  height: 52px;
+  border: 1px solid var(--text-muted);
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-family: var(--font-primary);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.box[data-current] {
+  border-color: var(--color-crimson);
+  outline: 2px solid var(--color-crimson);
+  outline-offset: 1px;
+}
+
+.code[data-invalid] .box {
+  border-color: var(--color-error);
+}
+
+.code[data-disabled] .boxes {
+  opacity: 0.6;
+}
+
+.caret {
+  width: 2px;
+  height: 22px;
+  background: var(--color-crimson);
+  animation: blink 1s steps(2, jump-none) infinite;
+}
+
+/* 16px stops iPhones from zooming in. The digits are drawn in the boxes, so the field's own text is hidden. */
+.field,
+.field:disabled {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  box-shadow: none;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  caret-color: transparent;
+  font-size: 16px;
+  cursor: text;
+}
+
+.field:disabled {
+  cursor: not-allowed;
+}
+
+.field::selection {
+  background: transparent;
+  color: transparent;
+}
+
+/* Browsers paint suggested values with their own background, which would cover the boxes. */
+.field:-webkit-autofill,
+.field:-webkit-autofill:focus {
+  -webkit-text-fill-color: transparent;
+  transition: background-color 99999s;
+}
+
+@media (forced-colors: active) {
+  .box[data-current] {
+    outline-color: Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caret {
+    animation: none;
+  }
+}
+
+@keyframes blink {
+  to {
+    opacity: 0;
+  }
+}

@@ -19,8 +19,8 @@ const seoLogo = '/img/logo-seo.webp';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://auth.crimfig.com'),
-  title: 'CrimFig — Central Identity & SSO',
-  description: 'Central Single Sign-On and account management for all CrimFig Ecosystem Applications.',
+  title: 'Your CrimFig account',
+  description: 'Sign in or create an account. One account for CrimFig Ads and Billing.',
   applicationName: 'CrimFig Auth',
   icons: {
     icon: [
@@ -33,14 +33,12 @@ export const metadata: Metadata = {
     ],
   },
   openGraph: {
-    title: 'CrimFig — Central Identity & SSO',
-    description: 'Central Single Sign-On and account management for all CrimFig Ecosystem Applications.',
     url: 'https://auth.crimfig.com',
-    siteName: 'CrimFig Ecosystem',
+    siteName: 'CrimFig',
     images: [
       {
         url: seoLogo,
-        alt: 'CrimFig Auth — Central Identity & SSO',
+        alt: 'CrimFig',
       },
     ],
     locale: 'en_US',
@@ -48,8 +46,6 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'CrimFig — Central Identity & SSO',
-    description: 'Central Single Sign-On and account management for all CrimFig Ecosystem Applications.',
     site: '@CrimFig',
     creator: '@CrimFig',
     images: [seoLogo],

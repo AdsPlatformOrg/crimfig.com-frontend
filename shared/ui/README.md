@@ -29,3 +29,11 @@ Use `datetime/DateTime.tsx` for any time the server sends: `<DateTime value={row
 It uses the time zone chosen in the account, supplied by `LocalizationProvider`, or the device's zone on Automatic.
 Use `formatDay` and `formatDayRange` for report, schedule and chart days, which must not be converted.
 Do not use the viewer's clock (`new Date()`) for a displayed time. See PLAN-0186.
+
+## One-time codes
+
+Use `code-input/CodeInput.tsx` wherever someone types a code of 4 or 6 digits. Set `length` to what the server really sends.
+Add `autoSubmit` only for signing in and for setting up or turning off an authenticator app.
+Leave it out when the code moves money, gives access or approves something: the person must press the button.
+Pass `disabled` while the code is checked. After a wrong code, clear the value and set `aria-invalid`; the first box takes the focus.
+Backup codes have letters, so they use a normal `Input`.

@@ -27,7 +27,7 @@ export function PromoterQualityCard() {
       <CardTitle>{data.isSuspended ? 'Your publisher account is suspended' : 'Your publisher account is active'}</CardTitle>
       <CardDescription>{data.isSuspended ? data.suspensionReason || 'Contact Help & Support for details.' : 'Your websites can show paid ads and earn after we verify and approve them.'}</CardDescription>
     </CardHeader>
-    <CardContent>
+    <CardContent className="tw:grid tw:justify-items-start tw:gap-4">
       <p>Never click your own ads, or ask or pay others to click them.</p>
       <Button asChild variant="outline"><Link href="/support?workspace=promoter">Contact Help &amp; Support</Link></Button>
     </CardContent>

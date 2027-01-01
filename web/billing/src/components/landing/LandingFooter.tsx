@@ -3,7 +3,7 @@
 import { LanguagePicker } from '../../../../../shared/ui/localization/LanguagePicker';
 import { LegalFooterLinks } from '../../../../../shared/ui/legal/LegalPages';
 
-import { ecosystemOrigin } from '../../../../../shared/ui/origins';
+import { ecosystemOrigin, helpUrl } from '../../../../../shared/ui/origins';
 import React from 'react';
 import Link from 'next/link';
 import { Button } from '../ui/button';
@@ -90,10 +90,10 @@ export function LandingFooter({ onLaunchConsole }: LandingFooterProps) {
             <Link href="/faq" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>
               Billing FAQ
             </Link>
-            <Link href="/support" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>
+            <a href={helpUrl()} style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>
               Help &amp; Support
-            </Link>
-            <a href="mailto:support@crimfig.com" style={{ color: 'var(--color-crimson)', textDecoration: 'none', fontWeight: 600 }}>
+            </a>
+            <a href="mailto:support@crimfig.com" style={{ color: 'var(--text-link)', textDecoration: 'none', fontWeight: 600 }}>
               support@crimfig.com
             </a>
           </div>

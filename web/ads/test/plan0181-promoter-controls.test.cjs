@@ -57,7 +57,6 @@ const responses = path => {
   if (path.endsWith('/embed')) return { htmlSnippet: '<div data-slot="header"></div>\n<script src="sdk.js"></script>' };
   if (path.endsWith('/check-installation')) return checkResult;
   if (path.endsWith('/managed')) return { id: slotId };
-  if (path.endsWith('/placements')) return [{ id: 'link-1', shareLink: 'https://ads.example.test/r/1', campaign: { title: 'Spring' } }];
   return [];
 };
 async function open(file, name, props) {
@@ -104,7 +103,6 @@ const has = text => document.body.textContent.includes(text);
 
 const files = {
   websites: 'components/console/promoter/PromoterWebsitesView.tsx',
-  links: 'components/console/promoter/PromoterIndividualsView.tsx',
   apps: 'components/console/promoter/PromoterMobileAppsView.tsx',
   slots: 'app/(workspace)/publisher/slots/page.tsx',
   detail: 'app/(workspace)/publisher/websites/[websiteId]/page.tsx',
@@ -124,15 +122,15 @@ test('website search and status filters narrow the same list', async () => {
 
 test('adding a website asks only for the domain and opens its page, and a refusal keeps the entry', async () => {
   await open(files.websites, 'PromoterWebsitesView');
-  await choose('Add Website');
-  assert.equal(button('Add website').disabled, true);
-  await set(named('Website Domain or Root URL'), 'new.example.test');
+  await choose('Add website');
+  assert.equal([...document.querySelectorAll('[role="dialog"] button')].find(item => item.textContent === 'Add website').disabled, true);
+  await set(named('Website address'), 'new.example.test');
   failing = path => path === 'register';
-  await submit(named('Website Domain or Root URL').form);
+  await submit(named('Website address').form);
   assert.match(alertText(), /refused|could not be confirmed/);
-  assert.equal(named('Website Domain or Root URL').value, 'new.example.test');
+  assert.equal(named('Website address').value, 'new.example.test');
   failing = () => false;
-  await submit(named('Website Domain or Root URL').form);
+  await submit(named('Website address').form);
   assert.deepEqual(registered, [['new.example.test'], ['new.example.test']]);
   assert.deepEqual(opened, [`/publisher/websites/${siteId}#ownership-verification`]);
   assert.equal(document.querySelector('[role="dialog"]'), null);
@@ -192,9 +190,8 @@ test('an installation check says whether anything changed', async () => {
   }
 });
 
-test('failed links and apps can be retried', async () => {
+test('failed apps can be retried', async () => {
   for (const [file, name, path, loaded] of [
-    [files.links, 'PromoterIndividualsView', '/api/v1/placements', 'Spring'],
     [files.apps, 'PromoterMobileAppsView', '/api/v1/promoters/apps', 'No Mobile Apps Registered'],
   ]) {
     failing = item => item === path;
@@ -209,9 +206,6 @@ test('failed links and apps can be retried', async () => {
 
 test('failures use the shared message, and choices expose their state', async () => {
   const shared = () => [...document.querySelectorAll('[role="alert"]')].every(item => item.classList.contains('cf-alert'));
-  failing = path => path.endsWith('/placements');
-  await open(files.links, 'PromoterIndividualsView');
-  assert.ok(document.querySelector('.cf-alert') && shared());
   failing = path => path.endsWith('/slots');
   await open(files.detail, 'default', { params: Promise.resolve({ websiteId: siteId }) });
   assert.match(document.querySelector('.cf-alert').textContent, /Ad slots could not be loaded/);

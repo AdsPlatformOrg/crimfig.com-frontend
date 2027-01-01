@@ -12,6 +12,8 @@ export interface ComputerOverview {
   actorId: string; canRequest: boolean; registrationRunning: boolean; otherApprovers: number;
   authenticator: 'missing' | 'waiting' | 'ready'; authenticatorReadyFrom: string | null;
   own: OwnComputer[]; waiting: WaitingComputer[]; registered: RegisteredComputer[];
+  /** When this account can approve, apart from its computer. `readyFrom` is null while something is missing. Older servers do not send it. */
+  withdrawalAccess?: { given: boolean; readyFrom: string | null };
 }
 const path = '/api/v1/auth/platform-access/approval-computers', said = (message: string) => message;
 const post = (body: unknown): RequestInit => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -23,7 +25,8 @@ export async function loadComputers(): Promise<ComputerOverview> {
   if (typeof data.actorId !== 'string' || [data.canRequest, data.registrationRunning].some(v => typeof v !== 'boolean') || !Number.isSafeInteger(data.otherApprovers) || !['missing', 'waiting', 'ready'].includes(data.authenticator)
     || ![data.own, data.waiting, data.registered].every(Array.isArray) || data.own.some(r => !states.includes(r?.state) || typeof r.keyId !== 'string') || data.waiting.some(r => typeof r?.email !== 'string' || !date(r.requestedAt) || !date(r.expiresAt))
     || data.registered.some(r => typeof r?.email !== 'string' || !['registered', 'removing'].includes(r.state))) throw new Error('Approval computers could not be loaded. Refresh to try again.');
-  return data;
+  const access = data.withdrawalAccess;
+  return { ...data, withdrawalAccess: typeof access?.given === 'boolean' ? { given: access.given, readyFrom: date(access.readyFrom) ? access.readyFrom : null } : undefined };
 }
 async function change(url: string, body: unknown, id: string, expected: ComputerState[]) {
   const data = await step<{ id: string; state: ComputerState }>(url, post(body), problems);

@@ -9,14 +9,18 @@ import { formatDay } from '../../../../../shared/ui/datetime/dates';
 import { useLanguage } from '../../../../../shared/ui/localization/LocalizationProvider';
 import { getAdsDashboardCopy } from '../../lib/ads-copy';
 import { dashboardData } from '../../lib/analytics-api';
+import { advertiserSteps, nothingAdvertisedYet } from '../../lib/start-steps';
 import { Button } from '../ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '../ui/chart';
 import { Skeleton } from '../ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table';
+import { StartHere } from './StartHere';
+import { UnfinishedCampaign } from './UnfinishedCampaign';
 import styles from './ConsoleDashboard.module.css';
 
 interface DashboardSummary {
+  campaignCounts?: { active: number; paused: number; underReview: number };
   financials: {
     totalBudgetUsd: number;
     totalSpentUsd: number;
@@ -88,7 +92,7 @@ export function ConsoleDashboard() {
   const hasViews = data?.timeseries.some(({ impressions }) => impressions > 0);
   const hasActivity = hasViews || data?.timeseries.some(({ spendUsd }) => spendUsd > 0);
 
-  return (
+  const reports = (
     <div className={styles.dashboard}>
       <header className={styles.header}>
         <div>
@@ -115,6 +119,8 @@ export function ConsoleDashboard() {
           </Button>
         </div>
       </header>
+
+      <UnfinishedCampaign />
 
       {error && (
         <ActionFeedback
@@ -290,4 +296,8 @@ export function ConsoleDashboard() {
       </Link>
     </div>
   );
+
+  return data && nothingAdvertisedYet(data)
+    ? <StartHere title={copy.title} load={advertiserSteps} help="/how-to-use">{reports}</StartHere>
+    : reports;
 }

@@ -102,7 +102,7 @@ export default function AuthProfilePage() {
       <div style={{ maxWidth: '1000px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '24px' }}>
         <div>
           <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--color-crimson)', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
-            Identity &amp; Security
+            Your account
           </span>
           <h1 style={{ fontSize: '28px', fontWeight: 800, color: 'var(--text-primary)', margin: '4px 0 8px' }}>Profile &amp; Avatar</h1>
           <p style={{ fontSize: '14px', color: 'var(--text-secondary)', margin: 0 }}>

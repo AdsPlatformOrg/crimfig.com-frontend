@@ -27,6 +27,7 @@ function load(file, dependencies = {}) {
     if (name.endsWith('/LocalizationProvider')) return { useLanguage: () => ({ locale: 'en' }) };
     if (name === 'next/navigation') return { usePathname: () => '/dashboard' };
     if (name.endsWith('/workspace-navigation')) return load('ads/src/lib/workspace-navigation.ts');
+    if (name.endsWith('/start-place')) return { placeOf: () => null };
     if (name.endsWith('/billing-copy')) return load('billing/src/lib/billing-copy.ts');
     if (name.endsWith('/billing-tabs')) return load('billing/src/lib/billing-tabs.ts');
     if (/session|consent/.test(name)) return { dashboardSession: () => ({}), consentSession: () => ({}) };

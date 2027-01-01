@@ -13,7 +13,8 @@ interface StaffStatusResponse {
   roles: string[];
 }
 
-export function BillingAdminGuard({ children }: { children: ReactNode }) {
+/** `instead` can replace the refusal, for a page that is partly open to other admins. */
+export function BillingAdminGuard({ children, instead = (refusal) => refusal }: { children: ReactNode; instead?: (refusal: ReactNode) => ReactNode }) {
   const router = useRouter();
   const [status, setStatus] = useState<'loading' | 'authorized' | 'denied'>('loading');
   const [roles, setRoles] = useState<string[]>([]);
@@ -98,7 +99,7 @@ export function BillingAdminGuard({ children }: { children: ReactNode }) {
   }
 
   // Denied Access State (HTTP 403 Equivalent)
-  return (
+  return <>{instead(
     <main
       style={{
         minHeight: '85vh',
@@ -224,6 +225,6 @@ export function BillingAdminGuard({ children }: { children: ReactNode }) {
           </Button>
         </div>
       </Card>
-    </main>
-  );
+    </main>,
+  )}</>;
 }

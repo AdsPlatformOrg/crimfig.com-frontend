@@ -11,7 +11,7 @@ beforeEach(() => {
   dom = new JSDOM('<div id="root"></div>', { url: 'https://ads.example.test/dashboard', pretendToBeVisual: true });
   const { window } = dom;
   const values = {
-    window, document: window.document, HTMLElement: window.HTMLElement, Element: window.Element, Node: window.Node,
+    window, document: window.document, localStorage: window.localStorage, HTMLElement: window.HTMLElement, Element: window.Element, Node: window.Node,
     getComputedStyle: window.getComputedStyle.bind(window), IS_REACT_ACT_ENVIRONMENT: true,
     ResizeObserver: class { observe() {} unobserve() {} disconnect() {} },
   };
@@ -49,7 +49,9 @@ const stubs = {
   'next/link': { __esModule: true, default: ({ children, ...props }) => h('a', props, children) },
   LocalizationProvider: { useLanguage: () => ({ locale: 'en' }) },
   'lib/analytics-api': { dashboardData: async period => { periods.push(period); if (pending) await pending; if (failing) throw new Error('Service unavailable.'); return data; } },
-  'lib/session': { sessionFetch: async (url, init) => {
+  // This account has campaigns, so its first steps are never loaded.
+  './campaigns-api': {}, './billing-api': {},
+  'lib/session': { dashboardSession: () => ({ getProfile: async () => ({ userId: 'user-a' }) }), sessionFetch: async (url, init) => {
     if (init?.method === 'POST') { claims.push([url, JSON.parse(init.body)]); return { ok: false, status: 409, json: async () => ({ message: 'No longer available.' }) }; }
     return { ok: !failing, json: async () => ({ status: 'success', data: rewards }) };
   } },
@@ -215,4 +217,17 @@ test('milestone figures are split into progress and bonus credit', async () => {
   await milestones();
   const figures = name => [...all('h2').find(heading => heading.textContent === name).parentElement.querySelectorAll('dt')].length;
   assert.deepEqual([figures('Progress'), figures('Bonus credit')], [4, 3]);
+});
+
+test('an unfinished campaign is offered on the home screen, and an untouched form is not', async () => {
+  const save = changed => localStorage.setItem('crimfig:campaign-draft:v1:user-a', JSON.stringify({ version: 1, savedAt: Date.now(), stacks: [], title: 'Shoe sale', changed }));
+  save(false);
+  await dashboard();
+  assert.equal(link('Continue'), undefined);
+  await React.act(async () => root.unmount());
+  root = require('react-dom/client').createRoot(document.getElementById('root'));
+  save(true);
+  await dashboard();
+  assert.equal(link('Continue').getAttribute('href'), '/campaigns/new');
+  assert.match(page(), /“Shoe sale” is not finished/);
 });

@@ -7,7 +7,7 @@ test('proxy can restore legacy inventory routes before a backend rollback',async
  const source=fs.readFileSync(path.resolve(__dirname,'../../../web/ads/next.config.ts'),'utf8');
  const output=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;
  const exports={},env={};
- vm.runInNewContext(output,{exports,process:{env},require:()=>({backendOrigin:name=>`https://${name}.example.test`,billingBackends:()=>[]})});
+ vm.runInNewContext(output,{exports,process:{env},require:()=>({backendOrigin:name=>`https://${name}.example.test`,billingBackends:()=>[],localPageExtensions:()=>['tsx']})});
  const canonical=await exports.default.rewrites();
  assert.equal(canonical.some(rule=>rule.source.startsWith('/api/v1/publisher')),false);
  env.ADS_LEGACY_INVENTORY_ROUTES='true';
@@ -31,7 +31,7 @@ test('rollback rewrites preserve request methods and bodies with an older API', 
  const origin=await listen(api);
  const config=fs.readFileSync(path.resolve(__dirname,'../../../web/ads/next.config.ts'),'utf8');
  const exports={},env={ADS_LEGACY_INVENTORY_ROUTES:'true'};
- vm.runInNewContext(ts.transpileModule(config,{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,{exports,process:{env},require:()=>({backendOrigin:()=>origin,billingBackends:()=>[]})});
+ vm.runInNewContext(ts.transpileModule(config,{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,{exports,process:{env},require:()=>({backendOrigin:()=>origin,billingBackends:()=>[],localPageExtensions:()=>['tsx']})});
  const rules=await exports.default.rewrites();
  const proxy=createServer(async(req,res)=>{
   const url=new URL(req.url,'http://localhost');

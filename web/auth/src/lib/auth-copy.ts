@@ -16,7 +16,11 @@ export type AuthEntryCopy = {
   alreadyHaveAccount: string;
   newToCrimFig: string;
   accountCreated: string;
+  alreadySignedIn: string;
+  continueSignedIn: string;
+  otherAccount: string;
   backToSignIn: string;
+  needHelp: string;
   emailMissing: string;
   emailInvalid: string;
   passwordMissing: string;
@@ -29,10 +33,11 @@ export type AuthEntryCopy = {
 };
 
 const EN: AuthEntryCopy = {
+  needHelp: 'Need help?',
   signInTitle: 'Sign in',
   signUpTitle: 'Create account',
   signInSubtitle: 'Welcome back to CrimFig.',
-  signUpSubtitle: 'One account for the CrimFig ecosystem.',
+  signUpSubtitle: 'One account for CrimFig Ads and Billing.',
   emailLabel: 'Email address',
   passwordLabel: 'Password',
   forgotPassword: 'Forgot password?',
@@ -42,6 +47,9 @@ const EN: AuthEntryCopy = {
   creatingAccountButton: 'Creating account…',
   alreadyHaveAccount: 'Already have an account?',
   newToCrimFig: 'New to CrimFig?',
+  alreadySignedIn: 'You are already signed in.',
+  continueSignedIn: 'Continue',
+  otherAccount: 'Or sign in with another account:',
   accountCreated: 'Account created. You can sign in now. We are sending you an email. Open the link in it to confirm your address before you add money.',
   backToSignIn: 'Back to sign in',
   emailMissing: 'Enter your email address.',
@@ -71,10 +79,11 @@ const EN: AuthEntryCopy = {
 };
 
 const FR: AuthEntryCopy = {
+  needHelp: 'Besoin d’aide ?',
   signInTitle: 'Se connecter',
   signUpTitle: 'Créer un compte',
   signInSubtitle: 'Bon retour sur CrimFig.',
-  signUpSubtitle: 'Un seul compte pour l’écosystème CrimFig.',
+  signUpSubtitle: 'Un seul compte pour CrimFig Ads et Billing.',
   emailLabel: 'Adresse e-mail',
   passwordLabel: 'Mot de passe',
   forgotPassword: 'Mot de passe oublié ?',
@@ -84,6 +93,9 @@ const FR: AuthEntryCopy = {
   creatingAccountButton: 'Création du compte…',
   alreadyHaveAccount: 'Vous avez déjà un compte ?',
   newToCrimFig: 'Nouveau sur CrimFig ?',
+  alreadySignedIn: 'Vous êtes déjà connecté.',
+  continueSignedIn: 'Continuer',
+  otherAccount: 'Ou connectez-vous avec un autre compte :',
   accountCreated: 'Compte créé. Vous pouvez vous connecter. Nous vous envoyons un e-mail. Ouvrez le lien qu’il contient pour confirmer votre adresse avant d’ajouter de l’argent.',
   backToSignIn: 'Retour à la connexion',
   emailMissing: 'Saisissez votre adresse e-mail.',
@@ -116,9 +128,10 @@ const ES: AuthEntryCopy = {
   signInTitle: 'Iniciar sesión',
   signUpTitle: 'Crear cuenta',
   signInSubtitle: 'Bienvenido de nuevo a CrimFig.',
-  signUpSubtitle: 'Una sola cuenta para el ecosistema CrimFig.',
+  signUpSubtitle: 'Una sola cuenta para CrimFig Ads y Billing.',
   emailLabel: 'Correo electrónico',
   passwordLabel: 'Contraseña',
+  needHelp: '¿Necesitas ayuda?',
   forgotPassword: '¿Olvidaste tu contraseña?',
   signInButton: 'Iniciar sesión',
   signingInButton: 'Iniciando sesión…',
@@ -126,6 +139,9 @@ const ES: AuthEntryCopy = {
   creatingAccountButton: 'Creando cuenta…',
   alreadyHaveAccount: '¿Ya tienes una cuenta?',
   newToCrimFig: '¿Nuevo en CrimFig?',
+  alreadySignedIn: 'Ya has iniciado sesión.',
+  continueSignedIn: 'Continuar',
+  otherAccount: 'O inicia sesión con otra cuenta:',
   accountCreated: 'Cuenta creada. Ya puedes iniciar sesión. Te estamos enviando un correo. Abre su enlace para confirmar tu dirección antes de añadir dinero.',
   backToSignIn: 'Volver a iniciar sesión',
   emailMissing: 'Ingresa tu correo electrónico.',
@@ -165,6 +181,9 @@ export function getAuthEntryCopy(locale: Locale): AuthEntryCopy {
 }
 
 export type ForgotPasswordCopy = {
+  sendAgain: string;
+  rememberPassword: string;
+  failedError: string;
   title: string;
   subtitle: string;
   emailLabel: string;
@@ -177,34 +196,43 @@ export type ForgotPasswordCopy = {
 
 const FORGOT_PASSWORD_COPY: Partial<Record<Locale, ForgotPasswordCopy>> = {
   en: {
-    title: 'Reset Password',
-    subtitle: 'Enter your email to receive a password reset link',
-    emailLabel: 'EMAIL ADDRESS',
+    title: 'Reset your password',
+    subtitle: 'Enter your email and we will send you a link.',
+    emailLabel: 'Email address',
     emailPlaceholder: 'name@example.com',
-    sentMessage: 'If an account with this email exists, a password reset link has been sent. Please check your inbox.',
-    backToSignIn: 'Back to Sign In',
-    sending: 'Sending Link...',
-    sendLink: 'Send Reset Link',
+    sentMessage: 'If this email has a CrimFig account, we sent it a link. Check your inbox and spam folder.',
+    backToSignIn: 'Back to sign in',
+    sending: 'Sending…',
+    sendLink: 'Send link',
+    sendAgain: 'Send a new link',
+    rememberPassword: 'Remember your password?',
+    failedError: 'We could not send the link. Please try again.',
   },
   fr: {
     title: 'Réinitialiser le mot de passe',
     subtitle: 'Saisissez votre e-mail pour recevoir un lien de réinitialisation',
-    emailLabel: 'ADRESSE E-MAIL',
+    emailLabel: 'Adresse e-mail',
     emailPlaceholder: 'nom@exemple.com',
     sentMessage: 'Si un compte existe avec cet e-mail, un lien de réinitialisation a été envoyé. Veuillez vérifier votre boîte de réception.',
     backToSignIn: 'Retour à la connexion',
-    sending: 'Envoi du lien...',
+    sending: 'Envoi…',
     sendLink: 'Envoyer le lien',
+    sendAgain: 'Envoyer un nouveau lien',
+    rememberPassword: 'Vous vous souvenez de votre mot de passe ?',
+    failedError: 'Nous n’avons pas pu envoyer le lien. Veuillez réessayer.',
   },
   es: {
     title: 'Restablecer contraseña',
     subtitle: 'Ingresa tu correo para recibir un enlace de restablecimiento',
-    emailLabel: 'CORREO ELECTRÓNICO',
+    emailLabel: 'Correo electrónico',
     emailPlaceholder: 'nombre@ejemplo.com',
     sentMessage: 'Si existe una cuenta con este correo, se ha enviado un enlace de restablecimiento. Revisa tu bandeja de entrada.',
     backToSignIn: 'Volver a iniciar sesión',
-    sending: 'Enviando enlace...',
+    sending: 'Enviando…',
     sendLink: 'Enviar enlace',
+    sendAgain: 'Enviar un nuevo enlace',
+    rememberPassword: '¿Recuerdas tu contraseña?',
+    failedError: 'No pudimos enviar el enlace. Inténtalo de nuevo.',
   },
 };
 
@@ -213,15 +241,15 @@ export function getForgotPasswordCopy(locale: Locale): ForgotPasswordCopy {
 }
 
 export type MfaChallengeCopy = Record<'title' | 'subtitle' | 'codeLabel' | 'codeHelp' | 'enterCode' | 'verify' | 'verifying' | 'loading' | 'expiredError' | 'lostAccess' | 'lostHelp' | 'requestReset' | 'resetRequested' | 'backToSignIn'
-  | 'emailSubtitle' | 'emailCodeLabel' | 'emailCodeHelp' | 'emailEnterCode' | 'emailSending' | 'emailSent' | 'emailSend' | 'emailResend' | 'useEmail' | 'useApp', string>;
+  | 'emailSubtitle' | 'emailCodeLabel' | 'emailCodeHelp' | 'emailEnterCode' | 'emailSending' | 'emailSent' | 'emailSend' | 'emailResend' | 'useEmail' | 'useApp' | 'useBackup' | 'backupSubtitle' | 'backupLabel' | 'backupHelp' | 'enterBackup', string>;
 
 const MFA_CHALLENGE_COPY: Partial<Record<Locale, MfaChallengeCopy>> = {
   en: {
     title: 'Enter your sign-in code',
     subtitle: 'Open your authenticator app and enter the code for CrimFig.',
     codeLabel: 'Sign-in code',
-    codeHelp: 'Use the 6-digit code from your app, or one of your 8-character backup codes.',
-    enterCode: 'Enter a 6-digit code or an 8-character backup code.',
+    codeHelp: 'Use the 6-digit code your app shows now.',
+    enterCode: 'Enter the 6-digit code from your app.',
     verify: 'Continue',
     verifying: 'Checking…',
     loading: 'Loading…',
@@ -241,13 +269,18 @@ const MFA_CHALLENGE_COPY: Partial<Record<Locale, MfaChallengeCopy>> = {
     emailResend: 'Send a new code',
     useEmail: 'Email me a code instead',
     useApp: 'Use my authenticator app instead',
+    useBackup: 'Use a backup code',
+    backupSubtitle: 'Enter one of the backup codes you saved.',
+    backupLabel: 'Backup code',
+    backupHelp: 'It has 8 letters and numbers. Each one works once.',
+    enterBackup: 'Enter all 8 characters of the backup code.',
   },
   fr: {
     title: 'Saisissez votre code de connexion',
     subtitle: 'Ouvrez votre application d’authentification et saisissez le code pour CrimFig.',
     codeLabel: 'Code de connexion',
-    codeHelp: 'Utilisez le code à 6 chiffres de votre application ou l’un de vos codes de secours à 8 caractères.',
-    enterCode: 'Saisissez un code à 6 chiffres ou un code de secours à 8 caractères.',
+    codeHelp: 'Utilisez le code à 6 chiffres affiché dans votre application.',
+    enterCode: 'Saisissez le code à 6 chiffres de votre application.',
     verify: 'Continuer',
     verifying: 'Vérification…',
     loading: 'Chargement…',
@@ -267,13 +300,18 @@ const MFA_CHALLENGE_COPY: Partial<Record<Locale, MfaChallengeCopy>> = {
     emailResend: 'Envoyer un nouveau code',
     useEmail: 'Recevoir un code par e-mail',
     useApp: 'Utiliser mon application d’authentification',
+    useBackup: 'Utiliser un code de secours',
+    backupSubtitle: 'Saisissez l’un des codes de secours que vous avez enregistrés.',
+    backupLabel: 'Code de secours',
+    backupHelp: 'Il contient 8 lettres et chiffres. Chaque code fonctionne une seule fois.',
+    enterBackup: 'Saisissez les 8 caractères du code de secours.',
   },
   es: {
     title: 'Ingresa tu código de acceso',
     subtitle: 'Abre tu aplicación de autenticación e ingresa el código de CrimFig.',
     codeLabel: 'Código de acceso',
-    codeHelp: 'Usa el código de 6 dígitos de tu aplicación o uno de tus códigos de respaldo de 8 caracteres.',
-    enterCode: 'Ingresa un código de 6 dígitos o un código de respaldo de 8 caracteres.',
+    codeHelp: 'Usa el código de 6 dígitos que muestra tu aplicación.',
+    enterCode: 'Ingresa el código de 6 dígitos de tu aplicación.',
     verify: 'Continuar',
     verifying: 'Comprobando…',
     loading: 'Cargando…',
@@ -293,6 +331,11 @@ const MFA_CHALLENGE_COPY: Partial<Record<Locale, MfaChallengeCopy>> = {
     emailResend: 'Enviar un código nuevo',
     useEmail: 'Recibir un código por correo',
     useApp: 'Usar mi aplicación de autenticación',
+    useBackup: 'Usar un código de respaldo',
+    backupSubtitle: 'Ingresa uno de los códigos de respaldo que guardaste.',
+    backupLabel: 'Código de respaldo',
+    backupHelp: 'Tiene 8 letras y números. Cada uno funciona una sola vez.',
+    enterBackup: 'Ingresa los 8 caracteres del código de respaldo.',
   },
 };
 
@@ -344,7 +387,7 @@ const MFA_PROBLEM_COPY: Partial<Record<Locale, MfaProblemCopy>> = {
   },
 };
 
-export type MfaSettingsCopy = Record<'loading' | 'retry' | 'on' | 'off' | 'notAvailable' | 'codesLeft' | 'approvalsFrom' | 'setUp' | 'turnOff' | 'password' | 'next' | 'cancel' | 'working' | 'scan' | 'qrAlt' | 'manual' | 'code' | 'codeHelp' | 'confirm' | 'turnedOn' | 'saveCodes' | 'backupCodes' | 'savedCheck' | 'done' | 'offWarning' | 'offCodeHelp', string>;
+export type MfaSettingsCopy = Record<'loading' | 'retry' | 'on' | 'off' | 'notAvailable' | 'codesLeft' | 'approvalsFrom' | 'setUp' | 'turnOff' | 'password' | 'next' | 'cancel' | 'working' | 'scan' | 'qrAlt' | 'manual' | 'code' | 'codeHelp' | 'confirm' | 'turnedOn' | 'saveCodes' | 'backupCodes' | 'savedCheck' | 'done' | 'offWarning', string>;
 
 const MFA_SETTINGS_COPY: Partial<Record<Locale, MfaSettingsCopy>> = {
   en: {
@@ -373,7 +416,6 @@ const MFA_SETTINGS_COPY: Partial<Record<Locale, MfaSettingsCopy>> = {
     savedCheck: 'I saved my backup codes',
     done: 'Done',
     offWarning: 'Your account will be protected by your password only, and you will not be able to approve withdrawals.',
-    offCodeHelp: 'Enter a 6-digit code or a backup code.',
   },
   fr: {
     loading: 'Chargement…',
@@ -401,7 +443,6 @@ const MFA_SETTINGS_COPY: Partial<Record<Locale, MfaSettingsCopy>> = {
     savedCheck: 'J’ai enregistré mes codes de secours',
     done: 'Terminé',
     offWarning: 'Votre compte sera protégé uniquement par votre mot de passe et vous ne pourrez plus approuver de retraits.',
-    offCodeHelp: 'Saisissez un code à 6 chiffres ou un code de secours.',
   },
   es: {
     loading: 'Cargando…',
@@ -429,7 +470,6 @@ const MFA_SETTINGS_COPY: Partial<Record<Locale, MfaSettingsCopy>> = {
     savedCheck: 'Guardé mis códigos de respaldo',
     done: 'Listo',
     offWarning: 'Tu cuenta estará protegida solo por tu contraseña y no podrás aprobar retiros.',
-    offCodeHelp: 'Ingresa un código de 6 dígitos o un código de respaldo.',
   },
 };
 
@@ -446,6 +486,9 @@ export function getMfaChallengeCopy(locale: Locale): MfaChallengeCopy {
 }
 
 export type ResetPasswordCopy = {
+  confirmPasswordLabel: string;
+  save: string;
+  saving: string;
   title: string;
   subtitle: string;
   mismatchError: string;
@@ -458,34 +501,43 @@ export type ResetPasswordCopy = {
 
 const RESET_PASSWORD_COPY: Partial<Record<Locale, ResetPasswordCopy>> = {
   en: {
-    title: 'Create New Password',
-    subtitle: 'Set a secure password for your CrimFig account',
-    mismatchError: 'Passwords do not match',
-    missingTokenError: 'Missing or invalid reset token. Please request a new link.',
-    failedError: 'Password reset failed',
-    successMessage: 'Your password has been reset successfully. You can now log in with your new credentials.',
-    signInNow: 'Sign In Now',
-    newPasswordLabel: 'NEW PASSWORD',
+    title: 'Choose a new password',
+    subtitle: 'For your CrimFig account.',
+    mismatchError: 'The two passwords do not match.',
+    missingTokenError: 'This link does not work or has expired. Ask for a new one.',
+    failedError: 'We could not change your password. Please try again.',
+    successMessage: 'Your password is changed. You can sign in with it now.',
+    signInNow: 'Sign in',
+    newPasswordLabel: 'New password',
+    confirmPasswordLabel: 'New password again',
+    save: 'Save password',
+    saving: 'Saving…',
   },
   fr: {
     title: 'Créer un nouveau mot de passe',
     subtitle: 'Définissez un mot de passe sécurisé pour votre compte CrimFig',
     mismatchError: 'Les mots de passe ne correspondent pas',
-    missingTokenError: 'Jeton de réinitialisation manquant ou invalide. Veuillez demander un nouveau lien.',
+    missingTokenError: 'Ce lien ne fonctionne pas ou a expiré. Demandez-en un nouveau.',
     failedError: 'Échec de la réinitialisation du mot de passe',
     successMessage: 'Votre mot de passe a été réinitialisé avec succès. Vous pouvez maintenant vous connecter.',
     signInNow: 'Se connecter',
-    newPasswordLabel: 'NOUVEAU MOT DE PASSE',
+    newPasswordLabel: 'Nouveau mot de passe',
+    confirmPasswordLabel: 'Nouveau mot de passe, encore une fois',
+    save: 'Enregistrer le mot de passe',
+    saving: 'Enregistrement…',
   },
   es: {
     title: 'Crear nueva contraseña',
     subtitle: 'Establece una contraseña segura para tu cuenta de CrimFig',
     mismatchError: 'Las contraseñas no coinciden',
-    missingTokenError: 'Token de restablecimiento faltante o no válido. Solicita un nuevo enlace.',
+    missingTokenError: 'Este enlace no funciona o ha caducado. Solicita uno nuevo.',
     failedError: 'Error al restablecer la contraseña',
     successMessage: 'Tu contraseña se ha restablecido correctamente. Ya puedes iniciar sesión.',
     signInNow: 'Iniciar sesión',
-    newPasswordLabel: 'NUEVA CONTRASEÑA',
+    newPasswordLabel: 'Nueva contraseña',
+    confirmPasswordLabel: 'Repite la nueva contraseña',
+    save: 'Guardar contraseña',
+    saving: 'Guardando…',
   },
 };
 
@@ -640,40 +692,40 @@ export type ConnectedAppsCopy = {
 
 const CONNECTED_APPS_COPY: Partial<Record<Locale, ConnectedAppsCopy>> = {
   en: {
-    eyebrow: 'Single Sign-On Integrations',
-    title: 'Connected Portals & Authorized Apps',
-    subtitle: 'Manage OAuth2 clients, API keys, and first-party CrimFig ecosystem portals linked to your identity.',
+    eyebrow: 'Your account',
+    title: 'Connected apps',
+    subtitle: 'The CrimFig apps you can open with this account.',
     connectedBadge: 'Connected',
     adsTitle: 'CrimFig Ads & Publishing',
-    adsDesc: 'Full access to advertiser campaigns, creative assets, and publisher ad spaces.',
-    adsLaunch: 'Launch Ads Portal',
-    billingTitle: 'Billing & Escrow',
-    billingDesc: 'Manage wallet funding, bank payouts, and publisher milestones.',
-    billingLaunch: 'Launch Billing Portal',
+    adsDesc: 'Run your ads, or earn from your website.',
+    adsLaunch: 'Open Ads',
+    billingTitle: 'CrimFig Billing',
+    billingDesc: 'Add money, withdraw and see your payments.',
+    billingLaunch: 'Open Billing',
   },
   fr: {
-    eyebrow: 'Intégrations SSO',
-    title: 'Portails connectés et applications autorisées',
-    subtitle: 'Gérez les clients OAuth2, clés API et portails CrimFig liés à votre identité.',
+    eyebrow: 'Votre compte',
+    title: 'Applications connectées',
+    subtitle: 'Les applications CrimFig que vous pouvez ouvrir avec ce compte.',
     connectedBadge: 'Connecté',
     adsTitle: 'CrimFig Ads & Publishing',
-    adsDesc: 'Accès complet aux campagnes publicitaires, créations et espaces éditeurs.',
-    adsLaunch: 'Ouvrir le portail Ads',
-    billingTitle: 'Facturation et séquestre',
-    billingDesc: 'Gérez le financement du portefeuille, les virements bancaires et les renouvellements.',
-    billingLaunch: 'Ouvrir le portail Facturation',
+    adsDesc: 'Diffusez vos annonces ou gagnez de l’argent avec votre site.',
+    adsLaunch: 'Ouvrir Ads',
+    billingTitle: 'CrimFig Billing',
+    billingDesc: 'Ajoutez de l’argent, retirez-le et consultez vos paiements.',
+    billingLaunch: 'Ouvrir Billing',
   },
   es: {
-    eyebrow: 'Integraciones SSO',
-    title: 'Portales conectados y aplicaciones autorizadas',
-    subtitle: 'Administra clientes OAuth2, claves API y portales de CrimFig vinculados a tu identidad.',
+    eyebrow: 'Tu cuenta',
+    title: 'Aplicaciones conectadas',
+    subtitle: 'Las aplicaciones de CrimFig que puedes abrir con esta cuenta.',
     connectedBadge: 'Conectado',
     adsTitle: 'CrimFig Ads & Publishing',
-    adsDesc: 'Acceso completo a campañas de anunciantes, creatividades y espacios de editores.',
-    adsLaunch: 'Abrir portal de Ads',
-    billingTitle: 'Facturación y depósito',
-    billingDesc: 'Administra fondos de billetera y pagos bancarios.',
-    billingLaunch: 'Abrir portal de Facturación',
+    adsDesc: 'Publica tus anuncios o gana dinero con tu sitio web.',
+    adsLaunch: 'Abrir Ads',
+    billingTitle: 'CrimFig Billing',
+    billingDesc: 'Añade dinero, retíralo y consulta tus pagos.',
+    billingLaunch: 'Abrir Billing',
   },
 };
 
@@ -693,7 +745,7 @@ export type SessionsCopy = {
 
 const SESSIONS_COPY: Partial<Record<Locale, SessionsCopy>> = {
   en: {
-    eyebrow: 'Device Security',
+    eyebrow: 'Your account',
     title: 'Your session',
     subtitle: 'The browser you are signed in on now.',
     currentBrowser: 'Current Web Browser',
@@ -702,7 +754,7 @@ const SESSIONS_COPY: Partial<Record<Locale, SessionsCopy>> = {
     sessionDesc: 'If this is a shared computer, sign out when you finish.',
   },
   fr: {
-    eyebrow: 'Sécurité des appareils',
+    eyebrow: 'Votre compte',
     title: 'Votre session',
     subtitle: 'Le navigateur sur lequel vous êtes connecté en ce moment.',
     currentBrowser: 'Navigateur web actuel',
@@ -711,7 +763,7 @@ const SESSIONS_COPY: Partial<Record<Locale, SessionsCopy>> = {
     sessionDesc: 'Sur un ordinateur partagé, déconnectez-vous quand vous avez terminé.',
   },
   es: {
-    eyebrow: 'Seguridad del dispositivo',
+    eyebrow: 'Tu cuenta',
     title: 'Tu sesión',
     subtitle: 'El navegador en el que tienes la sesión iniciada ahora.',
     currentBrowser: 'Navegador web actual',
@@ -738,8 +790,8 @@ export type OrganizationCopy = {
 
 const ORGANIZATION_COPY: Partial<Record<Locale, OrganizationCopy>> = {
   en: {
-    eyebrow: 'Team & Governance',
-    title: 'Organization & Team Members',
+    eyebrow: 'Your team',
+    title: 'Team members',
     subtitle: 'Shared team workspaces and member invitations for CrimFig accounts.',
     workspaceTitle: 'Personal Workspace',
     activeSeat: 'Team invitations coming soon',
@@ -748,7 +800,7 @@ const ORGANIZATION_COPY: Partial<Record<Locale, OrganizationCopy>> = {
     orgComingSoonNote: 'Team workspace creation and member invitations are currently disabled and coming soon.',
   },
   fr: {
-    eyebrow: 'Équipe et gouvernance',
+    eyebrow: 'Votre équipe',
     title: 'Organisation et membres de l’équipe',
     subtitle: 'Espaces d’équipe partagés et invitations pour vos comptes CrimFig.',
     workspaceTitle: 'Espace personnel',
@@ -758,7 +810,7 @@ const ORGANIZATION_COPY: Partial<Record<Locale, OrganizationCopy>> = {
     orgComingSoonNote: 'La création d’espace d’équipe et les invitations sont désactivées et bientôt disponibles.',
   },
   es: {
-    eyebrow: 'Equipo y gobernanza',
+    eyebrow: 'Tu equipo',
     title: 'Organización y miembros del equipo',
     subtitle: 'Espacios compartidos e invitaciones de equipo para tus cuentas de CrimFig.',
     workspaceTitle: 'Espacio personal',
@@ -786,7 +838,7 @@ export type SecuritySettingsCopy = {
 
 const SECURITY_SETTINGS_COPY: Partial<Record<Locale, SecuritySettingsCopy>> = {
   en: {
-    eyebrow: 'Credentials & Access Controls',
+    eyebrow: 'Your account',
     title: 'Security',
     subtitle: 'Manage your password and two-step sign-in.',
     passwordTitle: 'Account Password',
@@ -796,7 +848,7 @@ const SECURITY_SETTINGS_COPY: Partial<Record<Locale, SecuritySettingsCopy>> = {
     mfaDesc: 'Administrators enter a code from an authenticator app when they sign in with a password, and to approve withdrawals.',
   },
   fr: {
-    eyebrow: 'Identifiants et contrôles d’accès',
+    eyebrow: 'Votre compte',
     title: 'Sécurité',
     subtitle: 'Gérez votre mot de passe et la connexion en deux étapes.',
     passwordTitle: 'Mot de passe du compte',
@@ -806,7 +858,7 @@ const SECURITY_SETTINGS_COPY: Partial<Record<Locale, SecuritySettingsCopy>> = {
     mfaDesc: 'Les administrateurs saisissent un code d’une application d’authentification pour se connecter avec un mot de passe et pour approuver les retraits.',
   },
   es: {
-    eyebrow: 'Credenciales y controles de acceso',
+    eyebrow: 'Tu cuenta',
     title: 'Seguridad',
     subtitle: 'Administra tu contraseña y la verificación en dos pasos.',
     passwordTitle: 'Contraseña de la cuenta',

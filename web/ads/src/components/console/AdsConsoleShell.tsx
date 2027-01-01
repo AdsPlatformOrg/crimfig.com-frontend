@@ -15,7 +15,9 @@ import { publishedLocales } from '../../../../../shared/ui/localization/locale';
 import { ecosystemOrigin } from '../../../../../shared/ui/origins';
 import { securityBadge, SecurityAlertBar, useSecurityWatch } from '../../../../../shared/ui/security-alert';
 import { apiData } from '../../lib/api-data';
+import { signOutWarning, tidyCampaignDrafts } from '../../lib/campaign-draft';
 import { dashboardSession, sessionFetch } from '../../lib/session';
+import { placeOf, rememberPlace } from '../../lib/start-place';
 import { workspaceNavigation, type WorkspaceRole } from '../../lib/workspace-navigation';
 import { CrimFigLogo } from '../CrimFigLogo';
 import { ThemeSwitcher } from '../ThemeSwitcher';
@@ -67,6 +69,13 @@ export function AdsConsoleShell({ children, role, activeNavId, pendingSession = 
     };
   }, [pendingSession]);
 
+  useEffect(() => {
+    if (pendingSession) return;
+    void dashboardSession().getProfile()
+      .then(({ userId }) => tidyCampaignDrafts(localStorage, userId))
+      .catch(() => { /* Drafts stay until we know whose they are. */ });
+  }, [pendingSession]);
+
   const security = useSecurityWatch(sessionFetch, '/api/v1/ads/billing/security-status', role === 'admin' && !pendingSession && staffRoles.includes('super_admin'));
   // The link needs Billing access. Someone without it sees neither the link nor the bar.
   const items = workspaceNavigation(role, staffRoles, origins).filter(item => item.id !== 'security' || security.state !== 'none');
@@ -108,6 +117,11 @@ export function AdsConsoleShell({ children, role, activeNavId, pendingSession = 
         .map(place => [place, sessionStorage.getItem(lastPageKey(place)) ?? undefined])));
     } catch { /* Storage can be blocked. The switcher opens each home page. */ }
   }, [pendingSession, role, activeNavId]);
+  // A later sign-in opens this place again.
+  const openPlace = placeOf(pathname);
+  useEffect(() => {
+    if (openPlace && !pendingSession) void rememberPlace(openPlace);
+  }, [pendingSession, openPlace]);
   const placeHref = (place: WorkspaceRole) => {
     if (place === role) return HOME[place];
     const pages = workspaceNavigation(place, staffRoles, origins).flatMap((item): { id: string; href: string }[] => item.tabs ?? [item]);
@@ -137,10 +151,10 @@ export function AdsConsoleShell({ children, role, activeNavId, pendingSession = 
     badgeLabel: `${supportUnread} unread ${supportUnread === 1 ? 'message' : 'messages'}`,
   } : item.id === 'security' ? { ...item, ...securityBadge(security.newCount) } : item);
 
-  const action = role === 'advertiser' && !['/campaigns', '/campaigns/new'].includes(pathname)
+  const action = role === 'advertiser' && !['/campaigns', '/campaigns/new', '/start'].includes(pathname)
     ? <Button asChild size="sm"><Link href="/campaigns/new"><Plus size={16} aria-hidden="true" />New Campaign</Link></Button>
     : role === 'promoter'
-      ? <Button asChild variant="secondary" size="sm"><Link href="/publisher/websites?action=new"><Plus size={16} aria-hidden="true" />Add Property</Link></Button>
+      ? <Button asChild variant="secondary" size="sm"><Link href="/publisher/websites?action=new"><Plus size={16} aria-hidden="true" />Add website</Link></Button>
       : undefined;
 
   return (<>
@@ -159,7 +173,7 @@ export function AdsConsoleShell({ children, role, activeNavId, pendingSession = 
         {publishedLocales.length > 1 && <LanguagePicker publishedOnly />}
         {pendingSession
           ? <span className="tw:size-11 tw:rounded-full tw:bg-sunken" aria-hidden="true" />
-          : <AccountMenu session={dashboardSession()} links={[{ label: 'Profile & Avatar', href: `${origins.auth}/profile` }, { label: 'Ads Settings', href: `/settings?workspace=${role}` }, { label: 'Account Security', href: `${origins.auth}/security` }]} />}
+          : <AccountMenu session={dashboardSession()} signOutWarning={signOutWarning} links={[{ label: 'Profile & Avatar', href: `${origins.auth}/profile` }, { label: 'Ads Settings', href: `/settings?workspace=${role}` }, { label: 'Account Security', href: `${origins.auth}/security` }]} />}
       </>}
       footer={<div className="tw:mx-auto tw:flex tw:max-w-[1200px] tw:flex-wrap tw:items-center tw:justify-between tw:gap-4 tw:text-caption tw:text-ink-secondary">
         <span><strong className="tw:font-semibold tw:text-ink">CrimFig Ads</strong> © {new Date().getFullYear()} CrimFig Ecosystem</span>
