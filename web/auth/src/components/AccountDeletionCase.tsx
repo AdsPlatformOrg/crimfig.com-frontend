@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import Link from 'next/link';
 import { CodeInput } from '../../../../shared/ui/code-input/CodeInput';
 import { DateTime } from '../../../../shared/ui/datetime/DateTime';
-import { blockerText, confirmDeletion, daysLeft, decideDeletion, DeletionError, loadDeletion, STATE_LABELS, type DeletionDetail } from '../lib/account-deletion';
+import { blockerText, confirmDeletion, daysLeft, decideDeletion, DeletionError, loadDeletion, openClosedRecord, runDeletionStep, STATE_LABELS, STEP_LABELS, stepStatus, type ClosedRecord, type DeletionDetail } from '../lib/account-deletion';
 import { Alert, Badge, Button, Card } from './ui';
 
 const DELETED: [string, string][] = [['profile', 'Name, photo and profile'], ['sessions', 'Signed-in devices'], ['cards', 'Saved cards'], ['unusedBanks', 'Bank accounts never paid to'], ['campaigns', 'Campaign names and details'], ['ads', 'Ads and their files'], ['websites', 'Websites and apps'], ['tickets', 'Support tickets']];
@@ -15,13 +15,30 @@ const Row = ({ label, children }: { label: string; children: ReactNode }) => <di
 const Counts = ({ title, items, counts }: { title: string; items: [string, string][]; counts: Record<string, number> }) => <Card className="tw:flex tw:flex-col tw:gap-3 tw:p-5"><h2 className={h2}>{title}</h2>
   {items.some(([key]) => counts[key]) ? <ul className="tw:m-0 tw:flex tw:list-none tw:flex-col tw:gap-2 tw:p-0">{items.filter(([key]) => counts[key]).map(([key, label]) => <li key={key} className="tw:flex tw:justify-between tw:gap-3 tw:text-body tw:text-ink"><span>{label}</span><span className="tw:text-ink-secondary">{counts[key]}</span></li>)}</ul> : <p className={body}>Nothing.</p>}</Card>;
 
+/** The name, email and country kept with payment records. Every viewing is saved, so it is never loaded by itself. */
+function ClosedRecordCard({ id }: { id: string }) {
+  const [reason, setReason] = useState(''), [record, setRecord] = useState<ClosedRecord | null>(null), [busy, setBusy] = useState(false), [error, setError] = useState('');
+  async function open() {
+    if (busy) return;
+    setBusy(true); setError('');
+    try { setRecord(await openClosedRecord(id, reason.trim())); setReason(''); } catch (problem) { setError(problem instanceof DeletionError ? problem.message : 'The record could not be opened.'); } finally { setBusy(false); }
+  }
+  return <Card className="tw:flex tw:flex-col tw:gap-3 tw:p-5"><h2 className={h2}>Locked record</h2>
+    {record ? <><dl className="tw:m-0 tw:flex tw:flex-col tw:gap-3"><Row label="Name">{record.name ?? 'Not given'}</Row><Row label="Email">{record.email}</Row><Row label="Country">{record.country ?? 'Not given'}</Row>
+      {record.owedUsdCents > 0 && <Row label="Still owed to them">${(record.owedUsdCents / 100).toFixed(2)}</Row>}<Row label="Kept until"><DateTime value={record.keepUntil} /></Row></dl><div><Button type="button" variant="outline" size="sm" onClick={() => setRecord(null)}>Hide</Button></div></>
+      : <form className="tw:flex tw:flex-col tw:gap-3" aria-busy={busy} onSubmit={event => { event.preventDefault(); void open(); }}>
+        <p id="record-help" className={body}>We keep the name, email and country with the payment records. Your reason and the time are saved each time you open it.</p>
+        <label className="tw:flex tw:flex-col tw:gap-2 tw:text-body tw:font-medium tw:text-ink">Why do you need it?<input className="cf-input" required minLength={3} maxLength={500} value={reason} disabled={busy} aria-describedby="record-help" onChange={event => setReason(event.target.value)} /></label>
+        {error && <Alert variant="destructive">{error}</Alert>}<div><Button type="submit" variant="outline" loading={busy} disabled={busy || reason.trim().length < 3}>{busy ? 'Opening…' : 'Open the record'}</Button></div></form>}</Card>;
+}
+
 export function AccountDeletionCase({ id }: { id: string }) {
   const [row, setRow] = useState<DeletionDetail | null>(null), [failed, setFailed] = useState(''), [refusing, setRefusing] = useState(false), [reason, setReason] = useState(''), [code, setCode] = useState('');
-  const [busy, setBusy] = useState<'' | 'approve' | 'refuse' | 'confirm'>(''), [error, setError] = useState(''), [notice, setNotice] = useState('');
+  const [busy, setBusy] = useState(''), [error, setError] = useState(''), [notice, setNotice] = useState('');
   const alive = useRef(true), flight = useRef(false);
   const load = useCallback(async () => { setFailed(''); try { const next = await loadDeletion(id); if (alive.current) setRow(next); } catch (problem) { if (alive.current) setFailed(problem instanceof DeletionError && problem.status === 404 ? 'This request was not found.' : 'This request could not be loaded.'); } }, [id]);
   useEffect(() => { alive.current = true; void load(); return () => { alive.current = false; }; }, [load]);
-  async function act(kind: 'approve' | 'refuse' | 'confirm', work: () => Promise<unknown>, message: string) {
+  async function act(kind: string, work: () => Promise<unknown>, message: string) {
     if (flight.current) return;
     flight.current = true; setBusy(kind); setError(''); setNotice('');
     try { await work(); if (alive.current) { setNotice(message); setRefusing(false); setReason(''); } }
@@ -47,7 +64,12 @@ export function AccountDeletionCase({ id }: { id: string }) {
     </dl></Card>
     {reviewing && (blocked ? <Card className="tw:flex tw:flex-col tw:gap-3 tw:p-5"><h2 className={h2}>Finish these first</h2><ul className="tw:m-0 tw:pl-5 tw:text-body tw:text-ink">{row.blockers.map(blocker => <li key={blocker.code}>{blockerText(blocker)}</li>)}</ul></Card> : <Alert variant="info">Nothing is stopping this request.</Alert>)}
     {row.preview && <div className="tw:grid tw:gap-5 tw:sm:grid-cols-2"><Counts title="Will be deleted" items={DELETED} counts={row.preview.deleted} /><Counts title="Will be kept" items={KEPT} counts={row.preview.kept} /></div>}
-    {row.steps.length > 0 && <Card className="tw:flex tw:flex-col tw:gap-3 tw:p-5"><h2 className={h2}>Steps</h2><ul className="tw:m-0 tw:flex tw:list-none tw:flex-col tw:gap-2 tw:p-0">{row.steps.map(step => <li key={step.step} className="tw:flex tw:flex-wrap tw:justify-between tw:gap-3 tw:text-body tw:text-ink"><span>{step.step.replaceAll('_', ' ')}</span><span className="tw:text-ink-secondary">{step.state === 'done' ? 'Done' : step.lastErrorCode ? `Trying again (${step.lastErrorCode})` : 'Waiting'}</span></li>)}</ul></Card>}
+    {row.steps.length > 0 && <Card className="tw:flex tw:flex-col tw:gap-3 tw:p-5"><h2 className={h2}>Steps</h2>
+      {row.state === 'deleting' && <p className={body}>The account is closed. Most steps run by themselves. Do the ones marked “To do by hand”, then mark them as done. The email address is deleted last.</p>}
+      <ul className="tw:m-0 tw:flex tw:list-none tw:flex-col tw:gap-3 tw:p-0">{row.steps.map(step => { const label = STEP_LABELS[step.step] ?? step.step, outside = step.service === 'outside', offered = row.admin && row.state === 'deleting' && step.state === 'waiting' && (outside || step.lastErrorCode);
+        return <li key={step.step} className="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-3 tw:text-body tw:text-ink"><span className="tw:min-w-0 tw:flex-1 tw:break-words">{label}<span className="tw:block tw:text-ink-secondary">{stepStatus(step)}</span></span>
+          {offered && <Button type="button" variant="outline" size="sm" aria-label={`${outside ? 'Mark as done' : 'Try again'}: ${label}`} loading={busy === step.step} disabled={Boolean(busy)} onClick={() => void act(step.step, () => runDeletionStep(id, step.step), outside ? `Marked as done: ${label}.` : 'It will run again within a minute.')}>{outside ? 'Mark as done' : 'Try again'}</Button>}</li>; })}</ul></Card>}
+    {row.admin && row.recordKept && <ClosedRecordCard id={id} />}
     {error && <Alert variant="destructive">{error}</Alert>}
     {reviewing && row.ownAccount && <Alert variant="info">This is your own account, so another admin must decide.</Alert>}
     {decides && <Card className="tw:flex tw:flex-col tw:gap-4 tw:p-5"><h2 className={h2}>Decision</h2>
