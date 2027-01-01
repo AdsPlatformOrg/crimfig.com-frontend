@@ -6,6 +6,7 @@ import { Check, ExternalLink, Loader2, X } from 'lucide-react';
 import { Button } from '../../../components/ui/button';
 import { Card } from '../../../components/ui/card';
 import { Badge } from '../../../components/ui/badge';
+import { DeleteAccount } from '../../../components/DeleteAccount';
 import { TimeZoneSetting } from '../../../components/TimeZoneSetting';
 import { getProfileCopy } from '../../../lib/auth-copy';
 import { useLanguage } from '../../../../../../shared/ui/localization/LocalizationProvider';
@@ -238,6 +239,7 @@ export default function AuthProfilePage() {
           </>
         ) : null}
         <TimeZoneSetting />
+        <DeleteAccount />
       </div>
 
       {attributionOpen && catalog && (

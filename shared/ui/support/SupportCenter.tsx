@@ -22,6 +22,7 @@ type Ticket = {
   category: string;
   status: string;
   priority: string;
+  created_at: string;
   updated_at: string;
   assigned_to_staff_id?: string;
   messages?: Message[];
@@ -65,10 +66,13 @@ export function SupportCenter({
   request,
   admin = false,
   defaultCategory = 'technical',
+  ticketAction,
 }: {
   request: Request;
   admin?: boolean;
   defaultCategory?: SupportCategory;
+  /** One more staff action on the open ticket, supplied by the app. */
+  ticketAction?: (ticket: { id: string; created_at: string }) => React.ReactNode;
 }) {
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [selected, setSelected] = useState<Ticket | null>(null);
@@ -766,6 +770,8 @@ export function SupportCenter({
                   <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.
                 </p>
               )}
+
+              {admin && ticketAction?.(selected)}
 
               {admin && (
                 <details className={styles.auditDetails}>
