@@ -11,10 +11,10 @@ async function input(win,node,value){await React.act(()=>{const setter=Object.ge
 test('support validates before writes, retains draft on failure and reuses retry key',async()=>fixture(async(root,el,win)=>{
  const writes=[];let fail=true;const request=async(url,init)=>{if(init?.method==='POST'){writes.push(JSON.parse(init.body));return fail?response(null,503):response({id:TICKET,ticket_number:'#01'});}return url.includes('/'+TICKET)&&!url.includes('?')?response({id:TICKET,ticket_number:'#01',subject:'A problem',status:'open',updated_at:new Date().toISOString(),messages:[]}):response([]);};
  await React.act(()=>root.render(React.createElement(component(),{request})));const form=el.querySelector('form');await React.act(()=>form.dispatchEvent(new win.Event('submit',{bubbles:true,cancelable:true})));assert.equal(writes.length,0);assert.match(el.textContent,/at least 3/);
- await input(win,el.querySelector('#support-subject'),'A problem');await input(win,el.querySelector('#support-body'),'Please help with this issue.');await React.act(()=>form.dispatchEvent(new win.Event('submit',{bubbles:true,cancelable:true})));assert.equal(writes.length,1);assert.equal(el.querySelector('#support-body').value,'Please help with this issue.');assert.match(el.textContent,/written message has been kept/);
- fail=false;await React.act(()=>form.dispatchEvent(new win.Event('submit',{bubbles:true,cancelable:true})));assert.equal(writes[0].requestId,writes[1].requestId);assert.match(el.textContent,/#01 received/);
+ await input(win,el.querySelector('#support-subject'),'A problem');await input(win,el.querySelector('#support-body'),'Please help with this issue.');await React.act(()=>form.dispatchEvent(new win.Event('submit',{bubbles:true,cancelable:true})));assert.equal(writes.length,1);assert.equal(el.querySelector('#support-body').value,'Please help with this issue.');assert.match(form.querySelector('[role="alert"]').textContent,/What you wrote is still here/);
+ fail=false;await React.act(()=>form.dispatchEvent(new win.Event('submit',{bubbles:true,cancelable:true})));assert.equal(writes[0].requestId,writes[1].requestId);assert.match(el.querySelector('article [role="status"]').textContent,/Thank you, we have your message\. We will look into it and email you as soon as we reply\. Your number is #01\./);
 }));
-test('support admin separates public reply and private note controls',async()=>fixture(async(root,el)=>{await React.act(()=>root.render(React.createElement(component(),{admin:true,request:async()=>response([])})));assert.match(el.textContent,/Internal notes stay private/);assert.ok([...el.querySelectorAll('label')].some(x=>x.textContent.startsWith('Category')));assert.doesNotMatch(el.textContent,/New request/);}));
+test('support admin separates public reply and private note controls',async()=>fixture(async(root,el)=>{await React.act(()=>root.render(React.createElement(component(),{admin:true,request:async()=>response([])})));assert.match(el.textContent,/They never see private notes/);assert.ok([...el.querySelectorAll('label')].some(x=>x.textContent.startsWith('Category')));assert.doesNotMatch(el.textContent,/New request/);assert.doesNotMatch(el.textContent,/in progress|waiting on user/);}));
 test('support displays active support@crimfig.com email and honors defaultCategory without fake data',async()=>fixture(async(root,el,win)=>{
  const writes=[];const request=async(url,init)=>{if(init?.method==='POST'){writes.push(JSON.parse(init.body));return response({id:OTHER,ticket_number:'#0000002'});}return url.includes('/'+OTHER)?response({id:OTHER,ticket_number:'#0000002',subject:'Payout help',category:'billing',status:'open',updated_at:new Date().toISOString(),messages:[]}):response([]);};
  await React.act(()=>root.render(React.createElement(component(),{request,defaultCategory:'billing'})));
@@ -104,7 +104,7 @@ test('opening a request adds one Back step, and Back returns to its row in the l
  await React.act(() => new Promise(done => { win.addEventListener('popstate', () => done(), { once: true }); win.history.back(); })); await settle();
  assert.equal(win.location.pathname, '/support');
  assert.equal(win.document.activeElement.getAttribute('href'), `/support/${OTHER}`);
- assert.match(el.textContent, /Select a request/);
+ assert.match(el.textContent, /Choose a request/);
 }, 'https://ads.example.test/support?workspace=promoter'));
 
 test('links in old emails still open the same request', async () => fixture(async (root, el, win) => {
@@ -128,3 +128,41 @@ for (const [name, id, status, words] of [
  assert.equal(win.document.activeElement.tagName, 'H2');
  if (!status) assert.equal(sent.some(call => call.includes('not-a-request')), false);
 }, `https://ads.example.test/support/${id}`));
+
+test('customers and staff each read the status in their own words', async () => {
+ const list = ['open', 'in_progress', 'waiting_on_user', 'resolved', 'closed'].map((status, i) => ({ ...row(TICKET.slice(0, -1) + i, `#0${i}`), status }));
+ const shown = el => [...el.querySelectorAll('a[data-ticket] strong + span')].map(node => node.textContent);
+ await fixture(async (root, el) => {
+  await showPage(root, { request: async () => response(list) });
+  assert.deepEqual(shown(el), ['Waiting for us', 'Waiting for us', 'We replied', 'Solved', 'Solved']);
+  assert.match(el.textContent, /Never send passwords, codes or card details/);
+ });
+ await fixture(async (root, el) => {
+  await showPage(root, { request: async () => response(list), admin: true });
+  assert.deepEqual(shown(el), ['New', 'In progress', 'Waiting for customer', 'Solved', 'Closed']);
+ }, 'https://ads.example.test/admin/support');
+});
+
+test('a reply being written stays with its own request', async () => fixture(async (root, el, win) => {
+ await showPage(root, { request: service().request });
+ const go = async id => { await React.act(() => el.querySelector(`a[href="/support/${id}"]`).click()); await settle(); };
+ const box = () => el.querySelector('article textarea');
+ await go(TICKET); await input(win, box(), 'Only for the first request');
+ await go(OTHER); assert.equal(box().value, '');
+ await go(TICKET); assert.equal(box().value, 'Only for the first request');
+}));
+
+test('a refused message says what to do, and a failed list never looks empty', async () => {
+ await fixture(async (root, el, win) => {
+  await showPage(root, { request: async (url, init) => init?.method === 'POST' ? response(null, 403) : response([]) });
+  await input(win, el.querySelector('#support-subject'), 'A problem'); await input(win, el.querySelector('#support-body'), 'Please help with this issue.');
+  await React.act(() => el.querySelector('form').dispatchEvent(new win.Event('submit', { bubbles: true, cancelable: true })));
+  assert.match(el.querySelector('form [role="alert"]').textContent, /confirmed your email/);
+  assert.equal(el.querySelector('#support-body').value, 'Please help with this issue.');
+ });
+ await fixture(async (root, el) => {
+  await showPage(root, { request: async () => response(null, 503) });
+  assert.match(el.textContent, /could not load the requests/);
+  assert.doesNotMatch(el.textContent, /no requests yet/);
+ });
+});

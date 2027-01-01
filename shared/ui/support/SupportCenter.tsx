@@ -39,14 +39,51 @@ const categories: readonly SupportCategory[] = [
 ];
 
 const categoryLabels: Record<string, string> = {
-  technical: 'Technical & Ad Delivery',
-  billing: 'Billing & Payouts',
-  campaign_moderation: 'Campaign & Ad Review',
-  account: 'Account & Security',
-  other: 'General Inquiry',
+  technical: 'Ads or websites not working',
+  billing: 'Money and payments',
+  campaign_moderation: 'Campaign and ad reviews',
+  account: 'Account and sign-in',
+  other: 'Something else',
 };
 
+const customerStatus: Record<string, string> = {
+  open: 'Waiting for us',
+  in_progress: 'Waiting for us',
+  waiting_on_user: 'We replied',
+  resolved: 'Solved',
+  closed: 'Solved',
+};
+const staffStatus: Record<string, string> = {
+  open: 'New',
+  in_progress: 'In progress',
+  waiting_on_user: 'Waiting for customer',
+  resolved: 'Solved',
+  closed: 'Closed',
+};
+const queueLabels = { new: 'New', assigned: 'Assigned to me', waiting: 'Waiting for customer', resolved: 'Solved' };
+
+/** Where a result shows: beside the button or list it belongs to. */
+type Place = 'list' | 'new' | 'reply' | 'manage';
+const failed: Record<Place, string> = {
+  list: 'We could not load the requests. Check your connection and try again.',
+  new: 'We could not send your message. What you wrote is still here. Please try again.',
+  reply: 'We could not send this. What you wrote is still here. Please try again.',
+  manage: 'We could not save the changes. Please try again.',
+};
+function errorText(place: Place, status: number): string {
+  if (status === 429) return 'You have tried too many times. Wait a minute, then try again.';
+  if (status === 403) {
+    return place === 'new'
+      ? `We could not send your message. If you have not confirmed your email yet, do that first, or write to ${SUPPORT_EMAIL}.`
+      : 'You do not have access to do this.';
+  }
+  if (status === 409 && place !== 'list') return 'This request has changed. Refresh the page, then try again.';
+  return failed[place];
+}
+
 const TICKET_ID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+const SAFETY = 'Never send passwords, codes or card details.';
 
 type OpenProblem = 'missing' | 'denied' | 'failed';
 const problemText: Record<OpenProblem, { title: string; text: string }> = {
@@ -65,14 +102,15 @@ const problemText: Record<OpenProblem, { title: string; text: string }> = {
 };
 
 class SupportError extends Error {
-  constructor(message: string, readonly status: number) {
-    super(message);
+  constructor(readonly status: number) {
+    super('Support request failed');
   }
 }
+const statusOf = (e: unknown) => (e instanceof SupportError ? e.status : 0);
 
 const readable = (s?: string) => (s ?? '').replaceAll('_', ' ');
 
-function statusBadgeClass(status: string): string {
+function statusBadgeClass(status: string, admin: boolean): string {
   switch (status) {
     case 'resolved':
     case 'closed':
@@ -80,7 +118,7 @@ function statusBadgeClass(status: string): string {
     case 'waiting_on_user':
       return styles.badgeWarning;
     case 'in_progress':
-      return styles.badgeInfo;
+      return admin ? styles.badgeInfo : styles.badgeOpen;
     default:
       return styles.badgeOpen;
   }
@@ -105,8 +143,8 @@ export function SupportCenter({
   const [opened, setOpened] = useState<Ticket | null>(null);
   const [loading, setLoading] = useState(true);
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
+  const [error, setError] = useState<{ place: Place; text: string } | null>(null);
+  const [notice, setNotice] = useState<{ place: Place; id: string; text: string } | null>(null);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [openProblem, setOpenProblem] = useState<{ id: string; kind: OpenProblem } | null>(null);
   const [linkStatus, setLinkStatus] = useState('');
@@ -114,8 +152,8 @@ export function SupportCenter({
   const [subject, setSubject] = useState('');
   const [body, setBody] = useState('');
   const [category, setCategory] = useState<SupportCategory>(defaultCategory);
-  const [reply, setReply] = useState('');
-  const [internal, setInternal] = useState(false);
+  // Kept for each request, so words written for one person never show under another's.
+  const [drafts, setDrafts] = useState<Record<string, { text: string; internal: boolean }>>({});
 
   const [filterCategory, setFilterCategory] = useState('');
   const [status, setStatus] = useState('');
@@ -140,6 +178,11 @@ export function SupportCenter({
     : null;
   // Only what belongs to the address shows, so one request never appears under another's link.
   const selected = opened && opened.id === ticketId ? opened : null;
+  const { text: reply, internal } = (ticketId && drafts[ticketId]) || { text: '', internal: false };
+  const setDraft = (change: Partial<{ text: string; internal: boolean }>) => {
+    if (ticketId) setDrafts((all) => ({ ...all, [ticketId]: { text: reply, internal, ...change } }));
+  };
+  const statusText = admin ? staffStatus : customerStatus;
   const problem = openProblem && openProblem.id === ticketId ? openProblem.kind : null;
   const heading = useRef<HTMLHeadingElement>(null);
   const list = useRef<HTMLDivElement>(null);
@@ -151,16 +194,7 @@ export function SupportCenter({
     async (path: string, init?: RequestInit) => {
       const res = await request(path, init);
       if (!res.ok) {
-        throw new SupportError(
-          res.status === 404
-            ? 'Request not found.'
-            : res.status === 403
-              ? 'Your account does not have access to this action.'
-              : res.status === 409
-                ? 'This request changed or the retry key conflicts. Refresh and review before trying again.'
-                : 'Support is unavailable. Your written message has been kept. Please retry.',
-          res.status,
-        );
+        throw new SupportError(res.status);
       }
       return (await res.json()).data;
     },
@@ -170,7 +204,7 @@ export function SupportCenter({
   const load = useCallback(async () => {
     const current = ++generation.current;
     setLoading(true);
-    setError('');
+    setError((now) => (now?.place === 'list' ? null : now));
     try {
       const q = new URLSearchParams({ offset: String(offset) });
       if (admin) {
@@ -183,7 +217,10 @@ export function SupportCenter({
       const list = await api(base + '?' + q);
       if (current === generation.current) setTickets(list);
     } catch (e) {
-      if (current === generation.current) setError((e as Error).message);
+      if (current === generation.current) {
+        setTickets([]);
+        setError({ place: 'list', text: errorText('list', statusOf(e)) });
+      }
     } finally {
       if (current === generation.current) setLoading(false);
     }
@@ -201,7 +238,6 @@ export function SupportCenter({
   const open = useCallback(
     async (id: string) => {
       const current = ++openRequest.current;
-      setError('');
       setOpenProblem(null);
       try {
         const ticket = await api(base + '/' + id);
@@ -229,7 +265,7 @@ export function SupportCenter({
         }
       } catch (e) {
         if (current !== openRequest.current) return;
-        const code = e instanceof SupportError ? e.status : 0;
+        const code = statusOf(e);
         setOpened(null);
         setOpenProblem({ id, kind: code === 404 || code === 400 ? 'missing' : code === 403 ? 'denied' : 'failed' });
       }
@@ -248,7 +284,8 @@ export function SupportCenter({
   );
   const show = (id: string | null) => {
     if (id === ticketId) return;
-    setNotice('');
+    setNotice(null);
+    setError((now) => (now?.place === 'list' ? now : null));
     window.history.pushState(null, '', address(id));
   };
   const follow = (id: string | null) => (e: React.MouseEvent) => {
@@ -291,6 +328,7 @@ export function SupportCenter({
   }, [settled, ticketId]);
 
   const mutation = async (
+    place: Place,
     path: string,
     payload: Record<string, unknown>,
     method = 'POST',
@@ -298,8 +336,8 @@ export function SupportCenter({
     if (busy.current) return;
     busy.current = true;
     setPending(true);
-    setError('');
-    setNotice('');
+    setError(null);
+    setNotice(null);
     const fingerprint = path + JSON.stringify(payload);
     let key = keys.current.get(fingerprint);
     if (!key) {
@@ -317,7 +355,7 @@ export function SupportCenter({
       keys.current.delete(fingerprint);
       return data;
     } catch (e) {
-      setError((e as Error).message);
+      setError({ place, text: errorText(place, statusOf(e)) });
       return null;
     } finally {
       busy.current = false;
@@ -329,25 +367,25 @@ export function SupportCenter({
     e.preventDefault();
     const errors: Record<string, string> = {};
     if (subject.trim().length < 3) {
-      errors.subject = 'Enter a subject of at least 3 characters.';
+      errors.subject = 'Write a short title of at least 3 characters.';
     }
     if (body.trim().length < 10) {
-      errors.body = 'Describe your request in at least 10 characters.';
+      errors.body = 'Tell us what happened in at least 10 characters.';
     }
     setFieldErrors(errors);
     if (Object.keys(errors).length) {
       setTimeout(() => summary.current?.focus(), 0);
       return;
     }
-    const data = await mutation(base, { category, subject, body });
+    const data = await mutation('new', base, { category, subject, body });
     if (data) {
       setSubject('');
       setBody('');
-      setNotice(
-        'Request ' +
-        data.ticket_number +
-        ' received. An email acknowledgement is queued.',
-      );
+      setNotice({
+        place: 'new',
+        id: data.id,
+        text: `Thank you, we have your message. We will look into it and email you as soon as we reply. Your number is ${data.ticket_number}.`,
+      });
       window.history.pushState(null, '', address(data.id));
       await load();
     }
@@ -356,13 +394,17 @@ export function SupportCenter({
   async function sendReply(e: React.FormEvent) {
     e.preventDefault();
     if (!selected || !reply.trim()) return;
-    const data = await mutation(base + '/' + selected.id + '/replies', {
+    const data = await mutation('reply', base + '/' + selected.id + '/replies', {
       body: reply,
       ...(admin ? { internal } : {}),
     });
     if (data) {
-      setReply('');
-      setNotice(internal ? 'Internal note saved.' : 'Reply sent.');
+      setDrafts((all) => ({ ...all, [selected.id]: { text: '', internal } }));
+      setNotice({
+        place: 'reply',
+        id: selected.id,
+        text: internal ? 'Private note saved.' : admin ? 'Reply sent.' : 'Reply sent. We will email you when we reply.',
+      });
       await open(selected.id);
       await load();
     }
@@ -424,6 +466,25 @@ export function SupportCenter({
     );
   };
 
+  const errorAt = (place: Place) =>
+    error?.place === place && (
+      <div role="alert" className={styles.alertError}>
+        <p>{error.text}</p>
+        {place === 'list' && (
+          <button type="button" className={styles.secondaryButton} onClick={() => void load()}>
+            Try again
+          </button>
+        )}
+      </div>
+    );
+  const noticeAt = (...places: Place[]) =>
+    notice && notice.id === ticketId && places.includes(notice.place) && (
+      <p role="status" className={styles.alertNotice}>
+        {notice.text}
+      </p>
+    );
+  const listFailed = error?.place === 'list';
+
   return (
     <section className={ticketId ? `${styles.root} ${styles.oneRequest}` : styles.root} aria-busy={pending}>
       <header className={styles.header}>
@@ -431,14 +492,14 @@ export function SupportCenter({
           <h1>{admin ? 'Support Center' : 'Help & Support'}</h1>
           <p className={styles.subtitle}>
             {admin
-              ? 'Triage requests and reply to customers. Internal notes stay private.'
-              : 'Ask for help, track active tickets, or email our support desk directly.'}
+              ? 'Reply to customers. They never see private notes.'
+              : 'Send us a message and read our replies here.'}
           </p>
         </div>
         <div className={styles.contactCard}>
           <div className={styles.contactMeta}>
             <span className={styles.contactLabel}>
-              {admin ? 'Active staff support inbox' : 'Direct support email'}
+              {admin ? 'Support email' : 'Or email us'}
             </span>
             <a href={`mailto:${SUPPORT_EMAIL}`} className={styles.contactEmail}>
               {SUPPORT_EMAIL}
@@ -454,26 +515,6 @@ export function SupportCenter({
           </button>
         </div>
       </header>
-
-      {error && (
-        <div role="alert" className={styles.alertError}>
-          <p>{error}</p>
-          <button
-            type="button"
-            className={styles.secondaryButton}
-            onClick={() => void load()}
-            disabled={pending}
-          >
-            Retry list
-          </button>
-        </div>
-      )}
-
-      {notice && (
-        <p role="status" className={styles.alertNotice}>
-          {notice}
-        </p>
-      )}
 
       <div className={styles.layout}>
         <div ref={list} className={`${styles.column} ${styles.listColumn}`}>
@@ -505,9 +546,9 @@ export function SupportCenter({
                   }}
                 >
                   <option value="">All</option>
-                  {['new', 'assigned', 'waiting', 'resolved'].map((s) => (
+                  {Object.entries(queueLabels).map(([s, label]) => (
                     <option key={s} value={s}>
-                      {readable(s)}
+                      {label}
                     </option>
                   ))}
                 </select>
@@ -524,7 +565,7 @@ export function SupportCenter({
                   <option value="">All</option>
                   {statuses.map((s) => (
                     <option key={s} value={s}>
-                      {readable(s)}
+                      {staffStatus[s]}
                     </option>
                   ))}
                 </select>
@@ -573,19 +614,22 @@ export function SupportCenter({
             <div className={styles.panelHeader}>
               <h2>{admin ? 'Requests' : 'My requests'}</h2>
               <span className={styles.countMeta}>
-                {loading ? 'Loading...' : `${tickets.length} shown`}
+                {loading || listFailed ? '' : `${tickets.length} shown`}
               </span>
             </div>
 
+            {errorAt('list')}
             {loading ? (
               <p role="status" className={styles.mutedText}>
                 Loading requests...
               </p>
-            ) : tickets.length === 0 ? (
+            ) : listFailed ? null : tickets.length === 0 ? (
               <p className={styles.emptyState}>
-                {admin
-                  ? 'No support requests match the current filters.'
-                  : 'No requests found yet. Submit a new request below or email support@crimfig.com.'}
+                {offset > 0
+                  ? 'There are no more requests.'
+                  : admin
+                    ? 'No requests match these filters.'
+                    : 'You have no requests yet. Write to us below.'}
               </p>
             ) : (
               <ul className={styles.list}>
@@ -610,9 +654,9 @@ export function SupportCenter({
                           {t.subject}
                         </strong>
                         <span
-                          className={`${styles.badge} ${statusBadgeClass(t.status)}`}
+                          className={`${styles.badge} ${statusBadgeClass(t.status, admin)}`}
                         >
-                          {readable(t.status)}
+                          {statusText[t.status] ?? readable(t.status)}
                         </span>
                       </div>
                       <span className={styles.ticketMeta}>
@@ -625,25 +669,27 @@ export function SupportCenter({
               </ul>
             )}
 
-            <div className={styles.actions}>
-              <button
-                type="button"
-                className={styles.secondaryButton}
-                disabled={offset === 0 || loading}
-                onClick={() => setOffset((n) => Math.max(0, n - 50))}
-              >
-                Previous
-              </button>
-              <span className={styles.mutedText}>Page {offset / 50 + 1}</span>
-              <button
-                type="button"
-                className={styles.secondaryButton}
-                disabled={tickets.length < 50 || loading}
-                onClick={() => setOffset((n) => n + 50)}
-              >
-                Next
-              </button>
-            </div>
+            {(offset > 0 || tickets.length === 50) && (
+              <div className={styles.actions}>
+                <button
+                  type="button"
+                  className={styles.secondaryButton}
+                  disabled={offset === 0 || loading}
+                  onClick={() => setOffset((n) => Math.max(0, n - 50))}
+                >
+                  Previous
+                </button>
+                <span className={styles.mutedText}>Page {offset / 50 + 1}</span>
+                <button
+                  type="button"
+                  className={styles.secondaryButton}
+                  disabled={tickets.length < 50 || loading}
+                  onClick={() => setOffset((n) => n + 50)}
+                >
+                  Next
+                </button>
+              </div>
+            )}
           </div>
 
           {!admin && (
@@ -664,7 +710,7 @@ export function SupportCenter({
                 </div>
               )}
               <label>
-                <span className={styles.fieldLabel}>Category</span>
+                <span className={styles.fieldLabel}>What do you need help with?</span>
                 <select
                   value={category}
                   onChange={(e) =>
@@ -679,19 +725,16 @@ export function SupportCenter({
                   ))}
                 </select>
               </label>
-              {field('subject', 'Subject', subject, setSubject, 200)}
-              {field('body', 'Description', body, setBody, 10000, true)}
-              <p className={styles.helperText}>
-                Updates are sent to your verified account email and handled by{' '}
-                <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.
-                Attachments are not available.
-              </p>
+              {field('subject', 'Short title', subject, setSubject, 200)}
+              {field('body', 'What happened?', body, setBody, 10000, true)}
+              <p className={styles.helperText}>{SAFETY} We will email you when we reply.</p>
+              {errorAt('new')}
               <button
                 disabled={pending}
                 type="submit"
                 className={styles.primaryButton}
               >
-                {pending ? 'Sending...' : 'Send request'}
+                {pending ? 'Sending...' : 'Send message'}
               </button>
             </form>
           )}
@@ -703,6 +746,7 @@ export function SupportCenter({
               {admin ? 'Back to requests' : 'Back to my requests'}
             </a>
           )}
+          {!selected && noticeAt('new', 'reply', 'manage')}
           {selected ? (
             <article className={styles.detailCard}>
               <div className={styles.detailHeader}>
@@ -713,13 +757,13 @@ export function SupportCenter({
                   {selected.subject}
                 </h2>
                 <span
-                  className={`${styles.badge} ${statusBadgeClass(selected.status)}`}
+                  className={`${styles.badge} ${statusBadgeClass(selected.status, admin)}`}
                 >
-                  {readable(selected.status)}
+                  {statusText[selected.status] ?? readable(selected.status)}
                 </span>
               </div>
+              {noticeAt('new')}
               <p className={styles.detailMeta}>
-                Category:{' '}
                 {categoryLabels[selected.category] ??
                   readable(selected.category)}{' '}
                 · Last update:{' '}
@@ -753,10 +797,12 @@ export function SupportCenter({
                     <div className={styles.messageHeader}>
                       <strong>
                         {m.is_internal_note
-                          ? 'Internal note'
+                          ? 'Private note'
                           : m.is_staff_reply
-                            ? 'Support'
-                            : 'Customer'}
+                            ? 'CrimFig Support'
+                            : admin
+                              ? 'Customer'
+                              : 'You'}
                       </strong>
                       <time dateTime={m.created_at}>
                         {new Date(m.created_at).toLocaleString()}
@@ -773,6 +819,7 @@ export function SupportCenter({
                   onSubmit={async (e) => {
                     e.preventDefault();
                     const data = await mutation(
+                      'manage',
                       base + '/' + selected.id,
                       {
                         status: editStatus,
@@ -782,6 +829,7 @@ export function SupportCenter({
                       'PATCH',
                     );
                     if (data) {
+                      setNotice({ place: 'manage', id: selected.id, text: 'Changes saved.' });
                       await open(selected.id);
                       await load();
                     }
@@ -796,7 +844,7 @@ export function SupportCenter({
                     >
                       {statuses.map((s) => (
                         <option value={s} key={s}>
-                          {readable(s)}
+                          {staffStatus[s]}
                         </option>
                       ))}
                     </select>
@@ -823,6 +871,8 @@ export function SupportCenter({
                       onChange={(e) => setAssign(e.target.value)}
                     />
                   </label>
+                  {errorAt('manage')}
+                  {noticeAt('manage')}
                   <button
                     type="submit"
                     disabled={pending}
@@ -838,36 +888,39 @@ export function SupportCenter({
                   {admin && (
                     <label>
                       <span className={styles.fieldLabel}>
-                        Message visibility
+                        Who can see this
                       </span>
                       <select
                         value={internal ? 'internal' : 'public'}
                         onChange={(e) =>
-                          setInternal(e.target.value === 'internal')
+                          setDraft({ internal: e.target.value === 'internal' })
                         }
                       >
                         <option value="public">
-                          Public reply — visible to customer
+                          Reply to the customer
                         </option>
                         <option value="internal">
-                          Internal note — staff only
+                          Private note, staff only
                         </option>
                       </select>
                     </label>
                   )}
                   <label>
                     <span className={styles.fieldLabel}>
-                      {internal ? 'Internal note' : 'Reply'}
+                      {internal ? 'Private note' : 'Your reply'}
                     </span>
                     <textarea
                       value={reply}
-                      onChange={(e) => setReply(e.target.value)}
+                      onChange={(e) => setDraft({ text: e.target.value })}
                       maxLength={10000}
                       required
                       rows={5}
                       disabled={pending}
                     />
                   </label>
+                  {!admin && <p className={styles.helperText}>{SAFETY}</p>}
+                  {errorAt('reply')}
+                  {noticeAt('reply')}
                   <button
                     type="submit"
                     disabled={pending || !reply.trim()}
@@ -876,14 +929,14 @@ export function SupportCenter({
                     {pending
                       ? 'Sending...'
                       : internal
-                        ? 'Save internal note'
+                        ? 'Save private note'
                         : 'Send reply'}
                   </button>
                 </form>
               ) : (
                 <p className={styles.closedNotice}>
-                  This request is {readable(selected.status)}. You can review
-                  the conversation, start a new request, or email{' '}
+                  This request is solved. Still need help?{' '}
+                  <a href={listPath} onClick={follow(null)}>Send a new message</a> or email{' '}
                   <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.
                 </p>
               )}
@@ -892,7 +945,7 @@ export function SupportCenter({
 
               {admin && (
                 <details className={styles.auditDetails}>
-                  <summary>Audit trail</summary>
+                  <summary>History</summary>
                   <ul>
                     {selected.audit?.map((a, i) => (
                       <li key={i}>
@@ -930,9 +983,7 @@ export function SupportCenter({
             <div className={styles.detailPlaceholder}>
               <h2>Conversation</h2>
               <p className={styles.mutedText}>
-                Select a request from your list to read replies and follow up,
-                or email{' '}
-                <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.
+                Choose a request to read it and reply.
               </p>
             </div>
           )}
