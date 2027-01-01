@@ -20,8 +20,8 @@ export function BillingSupportHub() {
       a: 'We use the CrimFig rate for withdrawals. It is a little lower than the rate for payments. Money you added and did not spend is never paid out at a higher rate than the one you paid.',
     },
     {
-      q: 'What is the minimum withdrawal threshold?',
-      a: 'Bank withdrawals require a minimum available balance of $5.00 USD and verified account holder identification.',
+      q: 'What is the smallest withdrawal?',
+      a: '$5. Confirm your email and add your bank account first.',
     },
     {
       q: 'How can I reach Billing & Finance support directly?',
