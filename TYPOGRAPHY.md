@@ -17,7 +17,7 @@ A beautiful interface is not one with the smallest text or most decorative eleme
 1. Use **Poppins** as the primary UI font; do not switch to Inter/Roboto/Arial just to imitate Shadcn examples. System fallbacks are allowed while the font loads.
 2. Use the **existing semantic font/color/spacing tokens** where available. Extend tokens minimally and semantically; never create a disconnected local typography system.
 3. Default body/table/form text to **14px or larger** in information-dense desktop administrative views; use **16px** for extended reading and mobile form inputs where appropriate.
-4. Keep ordinary metadata, secondary labels, badges and table headers at **12px minimum** (not 10–11px). Prefer 13px where room allows.
+4. Keep ordinary metadata, secondary labels and badges at **12px minimum**. Stats and tables may use **11px** for labels, column headers, second lines and normal statuses, through `--type-table-small` only (JED, 2027-01-01, PLAN-0225). Names, amounts, warnings and problem statuses are never 11px.
 5. Use color, position, weight and whitespace to establish hierarchy. Do not depend exclusively on size or color.
 6. Never truncate or hide decision-critical status, permissions, approval stage, money amounts or review actions to achieve visual density.
 7. Text must reflow at **375px viewport width** and **200% zoom**, with no clipped controls, overlap, or forced page-wide horizontal scrolling.
@@ -40,19 +40,19 @@ The values below are proposed UI-level targets. Map them into existing tokens an
 
 | Semantic style | Desktop font size | Weight | Line height | Usage |
 | --- | --- | --- | --- | --- |
-| Page title | 24px / 1.5rem | 600 | 1.30 | `Moderation`, `House Ads` page heading |
-| Page title, narrow viewport | 20px / 1.25rem | 600 | 1.35 | Smaller screen heading |
+| Page title | 20px / 1.25rem | 600 | 1.30 | `Moderation`, `House Ads` page heading |
+| Page title, narrow viewport | 18px / 1.125rem | 600 | 1.35 | Smaller screen heading |
 | Section title | 18px / 1.125rem | 600 | 1.35 | Dialog major sections |
 | Subsection / card title | 16px / 1rem | 600 | 1.4 | Detail groups, summary cards |
 | Standard UI body | 14px / .875rem | 400 | 1.5 | Table cells, forms, buttons, detail values |
 | Emphasized UI body | 14px / .875rem | 500–600 | 1.5 | Important names, row primary identity |
 | Reading text / long description | 16px / 1rem | 400 | 1.55–1.65 | Creative body, explanations, long notes |
 | Secondary metadata | 12–13px / .75–.8125rem | 400–500 | 1.4–1.5 | Submission age, supportive hints, captions |
-| Table headings | 12–13px / .75–.8125rem | 600 | 1.4 | Column headings; avoid all-caps except short labels |
+| Table headings | 11px / .6875rem | 500 | 1.4 | Column headings; avoid all-caps except short labels |
 | Form field label | 13–14px / .8125–.875rem | 500–600 | 1.4 | Descriptive labels |
 | Validation/error/help | 12–14px / .75–.875rem | 400–500 | 1.5 | Errors and instructions, never tiny |
 | Badge / status pill | 12–13px / .75–.8125rem | 500–600 | 1.3–1.4 | `Review 1 pending`, `Rejected` |
-| Metric / headline number | 20–28px / 1.25–1.75rem | 600 | 1.25–1.35 | Summary KPIs, not every table value |
+| Metric / headline number | 22px / 1.375rem, 18px on phones; main wallet balance 28px | 600 | 1.25–1.35 | Summary KPIs, not every table value |
 | Technical ID (disclosed) | 12–13px / .75–.8125rem | 400–500 | 1.4 | UUIDs, submission refs in technical section |
 
 **Important:** Avoid 30–48px hero headings inside utility admin pages. Do not compensate for bad spacing by shrinking labels to 10px. Do not use `font-extrabold` indiscriminately: Poppins at 600 already provides strong emphasis.
@@ -87,7 +87,7 @@ Use the existing spacing scale. The following are suggested layout targets, not 
 | Main section separation | 20–28px |
 | Card padding | 16–20px; compact summary cards may use 12–16px |
 | Table row | ~12px vertical and 12–16px horizontal padding; allow content to expand |
-| Table header | 12–13px text; sufficient visual separation without heavy borders |
+| Table header | 11px text; sufficient visual separation without heavy borders |
 | Detail field rows | 6–10px between label/value groups; 16–24px between sections |
 | Input group spacing | 12–16px between label/control/help blocks |
 | Control height | Typically 36–40px desktop; preserve **44px effective target** for touch/critical interactions where feasible |
@@ -115,7 +115,7 @@ Use a consistent layout rhythm. Do not use hardcoded fixed row heights that cut 
 **Moderation queue tables**
 
 - Primary entity identity: 14px, 500–600 weight; metadata 12–13px.
-- Column headings 12–13px, 600 weight, adequate contrast.
+- Column headings 11px, 500 weight, `--text-secondary`.
 - Separate *View details* and stage-specific *Review 1/Review 2* actions, visible without hover.
 - Budget/amounts align consistently and use locale-aware formatting and tabular numerals.
 - Status shows stage and meaning; do not abbreviate into unexplained color dots.
@@ -188,7 +188,7 @@ Before altering frontend design:
 ## 8. Acceptance checklist
 
 - [ ] Poppins remains the primary UI font and is loaded through the established setup.
-- [ ] Page titles use the 20–24px scale; sections use 16–18px; ordinary UI copy uses 14px+; metadata 12px+.
+- [ ] Page titles use the 18–20px scale; sections use 16–18px; ordinary UI copy uses 14px+; metadata 12px+; 11px only in stats and tables.
 - [ ] Typography is consistent across Ad, Ad Stack, Campaign, Review 1, Review 2 and House Ad forms.
 - [ ] Shadcn-compatible components and existing variants are reused whenever possible.
 - [ ] All amounts, statuses, labels and actions are readable without hover or tooltip.

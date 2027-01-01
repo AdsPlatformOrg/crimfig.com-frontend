@@ -411,7 +411,7 @@ export function CampaignPage({ id, edit = false }: { id: string; edit?: boolean 
 
           <ShadTable scrollLabel="Ad groups" density="compact" pinLast style={{ width: '100%', borderCollapse: 'collapse', minWidth: '600px' }}>
             <TableHeader>
-              <TableRow style={{ backgroundColor: 'var(--bg-surface)', borderBottom: '1px solid var(--border-subtle)' }}>
+              <TableRow>
                 <TableHead aria-sort={table.sortDirection('title')} style={{ padding: '12px var(--cf-table-pad)' }}>{table.sortButton('title', 'Ad group')}</TableHead>
                 <TableHead aria-sort={table.sortDirection('geo')} style={{ padding: '12px var(--cf-table-pad)' }}>{table.sortButton('geo', 'Locations')}</TableHead>
                 <TableHead aria-sort={table.sortDirection('approved')} style={{ padding: '12px var(--cf-table-pad)' }}>{table.sortButton('approved', 'Approved Ads')}</TableHead>

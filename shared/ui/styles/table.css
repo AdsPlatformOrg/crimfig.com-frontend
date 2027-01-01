@@ -1,0 +1,286 @@
+/* Tables and phone lists for Ads and Billing (PLAN-0225). Used by shared/ui/table/Table.tsx. */
+.cf-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border-row);
+  border-radius: 12px;
+  background: var(--bg-elevated);
+}
+/* A card already draws the frame. */
+.cf-card > .cf-table-scroll {
+  border: 0;
+  border-radius: inherit;
+}
+.cf-table {
+  --cf-table-pad: 12px;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--type-table);
+  text-align: start;
+}
+.cf-table--compact {
+  --cf-table-pad: 10px;
+}
+.cf-table > :is(thead, tbody) > tr {
+  border-bottom: 1px solid var(--border-row);
+}
+.cf-table > tbody > tr:last-child {
+  border-bottom: 0;
+}
+.cf-table > tbody > tr:hover {
+  background: var(--bg-surface);
+}
+.cf-table > :is(thead, tbody, tfoot) > tr > :is(th, td) {
+  vertical-align: middle;
+}
+.cf-table > thead > tr > th {
+  padding: 10px var(--cf-table-pad);
+  color: var(--text-secondary);
+  font-size: var(--type-table-small);
+  font-weight: 500;
+  text-align: start;
+}
+/* A sort button keeps its 44px tap area, so the cell adds no space of its own. */
+.cf-table > thead > tr > th:has(> .cf-button) {
+  padding-block: 0;
+}
+.cf-table > thead > tr > th > .cf-button--sm {
+  margin-inline-start: -12px;
+  font-size: inherit;
+  font-weight: inherit;
+}
+.cf-table > :is(tbody, tfoot) > tr > td {
+  padding: var(--table-pad-y) var(--cf-table-pad);
+  color: var(--text-primary);
+}
+/* Row actions keep their 44px tap area without making the row taller. */
+.cf-table > tbody > tr > td .cf-button--icon {
+  margin-block: -8px;
+}
+.cf-table > :is(thead, tbody, tfoot) > tr > .cf-table-number {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  white-space: nowrap;
+}
+.cf-table > tfoot {
+  border-top: 1px solid var(--border-row);
+  background: var(--bg-surface);
+  font-weight: 600;
+}
+.cf-table > caption {
+  margin-top: 12px;
+  color: var(--text-secondary);
+  font-size: var(--type-table-small);
+  caption-side: bottom;
+}
+.cf-table--pin-last > :is(thead, tbody) > tr > :is(th, td):last-child:not([colspan]) {
+  position: sticky;
+  inset-inline-end: 0;
+  z-index: 1;
+  width: 1px;
+  background: var(--bg-elevated);
+  box-shadow: inset 1px 0 0 var(--border-row);
+}
+[dir="rtl"] .cf-table--pin-last > :is(thead, tbody) > tr > :is(th, td):last-child:not([colspan]) {
+  box-shadow: inset -1px 0 0 var(--border-row);
+}
+.cf-row-toggle,
+.cf-table-phone-only {
+  display: none;
+}
+
+/* Phones: each row is a list item. Cells with data-label show it above their value; the last cell holds the row actions. */
+@media (max-width: 640px) {
+  .cf-table-scroll:has(> .cf-table--cards) {
+    border: 0;
+    background: none;
+  }
+  .cf-table--cards thead {
+    display: none;
+  }
+  .cf-table--cards,
+  .cf-table--cards > tbody {
+    display: block;
+  }
+  .cf-table--cards > tbody {
+    padding: 0 12px;
+  }
+  .cf-table--cards > tbody > tr {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
+    padding: 12px 0;
+  }
+  .cf-table--cards > tbody > tr > :is(th, td) {
+    display: block;
+    grid-column: 1 / -1;
+    padding: 0 !important;
+    overflow-wrap: anywhere;
+  }
+  .cf-table--cards > tbody > tr > .cf-table-number {
+    text-align: start;
+    white-space: normal;
+  }
+  .cf-table--cards > tbody > tr > td .cf-badge {
+    white-space: normal;
+  }
+  .cf-table--cards > tbody > tr > td[data-label] {
+    grid-column: auto;
+  }
+  .cf-table--cards > tbody > tr > td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--text-secondary);
+    font-size: var(--type-table-small);
+  }
+  .cf-table--cards > tbody > tr > :is(th, td):first-child:not([colspan]) {
+    font-weight: 500;
+  }
+  .cf-table--cards.cf-table--pin-last > tbody > tr:not([data-phone-details]) > td:first-child:not([colspan]) {
+    padding-inline-end: 56px !important;
+  }
+  .cf-table--cards.cf-table--pin-last > tbody > tr:not([data-phone-details]) > td:last-child:not([colspan]) {
+    position: absolute;
+    inset-block-start: 8px;
+    inset-inline-end: 0;
+    grid-column: auto;
+    width: auto;
+    background: none;
+    box-shadow: none;
+  }
+
+  /* Rows that open: name and amount, then status and counts. The rest waits for a tap. */
+  .cf-table--cards > tbody > tr[data-phone-details] {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 12px;
+    min-height: 44px;
+    padding-inline-end: 24px;
+  }
+  .cf-table--cards > tbody > tr[data-phone-details] > :is(th, td):first-child {
+    grid-column: 1;
+  }
+  .cf-table--cards > tbody > tr[data-phone-details] > td[data-phone="amount"] {
+    grid-column: 2;
+    grid-row: 1;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    text-align: end;
+  }
+  .cf-table--cards > tbody > tr[data-phone-details] > td[data-phone="amount"]::before {
+    content: none;
+  }
+  .cf-table--cards > tbody > tr[data-phone-details] > td[data-phone="status"] {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2px 12px;
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .cf-table--cards > tbody > tr[data-phone-details="closed"] > td:not(:first-child, [data-phone], [colspan]) {
+    display: none;
+  }
+  .cf-table--cards > tbody > tr[data-phone-details="open"] > td[data-label]:not([data-phone]) {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    grid-column: 1 / -1;
+    padding-top: 4px !important;
+    text-align: end;
+  }
+  .cf-table--cards.cf-table--pin-last > tbody > tr[data-phone-details] > td:last-child:not([colspan]) {
+    position: static;
+    width: auto;
+    background: none;
+    box-shadow: none;
+  }
+  /* Totals: one line for each, from the same data-label. */
+  .cf-table--cards > tfoot {
+    display: block;
+    padding: 12px;
+  }
+  .cf-table--cards > tfoot > tr {
+    display: grid;
+    gap: 4px;
+  }
+  .cf-table--cards > tfoot > tr > :is(th, td) {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0;
+  }
+  .cf-table--cards > tfoot > tr > td:empty {
+    display: none;
+  }
+  .cf-table--cards > tfoot > tr > td[data-label]::before {
+    content: attr(data-label);
+    color: var(--text-secondary);
+    font-size: var(--type-table-small);
+    font-weight: 400;
+  }
+  .cf-table-phone-only {
+    display: inline;
+    color: var(--text-secondary);
+    font-size: var(--type-table-small);
+    font-variant-numeric: tabular-nums;
+  }
+  /* The tap area covers the row. Links and buttons in the row stay above it. */
+  .cf-row-toggle {
+    display: block;
+    position: static;
+    width: 0;
+    height: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .cf-row-toggle::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 18px;
+    inset-inline-end: 6px;
+    width: 7px;
+    height: 7px;
+    border: solid var(--text-secondary);
+    border-width: 0 2px 2px 0;
+    rotate: 45deg;
+  }
+  .cf-row-toggle[aria-expanded="true"]::before {
+    inset-block-start: 22px;
+    rotate: -135deg;
+  }
+  .cf-row-toggle::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .cf-row-toggle:focus-visible {
+    outline: none;
+  }
+  .cf-row-toggle:focus-visible::after {
+    outline: 3px solid color-mix(in srgb, var(--color-crimson) 38%, transparent);
+    outline-offset: -3px;
+  }
+  .cf-table--cards > tbody > tr[data-phone-details] :is(a, .cf-button) {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+/* Very narrow screens, or very large text: one column, with the amount under the name. */
+@media (max-width: 17.5em) {
+  .cf-table--cards > tbody > tr,
+  .cf-table--cards > tbody > tr[data-phone-details] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cf-table--cards > tbody > tr[data-phone-details] > td[data-phone="amount"] {
+    grid-column: 1;
+    grid-row: 2;
+    text-align: start;
+  }
+  .cf-table--cards > tbody > tr[data-phone-details] > td[data-phone="status"] {
+    grid-row: 3;
+  }
+}

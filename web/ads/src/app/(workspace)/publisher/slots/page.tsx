@@ -257,7 +257,7 @@ export default function PromoterSlotsPage() {
           <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
             <ShadTable style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px', minWidth: '700px' }}>
               <TableHeader>
-                <TableRow style={{ backgroundColor: 'var(--bg-surface)', borderBottom: '1px solid var(--border-subtle)' }}>
+                <TableRow>
                   <TableHead style={{ padding: '12px 16px' }}>Slot Name</TableHead>
                   <TableHead style={{ padding: '12px 16px' }}>Format</TableHead>
                   <TableHead style={{ padding: '12px 16px' }}>Lifecycle Status</TableHead>

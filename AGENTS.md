@@ -20,7 +20,7 @@ Before designing, generating, editing or reviewing **any frontend UI**, the agen
 2. Read the existing CrimFig design tokens, applicable UI/UX and accessibility guidance, and the active plan (especially PLAN-0078 for Admin Console work).
 3. Inspect the existing Shadcn-compatible component library before making new primitives or importing additional packages. Prefer reuse of accessible `Table`, `Dialog`/`Sheet`, `Button`, `Badge`, `Input`, `Select`, `Textarea`, `Label`, `Skeleton` and related components.
 4. Preserve **Poppins** as the primary font, the established CSS variables, semantic design tokens, and existing light/dark theme behavior. Do not add inline styles; see the rules at the top of [STYLING.md](./STYLING.md).
-5. Avoid tiny metadata (below 12px), oversized Admin Console titles, raw JSON for ordinary users, clipping, hover-only actions, inconsistent dialogs or page-wide reflows during data refresh.
+5. Avoid tiny metadata (below 12px, or below 11px in stats and tables), oversized Admin Console titles, raw JSON for ordinary users, clipping, hover-only actions, inconsistent dialogs or page-wide reflows during data refresh.
 6. Use a relevant approved UI/UX design skill if actually installed and available. Do not claim to have used a skill without executing it.
 7. Keep changes scoped and preserve authorization, data privacy, immutable submission/revision identity, idempotency, monetary side-effect restrictions and audit trails.
 8. Validate changes using the central workflow: code, then the tests GitHub runs, read from GitHub, and on this computer only the applicable tests GitHub skips. Clearly distinguish tests actually executed from deferred browser/visual or manual inspection; never claim a visual pass from code-only tests.

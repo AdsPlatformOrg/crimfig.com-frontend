@@ -295,7 +295,7 @@ export function CampaignsManager() {
       ) : <Card style={{ minWidth: 0 }}>
           <ShadTable scrollLabel="Ad campaigns" density="compact" pinLast phoneCards role="table">
             <TableHeader>
-              <TableRow style={{ borderBottom: '1px solid var(--border-subtle)', color: 'var(--text-muted)', backgroundColor: 'var(--bg-surface)' }}>
+              <TableRow>
                 {visibleCols.map((c) => {
                   const columnSort = campaignColumnSort(c.key, sort);
                   return (

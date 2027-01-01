@@ -4,7 +4,8 @@
 @import "../../../../shared/ui/styles/tokens.css";
 @import "../../../../shared/ui/styles/tailwind-theme.css";
 @import "../../../../shared/ui/header.css";
-@import "../../../../shared/ui/styles/table-cards.css";
+@import "../../../../shared/ui/styles/table.css";
+@import "../../../../shared/ui/styles/stats.css";
 @source "../app";
 @source "../components";
 @source "../../../../shared/ui";
@@ -137,7 +138,7 @@ body {
 .cf-badge--secondary { background: var(--badge-bg); color: var(--text-secondary); border-color: var(--border-subtle); }
 .cf-badge--destructive { background: var(--color-error-bg); color: var(--color-error); }
 .cf-badge--outline { background: transparent; color: var(--text-primary); border-color: var(--border-subtle); }
-.cf-input { display: block; width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-elevated); color: var(--text-primary); font: 400 14px/1.4 var(--font-primary); box-sizing: border-box; }
+.cf-input { display: block; width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-elevated); color: var(--text-primary); font: 400 var(--type-input)/1.4 var(--font-primary); box-sizing: border-box; }
 .cf-input::placeholder { color: var(--text-muted); }
 .cf-input:focus-visible { outline: 3px solid color-mix(in srgb, var(--color-crimson) 28%, transparent); outline-offset: 1px; border-color: var(--color-crimson); }
 .cf-input:disabled { opacity: 0.6; cursor: not-allowed; }
