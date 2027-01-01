@@ -200,4 +200,4 @@ Added Platform Access page and scoped navigation for audited database staff assi
 ## 2026-12-31 — PLAN-0219 Pay with a saved card
 
 - Customers can pick a saved card when they add money, and remove saved cards. Paid, declined, bank check and unclear results each show a next step. Needs the PLAN-0200 and PLAN-0219 backend first.
-- Shared session tests: 298 passed, 1 skipped, 1 failed (daily schedule contract, which needs the main folder layout; the two files match). Billing types and build pass. Screens checked at 320, 375 and 1280 px with made-up data. No real Paystack payment tested.
+- Shared session tests with dev at 288bcef: 319 passed, 1 skipped, 1 failed (daily schedule contract, which needs the main folder layout; the two files match). Billing types and build pass. Screens checked at 320, 375 and 1280 px with made-up data. No real Paystack payment tested.
