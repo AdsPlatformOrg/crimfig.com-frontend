@@ -164,7 +164,7 @@ function syncFiltersToUrl(filters: FilterState) {
 
 export function ErrorMonitorView() {
   return (
-    <AuthAdminGuard requiredRole="super_admin">
+    <AuthAdminGuard page="error_monitor">
       <ErrorMonitorAuthedConsole />
     </AuthAdminGuard>
   );

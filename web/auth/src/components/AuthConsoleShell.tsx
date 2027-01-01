@@ -6,21 +6,21 @@ import { CircleHelp, Headphones, KeyRound, LayoutGrid, Smartphone, UserRound } f
 import { AccountMenu } from '../../../../shared/ui/account-menu';
 import { AppFrame } from '../../../../shared/ui/frame/AppFrame';
 import { FrameTabs } from '../../../../shared/ui/frame/FrameTabs';
-import { customerPages } from '../../../../shared/ui/frame/pages';
+import { useAdminAccess } from '../../../../shared/ui/admin-access';
+import { customerPages, staffPages } from '../../../../shared/ui/frame/pages';
 import { PLACES } from '../../../../shared/ui/frame/places';
 import type { FrameItem } from '../../../../shared/ui/frame/menu';
 import { LanguagePicker } from '../../../../shared/ui/localization/LanguagePicker';
 import { publishedLocales } from '../../../../shared/ui/localization/locale';
 import { ecosystemOrigin } from '../../../../shared/ui/origins';
 import { consentSession } from '../lib/consent';
+import { AUTH_ADMIN_PAGES } from './AuthAdminGuard';
 import { CrimFigLogo } from './CrimFigLogo';
 import { ThemeSwitcher } from './ThemeSwitcher';
 
 interface AuthConsoleShellProps {
   children: React.ReactNode;
   activePath?: string;
-  /** Only decides whether the Admin link shows. The admin pages check access themselves. */
-  isStaff?: boolean;
 }
 
 const SECURITY_TABS = [
@@ -29,9 +29,12 @@ const SECURITY_TABS = [
 ];
 
 /** Account's menu, in the shared frame. */
-export function AuthConsoleShell({ children, activePath = '/dashboard', isStaff = false }: AuthConsoleShellProps) {
+export function AuthConsoleShell({ children, activePath = '/dashboard' }: AuthConsoleShellProps) {
   const ads = ecosystemOrigin('ads', process.env.NEXT_PUBLIC_ADS_WEB_URL || process.env.NEXT_PUBLIC_ADS_URL);
   const billing = ecosystemOrigin('billing', process.env.NEXT_PUBLIC_BILLING_WEB_URL);
+  // Only decides what shows. The admin pages and their routes check access themselves.
+  const { access: { open } } = useAdminAccess();
+  const admin = staffPages({ ads, billing, account: '' }, open);
   const items: FrameItem[] = [
     { id: 'profile', label: 'Profile', href: '/profile', icon: UserRound },
     { id: 'security', label: 'Security', href: '/security', icon: KeyRound },
@@ -52,14 +55,14 @@ export function AuthConsoleShell({ children, activePath = '/dashboard', isStaff 
         { ...PLACES.promoter, href: `${ads}/publisher` },
         { ...PLACES.billing, href: `${billing}/dashboard` },
         { ...PLACES.account, href: '/profile' },
-        ...(isStaff ? [{ ...PLACES.admin, href: '/admin' }] : []),
+        ...(admin[0] ? [{ ...PLACES.admin, href: AUTH_ADMIN_PAGES.some(id => open.includes(id)) ? '/admin' : admin[0].pages[0].href }] : []),
       ]}
       placeId="account"
       items={items}
       activeId={inSecurity ? 'security' : page}
       find={[
         ...customerPages({ ads, billing, account: '' }),
-        ...(isStaff ? [{ id: 'admin', label: PLACES.admin.label, pages: [{ label: 'Admin home', href: '/admin', words: 'staff' }] }] : []),
+        ...admin,
       ]}
       tools={<>
         {publishedLocales.length > 1 && <LanguagePicker publishedOnly />}

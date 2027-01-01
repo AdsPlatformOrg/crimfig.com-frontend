@@ -60,6 +60,42 @@ export function customerPages({ ads, billing, account }: Record<'ads' | 'billing
   ];
 }
 
+/** Every admin page, by its id in the server's list. */
+const ADMIN: [id: string, app: 'ads' | 'billing' | 'account', label: string, path: string, words?: string][] = [
+  ['admin_overview', 'ads', 'Admin home', '/admin/overview', 'staff overview'],
+  ['moderation', 'ads', 'Campaign reviews', '/admin/moderation', 'moderation approve ads'],
+  ['admin_website_approvals', 'ads', 'Website reviews', '/admin/websites/review', 'approve'],
+  ['admin_support', 'ads', 'Support requests', '/admin/support', 'tickets messages'],
+  ['admin_websites', 'ads', 'Websites', '/admin/websites', 'publishers'],
+  ['admin_slots', 'ads', 'Ad slots', '/admin/ad-slots'],
+  ['admin_adstation', 'ads', 'AdStation deals', '/admin/adstation', 'direct'],
+  ['house_ads', 'ads', 'House ads', '/admin/house-ads'],
+  ['house_performance', 'ads', 'House ad performance', '/admin/house-ads/performance'],
+  ['click_audit', 'ads', 'Click audit', '/admin/click-audit', 'ad checks'],
+  ['admin_traffic_quality', 'ads', 'Traffic quality', '/admin/traffic-quality', 'ad checks holds'],
+  ['admin_auction_logs', 'ads', 'Auction logs', '/admin/auction-logs', 'ad checks'],
+  ['admin_campaign_readiness', 'ads', 'Campaign checks', '/admin/campaigns/readiness', 'ad checks'],
+  ['admin_reports', 'ads', 'Admin reports', '/admin/reports', 'contacts finance'],
+  ['ad_feedback', 'ads', 'Ad feedback', '/admin/ad-feedback', 'reports'],
+  ['admin_rewards_controls', 'ads', 'Program switches', '/admin/rewards/controls', 'rewards'],
+  ['admin_cfig', 'ads', 'House ad rewards', '/admin/rewards/cfig'],
+  ['cfig_policies', 'ads', 'Reward policies', '/admin/rewards/cfig/policies'],
+  ['cfig_reserve', 'ads', 'Funding status', '/admin/rewards/cfig/reserve', 'rewards'],
+  ['platform_access', 'ads', 'Platform access', '/admin/access', 'admins roles'],
+  ['admin_env_keys', 'ads', 'Admins on env keys', '/admin/env-keys', 'access'],
+  ['billing_admin', 'billing', 'Billing admin', '/admin', 'withdrawals money review'],
+  ['security', 'billing', 'Security', '/admin/security', 'alerts computer'],
+  ['deletions', 'account', 'Account deletions', '/admin/deletions', 'delete'],
+  ['admin_tests', 'ads', 'API tests', '/admin/tests', 'system'],
+  ['error_monitor', 'account', 'Error monitor', '/admin/error-monitor', 'system'],
+  ['email_templates', 'account', 'Email templates', '/admin/email-templates', 'system'],
+];
+/** The admin pages the server says this person can open, in every app. Empty for everyone else. Pass '' for the app you are in. */
+export function staffPages(origins: Record<'ads' | 'billing' | 'account', string>, open: string[]): FindGroup[] {
+  const pages = ADMIN.filter(([id]) => open.includes(id)).map(([, app, label, path, words]) => ({ label, href: origins[app] + path, words }));
+  return pages.length ? [{ id: 'admin', label: PLACES.admin.label, pages }] : [];
+}
+
 const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 
 /** Pages matching every word typed, best first. The place the person is in comes first, both here and with nothing typed. */

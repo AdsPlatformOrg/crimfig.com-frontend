@@ -4,6 +4,7 @@ import React, { createContext, useContext, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
+import { AdminAccessProvider } from '../../../../../shared/ui/admin-access';
 import { securityBadge, SecurityAlertBar, type SecurityWatch, useSecurityWatch } from '../../../../../shared/ui/security-alert';
 import { sessionFetch } from '../../lib/session';
 import { BillingAdminGuard } from '../BillingAdminGuard';
@@ -30,5 +31,7 @@ function Shell({ children }: { children: ReactNode }) {
 /** Every Billing admin page: access checks, the red alert bar and the menu. */
 export function BillingAdminShell({ children }: { children: ReactNode }) {
   const security = usePathname().replace(/\/+$/, '') === '/admin/security';
-  return <SessionGate><BillingAdminGuard instead={refusal => security ? <OwnComputerPage denied={refusal} /> : refusal}><Shell>{children}</Shell></BillingAdminGuard></SessionGate>;
+  return <SessionGate><AdminAccessProvider request={sessionFetch}>
+    <BillingAdminGuard page={security ? 'security' : 'billing_admin'} instead={refusal => security ? <OwnComputerPage denied={refusal} /> : refusal}><Shell>{children}</Shell></BillingAdminGuard>
+  </AdminAccessProvider></SessionGate>;
 }

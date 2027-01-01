@@ -368,7 +368,7 @@ test("missing or insufficient grants do not expose admin reporting links", () =>
   );
   assert.equal(m.exports.workspaceNavigation("admin", []).length, 0);
   const reviewer = m.exports
-    .workspaceNavigation("admin", ["ads_reviewer"])
+    .workspaceNavigation("admin", ["moderation"])
     .flatMap((i) => [i, ...(i.tabs || [])]);
   assert.ok(reviewer.some((i) => i.id === "moderation"));
   assert.ok(

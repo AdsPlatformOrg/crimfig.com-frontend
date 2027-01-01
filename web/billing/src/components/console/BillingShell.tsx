@@ -1,19 +1,19 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import { CircleHelp, Clock, CreditCard, Headphones, Landmark, Plus, Trophy, Wallet } from 'lucide-react';
 import { AccountMenu } from '../../../../../shared/ui/account-menu';
 import { AppFrame } from '../../../../../shared/ui/frame/AppFrame';
 import { FrameTabs } from '../../../../../shared/ui/frame/FrameTabs';
-import { customerPages } from '../../../../../shared/ui/frame/pages';
+import { useAdminAccess } from '../../../../../shared/ui/admin-access';
+import { customerPages, staffPages } from '../../../../../shared/ui/frame/pages';
 import { PLACES } from '../../../../../shared/ui/frame/places';
 import type { FrameItem } from '../../../../../shared/ui/frame/menu';
 import { LanguagePicker } from '../../../../../shared/ui/localization/LanguagePicker';
 import { useLanguage } from '../../../../../shared/ui/localization/LocalizationProvider';
 import { publishedLocales } from '../../../../../shared/ui/localization/locale';
 import { ecosystemOrigin } from '../../../../../shared/ui/origins';
-import { billingData } from '../../lib/billing-api';
 import { getBillingNavCopy } from '../../lib/billing-copy';
 import { TAB_PATHS, type BillingTab } from '../../lib/billing-tabs';
 import { dashboardSession } from '../../lib/session';
@@ -27,15 +27,9 @@ export function BillingShell({ children, tab, onAddMoney, subscriptions = false 
   const copy = getBillingNavCopy(locale);
   const auth = ecosystemOrigin('auth', process.env.NEXT_PUBLIC_AUTH_WEB_URL);
   const ads = ecosystemOrigin('ads', process.env.NEXT_PUBLIC_ADS_WEB_URL, auth);
-  // Only decides whether the Admin link shows. The admin page and its API check access themselves.
-  const [isStaff, setIsStaff] = useState(false);
-  useEffect(() => {
-    let active = true;
-    billingData<{ isStaff: boolean }>('/api/v1/ecosystem/staff-status')
-      .then(status => { if (active) setIsStaff(status?.isStaff === true); })
-      .catch(() => { /* The link stays hidden. */ });
-    return () => { active = false; };
-  }, []);
+  // Only decides what shows. The admin pages and their routes check access themselves.
+  const { access: { open } } = useAdminAccess();
+  const admin = staffPages({ ads, billing: '', account: auth }, open);
 
   const items: FrameItem[] = [
     { id: 'overview', label: copy.wallet, shortLabel: copy.short?.wallet, href: TAB_PATHS.overview, icon: Wallet },
@@ -57,14 +51,14 @@ export function BillingShell({ children, tab, onAddMoney, subscriptions = false 
         { ...PLACES.promoter, href: `${ads}/publisher` },
         { ...PLACES.billing, href: TAB_PATHS.overview },
         { ...PLACES.account, href: `${auth}/profile` },
-        ...(isStaff ? [{ ...PLACES.admin, href: '/admin' }] : []),
+        ...(admin[0] ? [{ ...PLACES.admin, href: open.includes('billing_admin') ? '/admin' : admin[0].pages[0].href }] : []),
       ]}
       placeId="billing"
       items={items}
       activeId={activeId}
       find={[
         ...customerPages({ ads, billing: '', account: auth }),
-        ...(isStaff ? [{ id: 'admin', label: PLACES.admin.label, pages: [{ label: 'Admin home', href: '/admin', words: 'staff' }] }] : []),
+        ...admin,
       ]}
       action={tab === 'overview' || tab === 'cards' ? undefined
         : <Button type="button" variant="secondary" size="sm" onClick={onAddMoney}><Plus size={16} aria-hidden="true" />{copy.fundWallet}</Button>}
