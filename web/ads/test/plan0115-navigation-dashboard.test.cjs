@@ -123,3 +123,10 @@ test('PromoterDashboard and AdStation gating UI enforce honest states', () => {
   assert.doesNotMatch(adstation, /Submit for Review|submit-review/);
   assert.match(adstation, /Go Live/);
 });
+
+test('one support request keeps the Support menu item and the chosen workspace', () => {
+  const { resolveWorkspaceContext } = loadWorkspaceNavigation();
+  assert.deepEqual(Array.from(resolveWorkspaceContext('/support/1', 'promoter')), ['promoter', 'support']);
+  assert.deepEqual(Array.from(resolveWorkspaceContext('/support/1')), ['advertiser', 'support']);
+  assert.deepEqual(Array.from(resolveWorkspaceContext('/admin/support/1')), ['admin', 'admin_support']);
+});

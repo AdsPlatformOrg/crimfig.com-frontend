@@ -430,6 +430,37 @@
   align-items: center;
 }
 
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 44px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-link);
+}
+
+.linkRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.requestHeading {
+  scroll-margin-top: 96px;
+}
+
+.requestHeading:focus {
+  outline: none;
+}
+
+/* Until there is room for two columns, an open request shows on its own. */
+.oneRequest .header,
+.oneRequest .listColumn {
+  display: none;
+}
+
 @media (max-width: 700px) {
   .root {
     padding: 12px;
@@ -449,6 +480,15 @@
 }
 
 @media (min-width: 960px) {
+  .oneRequest .header,
+  .oneRequest .listColumn {
+    display: flex;
+  }
+
+  .backLink {
+    display: none;
+  }
+
   .layout {
     grid-template-columns: minmax(320px, 1fr) minmax(0, 1.4fr);
   }
