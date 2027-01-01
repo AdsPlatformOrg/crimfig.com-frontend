@@ -20,7 +20,7 @@ export function MoneyToReview() {
     const ids = tabs.map(([id]) => id), next = ids[(ids.indexOf(tab) + (event.key === 'ArrowRight' ? 1 : ids.length - 1)) % ids.length]; event.preventDefault(); setTab(next); document.getElementById(`tab-${next}`)?.focus();
   };
   return <><h1 className={css.heading}>Money to review</h1>
-    {state === 'ready' && !access.open.includes('approve_withdrawals') && <p className={css.text}>{missingAccess(access, 'approve_withdrawals')}</p>}
+    {state === 'ready' && !access.open.includes('approve_withdrawals') && <p className={css.lead}>{missingAccess(access, 'approve_withdrawals')}</p>}
     <div role="tablist" aria-label="Money to review" onKeyDown={move} className={`${css.row} ${css.section}`}>{tabs.map(([id, label]) => <Button key={id} id={`tab-${id}`} role="tab" type="button" aria-selected={tab === id} aria-controls={`panel-${id}`} tabIndex={tab === id ? 0 : -1}
       variant={tab === id ? 'default' : 'outline'} onClick={() => setTab(id)}>{label}{counts[id] !== undefined && ` (${counts[id]})`}</Button>)}</div>
     <div role="tabpanel" id="panel-withdrawals" aria-labelledby="tab-withdrawals" hidden={tab !== 'withdrawals'}><WithdrawalRequests onCount={withdrawals} /></div>
