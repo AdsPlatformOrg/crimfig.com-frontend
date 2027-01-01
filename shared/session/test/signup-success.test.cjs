@@ -25,7 +25,7 @@ async function tab(url, { cookie, storage = {}, blocked = false } = {}, run) {
     return typeof value === 'function' && !value.prototype ? value.bind(target) : value;
   } });
   const sessionStorage = blocked ? { getItem() { throw new Error('blocked'); }, setItem() { throw new Error('blocked'); } } : win.sessionStorage;
-  const values = { window: fakeWindow, document: win.document, localStorage: win.localStorage, sessionStorage, Element: win.Element, HTMLElement: win.HTMLElement, Node: win.Node, IS_REACT_ACT_ENVIRONMENT: true };
+  const values = { window: fakeWindow, document: win.document, localStorage: win.localStorage, sessionStorage, Element: win.Element, HTMLElement: win.HTMLElement, Node: win.Node, navigator: win.navigator, IS_REACT_ACT_ENVIRONMENT: true };
   const before = new Map(Object.keys(values).map((name) => [name, Object.getOwnPropertyDescriptor(global, name)]));
   for (const [name, value] of Object.entries(values)) Object.defineProperty(global, name, { configurable: true, writable: true, value });
   const React = load('react');
