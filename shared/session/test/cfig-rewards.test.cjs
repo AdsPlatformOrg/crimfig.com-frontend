@@ -39,12 +39,12 @@ test("reward navigation requires financial grants and remains workspace-specific
   const links = (items) =>
     items.flatMap((i) => [i.href, ...(i.tabs || []).map((c) => c.href)]);
   assert.ok(
-    !links(navigation.workspaceNavigation("admin", ["ads_reviewer"])).includes(
+    !links(navigation.workspaceNavigation("admin", ["moderation"])).includes(
       "/admin/rewards/cfig",
     ),
   );
   assert.ok(
-    links(navigation.workspaceNavigation("admin", ["ads_finance"])).includes(
+    links(navigation.workspaceNavigation("admin", ["admin_cfig"])).includes(
       "/admin/rewards/cfig",
     ),
   );

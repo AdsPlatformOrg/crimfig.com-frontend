@@ -164,7 +164,7 @@ function syncFiltersToUrl(filters: FilterState) {
 
 export function ErrorMonitorView() {
   return (
-    <AuthAdminGuard requiredRole="super_admin">
+    <AuthAdminGuard page="error_monitor">
       <ErrorMonitorAuthedConsole />
     </AuthAdminGuard>
   );
@@ -367,7 +367,7 @@ function ErrorMonitorAuthedConsole() {
                 Platform Error Monitor
               </h1>
               <Badge variant="secondary" style={{ color: 'var(--color-crimson)', fontWeight: 700 }}>
-                super_admin
+                Platform Admin
               </Badge>
             </div>
             <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: '4px 0 0 0' }}>

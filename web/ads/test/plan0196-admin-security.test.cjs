@@ -104,16 +104,16 @@ test('Money to review keeps every count, and two people decide on held earnings'
 });
 test('PLAN-0220: on Security alone, an admin without Billing access can register a computer and sees nothing else', async () => {
   const computers = { actorId: 'actor', canRequest: true, registrationRunning: true, otherApprovers: 1, authenticator: 'ready', authenticatorReadyFrom: null, own: [], waiting: [], registered: [], withdrawalAccess: { given: false, readyFrom: null } };
-  const open = (path, answer, run) => browser({ '/ecosystem/staff-status': () => ({ userId: 'actor', isStaff: false, roles: [] }), '/approval-computers': answer }, async page => {
+  const open = (path, answer, run) => browser({ '/platform-access/me': () => ({ staff: true, open: ['platform_access'], needs: { security: 'Platform Admin', billing_admin: 'Platform Admin' }, givers: ['Ada'] }), '/approval-computers': answer }, async page => {
     const { BillingAdminShell } = page.load('billing/src/components/console/BillingAdminShell.tsx', { 'next/navigation': { usePathname: () => path, useRouter: () => ({ push() {} }) }, SessionGate: { SessionGate: ({ children }) => children } });
     await page.render(React.createElement(BillingAdminShell, null, 'private details')); assert.doesNotMatch(page.text(), /private details/); await run(page);
   });
   await open('/admin/security', () => computers, async page => {
-    assert.match(page.text(), /You can register this computer now/); assert.ok(page.button('Set up this computer')); assert.doesNotMatch(page.text(), /Access Denied|Money to review|Overview/); assert.equal(document.querySelector('nav'), null);
-    assert.ok(page.calls.every(c => /staff-status|approval-computers/.test(c.url)), 'no security details are asked for');
+    assert.match(page.text(), /You can register this computer now/); assert.ok(page.button('Set up this computer')); assert.doesNotMatch(page.text(), /You need|Money to review|Overview/); assert.equal(document.querySelector('nav'), null);
+    assert.ok(page.calls.every(c => /platform-access\/me|approval-computers/.test(c.url)), 'no security details are asked for');
   });
-  await open('/admin/security', () => refused(403, 'x'), async page => { assert.match(page.text(), /Access Denied/); assert.equal(page.button('Set up this computer'), undefined); });
-  await open('/admin/review', () => computers, async page => { assert.match(page.text(), /Access Denied/); assert.equal(page.calls.length, 1); });
+  await open('/admin/security', () => refused(403, 'x'), async page => { assert.match(page.text(), /You need Platform Admin\. Ada can give it to you/); assert.equal(page.button('Set up this computer'), undefined); });
+  await open('/admin/review', () => computers, async page => { assert.match(page.text(), /You need Platform Admin\. Ada can give it to you/); assert.equal(page.calls.length, 1); });
 });
 test('PLAN-0220: computer notices and the setup list point to this page', async () => {
   await browser({}, async page => {

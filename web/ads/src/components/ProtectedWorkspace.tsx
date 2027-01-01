@@ -1,7 +1,9 @@
 "use client";
 import { usePathname, useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
-import { AdminGuard } from "./AdminGuard";
+import { AdminAccessProvider } from "../../../../shared/ui/admin-access";
+import { sessionFetch } from "../lib/session";
+import { AdminPage } from "./AdminPage";
 import { SessionGate } from "./SessionGate";
 import { AdsConsoleShell } from "./console/AdsConsoleShell";
 import styles from "./WorkspaceLoading.module.css";
@@ -66,15 +68,16 @@ function WorkspaceContent({ children }: { children: ReactNode }) {
     utilityRole || "advertiser",
   );
 
+  const isAdminPath = pathname === "/admin" || pathname.startsWith("/admin/");
+  const isAdmin = role === "admin" || isAdminPath;
+  // Staff keep the menu on a page they cannot open. Everyone else sees only the message.
   const workspace = (
     <AdsConsoleShell role={role} activeNavId={activeNavId}>
-      {children}
+      {isAdmin ? <AdminPage key={pathname} page={activeNavId || undefined}>{children}</AdminPage> : children}
     </AdsConsoleShell>
   );
 
-  // Safe Guarding: The ENTIRE /admin subtree requires AdminGuard
-  const isAdminPath = pathname === "/admin" || pathname.startsWith("/admin/");
-  const showPublicShell = role !== "admin" && !isAdminPath;
+  const showPublicShell = !isAdmin;
   const renderPendingShell = (content: ReactNode, plain = content) => (
     <PendingFrame role={role} activeNavId={activeNavId} plain={plain}>{content}</PendingFrame>
   );
@@ -86,11 +89,9 @@ function WorkspaceContent({ children }: { children: ReactNode }) {
         : <WorkspaceLoading />}
       recoveryShell={showPublicShell ? renderPendingShell : undefined}
     >
-      {role === "admin" || isAdminPath ? (
-        <AdminGuard key={pathname}>{workspace}</AdminGuard>
-      ) : (
-        workspace
-      )}
+      <AdminAccessProvider request={sessionFetch}>
+        {isAdmin ? <AdminPage full>{workspace}</AdminPage> : workspace}
+      </AdminAccessProvider>
     </SessionGate>
   );
 }
