@@ -49,6 +49,22 @@
   padding-top: 16px;
   border-top: 1px solid var(--border-subtle);
 }
+.list {
+  display: grid;
+  gap: 4px;
+  padding-left: 20px;
+  list-style: disc;
+}
+.advanced summary {
+  display: list-item;
+  width: fit-content;
+  padding: 10px 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+.advanced[open] summary {
+  margin-bottom: 8px;
+}
 @media (min-width: 641px) {
   .dialog {
     padding: 28px;
@@ -56,18 +72,7 @@
   .card {
     padding: 20px;
   }
-  .pair {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-  }
   .person {
     min-width: 250px;
-  }
-}
-@media (max-width: 640px) {
-  .pair {
-    display: grid;
-    gap: 18px;
   }
 }

@@ -2,6 +2,13 @@
 
 Prior historical entries up to 2026-11-03 are archived in `frontend/SERIAL_LOGS_ARCHIVE_20261103.md`.
 
+## 2027-01-01 - PLAN-0224 New access page (phase 1)
+
+- `/admin/access` gives Platform Admin in one request, with Approve withdrawals and Manage admin access under a closed Advanced section. Nothing there is ticked by default. Other roles still use the old request.
+- One card for each request in Needs review and one line for each in History. The reviewer is warned when completing someone's access also lets them approve withdrawals.
+- Needs the PLAN-0224 backend, which must be released first.
+- Checked in a browser with made-up data at 375px and 1280px, light and dark, with an approval made by keyboard.
+
 ## 2026-12-31 - PLAN-0220 Register a computer on Security
 - Billing Admin: registering a computer moved from Money to review to Security, and every active Platform Admin can ask. Money to review keeps withdrawals and held earnings, with a short link to Security.
 - Admins see when they can approve withdrawals: 48 hours after getting access or registering, whichever is later. The gateway enforces it.
