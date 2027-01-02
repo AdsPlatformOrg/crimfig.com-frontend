@@ -2,6 +2,7 @@
 
 import { SubscriptionCheckout, CheckoutPlan } from './SubscriptionCheckout';
 import { SubscriptionPreferences } from './SubscriptionPreferences';
+import { TransactionHistory } from './TransactionHistory';
 import { WithdrawalForm } from './WithdrawalForm';
 import { MoreInfo } from './MoreInfo';
 import { RewardsHub } from './RewardsHub';
@@ -35,7 +36,7 @@ import {
 import { useDialog } from '../../lib/use-dialog';
 import { ConfirmEmailNotice } from '../../../../../shared/ui/confirm-email/ConfirmEmailNotice';
 import { useLanguage } from '../../../../../shared/ui/localization/LocalizationProvider';
-import { getBillingNavCopy, transactionLabel } from '../../lib/billing-copy';
+import { getBillingNavCopy } from '../../lib/billing-copy';
 import { SUBSCRIPTIONS_ON, TAB_PATHS, showSubscriptions, type BillingTab } from '../../lib/billing-tabs';
 import { ecosystemOrigin } from '../../../../../shared/ui/origins';
 import { EmptyState } from '../EmptyState';
@@ -45,7 +46,6 @@ import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { Input } from '../ui/input';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table';
 import { DateTime } from '../../../../../shared/ui/datetime/DateTime';
 
 interface Subscription {
@@ -207,6 +207,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
   const [appPlans, setAppPlans] = useState<Array<{ id: string; appSlug: string; name: string; monthlyUsd: number; annualUsd: number; features: string[]; available?: boolean }>>([]);
 
   const [walletStatus, setWalletStatus] = useState<'loading' | 'ready' | 'unavailable'>('loading');
+  const [ledgerVersion, setLedgerVersion] = useState(0);
   const [ledgerError, setLedgerError] = useState<string | null>(null);
   const [fundingCheck, setFundingCheck] = useState<{ phase: 'idle' | 'checking' | 'pending' | 'confirmed' | 'declined' | 'unavailable' | 'invalid'; reference: string | null; message?: string }>({ phase: 'idle', reference: null });
   const [fundAttemptUncertain, setFundAttemptUncertain] = useState(false);
@@ -249,6 +250,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
         return;
       }
       setFundingCheck({ phase: result.status, reference, message: result.message });
+      if (result.status !== 'pending') setLedgerVersion(version => version + 1);
       if (result.status === 'confirmed') { if(fundingIntent.current?.reference===reference){setFundAttemptUncertain(false);fundingIntent.current=null;} await Promise.all([refreshAccountData(), refreshCards().catch(() => undefined)]); }
       if (result.status === 'declined') { if(fundingIntent.current?.reference===reference){setFundAttemptUncertain(false);fundingIntent.current=null;} setRequestRecovery({ phase: 'none', id: null, url: null }); await refreshAccountData(); }
     } catch { if (generation === verificationGeneration.current) setFundingCheck({ phase: 'unavailable', reference }); }
@@ -847,66 +849,9 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
         )}
 
         {/* TAB 6: TRANSACTIONS */}
-        {activeTab === 'transactions' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
-              <div>
-                <h2 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--text-primary)' }}>All transactions</h2>
-                <p style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>Money added, withdrawals, charges and redeemed points.</p>
-              </div>
-            </div>
-
-            {isLoadingTransactions && <p role="status" style={{ color: 'var(--text-muted)' }}>Refreshing transaction history…</p>}
-            {!isLoadingTransactions && !ledgerError && transactions.length === 0 && <p style={{ color: 'var(--text-muted)' }}>No transactions recorded.</p>}
-            {transactions.length > 0 && <Card
-              className="theme-card"
-              style={{
-                borderRadius: '12px',
-                border: '1px solid var(--border-subtle)',
-                backgroundColor: 'var(--bg-surface)',
-                overflow: 'hidden'
-              }}
-            >
-              <Table phoneCards aria-label="All transactions">
-                  <TableHeader>
-                    <TableRow style={{ backgroundColor: 'var(--bg-page)', color: 'var(--text-muted)' }}>
-                      <TableHead>Type</TableHead>
-                      <TableHead>Description</TableHead>
-                      <TableHead>Reference</TableHead>
-                      <TableHead>Amount (USD)</TableHead>
-                      <TableHead>Amount (NGN)</TableHead>
-                      <TableHead>Date</TableHead>
-                      <TableHead>Status</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {transactions.map(t => (
-                      <TableRow key={t.id}>
-                        <TableCell>
-                          <Badge variant="secondary">
-                            {t.reference?.startsWith('cr_') ? 'card return' : transactionLabel(t.type)}
-                          </Badge>
-                        </TableCell>
-                        <TableCell style={{ fontWeight: 500 }}>{t.description}</TableCell>
-                        <TableCell data-label="Reference" style={{ fontFamily: 'monospace', fontSize: '11px', color: 'var(--text-muted)' }}>{t.reference}</TableCell>
-                        <TableCell data-label="Amount (USD)" style={{ fontWeight: 700, color: t.type === 'wallet_fund' || t.type === 'rewards_credit' ? 'var(--color-success)' : 'var(--text-primary)' }}>
-                          ${t.amountUsd.toFixed(2)}
-                        </TableCell>
-                        <TableCell data-label="Amount (NGN)" style={{ color: 'var(--text-secondary)' }}>{t.amountNgn === null ? '—' : `₦${t.amountNgn.toLocaleString()}`}</TableCell>
-                        <TableCell data-label="Date" style={{ color: 'var(--text-muted)', fontSize: '12px' }}><DateTime value={t.createdAt} time /></TableCell>
-                        <TableCell>
-                          <Badge variant={t.status === 'completed' ? 'secondary' : 'outline'}>
-                            {t.status}
-                          </Badge>
-                          {t.type === 'wallet_fund' && t.status === 'pending' && t.reference && <Button type="button" variant="outline" size="sm" disabled={fundingCheck.phase === 'checking'&&fundingCheck.reference===t.reference} onClick={() => selectFundingReference(t.reference!)}>Check payment</Button>}{t.type==='wallet_fund'&&t.status==='pending'&&t.fundingRequestId&&<Button type="button" variant="outline" size="sm" disabled={requestRecovery.phase==='loading'&&requestRecovery.id===t.fundingRequestId} onClick={()=>void recoverRequest(t.fundingRequestId!,t.reference||undefined)}>Find checkout</Button>}
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-              </Table>
-            </Card>}
-          </div>
-        )}
+        {activeTab === 'transactions' && <TransactionHistory version={ledgerVersion}
+          checkingReference={fundingCheck.phase === 'checking' ? fundingCheck.reference : null} findingRequest={requestRecovery.phase === 'loading' ? requestRecovery.id : null}
+          onCheckPayment={selectFundingReference} onFindCheckout={(requestId, reference) => void recoverRequest(requestId, reference)} />}
 
       </BillingShell>
 
