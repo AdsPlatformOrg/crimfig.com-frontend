@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { CircleHelp, Clock, CreditCard, Headphones, Landmark, Plus, Trophy, Wallet } from 'lucide-react';
+import { CircleHelp, Clock, CreditCard, Landmark, Plus, Trophy, Wallet } from 'lucide-react';
 import { AccountMenu } from '../../../../../shared/ui/account-menu';
 import { AppFrame } from '../../../../../shared/ui/frame/AppFrame';
 import { FrameTabs } from '../../../../../shared/ui/frame/FrameTabs';
@@ -37,8 +37,7 @@ export function BillingShell({ children, tab, onAddMoney, subscriptions = false 
     { id: 'bank_accounts', label: copy.payouts, href: TAB_PATHS.bank_accounts, icon: Landmark },
     { id: 'rewards', label: copy.rewards, shortLabel: copy.short?.rewards, href: TAB_PATHS.rewards, icon: Trophy },
     { id: 'payment_methods', label: copy.paymentMethods, shortLabel: copy.short?.paymentMethods, href: TAB_PATHS.cards, icon: CreditCard },
-    { id: 'support', label: copy.support, href: TAB_PATHS.support, icon: Headphones, low: true },
-    { id: 'help', label: copy.help, href: `${ads}/faq`, icon: CircleHelp, low: true },
+    { id: 'support', label: copy.support, shortLabel: copy.help, href: TAB_PATHS.support, icon: CircleHelp, low: true },
   ];
   const activeId = tab === 'cards' || tab === 'subscriptions' ? 'payment_methods' : tab;
 
