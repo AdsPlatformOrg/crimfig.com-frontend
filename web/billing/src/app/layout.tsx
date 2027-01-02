@@ -19,9 +19,9 @@ const seoLogo = '/img/logo-seo.webp';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://billing.crimfig.com'),
-  title: 'CrimFig Billing: your wallet, payments and withdrawals',
-  description: 'Add money for your ads, see where it goes, and withdraw what you earn on CrimFig.',
-  applicationName: 'CrimFig Billing',
+  title: 'CRIMFIG Billing: your wallet, payments and withdrawals',
+  description: 'Add money for your ads, see where it goes, and withdraw what you earn on CRIMFIG.',
+  applicationName: 'CRIMFIG Billing',
   icons: {
     icon: [
       { url: '/favicon.ico' },
@@ -33,14 +33,14 @@ export const metadata: Metadata = {
     ],
   },
   openGraph: {
-    title: 'CrimFig Billing: your wallet, payments and withdrawals',
-    description: 'Add money for your ads, see where it goes, and withdraw what you earn on CrimFig.',
+    title: 'CRIMFIG Billing: your wallet, payments and withdrawals',
+    description: 'Add money for your ads, see where it goes, and withdraw what you earn on CRIMFIG.',
     url: 'https://billing.crimfig.com',
-    siteName: 'CrimFig Ecosystem',
+    siteName: 'CRIMFIG Ecosystem',
     images: [
       {
         url: seoLogo,
-        alt: 'CrimFig Billing: your wallet, payments and withdrawals',
+        alt: 'CRIMFIG Billing: your wallet, payments and withdrawals',
       },
     ],
     locale: 'en_US',
@@ -48,8 +48,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'CrimFig Billing: your wallet, payments and withdrawals',
-    description: 'Add money for your ads, see where it goes, and withdraw what you earn on CrimFig.',
+    title: 'CRIMFIG Billing: your wallet, payments and withdrawals',
+    description: 'Add money for your ads, see where it goes, and withdraw what you earn on CRIMFIG.',
     site: '@CrimFig',
     creator: '@CrimFig',
     images: [seoLogo],

@@ -13,7 +13,7 @@ const status = (over = {}) => ({ available: true, stops: [], problems: [], uncon
   setup: [{ you: true, name: 'Ada', permission: true, twoStep: false, onHold: false, computer: false, readyAt: null }], ...over });
 
 async function browser(handlers, run) {
-  const dom = new JSDOM('<title>CrimFig Billing</title><div id="root"></div>', { url: 'https://billing.example.test/admin/security' });
+  const dom = new JSDOM('<title>CRIMFIG Billing</title><div id="root"></div>', { url: 'https://billing.example.test/admin/security' });
   const prior = { window: global.window, document: global.document, IS_REACT_ACT_ENVIRONMENT: global.IS_REACT_ACT_ENVIRONMENT }, calls = [];
   Object.defineProperty(dom.window, 'crypto', { value: webcrypto, configurable: true });
   Object.assign(global, { window: dom.window, document: dom.window.document, IS_REACT_ACT_ENVIRONMENT: true });
@@ -45,7 +45,7 @@ test('the bar shows on admin screens, counts in the tab title, and says when the
     const { useSecurityWatch, SecurityAlertBar } = page.load('../shared/ui/security-alert.tsx');
     const Demo = () => React.createElement(SecurityAlertBar, { watch: useSecurityWatch(page.sessionFetch, '/api/v1/ads/billing/security-status', true), href: '/admin/security' });
     const again = async next => { reply = next; await React.act(async () => window.dispatchEvent(new window.Event('focus'))); await page.settle(); };
-    await page.render(React.createElement(Demo)); assert.match(page.text(), /Withdrawals are stopped\. Ada asked to allow them again\.Open Security/); assert.equal(document.title, '(3) CrimFig Billing');
+    await page.render(React.createElement(Demo)); assert.match(page.text(), /Withdrawals are stopped\. Ada asked to allow them again\.Open Security/); assert.equal(document.title, '(3) CRIMFIG Billing');
     document.title = 'Another page'; await page.settle(); assert.equal(document.title, '(3) Another page');
     for (const failure of [() => refused(500, 'x'), () => ({ available: false }), () => { throw Error('offline'); }, () => ({})]) { await again(failure); assert.match(page.text(), /could not be loaded\. Withdrawals may be stopped/); }
     await again(() => status()); assert.equal(document.getElementById('root').textContent, ''); assert.equal(document.title, 'Another page');

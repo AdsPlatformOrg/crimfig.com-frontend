@@ -77,7 +77,7 @@ export function SubscriptionPreferences({ subscriptions, cards }: { subscription
           <option value="">Choose a saved card</option>{cards.filter(card => card.provider === 'paystack').map(card => <option key={card.id} value={card.id}>{card.cardBrand} ending {card.last4}</option>)}
         </select></label>
         <label style={{ display: 'block', marginTop: 12 }}>Maximum charge per renewal (NGN)<Input style={{ marginTop: 8 }} inputMode="decimal" value={limit} onChange={event => { setLimit(event.target.value); setAccepted(false); }} /></label>
-        <p style={{ marginTop: 12 }}>Renewals use the CrimFig rate on the day. A charge above your limit will not be submitted. Saving consent does not charge you now.</p>
+        <p style={{ marginTop: 12 }}>Renewals use the CRIMFIG rate on the day. A charge above your limit will not be submitted. Saving consent does not charge you now.</p>
         <label style={{ display: 'flex', gap: 8, marginTop: 12, alignItems: 'flex-start' }}><input type="checkbox" checked={accepted} onChange={event => setAccepted(event.target.checked)} />I authorize this card for the displayed recurring USD price, up to my NGN limit per renewal, until I turn renewal off.</label>
         <Button type="button" style={{ width: '100%' }} disabled={!accepted || !cardId || !limit || busy || uncertain} loading={busy} onClick={() => void run('enable')}>Save renewal authorization</Button>
       </fieldset>}

@@ -8,26 +8,26 @@ export interface AdsFaqItem {
 
 export const ADS_FAQ_ITEMS: readonly AdsFaqItem[] = [
   {
-    question: '1. What is CrimFig Ads?',
+    question: '1. What is CRIMFIG Ads?',
     answer:
-      'CrimFig Ads is an advertising platform that helps businesses promote their products and services while allowing publishers, such as website owners, to earn from the ads they show.',
+      'CRIMFIG Ads is an advertising platform that helps businesses promote their products and services while allowing publishers, such as website owners, to earn from the ads they show.',
   },
   {
-    question: '2. How can I advertise on CrimFig?',
+    question: '2. How can I advertise on CRIMFIG?',
     answer:
-      'Create a CrimFig account and confirm your email. In Advertiser Studio, create your campaign, upload your advert, set your budget and submit it for review.',
+      'Create a CRIMFIG account and confirm your email. In Advertiser Studio, create your campaign, upload your advert, set your budget and submit it for review.',
   },
   {
     question: '3. What is the minimum advertising budget?',
     answer: 'The minimum campaign budget is $5 USD or its supported currency equivalent.',
   },
   {
-    question: '4. How does CrimFig charge advertisers?',
+    question: '4. How does CRIMFIG charge advertisers?',
     answer:
       'You set the budget and choose how to pay. With CPM you pay for every 1,000 valid views of your ad. With CPC you pay for each valid click.',
   },
   {
-    question: '5. How can website owners earn money with CrimFig Ads?',
+    question: '5. How can website owners earn money with CRIMFIG Ads?',
     answer:
       "Add your website, prove it is yours and get it approved. Then create an ad slot and add its code to your website. You earn from valid views and clicks on paid ads.",
   },
@@ -42,12 +42,12 @@ export const ADS_FAQ_ITEMS: readonly AdsFaqItem[] = [
       'Eligible earnings generally become available after a 72-hour clearance period, subject to traffic-quality checks and withdrawal requirements.',
   },
   {
-    question: '8. What is CrimFig AdStation?',
+    question: '8. What is CRIMFIG AdStation?',
     answer:
-      "AdStation lets approved website owners sell ad space to their own sponsors. The same ad slot can show sponsor ads and CrimFig Network ads, so you add the code to your website once.",
+      "AdStation lets approved website owners sell ad space to their own sponsors. The same ad slot can show sponsor ads and CRIMFIG Network ads, so you add the code to your website once.",
   },
   {
-    question: '9. How does CrimFig prevent invalid clicks and impressions?',
+    question: '9. How does CRIMFIG prevent invalid clicks and impressions?',
     answer:
       'We check views and clicks, and advertisers do not pay for invalid ones.',
   },
@@ -59,10 +59,10 @@ export function FaqContent() {
       <div className="cf-marketing-frame" style={{ maxWidth: '52rem' }}>
         <div className="cf-marketing-copy" style={{ textAlign: 'left', maxWidth: 'none' }}>
           <h1 style={{ fontSize: 'clamp(1.75rem, 4vw, 2.5rem)', lineHeight: 1.2 }}>
-            CrimFig Ads — Frequently Asked Questions (FAQ)
+            CRIMFIG Ads — Frequently Asked Questions (FAQ)
           </h1>
           <p style={{ marginInline: 0, maxWidth: '42rem' }}>
-            Answers about running ad campaigns, pricing, publisher earnings, AdStation, and traffic quality on CrimFig Ads.
+            Answers about running ad campaigns, pricing, publisher earnings, AdStation, and traffic quality on CRIMFIG Ads.
           </p>
         </div>
 

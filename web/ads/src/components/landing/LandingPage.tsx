@@ -59,7 +59,7 @@ export function LandingPage() {
         <section className="cf-ads-hero">
           <div className="cf-ads-hero-copy">
             <h1>{copy('Advertise on real websites, or earn from yours.')}</h1>
-            <p>{copy('CrimFig puts your ads on approved websites, and pays website owners for valid views and clicks.')}</p>
+            <p>{copy('CRIMFIG puts your ads on approved websites, and pays website owners for valid views and clicks.')}</p>
             <div className="cf-marketing-actions">
               <Button asChild size="lg"><a href={entry.advertise}>{copy('Advertise')}</a></Button>
               <Button asChild size="lg" variant="outline"><a href={entry.earn}>{copy('Earn from my website')}</a></Button>
@@ -99,7 +99,7 @@ export function LandingPage() {
         <section id="learn" className="cf-marketing-section cf-marketing-section--surface cf-ads-learn">
           <div className="cf-marketing-frame" data-ads-reveal>
             <div className="cf-marketing-copy">
-              <h2>{copy('New to CrimFig?')}</h2>
+              <h2>{copy('New to CRIMFIG?')}</h2>
               <p>{copy('See every step, with pictures.')}</p>
               <div className="cf-marketing-actions">
                 <Button asChild variant="outline"><Link href={adsPreviewHref('/how-to-use', locale)}>{copy('How to Use')}</Link></Button>

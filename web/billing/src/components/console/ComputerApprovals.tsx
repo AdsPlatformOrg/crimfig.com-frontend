@@ -52,7 +52,7 @@ export function ComputerApprovals({ overview, onChanged }: { overview: ComputerO
     <CardHeader><CardTitle>Approval computers</CardTitle></CardHeader>
     <CardContent style={stack}>
       {done && <Alert variant="success"><AlertDescription>{done}</AlertDescription></Alert>}
-      {!ready && <Alert variant="warning"><AlertDescription>{overview.authenticator === 'missing' ? 'Set up your authenticator app under Security in your CrimFig account. You can approve 48 hours after that.' : <>Your authenticator app is too new. You can approve from <DateTime value={overview.authenticatorReadyFrom} time />.</>}</AlertDescription></Alert>}
+      {!ready && <Alert variant="warning"><AlertDescription>{overview.authenticator === 'missing' ? 'Set up your authenticator app under Security in your CRIMFIG account. You can approve 48 hours after that.' : <>Your authenticator app is too new. You can approve from <DateTime value={overview.authenticatorReadyFrom} time />.</>}</AlertDescription></Alert>}
       {!overview.registrationRunning && <Alert variant="warning"><AlertDescription>Computers cannot be registered or removed right now. You can still refuse a request. A removal is saved and happens when this works again.</AlertDescription></Alert>}
       {overview.waiting.length > 0 && <section aria-labelledby="computers-waiting"><h3 id="computers-waiting" style={{ margin: 0, fontSize: 16 }}>Waiting for approval</h3>
         <ul style={list}>{overview.waiting.map(who => <li key={who.id} style={item}>

@@ -69,7 +69,7 @@ export async function recoverFundingRequest(requestId: string): Promise<FundingA
   if (body?.status !== 'success') throw new Error('Funding request recovery could not be validated.');
   return fundingAttempt(body.data, requestId);
 }
-const fundingSetupMessages:Record<string,string>={PROVIDER_GATEWAY_NOT_CONFIGURED:'Checkout is not configured yet. Please contact support.',PROVIDER_WORKLOAD_NOT_CONFIGURED:'Checkout connection setup is incomplete. Please contact support.',PROVIDER_RECEIPT_KEYS_NOT_CONFIGURED:'Checkout verification setup is incomplete. Please contact support.',FUNDING_GATEWAY_NOT_READY:'Checkout setup is unavailable. Please contact support.',FUNDING_QUOTE_UNAVAILABLE:'We could not get the CrimFig rate, so this payment did not start. Try again shortly.',FUNDING_RETURN_URL_NOT_CONFIGURED:'The payment return page is not configured for this environment. Please contact support.'};
+const fundingSetupMessages:Record<string,string>={PROVIDER_GATEWAY_NOT_CONFIGURED:'Checkout is not configured yet. Please contact support.',PROVIDER_WORKLOAD_NOT_CONFIGURED:'Checkout connection setup is incomplete. Please contact support.',PROVIDER_RECEIPT_KEYS_NOT_CONFIGURED:'Checkout verification setup is incomplete. Please contact support.',FUNDING_GATEWAY_NOT_READY:'Checkout setup is unavailable. Please contact support.',FUNDING_QUOTE_UNAVAILABLE:'We could not get the CRIMFIG rate, so this payment did not start. Try again shortly.',FUNDING_RETURN_URL_NOT_CONFIGURED:'The payment return page is not configured for this environment. Please contact support.'};
 export class FundingStartError extends Error {
   constructor(message: string, readonly uncertain: boolean, readonly reference?: string) { super(message); }
 }

@@ -44,7 +44,7 @@ test('a refused page says what is missing and who can give it, and announces it'
 test('someone who is not staff sees no name and no access', async () => {
   // Even if an answer carried them.
   await show(ok(answer({ staff: false, open: [] })), { page: 'approve_withdrawals' });
-  assert.match(text(), /This page is for CrimFig staff\./); assert.doesNotMatch(text(), /Ada|Ben|Approve|PRIVATE/);
+  assert.match(text(), /This page is for CRIMFIG staff\./); assert.doesNotMatch(text(), /Ada|Ben|Approve|PRIVATE/);
 });
 test('any one of several pages is enough, and a page can replace the refusal', async () => {
   await show(ok(answer()), { page: ['error_monitor', 'admin_reports'] }); assert.match(text(), /PRIVATE/);

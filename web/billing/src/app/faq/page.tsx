@@ -3,8 +3,8 @@ import Link from 'next/link';
 import { helpUrl } from '../../../../../shared/ui/origins';
 
 export const metadata: Metadata = {
-  title: 'Billing FAQ — CrimFig Billing',
-  description: 'Frequently asked questions about wallet funding, campaign budgets, publisher earnings, and withdrawals on CrimFig Billing.',
+  title: 'Billing FAQ — CRIMFIG Billing',
+  description: 'Frequently asked questions about wallet funding, campaign budgets, publisher earnings, and withdrawals on CRIMFIG Billing.',
 };
 
 const BILLING_FAQ_ITEMS = [
@@ -26,7 +26,7 @@ const BILLING_FAQ_ITEMS = [
   },
   {
     q: 'How do I ask for a refund?',
-    a: 'Write to us in Help & Support or email support@crimfig.com. It can take up to 30 days. Approved refunds go to your CrimFig wallet.',
+    a: 'Write to us in Help & Support or email support@crimfig.com. It can take up to 30 days. Approved refunds go to your CRIMFIG wallet.',
   },
 ] as const;
 
@@ -43,7 +43,7 @@ export default function BillingFaqPage() {
       <div style={{ maxWidth: '820px', margin: '0 auto', display: 'grid', gap: '24px' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
           <Link href="/" style={{ fontSize: '14px', fontWeight: 600, color: 'var(--text-link)', textDecoration: 'none' }}>
-            &larr; Back to CrimFig Billing
+            &larr; Back to CRIMFIG Billing
           </Link>
           <a href={helpUrl()} style={{ fontSize: '14px', fontWeight: 600, color: 'var(--text-secondary)', textDecoration: 'none' }}>
             Help &amp; Support
@@ -52,7 +52,7 @@ export default function BillingFaqPage() {
 
         <header>
           <h1 style={{ fontSize: 'clamp(1.75rem, 4vw, 2.35rem)', margin: '0 0 8px', lineHeight: 1.2 }}>
-            CrimFig Billing FAQ
+            CRIMFIG Billing FAQ
           </h1>
           <p style={{ margin: 0, fontSize: '15px', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
             Answers about adding money, earnings, withdrawals and refunds.

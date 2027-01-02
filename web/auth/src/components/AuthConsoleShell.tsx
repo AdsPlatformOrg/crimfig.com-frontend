@@ -69,7 +69,7 @@ export function AuthConsoleShell({ children, activePath = '/dashboard' }: AuthCo
         <AccountMenu session={consentSession()} links={[{ label: 'Profile & Avatar', href: '/profile' }, { label: 'Account Security', href: '/security' }, { label: 'Switch Account', href: '/login' }]} />
       </>}
       footer={<div className="tw:mx-auto tw:flex tw:max-w-[1200px] tw:flex-wrap tw:items-center tw:justify-between tw:gap-4 tw:text-caption tw:text-ink-secondary">
-        <span><strong className="tw:font-semibold tw:text-ink">CrimFig Account</strong> © {new Date().getFullYear()} CrimFig Ecosystem</span>
+        <span><strong className="tw:font-semibold tw:text-ink">CRIMFIG Account</strong> © {new Date().getFullYear()} CRIMFIG Ecosystem</span>
         <ThemeSwitcher showLabel labelPrefix="Theme:" />
       </div>}
     >

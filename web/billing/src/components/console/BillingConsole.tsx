@@ -481,7 +481,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
           <div>
           <strong>{requestRecovery.phase === 'ready' ? 'Existing checkout recovered' : requestRecovery.phase === 'expired' ? 'This checkout has ended' : requestRecovery.phase === 'missing' ? 'Continue this funding request' : requestRecovery.phase === 'loading' ? 'Recovering funding request' : 'Funding request needs a status check'}</strong>
           <p style={{ color: 'var(--text-secondary)', margin: '8px 0' }}>{requestRecovery.phase === 'ready' ? 'Continue the existing checkout without creating a new payment.' : requestRecovery.phase === 'expired' ? 'A price is kept for 30 minutes. If you did not pay, add money again to get a new price. If you paid, your money will still be added.' : requestRecovery.phase === 'missing' ? 'No matching request was found for this account. You can start a new deposit.' : 'Check this existing payment if you need help. It does not prevent you starting a separate deposit.'}</p>
-          {requestRecovery.phase === 'ready' && requestRecovery.price && <p className="tw:m-0 tw:mb-2">Pay {naira(requestRecovery.price.amountNgn)}. CrimFig rate: {naira(requestRecovery.price.rate)} for $1. This price ends <DateTime value={requestRecovery.price.endsAt} time />.</p>}
+          {requestRecovery.phase === 'ready' && requestRecovery.price && <p className="tw:m-0 tw:mb-2">Pay {naira(requestRecovery.price.amountNgn)}. CRIMFIG rate: {naira(requestRecovery.price.rate)} for $1. This price ends <DateTime value={requestRecovery.price.endsAt} time />.</p>}
           {requestRecovery.id && <p style={{ color: 'var(--text-muted)', fontSize: 12 }}>Request: {requestRecovery.id}</p>}
           {requestRecovery.phase === 'ready' && requestRecovery.url && <Button type="button" variant="outline" size="sm" onClick={() => window.location.assign(requestRecovery.url!)}>Resume existing checkout</Button>}
           {requestRecovery.id && requestRecovery.phase !== 'loading' && <Button type="button" variant="outline" size="sm" onClick={() => void recoverRequest(requestRecovery.id!)}>Find existing payment</Button>}
@@ -574,7 +574,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
                     <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                      CrimFig rate for $1
+                      CRIMFIG rate for $1
                     </div>
                   </div>
 
@@ -707,7 +707,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
           <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
             <div>
               <h2 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--text-primary)' }}>Active Subscriptions</h2>
-              <p style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>Manage paid periods and renewal preferences across CrimFig applications.</p>
+              <p style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>Manage paid periods and renewal preferences across CRIMFIG applications.</p>
             </div>
 
             <SubscriptionPreferences subscriptions={subscriptions} cards={cards} />
@@ -858,19 +858,19 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
       {/* MODAL: FUND WALLET */}
       {isFundOpen && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 1300, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px', backgroundColor: 'rgba(15, 23, 42, 0.6)', backdropFilter: 'blur(4px)' }}>
-          <div ref={fundDialog} role="dialog" aria-modal="true" aria-label="Deposit to CrimFig Wallet" tabIndex={-1} className="theme-card" style={{ width: '100%', maxWidth: '480px', padding: '24px', backgroundColor: 'var(--bg-page)', position: 'relative', boxSizing: 'border-box', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto' }}>
+          <div ref={fundDialog} role="dialog" aria-modal="true" aria-label="Deposit to CRIMFIG Wallet" tabIndex={-1} className="theme-card" style={{ width: '100%', maxWidth: '480px', padding: '24px', backgroundColor: 'var(--bg-page)', position: 'relative', boxSizing: 'border-box', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto' }}>
             <Button
               type="button"
               variant="ghost"
               size="icon"
-              aria-label="Close Deposit to CrimFig Wallet"
+              aria-label="Close Deposit to CRIMFIG Wallet"
               onClick={closeDeposit}
               style={{ position: 'absolute', top: '16px', right: '16px' }}
             >
               <X style={{ width: 20, height: 20 }} />
             </Button>
 
-            <h3 style={{ fontSize: '20px', fontWeight: 700, color: 'var(--text-primary)' }}>Deposit to CrimFig Wallet</h3>
+            <h3 style={{ fontSize: '20px', fontWeight: 700, color: 'var(--text-primary)' }}>Deposit to CRIMFIG Wallet</h3>
             <p style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '20px' }}>
               Your wallet updates after your payment is confirmed.
             </p>
@@ -907,8 +907,8 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
                     />
                   </div>
                   <p id="billing-fund-total" aria-live="polite" className="tw:mt-2 tw:mb-0 tw:text-sm">
-                    {fundAmountUsd > MAX_DEPOSIT_USD ? `You can add up to $${MAX_DEPOSIT_USD.toLocaleString('en-US')} at a time.` : balance.payRate === null ? 'We could not get the CrimFig rate. Try again shortly.'
-                      : <>You pay <strong>{naira(fundAmountUsd * balance.payRate)}</strong>. CrimFig rate: {naira(balance.payRate)} for $1.</>}
+                    {fundAmountUsd > MAX_DEPOSIT_USD ? `You can add up to $${MAX_DEPOSIT_USD.toLocaleString('en-US')} at a time.` : balance.payRate === null ? 'We could not get the CRIMFIG rate. Try again shortly.'
+                      : <>You pay <strong>{naira(fundAmountUsd * balance.payRate)}</strong>. CRIMFIG rate: {naira(balance.payRate)} for $1.</>}
                   </p>
                 </div>
 

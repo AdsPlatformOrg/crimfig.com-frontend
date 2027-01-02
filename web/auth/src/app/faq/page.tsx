@@ -3,17 +3,17 @@ import Link from 'next/link';
 import { helpUrl } from '../../../../../shared/ui/origins';
 
 export const metadata: Metadata = {
-  title: 'Account FAQ — CrimFig Auth',
-  description: 'Frequently asked questions about signing in, password recovery, and account security on CrimFig.',
+  title: 'Account FAQ — CRIMFIG Auth',
+  description: 'Frequently asked questions about signing in, password recovery, and account security on CRIMFIG.',
 };
 
 const AUTH_FAQ_ITEMS = [
   {
     q: 'Do I need separate logins for Ads and Billing?',
-    a: 'No. Your CrimFig account gives you one sign-in across CrimFig Ads and CrimFig Billing.',
+    a: 'No. Your CRIMFIG account gives you one sign-in across CRIMFIG Ads and CRIMFIG Billing.',
   },
   {
-    q: 'Does CrimFig sell my personal details?',
+    q: 'Does CRIMFIG sell my personal details?',
     a: 'No. We never sell your personal account information or share your profile details with third-party data brokers.',
   },
   {
@@ -35,7 +35,7 @@ export default function AuthFaqPage() {
       <div style={{ maxWidth: '820px', margin: '0 auto', display: 'grid', gap: '24px' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
           <Link href="/" style={{ fontSize: '14px', fontWeight: 600, color: 'var(--text-link)', textDecoration: 'none' }}>
-            &larr; Back to CrimFig Auth
+            &larr; Back to CRIMFIG Auth
           </Link>
           <a href={helpUrl()} style={{ fontSize: '14px', fontWeight: 600, color: 'var(--text-secondary)', textDecoration: 'none' }}>
             Help &amp; Support
@@ -44,10 +44,10 @@ export default function AuthFaqPage() {
 
         <header>
           <h1 style={{ fontSize: 'clamp(1.75rem, 4vw, 2.35rem)', margin: '0 0 8px', lineHeight: 1.2 }}>
-            CrimFig Account FAQ
+            CRIMFIG Account FAQ
           </h1>
           <p style={{ margin: 0, fontSize: '15px', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-            Simple answers about your CrimFig sign-in, privacy, and account recovery.
+            Simple answers about your CRIMFIG sign-in, privacy, and account recovery.
           </p>
         </header>
 

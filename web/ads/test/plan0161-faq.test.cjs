@@ -65,7 +65,7 @@ test('Negative & Positive: FaqContent renders only the 9 Ads FAQ items with exac
     assert.match(el.textContent, /depends on your valid views and clicks/);
     assert.doesNotMatch(el.textContent, /55%|30%|15%|55\/30\/15/);
     assert.match(el.textContent, /72-hour clearance period/);
-    assert.match(el.textContent, /CrimFig AdStation/);
+    assert.match(el.textContent, /CRIMFIG AdStation/);
     assert.match(el.textContent, /do not pay for invalid ones/);
     assert.doesNotMatch(el.textContent, /Passkey|Two-Step Verification/i);
   });
@@ -80,7 +80,7 @@ test('Negative & Positive: Ads header places FAQ right after Home and About in d
         'lucide-react': icons,
         'next/link': { __esModule: true, default: ({ href, children, ...p }) => React.createElement('a', { href, ...p }, children) },
         'next-intl': { useTranslations: () => (k) => ({ home: 'Home', about: 'About', launch: 'Launch Console' }[k] ?? k) },
-        '../CrimFigLogo': { CrimFigLogo: () => React.createElement('span', {}, 'CrimFig') },
+        '../CrimFigLogo': { CrimFigLogo: () => React.createElement('span', {}, 'CRIMFIG') },
         '../ui/button': { Button: ({ asChild, children, ...p }) => (asChild ? children : React.createElement('button', p, children)) },
         './useEntryLinks': { useEntryLinks: () => ({ signedIn: false, signIn: '/dashboard', signUp: 'https://auth.crimfig.com/signup', dashboard: '/dashboard' }) },
         '../../../../../shared/ui/localization/LanguagePicker': { LanguagePicker: () => React.createElement('span') },
@@ -112,7 +112,7 @@ test('Negative & Positive: Auth and Billing landing headers keep existing items 
         {
           'lucide-react': icons,
           'next/link': { __esModule: true, default: ({ href, children, ...p }) => React.createElement('a', { href, ...p }, children) },
-          '../CrimFigLogo': { CrimFigLogo: () => React.createElement('span', {}, 'CrimFig') },
+          '../CrimFigLogo': { CrimFigLogo: () => React.createElement('span', {}, 'CRIMFIG') },
           '../ui/button': { Button: ({ asChild, children, ...p }) => (asChild ? children : React.createElement('button', p, children)) },
           '../../../../../shared/ui/localization/LanguagePicker': { LanguagePicker: () => React.createElement('span') },
           '../SessionGate': { useSessionSnapshot: () => snap },
@@ -134,7 +134,7 @@ test('Negative & Positive: Auth and Billing landing headers keep existing items 
         path.resolve(__dirname, '../../billing/src/components/landing/LandingNavbar.tsx'),
         {
           'lucide-react': icons,
-          '../CrimFigLogo': { CrimFigLogo: () => React.createElement('span', {}, 'CrimFig') },
+          '../CrimFigLogo': { CrimFigLogo: () => React.createElement('span', {}, 'CRIMFIG') },
           '../ui/button': { Button: ({ children, ...p }) => React.createElement('button', p, children) },
           '../../../../../shared/ui/localization/LanguagePicker': { LanguagePicker: () => React.createElement('span') },
           '../SessionGate': { useSessionSnapshot: () => snap },

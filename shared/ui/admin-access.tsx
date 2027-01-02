@@ -79,5 +79,5 @@ export function AdminGate({ page, full = false, logo, back, retry, instead = ref
   if (access.staff && (!pages.length || pages.some(id => access.open.includes(id)))) return <>{children}</>;
   return <>{instead(show(access.staff
     ? <SessionNotice logo={logo} title="You cannot open this page" text={missingAccess(access, pages[0] ?? '')} action={back} />
-    : <SessionNotice logo={logo} title="Staff only" text="This page is for CrimFig staff." action={back} />))}</>;
+    : <SessionNotice logo={logo} title="Staff only" text="This page is for CRIMFIG staff." action={back} />))}</>;
 }

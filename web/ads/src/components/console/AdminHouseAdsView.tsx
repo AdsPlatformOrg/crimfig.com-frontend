@@ -500,7 +500,7 @@ export function AdminHouseAdsView() {
                   <Input
                     required
                     type="text"
-                    placeholder="e.g. CrimFig Fall Growth — Large Square"
+                    placeholder="e.g. CRIMFIG Fall Growth — Large Square"
                     value={form.title}
                     onChange={(e) =>
                       setForm({ ...form, title: e.target.value })

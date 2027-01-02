@@ -92,6 +92,9 @@ jobs:
         if: github.event_name == 'pull_request' && github.base_ref == 'dev'
         run: node --test scripts/check-inline-styles.test.mjs && node scripts/check-inline-styles.mjs HEAD^1
 
+      - name: The name is written CRIMFIG
+        run: node --test scripts/check-brand-name.test.mjs && node scripts/check-brand-name.mjs
+
       - name: Typecheck
         run: pnpm run typecheck
 

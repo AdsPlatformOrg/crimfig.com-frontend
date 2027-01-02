@@ -97,8 +97,8 @@ export function AdStationSlotSwitch({ slot, disabled, onSaved }: {
       onOpenChange={open => { if (!open) { setDecision(undefined); setTimeout(() => trigger.current?.focus(), 0); } }}
       title={decision.enabled ? 'Turn on AdStation' : 'Turn off AdStation'}
       description={decision.enabled
-        ? <><strong>{slot.name}</strong> will show your sponsor ads and CrimFig Network ads. The code on your website stays the same.</>
-        : <><strong>{slot.name}</strong> will show only CrimFig Network ads. The code on your website stays the same.</>}
+        ? <><strong>{slot.name}</strong> will show your sponsor ads and CRIMFIG Network ads. The code on your website stays the same.</>
+        : <><strong>{slot.name}</strong> will show only CRIMFIG Network ads. The code on your website stays the same.</>}
       consequenceSummary={decision.sharedAds.length > 0
         ? <>These sponsor ads run in all AdStation slots, so they can also show here: {decision.sharedAds.join(', ')}.</> : undefined}
       confirmLabel={decision.enabled ? 'Turn on' : 'Turn off'} isPending={busy} onConfirm={save} />}

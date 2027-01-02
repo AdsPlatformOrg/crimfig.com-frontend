@@ -19,7 +19,7 @@ beforeEach(() => {
   sent = []; copied = [];
   state = { slot, website, embed, check: {}, decisions: { items: [], total: 0 },
     items: [
-      { ...counts, id: 'h1', inventoryClass: 'house', label: 'Try Crimfig' },
+      { ...counts, id: 'h1', inventoryClass: 'house', label: 'Try CRIMFIG' },
       { ...counts, id: 'p1', inventoryClass: 'paid', label: 'Buy shoes', campaignId: 'c1', campaignTitle: 'Shoes sale' },
       { ...counts, id: 'd1', inventoryClass: 'direct', label: 'Local bakery', serves: 0 },
     ] };
@@ -116,7 +116,7 @@ test('the table shows house, paid and sponsor ads', async () => {
   await open();
   const rows = [...ui.window.document.querySelectorAll('tbody tr')].map(row => row.textContent);
   assert.equal(rows.length, 3);
-  assert.match(rows[0], /Try Crimfig/); assert.match(rows[1], /Buy shoes.*Shoes sale/); assert.match(rows[2], /Local bakery.*Not counted/);
+  assert.match(rows[0], /Try CRIMFIG/); assert.match(rows[1], /Buy shoes.*Shoes sale/); assert.match(rows[2], /Local bakery.*Not counted/);
   assert.equal(href('Buy shoes'), '/admin/campaigns/readiness/c1');
 });
 

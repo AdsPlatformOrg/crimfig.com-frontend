@@ -17,7 +17,7 @@ type PairingCode = { code: string; expiresAt: string };
 type Connection = { connectedAt: string | null };
 type Action = 'status' | 'generate' | 'revoke';
 
-const pluginVersion = '0.1.3';
+const pluginVersion = '0.1.4';
 const failure = {
   status: 'Couldn’t check the WordPress connection.',
   generate: 'Couldn’t generate a pairing code.',
@@ -53,12 +53,12 @@ export function WordPressConnection({ websiteId }: { websiteId: string }) {
       if (action === 'status') {
         const current = await apiData<Connection>(path);
         if (current?.connectedAt !== null && (typeof current?.connectedAt !== 'string' || !Number.isFinite(Date.parse(current.connectedAt)))) {
-          throw new Error('Crimfig returned an invalid connection status. Try checking again.');
+          throw new Error('CRIMFIG returned an invalid connection status. Try checking again.');
         }
         setConnection(current);
         if (current.connectedAt) {
           setPairing(undefined);
-          setNotice({ variant: 'success', title: 'WordPress is connected. You can verify ownership in Settings → Crimfig Ads in WordPress.' });
+          setNotice({ variant: 'success', title: 'WordPress is connected. You can verify ownership in Settings → CRIMFIG Ads in WordPress.' });
         } else {
           setNotice({ variant: 'info', title: pairing && !expired
             ? 'Still waiting for WordPress. Enter the pairing code in the plugin, then check again.'
@@ -67,7 +67,7 @@ export function WordPressConnection({ websiteId }: { websiteId: string }) {
       } else if (action === 'generate') {
         const code = await apiData<PairingCode>(path + '/pairing-code', { method: 'POST' });
         if (typeof code?.code !== 'string' || !code.code.trim() || !(Date.parse(code.expiresAt) > Date.now())) {
-          throw new Error('Crimfig returned an invalid or expired code. Try generating another.');
+          throw new Error('CRIMFIG returned an invalid or expired code. Try generating another.');
         }
         setExpired(false);
         setPairing(code);
@@ -135,9 +135,9 @@ export function WordPressConnection({ websiteId }: { websiteId: string }) {
 
         {connection && !connected && (
           <>
-            <p>Install and activate the plugin. In WordPress, open <strong>Settings → Crimfig Ads</strong> and paste your pairing code.</p>
+            <p>Install and activate the plugin. In WordPress, open <strong>Settings → CRIMFIG Ads</strong> and paste your pairing code.</p>
             <a className={styles.download} href={'/downloads/crimfig-ads-' + pluginVersion + '.zip'} download>
-              <Download size={16} aria-hidden="true" /> Download Crimfig Ads {pluginVersion} (ZIP)
+              <Download size={16} aria-hidden="true" /> Download CRIMFIG Ads {pluginVersion} (ZIP)
             </a>
             {!waiting && (
               <div className={styles.actions}>
@@ -167,7 +167,7 @@ export function WordPressConnection({ websiteId }: { websiteId: string }) {
 
         {connected && (
           <>
-            <p>Manage ownership verification and placements in <strong>Settings → Crimfig Ads</strong> on your WordPress site.</p>
+            <p>Manage ownership verification and placements in <strong>Settings → CRIMFIG Ads</strong> on your WordPress site.</p>
             <div className={styles.actions}>
               <Button type="button" size="sm" variant="outline" disabled={Boolean(pending)} loading={pending === 'status'} onClick={() => void run('status')}>
                 {pending === 'status' ? 'Refreshing status…' : 'Refresh status'}

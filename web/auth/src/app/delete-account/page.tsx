@@ -27,7 +27,7 @@ function ConfirmDeletion() {
       {state === 'done' ? <Alert variant="success">Thank you. We received your request and will email you about it.</Alert>
         : !token ? <Alert variant="info">This link is not complete. Open it again from the email.</Alert>
         : <>
-          <p className="auth-entry-help">Did you ask us to delete your CrimFig account? This deletes your profile, ads, files and sign-in details for good. If not, close this page. Nothing will change.</p>
+          <p className="auth-entry-help">Did you ask us to delete your CRIMFIG account? This deletes your profile, ads, files and sign-in details for good. If not, close this page. Nothing will change.</p>
           <label className="tw:text-body"><input type="checkbox" className="tw:mr-2" checked={agreed} disabled={state === 'sending'} onChange={event => setAgreed(event.target.checked)} />
             <span>If less than $5 is left in my wallet, close my account anyway. (Optional)</span></label>
           {error && <Alert variant="destructive">{error}</Alert>}

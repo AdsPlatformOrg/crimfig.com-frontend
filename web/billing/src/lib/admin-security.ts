@@ -45,7 +45,7 @@ const usd = (cents: unknown) => new Intl.NumberFormat('en-US', { style: 'currenc
 const areas: Record<string, string> = { ads: 'Ads', auth: 'Accounts', billing: 'Billing', auth_finance: 'Withdrawal approvals' };
 /** Title and one sentence for each kind of entry. */
 export function noticeCopy({ kind, detail, actor }: Pick<SecurityNotice, 'kind' | 'detail' | 'actor'>): [string, string] {
-  const who = actor ? actor.you ? 'You' : actor.name : 'An administrator', area = areas[String(detail.scope)] ?? 'CrimFig', given = detail.access ?? detail.role ?? `${area} admin`;
+  const who = actor ? actor.you ? 'You' : actor.name : 'An administrator', area = areas[String(detail.scope)] ?? 'CRIMFIG', given = detail.access ?? detail.role ?? `${area} admin`;
   const copy: Record<string, [string, string]> = {
     protection_outage: ['Safety checks stopped', 'Withdrawals stopped until the checks are healthy again.'], unmatched_outflow: ['Money left Paystack without an approved withdrawal', 'Withdrawals stopped. Check the transfer in Paystack.'],
     authorization_bypass: ['A withdrawal skipped approval', 'Withdrawals stopped. Check the transfer in Paystack.'],
@@ -59,7 +59,7 @@ export function noticeCopy({ kind, detail, actor }: Pick<SecurityNotice, 'kind' 
     rate_approval_needed: ['A rate is waiting for your approval', `Market rate for $1: ₦${detail.rate}.${detail.previousRate ? ` Last rate: ₦${detail.previousRate}.` : ''}`],
     rate_set_by_hand: ['The rate was set by hand', `Market rate for $1: ₦${detail.rate}.${detail.previousRate ? ` Before: ₦${detail.previousRate}.` : ''}`],
     rate_check_failed: ['A rate check failed', `${rateReason(String(detail.reason ?? ''))} The last good rate stays in use until it is 5 days old.`],
-    dispute_opened: ['A card payment was disputed', detail.held ? `Withdrawals for the account that paid ${detail.reference} are stopped.` : `Payment ${detail.reference} does not match a CrimFig account. Check it in Paystack.`],
+    dispute_opened: ['A card payment was disputed', detail.held ? `Withdrawals for the account that paid ${detail.reference} are stopped.` : `Payment ${detail.reference} does not match a CRIMFIG account. Check it in Paystack.`],
     dispute_closed: ['A payment dispute was closed', `Payment ${detail.reference}. Result: ${detail.resolution}. Withdrawals stay stopped until an administrator allows them.`],
     card_return_needed: ['A card return is waiting for approval', `${detail.amountUsdCents ? `${usd(detail.amountUsdCents)}. ` : ''}Open Money to review.`],
     approval_needed: ['A withdrawal is waiting for approval', `${detail.amountUsdCents ? `${usd(detail.amountUsdCents)}. ` : ''}Open Money to review.`], approval_reminder: ['Withdrawals are still waiting for approval', 'Open Money to review.'],

@@ -69,7 +69,7 @@ test('without autoSubmit a full code waits for the button', async () => open({},
 }));
 
 test('pasting or a phone suggestion fills every box and sends once', async () => {
-  for (const text of ['012345', ' 012 345 ', '012-345', 'Your CrimFig code is 012345.']) for (const fill of ['paste', 'suggest'])
+  for (const text of ['012345', ' 012 345 ', '012-345', 'Your CRIMFIG code is 012345.']) for (const fill of ['paste', 'suggest'])
     await open({ autoSubmit: true }, async page => { await page.focus(); await page[fill](text); assert.equal(page.value(), '012345', text); assert.deepEqual(page.sent, ['012345'], `${fill} ${text}`); });
 });
 

@@ -18,15 +18,15 @@ const poppins = Poppins({
 });
 
 const seoLogo = '/img/logo-seo.webp';
-const siteTitle = 'CrimFig Ads: advertise on real websites, or earn from yours';
+const siteTitle = 'CRIMFIG Ads: advertise on real websites, or earn from yours';
 const siteDescription = 'Run ads on approved websites from $5, or earn from your own website when visitors view and click ads.';
-const shareImage = { url: '/img/marketing/share-card.jpg', width: 1200, height: 630, alt: 'CrimFig Ads: advertise on real websites, or earn from yours' };
+const shareImage = { url: '/img/marketing/share-card.jpg', width: 1200, height: 630, alt: 'CRIMFIG Ads: advertise on real websites, or earn from yours' };
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://ads.crimfig.com'),
   title: siteTitle,
   description: siteDescription,
-  applicationName: 'CrimFig Ads',
+  applicationName: 'CRIMFIG Ads',
   icons: {
     icon: [
       { url: '/favicon.ico' },
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
   },
   // No title here, so each page shares its own.
   openGraph: {
-    siteName: 'CrimFig',
+    siteName: 'CRIMFIG',
     images: [shareImage],
     locale: 'en_US',
     type: 'website',

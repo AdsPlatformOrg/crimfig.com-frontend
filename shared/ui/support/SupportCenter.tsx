@@ -914,7 +914,7 @@ export function SupportCenter({
                         {m.is_internal_note
                           ? 'Private note' + (m.sender_name ? ` (${m.sender_name})` : '')
                           : m.is_staff_reply
-                            ? 'CrimFig Support' + (admin && m.sender_name ? ` (${m.sender_name})` : '')
+                            ? 'CRIMFIG Support' + (admin && m.sender_name ? ` (${m.sender_name})` : '')
                             : admin
                               ? 'Customer'
                               : 'You'}

@@ -132,7 +132,7 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
           {
             heading: '1. Acceptance of Terms',
             paragraphs: [
-              `By accessing or using ${CRIMFIG_ENTITY_NAME} (including CrimFig Auth, CrimFig Ads, CrimFig Billing & Rewards, and related websites, SDKs, or APIs), you agree to be bound by these Terms of Use.`,
+              `By accessing or using ${CRIMFIG_ENTITY_NAME} (including CRIMFIG Auth, CRIMFIG Ads, CRIMFIG Billing & Rewards, and related websites, SDKs, or APIs), you agree to be bound by these Terms of Use.`,
             ],
           },
           {
@@ -151,14 +151,14 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
             heading: '4. Advertiser Campaigns, Escrow & Budgets',
             paragraphs: [
               'Advertisers fund wallets via authorized payment channels (such as Paystack). We set your campaign budget aside in USD and use it only for valid views or clicks.',
-              'Campaign creatives, landing pages, and promotions must comply with our Ad Content & Traffic Policy. Any unused escrow released back to your CrimFig wallet is subject to our Refund & Payout Policy.',
+              'Campaign creatives, landing pages, and promotions must comply with our Ad Content & Traffic Policy. Any unused escrow released back to your CRIMFIG wallet is subject to our Refund & Payout Policy.',
             ],
           },
           {
             heading: '5. Publishers, Ad Embeds & Invalid Traffic',
             paragraphs: [
-              'A Publisher is any person or business that shows CrimFig ads on a website or app, or earns by sharing CrimFig links. Publishers were previously called Promoters. Any earlier mention of a Promoter in our terms, policies, messages or records means a Publisher. The change of name does not affect your account, earnings, rights or duties.',
-              'Publishers integrating CrimFig slots on verified websites must maintain legitimate human audiences. Automated bots, self-clicking, coordinated click groups, and traffic manipulation are strictly prohibited. We check traffic before earnings clear. Fake traffic can lead to lost earnings or suspension.',
+              'A Publisher is any person or business that shows CRIMFIG ads on a website or app, or earns by sharing CRIMFIG links. Publishers were previously called Promoters. Any earlier mention of a Promoter in our terms, policies, messages or records means a Publisher. The change of name does not affect your account, earnings, rights or duties.',
+              'Publishers integrating CRIMFIG slots on verified websites must maintain legitimate human audiences. Automated bots, self-clicking, coordinated click groups, and traffic manipulation are strictly prohibited. We check traffic before earnings clear. Fake traffic can lead to lost earnings or suspension.',
             ],
           },
           {
@@ -204,7 +204,7 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
             heading: '3. Data Protection & Optional Advertising Cookies',
             paragraphs: [
               'We protect your data and limit who can see it. We do not sell your personal information.',
-              'We use Google advertising cookies on our public pages only if you accept them. They measure how our own ads perform and let Google show you CrimFig ads on other sites. Our legal basis is your consent, and you can withdraw it at any time through Cookie settings at the bottom of the CrimFig Ads home page (ads.crimfig.com). Google may process this data outside the UK. See our Cookie Policy for details.',
+              'We use Google advertising cookies on our public pages only if you accept them. They measure how our own ads perform and let Google show you CRIMFIG ads on other sites. Our legal basis is your consent, and you can withdraw it at any time through Cookie settings at the bottom of the CRIMFIG Ads home page (ads.crimfig.com). Google may process this data outside the UK. See our Cookie Policy for details.',
               'We do not load these cookies in signed-in workspaces, on sign-in or billing pages, or in ads shown on publisher websites. If you accepted them, they also load after you sign up.',
             ],
           },
@@ -260,11 +260,11 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
               'We ask before using Google advertising cookies on our public pages. Nothing is loaded from Google Ads unless you accept, and the site works the same if you reject.',
             ],
             bullets: [
-              'What they do: measure how our own ads perform, and let Google show you CrimFig ads on other sites.',
+              'What they do: measure how our own ads perform, and let Google show you CRIMFIG ads on other sites.',
               'Cookies used: _gcl_au and other cookies starting with _gcl on crimfig.com, kept for up to 90 days, matching items in your browser storage (such as _gcl_ls), and cookies Google sets on its own domains, such as doubleclick.net. Google explains how it uses this data at policies.google.com/technologies/partner-sites.',
-              'Changing your mind: choose Cookie settings at the bottom of the CrimFig Ads home page (ads.crimfig.com). If you reject, we delete the advertising cookies and storage items on crimfig.com. You can delete cookies on Google domains in your browser settings.',
+              'Changing your mind: choose Cookie settings at the bottom of the CRIMFIG Ads home page (ads.crimfig.com). If you reject, we delete the advertising cookies and storage items on crimfig.com. You can delete cookies on Google domains in your browser settings.',
               'If you accept, they also load after you sign up.',
-              'Your answer is saved in your browser and applies to all CrimFig sites. We ask again after about six months.',
+              'Your answer is saved in your browser and applies to all CRIMFIG sites. We ask again after about six months.',
             ],
           },
         ],
@@ -279,7 +279,7 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
           {
             heading: '1. Prohibited Ad Content & Safety Rules',
             paragraphs: [
-              'All campaigns, creatives, and promoted destinations submitted to CrimFig Ads must remain safe for general audiences:',
+              'All campaigns, creatives, and promoted destinations submitted to CRIMFIG Ads must remain safe for general audiences:',
             ],
             bullets: [
               'Prohibited Category: Adult or X-Rated content is strictly prohibited across all ad creatives, House/Network slots, and destination websites.',
@@ -326,9 +326,9 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
             ],
           },
           {
-            heading: '2. Refunds Credit Your CrimFig Wallet',
+            heading: '2. Refunds Credit Your CRIMFIG Wallet',
             paragraphs: [
-              'Approved refunds are credited to your CrimFig wallet. Withdrawals from your wallet follow section 3.',
+              'Approved refunds are credited to your CRIMFIG wallet. Withdrawals from your wallet follow section 3.',
             ],
           },
           {
@@ -336,7 +336,7 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
             paragraphs: [
               'You can spend money you add at once. What you do not spend can be withdrawn 7 days after the payment.',
               'Unspent money from a card issued outside Nigeria can only go back to that card, in naira, less the card processing fee for that payment. We check every request first. If you paid with such a card before January 1, 2027, contact support.',
-              'Payments and withdrawals use different CrimFig rates, and rates can change. We show the exact amount before you confirm. If you withdraw money you added but did not spend, we use the rate from when you added it or the current withdrawal rate, whichever is lower.',
+              'Payments and withdrawals use different CRIMFIG rates, and rates can change. We show the exact amount before you confirm. If you withdraw money you added but did not spend, we use the rate from when you added it or the current withdrawal rate, whichever is lower.',
               'If a payment is disputed with the bank, withdrawals from the account are paused while we check it.',
             ],
           },

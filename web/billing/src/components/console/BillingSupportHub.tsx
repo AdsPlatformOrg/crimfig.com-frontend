@@ -11,7 +11,7 @@ export function BillingSupportHub() {
   const faqs = [
     {
       q: 'How does wallet funding work?',
-      a: 'You choose an amount in US dollars and pay in naira at the CrimFig rate. The rate and the naira total are shown before you pay, and the price is kept for 30 minutes.',
+      a: 'You choose an amount in US dollars and pay in naira at the CRIMFIG rate. The rate and the naira total are shown before you pay, and the price is kept for 30 minutes.',
     },
     {
       q: 'When can I withdraw money I added?',
@@ -19,7 +19,7 @@ export function BillingSupportHub() {
     },
     {
       q: 'Which rate is used for withdrawals?',
-      a: 'We use the CrimFig rate for withdrawals. It is a little lower than the rate for payments. Money you added and did not spend is never paid out at a higher rate than the one you paid.',
+      a: 'We use the CRIMFIG rate for withdrawals. It is a little lower than the rate for payments. Money you added and did not spend is never paid out at a higher rate than the one you paid.',
     },
     {
       q: 'What is the smallest withdrawal?',

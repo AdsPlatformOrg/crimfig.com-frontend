@@ -2,6 +2,8 @@
 
 Follow the existing [central operational guide](../.agents/AGENTS.md), including authorization, security, test isolation and release boundaries. This file supplements that guide for frontend work. No feature implementation is approved by adding these instructions.
 
+Write the name **CRIMFIG** everywhere people read it, never CrimFig or Crimfig (JED, 2027-01-02). Web and email addresses stay lowercase; code names, headers and saved values keep their spelling. `node scripts/check-brand-name.mjs` checks this, and `--fix` corrects it.
+
 ## Tests
 
 **If GitHub runs a test or check, let GitHub run it. Do not run it on your own computer first, not even for the files you changed.** (JED, 2026-12-29)
@@ -17,7 +19,7 @@ Follow the existing [central operational guide](../.agents/AGENTS.md), including
 Before designing, generating, editing or reviewing **any frontend UI**, the agent MUST:
 
 1. Read [`TYPOGRAPHY.md`](./TYPOGRAPHY.md) in full. Follow existing approved brand/accessibility requirements and its applicable guardrails; respect the document's approved PLAN-0078 scope and proposed wider adoption and record unresolved policy conflicts.
-2. Read the existing CrimFig design tokens, applicable UI/UX and accessibility guidance, and the active plan (especially PLAN-0078 for Admin Console work).
+2. Read the existing CRIMFIG design tokens, applicable UI/UX and accessibility guidance, and the active plan (especially PLAN-0078 for Admin Console work).
 3. Inspect the existing Shadcn-compatible component library before making new primitives or importing additional packages. Prefer reuse of accessible `Table`, `Dialog`/`Sheet`, `Button`, `Badge`, `Input`, `Select`, `Textarea`, `Label`, `Skeleton` and related components.
 4. Preserve **Poppins** as the primary font, the established CSS variables, semantic design tokens, and existing light/dark theme behavior. Do not add inline styles; see the rules at the top of [STYLING.md](./STYLING.md).
 5. Avoid tiny metadata (below 12px), oversized Admin Console titles, raw JSON for ordinary users, clipping, hover-only actions, inconsistent dialogs or page-wide reflows during data refresh.
@@ -41,9 +43,9 @@ In review, exercise pending, success and failure, plus partial or unconfirmed ou
 
 ## Public marketing pages
 
-CrimFig marketing pages use plain headlines, concise copy, and imagery for hierarchy. Do not use decorative badges, pills, sparkle labels, or uppercase eyebrow text above headings. Reserve badges for factual status that helps users make a decision. See [project design memory](../.agents/MEMORY.md).
+CRIMFIG marketing pages use plain headlines, concise copy, and imagery for hierarchy. Do not use decorative badges, pills, sparkle labels, or uppercase eyebrow text above headings. Reserve badges for factual status that helps users make a decision. See [project design memory](../.agents/MEMORY.md).
 
-Use subtle animate-on-scroll (AOS) entrances on CrimFig public marketing pages. Keep content readable before JavaScript runs, reveal each section once, and skip entrance motion when prefers-reduced-motion is enabled.
+Use subtle animate-on-scroll (AOS) entrances on CRIMFIG public marketing pages. Keep content readable before JavaScript runs, reveal each section once, and skip entrance motion when prefers-reduced-motion is enabled.
 
 ## Mobile-first frontend design — JED, 2026-11-11
 

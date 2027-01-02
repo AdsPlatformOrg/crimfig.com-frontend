@@ -8,8 +8,8 @@ import styles from './help.module.css';
 const SUPPORT_EMAIL = 'support@crimfig.com';
 
 export const metadata: Metadata = {
-  title: 'Help — CrimFig Ads',
-  description: 'Get help with signing in, your campaigns, your website and your money on CrimFig. No sign-in needed.',
+  title: 'Help — CRIMFIG Ads',
+  description: 'Get help with signing in, your campaigns, your website and your money on CRIMFIG. No sign-in needed.',
 };
 
 export default function HelpPage() {
@@ -25,7 +25,7 @@ export default function HelpPage() {
           <section className={styles.contact} aria-labelledby="help-contact">
             <h2 id="help-contact">Talk to us</h2>
             <p>
-              Email <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>. Use the email address on your CrimFig account
+              Email <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>. Use the email address on your CRIMFIG account
               if you can. Never send us your password or sign-in codes.
             </p>
             <p>
