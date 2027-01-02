@@ -34,7 +34,7 @@ test('Negative-first: PLAN-0169 legal pages omit unregistered street address, co
     assert.doesNotMatch(html, /Federal Republic of Nigeria|Delaware|cookie consent banner required/i);
     assert.match(html, /CRIMFIG/);
     // Each page carries the day its wording last changed.
-    assert.match(html, kind === 'ad-policy' ? /December 30, 2026/ : /January 1, 2027/);
+    assert.match(html, kind === 'ad-policy' ? /December 30, 2026/ : kind === 'privacy' ? /January 2, 2027/ : /January 1, 2027/);
   }
   const cookiesHtml = renderToStaticMarkup(React.createElement(LegalDocumentPage, { kind: 'cookies', appName: 'CRIMFIG Ads' }));
   assert.match(cookiesHtml, /Strictly essential cookies/i);
@@ -43,6 +43,7 @@ test('Negative-first: PLAN-0169 legal pages omit unregistered street address, co
   assert.doesNotMatch(cookiesHtml + privacyHtml, /relies solely on strictly essential|no intrusive consent|plant third-party behavioral/);
   assert.match(cookiesHtml, /_gcl_au/);
   assert.match(privacyHtml, /only if you accept/);
+  assert.match(privacyHtml, /If you choose to get CRIMFIG news, we share your email address and name with Mailchimp/);
 });
 
 test('Positive: PLAN-0169 legal docs contain exact owner policy rules and all 3 apps expose matching routes and footer links', () => {
