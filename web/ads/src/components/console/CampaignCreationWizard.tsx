@@ -173,6 +173,18 @@ export function CampaignCreationWizard({
     return () => { active = false; };
   }, []);
 
+  // "Use it on a campaign" on the rewards page. Waits for a saved draft to load first, so the draft cannot undo it.
+  const creditAsked = useRef(false);
+  useEffect(() => {
+    if (campaign || creditAsked.current || !requestId || availableBonusCreditCents < 500) return;
+    if (new URLSearchParams(window.location.search).get('credit') !== '1') return;
+    creditAsked.current = true;
+    setUseBonusCredit(true);
+    setPricingModel("cpm");
+    setCpmBidCents(50);
+    setBudgetUsd(budget => Math.min(budget, Math.floor(availableBonusCreditCents / 100)));
+  }, [campaign, requestId, availableBonusCreditCents]);
+
   useEffect(() => {
     let active = true;
     void dashboardSession()

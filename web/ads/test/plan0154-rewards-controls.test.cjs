@@ -169,6 +169,8 @@ test('PLAN-0154 AdvertiserMilestonesCard shows error state on failure, all 7 tie
     assert.equal(enabledClaimBtn.disabled, false);
     await React.act(async () => enabledClaimBtn.click());
     assert.equal(postCalled, true);
+    const use = [...dom.window.document.querySelectorAll('a')].find((a) => a.textContent === 'Use it on a campaign');
+    assert.equal(use.getAttribute('href'), '/campaigns/new?credit=1');
   } finally {
     await React.act(async () => root.unmount());
     Object.assign(global, old);
