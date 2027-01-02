@@ -86,8 +86,10 @@ export const CRIMFIG_LEGAL_EMAIL = 'support@crimfig.com';
 export const CRIMFIG_EFFECTIVE_DATE = 'November 23, 2026';
 /** Ad Policy: the day Promoters became Publishers. */
 export const CRIMFIG_PUBLISHER_TERMS_DATE = 'December 30, 2026';
-/** Privacy and Cookie Policy: the day the sign-up success page joined the optional Google advertising cookies. */
+/** Cookie Policy: the day the sign-up success page joined the optional Google advertising cookies. */
 export const CRIMFIG_AD_COOKIES_DATE = 'January 1, 2027';
+/** Privacy Policy: the day CRIMFIG news by email was added. */
+export const CRIMFIG_PRIVACY_DATE = 'January 2, 2027';
 /** Terms, Refund Policy and Data Deletion: the day their words were made shorter, and the wait, card returns and CrimFig rates were added. */
 export const CRIMFIG_WALLET_TERMS_DATE = 'January 1, 2027';
 
@@ -179,7 +181,7 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
     case 'privacy':
       return {
         title: 'Privacy Policy',
-        subtitle: `Last Updated: ${CRIMFIG_AD_COOKIES_DATE} • Alignment: UK GDPR & Global Privacy Standards`,
+        subtitle: `Last Updated: ${CRIMFIG_PRIVACY_DATE} • Alignment: UK GDPR & Global Privacy Standards`,
         icon: DocIcons.privacy,
         sections: [
           {
@@ -206,6 +208,7 @@ function getDocMeta(kind: LegalDocKind, appName: string): LegalDocMeta {
               'We protect your data and limit who can see it. We do not sell your personal information.',
               'We use Google advertising cookies on our public pages only if you accept them. They measure how our own ads perform and let Google show you CRIMFIG ads on other sites. Our legal basis is your consent, and you can withdraw it at any time through Cookie settings at the bottom of the CRIMFIG Ads home page (ads.crimfig.com). Google may process this data outside the UK. See our Cookie Policy for details.',
               'We do not load these cookies in signed-in workspaces, on sign-in or billing pages, or in ads shown on publisher websites. If you accepted them, they also load after you sign up.',
+              'If you choose to get CRIMFIG news, we share your email address and name with Mailchimp, in the United States, to send it. You can stop at any time in Settings or with the unsubscribe link.',
             ],
           },
           {

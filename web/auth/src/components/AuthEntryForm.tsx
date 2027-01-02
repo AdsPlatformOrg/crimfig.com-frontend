@@ -20,11 +20,13 @@ import { Alert } from './ui/alert';
 import { Button } from './ui/button';
 import { Card } from './ui/card';
 import { Input } from './ui/input';
-type FieldErrors={email?:string;password?:string};
+type FieldErrors={email?:string;password?:string;news?:string};
 export function AuthEntryForm({mode}:{mode:'login'|'signup'}){
  const { locale } = useLanguage();
  const copy = getAuthEntryCopy(locale);
  const signup=mode==='signup',busy=useRef(false);
+ // Nothing is chosen for the person, so a yes is always their own.
+ const [news,setNews]=useState<boolean|null>(null);
  const [email,setEmail]=useState(''),[password,setPassword]=useState('');
  const [visible,setVisible]=useState(false),[loading,setLoading]=useState(false),[error,setError]=useState(''),[created,setCreated]=useState(false),[search,setSearch]=useState('');
  const [fieldErrors,setFieldErrors]=useState<FieldErrors>({});
@@ -43,15 +45,16 @@ export function AuthEntryForm({mode}:{mode:'login'|'signup'}){
    const missing=missingPasswordRequirements(password);
    if(missing.length)errors.password=copy.passwordNeeds.replace('{list}',missing.map(item=>copy.passwordRequirements[item]).join('; '));
   }
+  if(signup&&news===null)errors.news=copy.news.missing;
   return errors;
  }
  async function submit(event:React.FormEvent){
   event.preventDefault();if(busy.current)return;setVisible(false);setError('');
   const errors=checkFields();
-  if(errors.email||errors.password){showFieldErrors(errors);return;}
+  if(errors.email||errors.password||errors.news){showFieldErrors(errors);return;}
   setFieldErrors({});busy.current=true;setLoading(true);
   try{
-   const request=()=>fetch(getApiUrl(`/api/v1/auth/${mode}`),{method:'POST',credentials:'include',redirect:'error',signal:AbortSignal.timeout(10000),headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email.trim(),password})});
+   const request=()=>fetch(getApiUrl(`/api/v1/auth/${mode}`),{method:'POST',credentials:'include',redirect:'error',signal:AbortSignal.timeout(10000),headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email.trim(),password,...(signup?{emailNews:news}:{})})});
    const response=signup?await request():await withBrowserRefreshLock(window.location.origin,request);
    const data=await authEntryResponse(response);if(!alive.current)return;
    if(signup){if(typeof data.userId!=='string'||!data.userId)throw new AuthEntryError('unconfirmed');setPassword('');
@@ -82,6 +85,14 @@ export function AuthEntryForm({mode}:{mode:'login'|'signup'}){
     <PasswordField id={`${prefix}-password`} visible={visible} onToggle={()=>setVisible(value=>!value)} value={password} onChange={event=>{setPassword(event.target.value);setFieldErrors(current=>({...current,password:undefined}));}} required autoComplete={signup?'new-password':'current-password'} aria-invalid={fieldErrors.password?true:undefined} aria-describedby={fieldErrors.password?`${prefix}-password-error`:signup?'signup-password-help':undefined} disabled={loading}/>
     {fieldErrors.password?<p id={`${prefix}-password-error`} className="auth-entry-error" role="alert">{fieldErrors.password}</p>:signup&&<p id="signup-password-help" className="auth-entry-help">{copy.passwordGuidance}</p>}
    </div>
+   {signup&&<fieldset className="auth-entry-news" aria-describedby={`signup-news-note${fieldErrors.news?' signup-news-error':''}`}>
+    <legend>{copy.news.question}</legend>
+    <p id="signup-news-note" className="auth-entry-help">{copy.news.note}</p>
+    <div>{([[true,copy.news.yes],[false,copy.news.no]] as const).map(([value,label])=><label key={label}>
+     <input type="radio" name="signup-news" required checked={news===value} onChange={()=>{setNews(value);setFieldErrors(current=>({...current,news:undefined}));}} aria-invalid={fieldErrors.news?true:undefined} disabled={loading}/>{label}
+    </label>)}</div>
+    {fieldErrors.news&&<p id="signup-news-error" className="auth-entry-error" role="alert">{fieldErrors.news}</p>}
+   </fieldset>}
    {error&&<Alert variant="destructive">{error}</Alert>}
    <Button type="submit" loading={loading} disabled={loading}>{loading?(signup?copy.creatingAccountButton:copy.signingInButton):(signup?copy.createAccountButton:copy.signInButton)}</Button>
   </form>}

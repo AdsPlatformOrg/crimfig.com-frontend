@@ -31,6 +31,8 @@ export type AuthEntryCopy = {
   passwordRequirements: Record<PasswordRequirement, string>;
   problems: Record<AuthEntryProblem, string>;
   genericError: string;
+  /** PLAN-0233. Saved as proof of consent, so change it with NEWS_WORDS in the backend. */
+  news: { question: string; note: string; yes: string; no: string; missing: string };
 };
 
 const EN: AuthEntryCopy = {
@@ -78,6 +80,7 @@ const EN: AuthEntryCopy = {
     unconfirmed: 'This could not be confirmed. Please try again.',
   },
   genericError: 'Unable to connect. Please try again.',
+  news: { question: 'Get CRIMFIG news and tips by email?', note: 'We send it through Mailchimp, in the United States.', yes: 'Yes', no: 'No', missing: 'Choose Yes or No.' },
 };
 
 const FR: AuthEntryCopy = {
@@ -125,6 +128,7 @@ const FR: AuthEntryCopy = {
     unconfirmed: 'Impossible de confirmer. Veuillez réessayer.',
   },
   genericError: 'Connexion impossible. Veuillez réessayer.',
+  news: { question: 'Recevoir les actualités et conseils de CRIMFIG par e-mail ?', note: 'Nous les envoyons via Mailchimp, aux États-Unis.', yes: 'Oui', no: 'Non', missing: 'Choisissez Oui ou Non.' },
 };
 
 const ES: AuthEntryCopy = {
@@ -172,6 +176,7 @@ const ES: AuthEntryCopy = {
     unconfirmed: 'No se pudo confirmar. Inténtalo de nuevo.',
   },
   genericError: 'No se pudo conectar. Inténtalo de nuevo.',
+  news: { question: '¿Quieres recibir noticias y consejos de CRIMFIG por correo?', note: 'Los enviamos a través de Mailchimp, en Estados Unidos.', yes: 'Sí', no: 'No', missing: 'Elige Sí o No.' },
 };
 
 const AUTH_ENTRY_COPY: Partial<Record<Locale, AuthEntryCopy>> = {
