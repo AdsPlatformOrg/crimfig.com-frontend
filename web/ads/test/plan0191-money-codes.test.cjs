@@ -47,11 +47,20 @@ async function mount({ role, access = { authenticator: 'ready', readyFrom: null 
     field.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
   });
   const code = 'input[autocomplete="one-time-code"]';
-  const openTransfer = async (amount = '12.50') => {
-    await type('input[aria-label="Transfer amount USD"]', amount); await type('input[aria-label="Transfer reason"]', 'Fund promo'); await press('Transfer');
+  const openTransfer = async (amount = '12.50', reason = 'Fund promo') => {
+    await type('input[aria-label="Transfer amount USD"]', amount); await type('input[aria-label="Transfer reason (optional)"]', reason); await press('Transfer');
   };
   return { calls, text: () => document.body.textContent, button, press, type, code, openTransfer };
 }
+
+test('a transfer needs no reason, and the same saved words are confirmed and sent', async () => {
+  const view = await mount();
+  await view.openTransfer('12.50', '');
+  assert.match(view.text(), /No reason given/);
+  await view.type(view.code, '123456'); await view.press('Confirm');
+  const [confirm, transfer] = view.calls;
+  assert.equal(confirm.body.details.reason, 'No reason given'); assert.equal(transfer.body.reason, 'No reason given');
+});
 
 test('a transfer shows its details and moves money only after the code is accepted', async () => {
   const view = await mount();
