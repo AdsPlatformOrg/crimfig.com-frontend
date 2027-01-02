@@ -15,7 +15,7 @@ type Choice = { kind: 'approve' | 'refuse' | 'remove'; id: string; email: string
 const stack = { display: 'flex', flexDirection: 'column', gap: 12 } as const, row = { display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' } as const;
 const quiet = { margin: 0, fontSize: 13, color: 'var(--text-secondary)' } as const, item = { ...stack, gap: 8, padding: '16px 0', borderBottom: '1px solid var(--border-subtle)' } as const;
 const list = { listStyle: 'none', margin: 0, padding: 0 } as const, wrap = { margin: 0, overflowWrap: 'anywhere' } as const;
-const words = { approve: ['Approve this computer', 'Approve'], refuse: ['Refuse this computer', 'Refuse'], remove: ['Remove this computer', 'Remove'] } as const;
+const words = { approve: ['Approve this device', 'Approve'], refuse: ['Refuse this device', 'Refuse'], remove: ['Remove this device', 'Remove'] } as const;
 
 /** A wrong key ID does not use up the code, so only the key ID has to be entered again. */
 const keyRejected = (message: string) => /key ID does not match/.test(message);
@@ -38,7 +38,7 @@ export function ComputerApprovals({ overview, onChanged }: { overview: ComputerO
     flight.current = true; setBusy(true); setError(null);
     try {
       if (choice.kind === 'approve') await approveComputer(choice.id, code, ending); else if (choice.kind === 'refuse') await refuseComputer(choice.id); else await removeComputer(choice.id, needsCode ? code : undefined);
-      setDone(choice.kind === 'approve' ? `Approved the computer for ${choice.email}. It can be used 48 hours after it is registered, by someone with Withdrawal approvals access.` : choice.kind === 'refuse' ? `Refused the computer for ${choice.email}.` : `Removing the computer for ${choice.email}. This usually takes under a minute.`);
+      setDone(choice.kind === 'approve' ? `Approved the device for ${choice.email}. It can be used 48 hours after it is registered, by someone with Withdrawal approvals access.` : choice.kind === 'refuse' ? `Refused the device for ${choice.email}.` : `Removing the device for ${choice.email}. This usually takes under a minute.`);
       setChoice(null); setEnding(''); setCode('');
     } catch (problem) {
       const message = problem instanceof Error ? problem.message : 'This could not be confirmed. Refresh to check.';
@@ -49,23 +49,23 @@ export function ComputerApprovals({ overview, onChanged }: { overview: ComputerO
   };
   const ready = overview.authenticator === 'ready', name = (who: { name: string | null; email: string }) => <strong>{who.name ? `${who.name}, ` : ''}{who.email}</strong>;
   return <Card style={{ marginBottom: 24 }}>
-    <CardHeader><CardTitle>Approval computers</CardTitle></CardHeader>
+    <CardHeader><CardTitle>Approval devices</CardTitle></CardHeader>
     <CardContent style={stack}>
       {done && <Alert variant="success"><AlertDescription>{done}</AlertDescription></Alert>}
-      {!ready && <Alert variant="warning"><AlertDescription>{overview.authenticator === 'missing' ? 'Set up your authenticator app under Security in your CrimFig account. You can approve 48 hours after that.' : <>Your authenticator app is too new. You can approve from <DateTime value={overview.authenticatorReadyFrom} time />.</>}</AlertDescription></Alert>}
-      {!overview.registrationRunning && <Alert variant="warning"><AlertDescription>Computers cannot be registered or removed right now. You can still refuse a request. A removal is saved and happens when this works again.</AlertDescription></Alert>}
+      {!ready && <Alert variant="warning"><AlertDescription>{overview.authenticator === 'missing' ? 'Set up your authenticator app under Security in your CrimFig account. You can approve 5 minutes after that.' : <>Your authenticator app is too new. You can approve from <DateTime value={overview.authenticatorReadyFrom} time />.</>}</AlertDescription></Alert>}
+      {!overview.registrationRunning && <Alert variant="warning"><AlertDescription>Devices cannot be registered or removed right now. You can still refuse a request. A removal is saved and happens when this works again.</AlertDescription></Alert>}
       {overview.waiting.length > 0 && <section aria-labelledby="computers-waiting"><h3 id="computers-waiting" style={{ margin: 0, fontSize: 16 }}>Waiting for approval</h3>
         <ul style={list}>{overview.waiting.map(who => <li key={who.id} style={item}>
           <p style={wrap}>{name(who)}</p><p style={quiet}>Asked <DateTime value={who.requestedAt} time />. Ends <DateTime value={who.expiresAt} time />.</p>
           {who.samePerson ? <p style={wrap}>This is your own other account. A different person must decide.</p> : <div style={row}>
-            <Button type="button" size="sm" disabled={busy || !ready || !overview.registrationRunning} aria-label={`Approve the computer for ${who.email}`} onClick={() => open({ kind: 'approve', id: who.id, email: who.email })}>Approve</Button>
-            <Button type="button" size="sm" variant="outline" disabled={busy} aria-label={`Refuse the computer for ${who.email}`} onClick={() => open({ kind: 'refuse', id: who.id, email: who.email })}>Refuse</Button></div>}
+            <Button type="button" size="sm" disabled={busy || !ready || !overview.registrationRunning} aria-label={`Approve the device for ${who.email}`} onClick={() => open({ kind: 'approve', id: who.id, email: who.email })}>Approve</Button>
+            <Button type="button" size="sm" variant="outline" disabled={busy} aria-label={`Refuse the device for ${who.email}`} onClick={() => open({ kind: 'refuse', id: who.id, email: who.email })}>Refuse</Button></div>}
         </li>)}</ul></section>}
       {overview.registered.length > 0 && <section aria-labelledby="computers-registered"><h3 id="computers-registered" style={{ margin: 0, fontSize: 16 }}>Registered</h3>
         <ul style={list}>{overview.registered.map(who => <li key={who.id} style={item}>
           <div style={row}><p style={wrap}>{name(who)}</p>{who.own && <Badge variant="outline">You</Badge>}{who.state === 'removing' && <Badge variant="outline">Being removed</Badge>}</div>
           {who.usableFrom && Date.parse(who.usableFrom) > Date.now() && <p style={quiet}>Can be used from <DateTime value={who.usableFrom} time />.</p>}
-          <div><Button type="button" size="sm" variant="outline" disabled={busy || (!ready && !who.own)} aria-label={`${who.state === 'removing' ? 'Remove again' : 'Remove'} the computer for ${who.email}`} onClick={() => open({ kind: 'remove', id: who.id, email: who.email, own: who.own })}>{who.state === 'removing' ? 'Remove again' : 'Remove'}</Button></div>
+          <div><Button type="button" size="sm" variant="outline" disabled={busy || (!ready && !who.own)} aria-label={`${who.state === 'removing' ? 'Remove again' : 'Remove'} the device for ${who.email}`} onClick={() => open({ kind: 'remove', id: who.id, email: who.email, own: who.own })}>{who.state === 'removing' ? 'Remove again' : 'Remove'}</Button></div>
         </li>)}</ul></section>}
     </CardContent>
     {choice && <div style={{ position: 'fixed', inset: 0, zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, background: 'rgba(0, 0, 0, 0.5)' }}>
@@ -78,7 +78,7 @@ export function ComputerApprovals({ overview, onChanged }: { overview: ComputerO
             <label htmlFor="computer-ending">Last {KEY_ENDING} characters of their key ID</label>
             <Input id="computer-ending" required autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={KEY_ENDING} value={ending} disabled={busy} aria-describedby="computer-ending-help" onChange={e => setEnding(e.target.value.toLowerCase().replace(/[^a-f0-9]/g, '').slice(0, KEY_ENDING))} />
             <p id="computer-ending-help" style={quiet}>Numbers and the letters a to f. Five wrong tries close the request.</p></>}
-          {choice.kind === 'remove' && <p style={wrap}>It can no longer approve withdrawals, and its key cannot be used again. To use this computer later, its owner has to ask again and wait 48 hours.</p>}
+          {choice.kind === 'remove' && <p style={wrap}>It can no longer approve withdrawals, and its key cannot be used again. To use this device later, its owner has to ask again and wait 48 hours.</p>}
           {needsCode && <><label htmlFor="computer-code">Code from your authenticator app</label>
           <CodeInput id="computer-code" required value={code} disabled={busy} aria-invalid={error && !keyRejected(error) ? true : undefined} aria-describedby={error ? 'computer-error' : undefined} onChange={setCode} /></>}
           <div style={row}><Button type="button" variant="outline" disabled={busy} onClick={close}>Cancel</Button>
