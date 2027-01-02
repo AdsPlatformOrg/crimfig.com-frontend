@@ -118,7 +118,7 @@ const ADVANCED: { key: Choice; label: string; danger: string }[] = [
     key: "manage_access",
     label: "Manage admin access",
     danger:
-      "Can give and remove admin access, reset authenticators and confirm computers.",
+      "Can give and remove admin access, reset authenticators and confirm devices.",
   },
 ];
 const CHOICE_LABELS: Record<Choice, string> = {
@@ -1222,20 +1222,20 @@ export function PlatformAccessView() {
                             chosenAccount && (
                               <p role="status">
                                 {computers === undefined ? (
-                                  "Checking their registered computers…"
+                                  "Checking their registered devices…"
                                 ) : computers === null ? (
-                                  "Their registered computers could not be checked."
+                                  "Their registered devices could not be checked."
                                 ) : theirComputers.length ? (
                                   <>
                                     They already have{" "}
                                     {theirComputers.length === 1
-                                      ? "a registered computer"
-                                      : `${theirComputers.length} registered computers`}
+                                      ? "a registered device"
+                                      : `${theirComputers.length} registered devices`}
                                     . Approve only if you know about{" "}
                                     {theirComputers.length === 1 ? "it" : "them"}.
                                   </>
                                 ) : (
-                                  "They have no registered computer yet. They need one to approve withdrawals."
+                                  "They have no registered device yet. They need one to approve withdrawals."
                                 )}
                               </p>
                             )}

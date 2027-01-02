@@ -84,7 +84,7 @@ const ADMIN: [id: string, app: 'ads' | 'billing' | 'account', label: string, pat
   ['platform_access', 'ads', 'Platform access', '/admin/access', 'admins roles'],
   ['admin_env_keys', 'ads', 'Admins on env keys', '/admin/env-keys', 'access'],
   ['billing_admin', 'billing', 'Billing admin', '/admin', 'withdrawals money review'],
-  ['security', 'billing', 'Security', '/admin/security', 'alerts computer'],
+  ['security', 'billing', 'Security', '/admin/security', 'alerts device computer phone'],
   ['deletions', 'account', 'Account deletions', '/admin/deletions', 'delete'],
   ['admin_tests', 'ads', 'API tests', '/admin/tests', 'system'],
   ['error_monitor', 'account', 'Error monitor', '/admin/error-monitor', 'system'],
