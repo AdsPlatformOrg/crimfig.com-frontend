@@ -1,0 +1,5 @@
+.preview { display: grid; gap: 12px; min-width: 0; }
+.sample { display: grid; gap: 4px; min-width: 0; margin: 0; }
+.scroll { max-width: 100%; overflow-x: auto; }
+.summary { display: flex; min-height: 44px; align-items: center; cursor: pointer; }
+.ad { width: var(--text-ad-width); }

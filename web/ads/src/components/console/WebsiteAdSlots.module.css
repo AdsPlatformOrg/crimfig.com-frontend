@@ -61,3 +61,4 @@
 .confirm a { color: var(--text-primary); text-decoration: underline; text-underline-offset: 3px; }
 .confirm a:focus-visible { outline: 2px solid var(--color-crimson); outline-offset: 3px; border-radius: 2px; }
 .steps { display:grid; gap:.375rem; margin:0; padding-inline-start:1.25rem; color:var(--text-secondary); font-size:.875rem; line-height:1.5; }
+.adTypes { min-width: 0; margin: 0; border: 0; padding: 0; }

@@ -61,7 +61,7 @@ async function open(file, name, props, wrap = loaded => loaded[name]) {
   };
   const api = {
     liveSettings: record('live'), liveStackSettings: record('stack'), liveCreativeAddition: record('advert'), submit: record('submit'),
-    details: async () => campaign, creation: async () => null,
+    details: async () => campaign, creation: async () => null, capabilities: async () => ({ supportedAdTypes: ['image'], textAds: null }),
   };
   const loaded = require('./fixtures/ui-components.cjs').loadSource(file, {
     'next/link': { __esModule: true, default: ({ children, ...rest }) => h('a', rest, children) },

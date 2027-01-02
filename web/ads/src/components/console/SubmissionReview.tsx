@@ -7,6 +7,7 @@ import { ApiError } from '@crimfig/api-client';
 import { adsApi } from '../../lib/ads-api-client';
 import { amount, fieldValue } from '../../lib/admin-format';
 import { resolvedSchedule, scheduleText } from '../../lib/daily-schedule';
+import { TextAdPreview } from './TextAdPreview';
 import { MediaPreview } from '../MediaPreview';
 import { ActionFeedback } from '../ui/action-feedback';
 import { Badge } from '../ui/badge';
@@ -34,7 +35,9 @@ function hours(campaign: unknown, legacyHours?: unknown, group?: unknown) {
 
 function AdContent({ ad }: { ad: Ad }) {
   const link = safeLink(ad.destinationUrl);
-  return <div className={styles.ad}>
+  const text = ad.adType === 'text';
+  return <div className={styles.ad} data-text={text || undefined}>
+    {text && <TextAdPreview ad={ad} allSizes />}
     {ad.imageUrl && <div className={styles.media}><MediaPreview source={ad.imageUrl} mode="review" /></div>}
     {ad.videoUrl && <div className={styles.media}><MediaPreview source={ad.videoUrl} mode="review" /></div>}
     <div className={styles.words}>
@@ -42,6 +45,7 @@ function AdContent({ ad }: { ad: Ad }) {
       {ad.bodyText && <p>{ad.bodyText}</p>}
       {ad.ctaText && <p>Button: {ad.ctaText}</p>}
       <p>Link: {link ? <a href={link} target="_blank" rel="noopener noreferrer">{ad.destinationUrl}</a> : <>{ad.destinationUrl || 'none'} <strong>(this link cannot be opened)</strong></>}</p>
+      {text && <p>Open the link. Check that the last page that loads matches the words and the website name on the ad.</p>}
     </div>
   </div>;
 }
