@@ -85,7 +85,7 @@ test('publishers see only whether the account is active, even if an old API stil
   const card = ['components/console/PromoterQualityCard.tsx', 'PromoterQualityCard'];
   const active = await mount(...card, () => ({ isSuspended: false, suspensionReason: null, trustScore: 41, invalidInteractions: 9, invalidRatePct: 30 }));
   assert.match(active.text(), /account is active/);
-  assert.equal(document.querySelector('a').getAttribute('href'), '/support?workspace=promoter');
+  assert.equal(document.querySelector('a').getAttribute('href'), '/support?workspace=promoter&topic=account');
   assert.doesNotMatch(active.text(), /41|30|score|invalid|flagged|filtered|review/i);
   await React.act(async () => root.unmount());
   const stopped = await mount(...card, () => ({ isSuspended: true, suspensionReason: 'Unverified identity' }));

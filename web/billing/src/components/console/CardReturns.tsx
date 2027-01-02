@@ -5,6 +5,7 @@ import { cancelCardReturn, type CardReturn, type CardReturnQuote, listCardReturn
 import type { WithdrawalAvailability } from '../../lib/withdrawal-api';
 import { DateTime } from '../../../../../shared/ui/datetime/DateTime';
 import { Alert, AlertDescription } from '../ui/alert';
+import Link from 'next/link';
 import { Button } from '../ui/button';
 import css from './AdminPages.module.css';
 import { MoreInfo } from './MoreInfo';
@@ -49,7 +50,7 @@ export function CardReturns({ deposits, onChanged }: { deposits: WithdrawalAvail
         <div className={css.row}><Button type="button" loading={busy} disabled={busy} onClick={() => void confirm()}>Return to my card</Button>
           <Button type="button" variant="outline" disabled={busy} onClick={() => { setQuote(null); setError(null); }}>Back</Button></div>
       </div> : item.canReturn ? <div className={css.row}><Button type="button" size="sm" variant="outline" disabled={busy} aria-label={`Return ${usd(item.amountUsdCents)} to card`} onClick={() => void review(item.depositId)}>Return to card</Button></div>
-        : <p className={css.quiet}>Contact support to return this money.</p>}
+        : <p className={css.quiet}><Link href="/support">Ask us</Link> to return this money.</p>}
     </li>)}</ul>}
     {rows.length > 0 && <ul className={css.list} aria-label="Your card returns">{rows.slice(0, 10).map(item => <li key={item.id} className={css.entry}>
       <span className={css.text}><strong>{usd(item.amountUsdCents)}</strong>, {ngn(item.amountNgnKobo)} to your card</span>

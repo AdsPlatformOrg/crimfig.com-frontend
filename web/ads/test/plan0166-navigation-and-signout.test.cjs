@@ -136,16 +136,12 @@ for (const app of ['ads', 'auth', 'billing']) {
   });
 }
 
-test('Auth LandingPage removes inline FAQ, footer links to plain-language /faq pages on Auth and Billing', () => {
+test('the public footers have one help link, and no FAQ of their own', () => {
   const authLanding = fs.readFileSync(path.resolve(__dirname, '../../auth/src/components/landing/LandingPage.tsx'), 'utf8');
   assert.doesNotMatch(authLanding, /LandingFAQ/);
-
-  const authFooter = fs.readFileSync(path.resolve(__dirname, '../../auth/src/components/landing/LandingFooter.tsx'), 'utf8');
-  assert.match(authFooter, /href="\/faq"[^>]*>Account FAQ/);
-
-  const billingFooter = fs.readFileSync(path.resolve(__dirname, '../../billing/src/components/landing/LandingFooter.tsx'), 'utf8');
-  assert.match(billingFooter, /href="\/faq"[\s\S]*Billing FAQ/);
-
-  const authFaq = fs.readFileSync(path.resolve(__dirname, '../../auth/src/app/faq/page.tsx'), 'utf8');
-  assert.doesNotMatch(authFaq, /fingerprint|HTTP-only/i);
+  for (const app of ['ads', 'auth', 'billing']) {
+    const footer = fs.readFileSync(path.resolve(__dirname, `../../${app}/src/components/landing/LandingFooter.tsx`), 'utf8');
+    assert.match(footer, /Help &(amp;)? Support/, app);
+    assert.doesNotMatch(footer, /FAQ/, app);
+  }
 });

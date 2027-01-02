@@ -377,6 +377,7 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
               : website.policyStatus === 'rejected'
               ? 'This website was not approved for paid ads.'
               : 'This website needs approval to show paid ads.'}
+            {(wasRejected || website.isSuspended) && <> <Link href={`/support?workspace=promoter&about=website:${website.id}`} className="tw:text-[var(--text-link)] tw:underline">Ask us for help</Link></>}
           </p>
         </div>
 

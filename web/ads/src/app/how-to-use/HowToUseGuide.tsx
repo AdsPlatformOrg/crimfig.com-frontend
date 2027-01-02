@@ -514,34 +514,9 @@ export function HowToUseGuide() {
           }}
         >
           <p style={{ margin: 0, fontSize: '0.9375rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-            Have questions about pricing, publisher earnings, or verification? Check our{' '}
-            <Link href="/faq" style={{ color: 'var(--text-link)', fontWeight: 600, textDecoration: 'none' }}>
-              FAQs
-            </Link>{' '}
-            or open{' '}
-            <Link href="/help" style={{ color: 'var(--text-link)', fontWeight: 600, textDecoration: 'none' }}>
-              Help &amp; Support
-            </Link>
-            .
+            Need more help? Search our answers or send us a message.
           </p>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
-            <Link
-              href="/faq"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                minHeight: '44px',
-                padding: '0 1rem',
-                borderRadius: '0.5rem',
-                border: '1px solid var(--border-subtle)',
-                color: 'var(--text-primary)',
-                fontWeight: 600,
-                fontSize: '0.875rem',
-                textDecoration: 'none',
-              }}
-            >
-              Read FAQs
-            </Link>
             <Link
               href="/help"
               style={{

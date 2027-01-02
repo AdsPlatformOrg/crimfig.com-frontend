@@ -10,7 +10,7 @@ export function usePreviewCopy() {
     locale === 'fr' || locale === 'es' ? previewMessages[source][locale] : source;
 }
 
-export function adsPreviewHref(path: '/' | '/about' | '/faq' | '/help' | '/how-to-use' | '/#cookie-settings', locale: Locale) {
+export function adsPreviewHref(path: '/' | '/about' | '/help' | '/how-to-use' | '/#cookie-settings', locale: Locale) {
   if (locale !== 'fr' && locale !== 'es') return path;
   const [pathname, fragment] = path.split('#');
   return `${pathname}?lang=${locale}${fragment ? '#' + fragment : ''}`;

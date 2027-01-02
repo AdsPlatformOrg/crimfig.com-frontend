@@ -87,9 +87,6 @@ export function LandingFooter({ onLaunchConsole }: LandingFooterProps) {
               <span>CrimFig Account</span>
               <ExternalLink style={{ width: 12, height: 12 }} />
             </a>
-            <Link href="/faq" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>
-              Billing FAQ
-            </Link>
             <a href={helpUrl()} style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>
               Help &amp; Support
             </a>
