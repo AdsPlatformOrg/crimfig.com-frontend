@@ -135,7 +135,12 @@
   border-bottom: 1px solid var(--border-subtle);
   text-align: start;
   font-weight: 400;
-  overflow-wrap: anywhere;
+}
+
+/* Amounts never break in the middle. */
+.impact td,
+.impact thead th:not(:first-child) {
+  white-space: nowrap;
 }
 
 .impact thead th {

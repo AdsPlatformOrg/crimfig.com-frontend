@@ -50,7 +50,10 @@ function describe(change: Change) {
     case 'move_money': return `Move ${usd(change.amountCents)} from ${potNames[change.from]} to ${potNames[change.to]}`;
     case 'pot_target': return `Change the ${potNames[change.pot]} target to ${usd(change.targetCents)}`;
     case 'refill_share': return `Use ${change.percent}% of CRIMFIG’s share for refills`;
-    case 'claim_limits': return `Limit new claims to ${limitText(change.dailyCents)} a day and ${limitText(change.monthlyCents)} in 30 days`;
+    case 'claim_limits': {
+      const limits = [change.dailyCents !== null && `${usd(change.dailyCents)} a day`, change.monthlyCents !== null && `${usd(change.monthlyCents)} in 30 days`].filter(Boolean);
+      return limits.length ? `Limit new claims to ${limits.join(' and ')}` : 'Remove the limits on new claims';
+    }
   }
 }
 
@@ -212,7 +215,7 @@ export function RewardMoney({ transfers = [] }: { transfers?: OldTransfer[] }) {
 
             <section className={styles.section} aria-label="Refills and limits">
               <p>After a publisher is paid, <strong>{money.sharePercent}%</strong> of CRIMFIG’s share refills the pots in this order.</p>
-              <p>New ad credit claims can cost at most: <strong>{limitText(money.limits.dailyCents)}</strong> a day, <strong>{limitText(money.limits.monthlyCents)}</strong> in 30 days.</p>
+              <p>Limits on new ad credit claims. A day: <strong>{limitText(money.limits.dailyCents)}</strong>. 30 days: <strong>{limitText(money.limits.monthlyCents)}</strong>.</p>
               {feedback('refills:all')}{confirmation('refills:all')}
               {money.can.pause && pending?.at !== 'refills:all' && <div><Button size="sm" variant="outline" disabled={locked} onClick={() => pause('all', 'All pots', !money.allRefillsPaused)}>{money.allRefillsPaused ? 'Start all refills' : 'Pause all refills'}</Button></div>}
             </section>

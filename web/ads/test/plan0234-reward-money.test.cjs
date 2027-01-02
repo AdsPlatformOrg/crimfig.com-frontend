@@ -62,7 +62,7 @@ test('one pot can be paused with a code', async () => {
 });
 test('the pots say what is left, promised and kept for safety, and who waits', async () => {
   const view = await mount([rewardMoney({ waiting: { people: 2, costCents: 550 } })]);
-  assert.match(view.text(), /\$20\.00 left to give.*Total\$47\.50Already promised\$27\.50.*Days left12/); assert.match(view.text(), /Kept for safety\$100\.00/); assert.match(view.text(), /2 people are waiting to claim/); assert.match(view.text(), /No limit a day, \$90\.00 in 30 days/);
+  assert.match(view.text(), /\$20\.00 left to give.*Total\$47\.50Already promised\$27\.50.*Days left12/); assert.match(view.text(), /Kept for safety\$100\.00/); assert.match(view.text(), /2 people are waiting to claim/); assert.match(view.text(), /A day: No limit\. 30 days: \$90\.00/);
 });
 test('an advertiser whose claim must wait reads nothing about money pots', async () => {
   dom = new JSDOM('<div id="root"></div>', { url: 'https://ads.example.test/' });
