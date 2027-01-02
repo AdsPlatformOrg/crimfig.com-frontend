@@ -93,7 +93,7 @@ test('PLAN-0224: Platform Admin is one choice, and an Advanced power is sent onl
  for(const advanced of [false,true]){const posts=[];await mount(sends(posts,overview(),[{email:'ada@example.test',state:'registered',usableFrom:null}]),async dom=>{
   await click('Give access');assert.ok([...document.querySelectorAll('input[type=checkbox]')].every(box=>!box.checked),'nothing dangerous is ticked for you');
   assert.deepEqual([...document.querySelectorAll('form option')].map(item=>item.textContent),['Platform Admin']);await choose('ADA@example');
-  if(advanced){await tick('Approve withdrawals');assert.match(document.querySelector('form').textContent,/already have a registered computer/);}
+  if(advanced){await tick('Approve withdrawals');assert.match(document.querySelector('form').textContent,/already have a registered device/);}
   await enterCode();await submit(dom);assert.equal(posts.length,1);const {requestId,...sent}=posts[0].body;assert.match(posts[0].url,/platform-access\/changes$/);
   assert.deepEqual(sent,{targetUserId:other,action:'grant',choices:advanced?['platform_admin','approve_withdrawals']:['platform_admin'],code:'123456'});
  });}
