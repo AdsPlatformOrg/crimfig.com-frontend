@@ -11,7 +11,7 @@ import { ecosystemOrigin } from '../../../../../shared/ui/origins';
 const endpoint = '/api/v1/auth/platform-access/action-confirmations';
 
 export interface MoneyAction {
-  kind: 'reserve_transfer' | 'seed_commitment' | 'switch_on';
+  kind: 'switch_on' | 'reward_change_ask' | 'reward_change_approve' | 'reward_refills';
   title: string;
   rows: [label: string, value: string][];
   /** Exactly what the server compares with the confirmation. */
@@ -37,11 +37,13 @@ export async function postAction(url: string, body: unknown, fallback: string) {
 type Access = { authenticator: 'ready' | 'waiting' | 'missing' | 'not_allowed'; readyFrom: string | null };
 
 /** Shows exactly what will happen and asks for one authenticator code. The code is good for this action only. */
-export function MoneyActionConfirm({ action, run, onCancel }: {
+export function MoneyActionConfirm({ action, run, onCancel, children }: {
   action: MoneyAction;
   run: () => Promise<void>;
   /** `stale` means this request was already used, so the next try needs a new one. */
   onCancel: (stale: boolean) => void;
+  /** Shown under the details, for example the old and new numbers. */
+  children?: React.ReactNode;
 }) {
   const [access, setAccess] = useState<Access>(), [loadError, setLoadError] = useState(false);
   const [code, setCode] = useState(''), [busy, setBusy] = useState(false), [confirmed, setConfirmed] = useState(false), [stale, setStale] = useState(false);
@@ -100,6 +102,7 @@ export function MoneyActionConfirm({ action, run, onCancel }: {
           </div>
         ))}
       </dl>
+      {children}
       {!access && !loadError && <p role="status">Checking your authenticator…</p>}
       {loadError && <ActionFeedback variant="destructive" title="Your authenticator could not be checked."
         action={<Button variant="outline" onClick={() => void check()}>Try again</Button>} />}
