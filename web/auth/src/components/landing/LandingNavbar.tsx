@@ -20,7 +20,7 @@ export function LandingNavbar() {
   const isSignedIn = snapshot.status === 'authenticated' && !snapshot.signOut;
   const links = [
     { href: isSignedIn ? `${adsBase}/dashboard` : `${adsBase}/`, label: 'Ads' },
-    { href: `${adsBase}/faq`, label: 'Ads FAQ' },
+    { href: `${adsBase}/help`, label: 'Help & Support' },
   ];
 
   return (

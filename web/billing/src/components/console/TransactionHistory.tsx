@@ -128,6 +128,8 @@ export function TransactionHistory(props: Props) {
 function Row({ row, checkingReference, findingRequest, onCheckPayment, onFindCheckout }: Omit<Props, 'version'> & { row: HistoryRow }) {
   const [open, setOpen] = useState(false);
   const unpaid = row.type === 'wallet_fund' && row.status === 'pending';
+  // A bank can be late even after we have paid, so every withdrawal has it.
+  const needsHelp = row.type === 'wallet_withdraw' || (row.type === 'wallet_fund' && row.status !== 'completed');
   return (
     <TableRow data-phone-details={open ? 'open' : 'closed'}>
       <TableCell>
@@ -138,6 +140,7 @@ function Row({ row, checkingReference, findingRequest, onCheckPayment, onFindChe
           {row.reference && <Button type="button" variant="outline" size="sm" disabled={checkingReference === row.reference} onClick={() => onCheckPayment(row.reference!)}>Check payment</Button>}
           {row.fundingRequestId && <Button type="button" variant="outline" size="sm" disabled={findingRequest === row.fundingRequestId} onClick={() => onFindCheckout(row.fundingRequestId!, row.reference || undefined)}>Find checkout</Button>}
         </span>}
+        {needsHelp && <span className={css.actions}><a href={`/support?about=transaction:${row.id}`}>Get help<span className="tw:sr-only"> with {row.label}, {usd(row.amountUsd)}</span></a></span>}
       </TableCell>
       <TableCell data-phone="date" className={css.date}><DateTime value={row.createdAt} time /></TableCell>
       <TableCell data-phone="status"><Badge variant={row.status === 'completed' ? 'secondary' : row.status === 'failed' ? 'destructive' : 'outline'}>{STATUSES[row.status] ?? row.status}</Badge></TableCell>

@@ -111,7 +111,7 @@ test('a wrong code moves no money; a lost reply is checked, never sent again', a
   found = false; await promoter(handlers, async page => { await page.click('Check my request'); assert.match(page.text(), /no money was set aside/); assert.ok(document.querySelector('#billing-withdraw-amount')); assert.equal(window.location.search, ''); }, url);
 });
 test('publishers see why they cannot ask, and never a staff reason', async () => {
-  for (const [state, shown] of [[{ reason: 'below_minimum', availableUsdCents: 100 }, /enough money.*minimum is \$5\.00/], [{ reason: 'waiting_period', readyAt: '2026-01-03T00:00:00Z' }, /You can withdraw from/], [{ reason: 'contact_support' }, /Contact support/], [{ reason: 'not_open' }, /not open yet/], [{ reason: 'made_up' }, /not available right now/]])
+  for (const [state, shown] of [[{ reason: 'below_minimum', availableUsdCents: 100 }, /enough money.*minimum is \$5\.00/], [{ reason: 'waiting_period', readyAt: '2026-01-03T00:00:00Z' }, /You can withdraw from/], [{ reason: 'contact_support' }, /Ask us for help/], [{ reason: 'not_open' }, /not open yet/], [{ reason: 'made_up' }, /not available right now/]])
     await promoter(asking({ '/withdrawals/availability': () => ({ ...openNow, available: false, ...state }) }), async page => { assert.match(page.text(), shown); assert.equal(document.querySelector('#billing-withdraw-amount').disabled, true); assert.equal(page.button('Continue').disabled, true); });
   await promoter(asking({ '/api/v1/withdrawals': () => [{ ...row, status: 'cancelled', refused: true, canCancel: false, reason: 'risk_denied', refusalReason: 'suspected fraud' }] }), async page => { assert.match(page.text(), /Not approved\. The money is back/); assert.doesNotMatch(page.text(), /risk|fraud/i); });
 });

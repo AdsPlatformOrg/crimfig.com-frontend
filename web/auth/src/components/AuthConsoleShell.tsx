@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { CircleHelp, Headphones, KeyRound, LayoutGrid, Smartphone, UserRound } from 'lucide-react';
+import { CircleHelp, KeyRound, LayoutGrid, Smartphone, UserRound } from 'lucide-react';
 import { AccountMenu } from '../../../../shared/ui/account-menu';
 import { AppFrame } from '../../../../shared/ui/frame/AppFrame';
 import { FrameTabs } from '../../../../shared/ui/frame/FrameTabs';
@@ -40,8 +40,7 @@ export function AuthConsoleShell({ children, activePath = '/dashboard' }: AuthCo
     { id: 'security', label: 'Security', href: '/security', icon: KeyRound },
     { id: 'sessions', label: 'Devices', href: '/sessions', icon: Smartphone },
     { id: 'apps', label: 'Connected apps', shortLabel: 'Apps', href: '/apps', icon: LayoutGrid },
-    { id: 'support', label: 'Support', href: '/support', icon: Headphones, low: true },
-    { id: 'faq', label: 'Help', href: `${ads}/faq`, icon: CircleHelp, low: true },
+    { id: 'support', label: 'Help & Support', shortLabel: 'Help', href: '/support', icon: CircleHelp, low: true },
   ];
   const page = activePath.split('/')[1] || 'dashboard';
   const inSecurity = SECURITY_TABS.some(tab => tab.id === page);
