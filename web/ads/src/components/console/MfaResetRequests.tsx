@@ -5,6 +5,7 @@ import { sessionFetch } from "@/lib/session";
 import { Button, Card, CardContent, Input } from "../ui";
 import { CodeInput } from "../../../../../shared/ui/code-input/CodeInput";
 import { DateTime } from "../../../../../shared/ui/datetime/DateTime";
+import { optionalReason } from "../../../../../shared/ui/reason/optionalReason";
 import styles from "./PlatformAccess.module.css";
 
 type ResetRequest = { id: string; user_id: string; email: string; requested_at: string; expires_at: string };
@@ -29,7 +30,7 @@ export function MfaResetRequests({ actorId, onCount }: { actorId: string; onCoun
     flight.current = true; setBusy(true); setError(""); setRefused(""); setMessage("");
     try {
       const res = await sessionFetch(`${endpoint}/${request.id}/decision`, { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ decision, code: codes[request.id] ?? "", reason: (reasons[request.id] ?? "").trim() }) });
+        body: JSON.stringify({ decision, code: codes[request.id] ?? "", reason: decision === "reject" ? optionalReason(reasons[request.id] ?? "") : (reasons[request.id] ?? "").trim() }) });
       const body = await res.json();
       if (!res.ok || body.status !== "success") throw Error(typeof body.message === "string" ? body.message : "The decision was not confirmed. Refresh to check.");
       if (alive.current) setMessage(decision === "approve" ? "Two-step sign-in was reset. The person was signed out everywhere." : "Request rejected.");
@@ -47,20 +48,20 @@ export function MfaResetRequests({ actorId, onCount }: { actorId: string; onCoun
         {!requests && !error && <p role="status">Loading requests…</p>}
         {requests && !requests.length && <p>No open requests.</p>}
         {requests?.map((request) => {
-          const ready = /^\d{6}$/.test(codes[request.id] ?? "") && (reasons[request.id] ?? "").trim().length >= 3;
+          const coded = /^\d{6}$/.test(codes[request.id] ?? ""), checked = (reasons[request.id] ?? "").trim().length >= 3;
           return (
             <article key={request.id} className={styles.item}>
               <h3 className="tw:break-all">{request.email}</h3>
               <p>Asked <DateTime value={request.requested_at} time />. Expires <DateTime value={request.expires_at} time />.</p>
               {request.user_id === actorId ? <p>A different Platform Admin must decide your request.</p> : <>
-                <label>How you checked it is them
+                <label>How you checked it is them (optional if you reject)
                   <Input maxLength={500} value={reasons[request.id] ?? ""} onChange={(e) => setReasons((all) => ({ ...all, [request.id]: e.target.value }))} /></label>
                 <div className="tw:grid tw:gap-2"><label htmlFor={`mfa-reset-${request.id}`}>Your authenticator code</label>
                   <CodeInput id={`mfa-reset-${request.id}`} value={codes[request.id] ?? ""} disabled={busy} aria-invalid={refused === request.id ? true : undefined} aria-describedby={refused === request.id ? "mfa-reset-error" : undefined}
                     onChange={(code) => setCodes((all) => ({ ...all, [request.id]: code }))} /></div>
                 <div className="tw:flex tw:flex-wrap tw:gap-2">
-                  <Button variant="outline" disabled={busy || !ready} onClick={() => void decide(request, "reject")}>Reject</Button>
-                  <Button variant="destructive" disabled={busy || !ready} onClick={() => void decide(request, "approve")}>Reset two-step sign-in</Button>
+                  <Button variant="outline" disabled={busy || !coded} onClick={() => void decide(request, "reject")}>Reject</Button>
+                  <Button variant="destructive" disabled={busy || !coded || !checked} onClick={() => void decide(request, "approve")}>Reset two-step sign-in</Button>
                 </div>
               </>}
             </article>

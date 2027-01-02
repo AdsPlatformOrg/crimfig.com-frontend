@@ -16,6 +16,7 @@ import {
   Input,
 } from '../ui';
 import { DateTime } from '../../../../../shared/ui/datetime/DateTime';
+import { optionalReason } from '../../../../../shared/ui/reason/optionalReason';
 
 interface SwitchRow {
   key: string;
@@ -226,8 +227,7 @@ export function AdminRewardsControlsView() {
   function handleToggle(sw: SwitchRow) {
     const at = `switch:${sw.key}`;
     const next = sw.enabled ? 'OFF' : 'ON';
-    const reason = (switchReasons[sw.key] || '').trim() || `Platform Admin toggled ${sw.key} to ${next}`;
-    if (reason.length < 3) return refuse(at, 'Enter a reason of at least 3 characters.');
+    const reason = optionalReason(switchReasons[sw.key] || `Platform Admin toggled ${sw.key} to ${next}`);
     const requestId = crypto.randomUUID();
     const change: PendingAction = {
       at,
@@ -254,8 +254,7 @@ export function AdminRewardsControlsView() {
     const amountCents = readAmount(at, transferAmountUsd);
     if (amountCents === null) return;
     if (fromReserve === toReserve) return refuse(at, 'Source and destination reserves must be different.');
-    const reason = transferReason.trim();
-    if (reason.length < 3) return refuse(at, 'Provide a transfer reason (minimum 3 characters).');
+    const reason = optionalReason(transferReason);
     const requestId = pendingTransferId.current ?? (pendingTransferId.current = crypto.randomUUID());
     const details = { fromReserve, toReserve, amountCents, reason };
     begin(
@@ -283,8 +282,8 @@ export function AdminRewardsControlsView() {
     const at = 'seed';
     const amountCents = readAmount(at, seedAmountUsd);
     if (amountCents === null) return;
-    const commitmentRef = seedRef.trim(), reason = seedReason.trim();
-    if (commitmentRef.length < 3 || reason.length < 3) return refuse(at, 'Commitment reference and reason require at least 3 characters.');
+    const commitmentRef = seedRef.trim(), reason = optionalReason(seedReason);
+    if (commitmentRef.length < 3) return refuse(at, 'Commitment reference requires at least 3 characters.');
     const requestId = pendingSeedId.current ?? (pendingSeedId.current = crypto.randomUUID());
     const details = { targetPool: seedPool, amountCents, commitmentRef, reason };
     begin(
@@ -414,8 +413,9 @@ export function AdminRewardsControlsView() {
                   {!sw.isLockedOff && (sw.enabled || data.actorCapabilities?.canTurnSwitchesOn !== false) && pending?.at !== `switch:${sw.key}` && (
                     <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
                       <Input
-                        aria-label={`Reason for changing ${switchLabel(sw.label)}`}
-                        placeholder="Optional audit note (min 3 chars)"
+                        aria-label={`Reason for changing ${switchLabel(sw.label)} (optional)`}
+                        placeholder="Reason (optional)"
+                        maxLength={500}
                         value={switchReasons[sw.key] || ''}
                         onChange={e => setSwitchReasons(prev => ({ ...prev, [sw.key]: e.target.value }))}
                         style={{ maxWidth: 340 }}
@@ -541,8 +541,9 @@ export function AdminRewardsControlsView() {
                       style={{ maxWidth: 230 }}
                     />
                     <Input
-                      aria-label="Commitment reason"
-                      placeholder="Reason (e.g. Initial pool bootstrap)"
+                      aria-label="Commitment reason (optional)"
+                      placeholder="Reason (optional)"
+                      maxLength={500}
                       value={seedReason}
                       onChange={e => setSeedReason(e.target.value)}
                       style={{ maxWidth: 240 }}
@@ -584,8 +585,9 @@ export function AdminRewardsControlsView() {
                       style={{ maxWidth: 140 }}
                     />
                     <Input
-                      aria-label="Transfer reason"
-                      placeholder="Transfer reason (e.g. Fund promo reserve)"
+                      aria-label="Transfer reason (optional)"
+                      placeholder="Reason (optional)"
+                      maxLength={500}
                       value={transferReason}
                       onChange={e => setTransferReason(e.target.value)}
                       style={{ maxWidth: 320 }}
