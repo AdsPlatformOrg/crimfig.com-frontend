@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { AuthAdminGuard } from './AuthAdminGuard';
 import { consentSession } from '../lib/consent';
+import { DateTime } from '../../../../shared/ui/datetime/DateTime';
 import { ThemeSwitcher } from './ThemeSwitcher';
 import { Badge, Button, Card, Input } from './ui';
 
@@ -754,7 +755,7 @@ function ErrorMonitorAuthedConsole() {
                   </span>
                 </div>
                 <span style={{ color: 'var(--text-secondary)', fontFamily: 'monospace' }}>
-                  {new Date(hop.occurredAt).toISOString()}
+                  <DateTime value={hop.occurredAt} time />
                 </span>
               </div>
             ))}
@@ -854,6 +855,10 @@ function ErrorMonitorAuthedConsole() {
                         marginTop: '8px',
                       }}
                     >
+                      <span>Last seen <strong><DateTime value={group.lastSeenAt} time /></strong></span>
+                      {group.occurrenceCount > 1 && (
+                        <span>First seen <DateTime value={group.firstSeenAt} time /></span>
+                      )}
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                         <AlertTriangle size={13} />
                         <strong>{group.occurrenceCount}</strong> occurrence{group.occurrenceCount === 1 ? '' : 's'}
@@ -936,8 +941,8 @@ function ErrorMonitorAuthedConsole() {
                             </span>
                           )}
                         </div>
-                        <span style={{ color: 'var(--text-secondary)', fontFamily: 'monospace' }}>
-                          {new Date(occ.occurredAt).toISOString()}
+                        <span style={{ color: 'var(--text-secondary)' }}>
+                          <DateTime value={occ.occurredAt} time />
                         </span>
                       </div>
                     ))}
@@ -1003,7 +1008,7 @@ function ErrorMonitorAuthedConsole() {
               {src.lastEventAt && (
                 <div style={{ fontSize: '10px', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '4px' }}>
                   <Clock size={11} />
-                  <span>Last event: {new Date(src.lastEventAt).toISOString()}</span>
+                  <span>Last event: <DateTime value={src.lastEventAt} time /></span>
                 </div>
               )}
             </div>
