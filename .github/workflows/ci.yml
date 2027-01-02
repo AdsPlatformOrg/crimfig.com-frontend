@@ -110,6 +110,9 @@ jobs:
       - name: Email confirmation screens
         run: node --test web/ads/test/plan0210-confirm-email.test.cjs
 
+      - name: CRIMFIG news choices
+        run: node --test web/ads/test/plan0233-email-news.test.cjs
+
       - name: Unreleased pages stay local
         run: node --test web/ads/test/plan0217-local-only.test.cjs
 
