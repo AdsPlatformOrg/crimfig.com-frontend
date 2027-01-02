@@ -104,19 +104,22 @@ export async function startFunding(amountUsd: number, saveCard: boolean, request
     validFundingReference(json?.data?.reference) ? json.data.reference : undefined); }
 }
 
+/** Checks one ledger row from the server before any screen shows it. */
+export function transactionRow(row: any) {
+  if (typeof row?.id !== 'string' || !row.id || typeof row.type !== 'string' || typeof row.status !== 'string' ||
+      !Number.isSafeInteger(row.amountUsdCents) || row.amountUsdCents < 0 ||
+      (row.amountNgnKobo !== null && (!Number.isSafeInteger(row.amountNgnKobo) || row.amountNgnKobo < 0)) ||
+      !Number.isFinite(new Date(row.createdAt).getTime()) || typeof row.description !== 'string' ||
+      (row.reference !== null && typeof row.reference !== 'string')) throw new Error('Transaction history returned an invalid entry.');
+  return { id: row.id, type: row.type, status: row.status, description: row.description,
+    fundingRequestId:row.type==='wallet_fund'&&row.provider==='paystack'&&validFundingRequestId(row.parsedMetadata?.fundingRequestId)?row.parsedMetadata.fundingRequestId.toLowerCase():null,
+    reference: row.reference, amountUsd: row.amountUsdCents / 100,
+    amountNgn: row.amountNgnKobo === null ? null : row.amountNgnKobo / 100,
+    createdAt: row.createdAt };
+}
+
 export async function loadTransactions() {
   const data = await billingData('/api/v1/transactions');
   if (!Array.isArray(data?.items) || !Number.isSafeInteger(data.total) || data.total < data.items.length) throw new Error('Transaction history is unavailable.');
-  return data.items.map((row: any) => {
-    if (typeof row?.id !== 'string' || !row.id || typeof row.type !== 'string' || typeof row.status !== 'string' ||
-        !Number.isSafeInteger(row.amountUsdCents) || row.amountUsdCents < 0 ||
-        (row.amountNgnKobo !== null && (!Number.isSafeInteger(row.amountNgnKobo) || row.amountNgnKobo < 0)) ||
-        !Number.isFinite(new Date(row.createdAt).getTime()) || typeof row.description !== 'string' ||
-        (row.reference !== null && typeof row.reference !== 'string')) throw new Error('Transaction history returned an invalid entry.');
-    return { id: row.id, type: row.type, status: row.status, description: row.description,
-      fundingRequestId:row.type==='wallet_fund'&&row.provider==='paystack'&&validFundingRequestId(row.parsedMetadata?.fundingRequestId)?row.parsedMetadata.fundingRequestId.toLowerCase():null,
-      reference: row.reference, amountUsd: row.amountUsdCents / 100,
-      amountNgn: row.amountNgnKobo === null ? null : row.amountNgnKobo / 100,
-      createdAt: row.createdAt };
-  });
+  return data.items.map(transactionRow);
 }
