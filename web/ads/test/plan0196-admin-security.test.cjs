@@ -105,11 +105,13 @@ test('Money to review keeps every count, and two people decide on held earnings'
 test('PLAN-0220: on Security alone, an admin without Billing access can register a device and sees nothing else', async () => {
   const computers = { actorId: 'actor', canRequest: true, registrationRunning: true, otherApprovers: 1, authenticator: 'ready', authenticatorReadyFrom: null, own: [], waiting: [], registered: [], withdrawalAccess: { given: false, readyFrom: null } };
   const open = (path, answer, run) => browser({ '/platform-access/me': () => ({ staff: true, open: ['platform_access'], needs: { security: 'Platform Admin', billing_admin: 'Platform Admin' }, givers: ['Ada'] }), '/approval-computers': answer }, async page => {
-    const { BillingAdminShell } = page.load('billing/src/components/console/BillingAdminShell.tsx', { 'next/navigation': { usePathname: () => path, useRouter: () => ({ push() {} }) }, SessionGate: { SessionGate: ({ children }) => children } });
+    const { BillingAdminShell } = page.load('billing/src/components/console/BillingAdminShell.tsx', { 'next/navigation': { usePathname: () => path, useRouter: () => ({ push() {} }) }, SessionGate: { SessionGate: ({ children }) => children }, BillingShell: { BillingTools: () => null, BillingFooter: () => null } });
     await page.render(React.createElement(BillingAdminShell, null, 'private details')); assert.doesNotMatch(page.text(), /private details/); await run(page);
   });
   await open('/admin/security', () => computers, async page => {
-    assert.match(page.text(), /You can register this device now/); assert.ok(page.button('Set up this device')); assert.doesNotMatch(page.text(), /You need|Money to review|Overview/); assert.equal(document.querySelector('nav'), null);
+    assert.match(page.text(), /You can register this device now/); assert.ok(page.button('Set up this device')); assert.doesNotMatch(page.text(), /You need|Money to review|Overview/);
+    // Their own menu, with only the page the server opens (PLAN-0235).
+    assert.deepEqual([...document.querySelectorAll('nav[aria-label="Admin"] a')].map(link => link.textContent), ['AccessAccess']);
     assert.ok(page.calls.every(c => /platform-access\/me|approval-computers/.test(c.url)), 'no security details are asked for');
   });
   await open('/admin/security', () => refused(403, 'x'), async page => { assert.match(page.text(), /You need Platform Admin\. Ada can give it to you/); assert.equal(page.button('Set up this device'), undefined); });

@@ -7,14 +7,16 @@ import { Plus } from 'lucide-react';
 import { AccountMenu } from '../../../../../shared/ui/account-menu';
 import { ConfirmEmailNotice } from '../../../../../shared/ui/confirm-email/ConfirmEmailNotice';
 import { AppFrame } from '../../../../../shared/ui/frame/AppFrame';
+import { adminHome } from '../../../../../shared/ui/frame/admin-menu';
 import type { FramePlace } from '../../../../../shared/ui/frame/menu';
 import { useAdminAccess } from '../../../../../shared/ui/admin-access';
 import { customerPages, staffPages } from '../../../../../shared/ui/frame/pages';
 import { PLACES } from '../../../../../shared/ui/frame/places';
+import { useAdminMenu } from '../../../../../shared/ui/frame/use-admin-menu';
 import { LanguagePicker } from '../../../../../shared/ui/localization/LanguagePicker';
 import { publishedLocales } from '../../../../../shared/ui/localization/locale';
 import { ecosystemOrigin } from '../../../../../shared/ui/origins';
-import { securityBadge, SecurityAlertBar, useSecurityWatch } from '../../../../../shared/ui/security-alert';
+import { SecurityAlertBar } from '../../../../../shared/ui/security-alert';
 import { signOutWarning, tidyCampaignDrafts } from '../../lib/campaign-draft';
 import { dashboardSession, sessionFetch } from '../../lib/session';
 import { placeOf, rememberPlace } from '../../lib/start-place';
@@ -41,7 +43,6 @@ const STEP_FORM = /^\/campaigns\/(new|[^/]+\/edit)$|\/(adverts|slots)\/new$|\/ad
 export function AdsConsoleShell({ children, role, activeNavId, pendingSession = false }: AdsConsoleShellProps) {
   const pathname = usePathname();
   const { access: { open } } = useAdminAccess();
-  const [supportUnread, setSupportUnread] = useState(0);
   const [lastPages, setLastPages] = useState<Partial<Record<WorkspaceRole, string>>>({});
   const origins = {
     auth: ecosystemOrigin('auth', process.env.NEXT_PUBLIC_AUTH_WEB_URL),
@@ -55,37 +56,11 @@ export function AdsConsoleShell({ children, role, activeNavId, pendingSession = 
       .catch(() => { /* Drafts stay until we know whose they are. */ });
   }, [pendingSession]);
 
-  const security = useSecurityWatch(sessionFetch, '/api/v1/ads/billing/security-status', role === 'admin' && !pendingSession && open.includes('security'));
-  // Billing can still refuse. Then neither the link nor the bar shows.
-  const items = workspaceNavigation(role, open, origins).filter(item => item.id !== 'security' || security.state !== 'none');
-  const canReadSupport = role === 'admin' && !pendingSession && items.some(item => item.id === 'admin_support');
-  useEffect(() => {
-    if (!canReadSupport) return;
-    let request: AbortController | undefined;
-    const refresh = () => {
-      request?.abort();
-      const current = new AbortController();
-      request = current;
-      void sessionFetch('/api/v1/auth/support/admin/unread', {
-        cache: 'no-store', signal: current.signal,
-      }).then(async response => {
-        if (!response.ok) return;
-        const { data } = await response.json();
-        const count = data?.count;
-        if (!current.signal.aborted && Number.isSafeInteger(count) && count >= 0) setSupportUnread(count);
-      }).catch(() => {});
-    };
-    refresh();
-    const timer = window.setInterval(refresh, 60000);
-    window.addEventListener('focus', refresh);
-    window.addEventListener('crimfig:support-read', refresh);
-    return () => {
-      request?.abort();
-      window.clearInterval(timer);
-      window.removeEventListener('focus', refresh);
-      window.removeEventListener('crimfig:support-read', refresh);
-    };
-  }, [canReadSupport]);
+  const admin = useAdminMenu({
+    origins: { ads: '', billing: origins.billing, account: origins.auth }, open, request: sessionFetch,
+    securityPath: '/api/v1/ads/billing/security-status', enabled: role === 'admin' && !pendingSession,
+  });
+  const items = role === 'admin' ? admin.items : workspaceNavigation(role, open, origins);
 
   // The switcher goes back to the menu page last open in each place, in this browser tab only.
   useEffect(() => {
@@ -102,11 +77,11 @@ export function AdsConsoleShell({ children, role, activeNavId, pendingSession = 
     if (openPlace && !pendingSession) void rememberPlace(openPlace);
   }, [pendingSession, openPlace]);
   const here = { ads: '', billing: origins.billing, account: origins.auth };
-  const admin = staffPages(here, open);
+  const adminPages = staffPages(here, open);
   const placeHref = (place: WorkspaceRole) => {
     if (place === role) return HOME[place];
     const pages = workspaceNavigation(place, open, origins).flatMap((item): { id: string; href: string }[] => item.tabs ?? [item]);
-    return pages.find(page => page.id === lastPages[place])?.href ?? (place === 'admin' ? admin[0]?.pages[0].href : undefined) ?? HOME[place];
+    return pages.find(page => page.id === lastPages[place])?.href ?? (place === 'admin' ? adminHome('ads', here, open) : undefined) ?? HOME[place];
   };
 
   const places: FramePlace[] = [
@@ -114,18 +89,12 @@ export function AdsConsoleShell({ children, role, activeNavId, pendingSession = 
     { ...PLACES.promoter, href: placeHref('promoter') },
     { ...PLACES.billing, href: `${origins.billing}/dashboard` },
     { ...PLACES.account, href: `${origins.auth}/profile` },
-    ...(admin.length || role === 'admin' ? [{ ...PLACES.admin, href: placeHref('admin') }] : []),
+    ...(adminPages.length || role === 'admin' ? [{ ...PLACES.admin, href: placeHref('admin') }] : []),
   ];
 
-  const find = [...customerPages(here), ...admin];
+  const find = [...customerPages(here), ...adminPages];
 
   const section = items.find(item => item.id === activeNavId || item.tabs?.some(tab => tab.id === activeNavId));
-  const menu = items.map(item => item.id === 'admin_support' && supportUnread > 0 ? {
-    ...item,
-    badge: supportUnread > 99 ? '99+' : supportUnread,
-    badgeLabel: `${supportUnread} unread ${supportUnread === 1 ? 'message' : 'messages'}`,
-  } : item.id === 'security' ? { ...item, ...securityBadge(security.newCount) } : item);
-
   const action = role === 'advertiser' && !['/campaigns', '/campaigns/new', '/start'].includes(pathname)
     ? <Button asChild size="sm"><Link href="/campaigns/new"><Plus size={16} aria-hidden="true" />New Campaign</Link></Button>
     : role === 'promoter'
@@ -133,13 +102,13 @@ export function AdsConsoleShell({ children, role, activeNavId, pendingSession = 
       : undefined;
 
   return (<>
-    <SecurityAlertBar watch={security} href={`${origins.billing}/admin/security`} />
+    <SecurityAlertBar watch={admin.security} href={`${origins.billing}/admin/security`} />
     <AppFrame
       Link={Link}
       logo={<CrimFigLogo variant="brand" app="Ads" href="/" />}
       places={places}
       placeId={role}
-      items={menu}
+      items={items}
       activeId={section?.id}
       find={find}
       action={action}

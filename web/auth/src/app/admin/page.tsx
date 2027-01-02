@@ -1,137 +1,16 @@
 'use client';
 
-import React from 'react';
-import Link from 'next/link';
-import { AUTH_ADMIN_PAGES, AuthAdminGuard } from '../../components/AuthAdminGuard';
-import { ShieldCheck, ArrowLeft, Activity } from 'lucide-react';
-import { Badge, Button, Card } from '../../components/ui';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
+import { useAdminAccess } from '../../../../../shared/ui/admin-access';
+import { adminHome } from '../../../../../shared/ui/frame/admin-menu';
+import { AuthAdminGuard } from '../../components/AuthAdminGuard';
 
+/** An old address. It opens the first Account admin page this person may open, because the menu now lists them all. */
 export default function AuthAdminPage() {
-  return (
-    <AuthAdminGuard page={AUTH_ADMIN_PAGES}>
-      {(open) => {
-        const canMonitor = open.includes('error_monitor');
-        return (
-      <div
-        style={{
-          maxWidth: '1200px',
-          width: '100%',
-          boxSizing: 'border-box',
-          margin: '0 auto',
-          padding: '32px 24px',
-          fontFamily: "'Poppins', Arial, Helvetica, sans-serif",
-        }}
-      >
-        {/* Header */}
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            gap: '16px',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            marginBottom: '32px',
-            borderBottom: '1px solid var(--border-subtle)',
-            paddingBottom: '20px',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: '1 1 260px', minWidth: 0 }}>
-            <div
-              style={{
-                width: '44px',
-                height: '44px',
-                flexShrink: 0,
-                borderRadius: '12px',
-                backgroundColor: 'rgba(212, 20, 58, 0.1)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: 'var(--color-crimson)',
-              }}
-            >
-              <ShieldCheck size={24} />
-            </div>
-            <div style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
-              <h1 style={{ fontSize: '24px', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
-                Identity &amp; Security Administration
-              </h1>
-              <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: '4px 0 0 0' }}>
-                Restricted staff tools for accounts.
-              </p>
-            </div>
-          </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'center' }}>
-            {open.includes('admin_support') && <Button asChild><Link href="/admin/support">Support Center</Link></Button>}
-            {open.includes('deletions') && <Button asChild variant="outline"><Link href="/admin/deletions">Account deletions</Link></Button>}
-            {open.includes('email_templates') && (
-              <Button asChild variant="outline">
-                <Link href="/admin/email-templates">Email Templates</Link>
-              </Button>
-            )}
-            {canMonitor && (
-              <Button asChild>
-                <Link href="/admin/error-monitor">
-                  <Activity size={14} />
-                  <span>Error Monitor</span>
-                </Link>
-              </Button>
-            )}
-            <Button
-              asChild
-              variant="outline"
-            >
-              <Link href="/dashboard">
-                <ArrowLeft size={14} />
-                <span>Exit Admin</span>
-              </Link>
-            </Button>
-          </div>
-        </div>
-
-        {/* Operational Cards */}
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))',
-            gap: '24px',
-          }}
-        >
-          {/* Platform Error Monitor */}
-          {canMonitor && (
-            <Card
-              style={{
-                padding: '24px',
-                backgroundColor: 'var(--bg-elevated)',
-                border: '1px solid var(--border-subtle)',
-                borderRadius: '16px',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '16px',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <Activity size={20} color="var(--color-crimson)" />
-                <h2 style={{ fontSize: '16px', fontWeight: 700, margin: 0, color: 'var(--text-primary)' }}>
-                  Platform Error Monitor
-                </h2>
-              </div>
-              <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: 0 }}>
-                Inspect sanitized HTTP 4xx/5xx error groups across Auth, Ads, and Billing, trace correlated request IDs, and audit email alert suppression windows.
-              </p>
-              <div style={{ marginTop: 'auto', paddingTop: '12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
-                <Badge variant="secondary" style={{ textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--color-crimson)' }}>
-                  Platform Admin Only
-                </Badge>
-                <Button asChild size="sm" variant="outline">
-                  <Link href="/admin/error-monitor">Open Error Monitor</Link>
-                </Button>
-              </div>
-            </Card>
-          )}
-        </div>
-      </div>
-        );
-      }}
-    </AuthAdminGuard>
-  );
+  const router = useRouter();
+  const { access: { open } } = useAdminAccess();
+  const first = adminHome('account', { account: '' }, open);
+  useEffect(() => { if (first) router.replace(first); }, [router, first]);
+  return first ? <p role="status" className="tw:m-0 tw:text-body tw:text-ink-secondary">Opening…</p> : <AuthAdminGuard page="deletions">{null}</AuthAdminGuard>;
 }

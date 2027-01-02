@@ -23,7 +23,7 @@ function loadWorkspaceNavigation() {
     exports: moduleExports,
     require: (id) => {
       if (id === 'lucide-react') return iconProxy;
-      return {};
+      return require('./fixtures/admin-menu.cjs')(id) ?? {};
     },
   });
   return moduleExports;
@@ -58,8 +58,9 @@ test('Publisher Hub has seven menu items and keeps its other pages under the rig
 test('Admin shows exactly the pages the server opens', () => {
   const { workspaceNavigation, resolveWorkspaceContext } = loadWorkspaceNavigation();
   const all = workspaceNavigation('admin', undefined, origins);
-  assert.deepEqual(labels(all), ['Home', 'Reviews', 'Support', 'Websites and slots', 'House ads', 'Ad checks', 'Reports', 'Rewards', 'Access', 'Billing admin', 'Security', 'System']);
-  for (const { id } of pages(all)) assert.deepEqual(pages(workspaceNavigation('admin', [id], origins)).map(page => page.id), [id]);
+  assert.deepEqual(labels(all), ['Home', 'Support', 'Reviews', 'Websites and slots', 'House ads', 'Ad checks', 'Reports', 'Rewards', 'Money to review', 'Security', 'Account deletions', 'Access', 'System']);
+  // Money to review and Billing overview open with the same access.
+  for (const { id } of pages(all).filter(page => page.id !== 'money_review')) assert.deepEqual(pages(workspaceNavigation('admin', [id], origins)).map(page => page.id), id === 'billing_admin' ? ['money_review', id] : [id]);
   assert.equal(workspaceNavigation('admin', [], origins).length, 0);
   // An item opens the first tab this person may see.
   assert.equal(workspaceNavigation('admin', ['admin_traffic_quality'], origins).find(item => item.id === 'ad_checks').href, '/admin/traffic-quality');
