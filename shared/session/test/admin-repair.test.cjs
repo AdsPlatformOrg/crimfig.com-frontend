@@ -59,7 +59,15 @@ function mount(file, name, props, request, extra = {}) {
   };
   const exports = {},
     generic = new Proxy({}, { get: (_, k) => String(k) });
-  const registryExports = {};
+  const registryExports = {},
+    adminMenu = {};
+  vm.runInNewContext(
+    ts.transpileModule(
+      fs.readFileSync(path.join(root, "shared/ui/frame/admin-menu.ts"), "utf8"),
+      { compilerOptions: { module: ts.ModuleKind.CommonJS } },
+    ).outputText,
+    { exports: adminMenu, require: () => generic },
+  );
   vm.runInNewContext(
     ts.transpileModule(
       fs.readFileSync(
@@ -68,7 +76,7 @@ function mount(file, name, props, request, extra = {}) {
       ),
       { compilerOptions: { module: ts.ModuleKind.CommonJS } },
     ).outputText,
-    { exports: registryExports, require: () => generic },
+    { exports: registryExports, require: (n) => n.endsWith("/admin-menu") ? adminMenu : generic },
   );
   const code = ts.transpileModule(
     fs.readFileSync(path.join(root, file), "utf8"),
@@ -111,7 +119,9 @@ function mount(file, name, props, request, extra = {}) {
       },
     },
     require: (n) =>
-      n.endsWith("/localization/LocalizationProvider")
+      n.endsWith("/frame/admin-menu")
+        ? adminMenu
+        : n.endsWith("/localization/LocalizationProvider")
         ? { useLanguage: () => ({ locale: "en" }) }
         : n.endsWith("/theme")
         ? { validTheme: (v) => v === "light" || v === "dark" }

@@ -7,6 +7,7 @@ import { AccountMenu } from '../../../../../shared/ui/account-menu';
 import { AppFrame } from '../../../../../shared/ui/frame/AppFrame';
 import { FrameTabs } from '../../../../../shared/ui/frame/FrameTabs';
 import { useAdminAccess } from '../../../../../shared/ui/admin-access';
+import { adminHome } from '../../../../../shared/ui/frame/admin-menu';
 import { customerPages, staffPages } from '../../../../../shared/ui/frame/pages';
 import { PLACES } from '../../../../../shared/ui/frame/places';
 import type { FrameItem } from '../../../../../shared/ui/frame/menu';
@@ -20,6 +21,21 @@ import { dashboardSession } from '../../lib/session';
 import { CrimFigLogo } from '../CrimFigLogo';
 import { ThemeSwitcher } from '../ThemeSwitcher';
 import { Button } from '../ui/button';
+
+/** The account menu, for the customer pages and the admin pages. */
+export function BillingTools() {
+  const auth = ecosystemOrigin('auth', process.env.NEXT_PUBLIC_AUTH_WEB_URL);
+  return <>
+    {publishedLocales.length > 1 && <LanguagePicker publishedOnly />}
+    <AccountMenu session={dashboardSession()} links={[{ label: 'Profile & Avatar', href: `${auth}/profile` }, { label: 'Account Security', href: `${auth}/security` }]} />
+  </>;
+}
+export function BillingFooter() {
+  return <div className="tw:mx-auto tw:flex tw:max-w-[1200px] tw:flex-wrap tw:items-center tw:justify-between tw:gap-4 tw:text-caption tw:text-ink-secondary">
+    <span><strong className="tw:font-semibold tw:text-ink">CRIMFIG Billing</strong> © {new Date().getFullYear()} CRIMFIG Ecosystem</span>
+    <ThemeSwitcher showLabel labelPrefix="Theme:" />
+  </div>;
+}
 
 /** Billing's menu and page title, in the shared frame. */
 export function BillingShell({ children, tab, onAddMoney, subscriptions = false }: { children: React.ReactNode; tab: BillingTab; onAddMoney: () => void; /** Shows the Subscriptions tab. */ subscriptions?: boolean }) {
@@ -50,7 +66,7 @@ export function BillingShell({ children, tab, onAddMoney, subscriptions = false 
         { ...PLACES.promoter, href: `${ads}/publisher` },
         { ...PLACES.billing, href: TAB_PATHS.overview },
         { ...PLACES.account, href: `${auth}/profile` },
-        ...(admin[0] ? [{ ...PLACES.admin, href: open.includes('billing_admin') ? '/admin' : admin[0].pages[0].href }] : []),
+        ...(admin[0] ? [{ ...PLACES.admin, href: adminHome('billing', { ads, billing: '', account: auth }, open)! }] : []),
       ]}
       placeId="billing"
       items={items}
@@ -61,14 +77,8 @@ export function BillingShell({ children, tab, onAddMoney, subscriptions = false 
       ]}
       action={tab === 'overview' || tab === 'cards' ? undefined
         : <Button type="button" variant="secondary" size="sm" onClick={onAddMoney}><Plus size={16} aria-hidden="true" />{copy.fundWallet}</Button>}
-      tools={<>
-        {publishedLocales.length > 1 && <LanguagePicker publishedOnly />}
-        <AccountMenu session={dashboardSession()} links={[{ label: 'Profile & Avatar', href: `${auth}/profile` }, { label: 'Account Security', href: `${auth}/security` }]} />
-      </>}
-      footer={<div className="tw:mx-auto tw:flex tw:max-w-[1200px] tw:flex-wrap tw:items-center tw:justify-between tw:gap-4 tw:text-caption tw:text-ink-secondary">
-        <span><strong className="tw:font-semibold tw:text-ink">CRIMFIG Billing</strong> © {new Date().getFullYear()} CRIMFIG Ecosystem</span>
-        <ThemeSwitcher showLabel labelPrefix="Theme:" />
-      </div>}
+      tools={<BillingTools />}
+      footer={<BillingFooter />}
     >
       {/* The Support page has its own title. */}
       {tab !== 'support' && <h1 className="tw:m-0 tw:text-title tw:font-bold tw:text-ink">{items.find(item => item.id === activeId)?.label}</h1>}
