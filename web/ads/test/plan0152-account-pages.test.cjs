@@ -98,6 +98,7 @@ test('PLAN-0152 customer navigation, paused pages, account settings and read-onl
     const { AccountSettingsView } = loadTsx('src/components/console/settings/AccountSettingsView.tsx', {
       '../../../lib/session': { dashboardSession: () => ({ logout: async () => { loggedOut++; } }) },
       '../../../lib/campaign-draft': { signOutWarning: () => null },
+      './EmailNewsSetting': { EmailNewsSetting: () => null },
     });
     await React.act(async () => root.render(React.createElement(AccountSettingsView)));
     assert.equal(document.querySelector('h1').textContent.trim(), 'Account Settings');
