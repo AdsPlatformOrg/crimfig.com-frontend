@@ -83,7 +83,7 @@ test('pending return is checked automatically with bounded read-only polling and
 
 
 test('checking another owned transaction stays available during old lookup/verification',async()=>{
- let resolve;const checked=[];const f=billing({recoverFundingRequest:async()=>({kind:'pending',requestId:id,reference:'first-ref',amountUsd:5}),loadTransactions:async()=>[{id:'row2',type:'wallet_fund',status:'pending',reference:'second-ref',amountUsd:5,amountNgn:7500,createdAt:'Today',description:'Deposit'}],verifyFundingReference:async reference=>{checked.push(reference);if(reference==='first-ref')return new Promise(r=>resolve=()=>r({status:'pending',reference}));return {status:'confirmed',reference};}},'?funding_request='+id);await ready(f.app);button(f.app,'View transactions').props.onClick();f.app.render();const check=button(f.app,'Check payment');assert.ok(check);assert.equal(Boolean(check.props.disabled),false);check.props.onClick();await ready(f.app);assert.deepEqual(checked,['first-ref','second-ref']);resolve();await ready(f.app);assert.ok(text(f.app.render()).includes('Payment confirmed.'));assert.equal(f.sends.length,0);f.app.unmount();
+ let resolve;const checked=[];const f=billing({recoverFundingRequest:async()=>({kind:'pending',requestId:id,reference:'first-ref',amountUsd:5}),loadTransactions:async()=>[{id:'row2',type:'wallet_fund',status:'pending',reference:'second-ref',amountUsd:5,amountNgn:7500,createdAt:'Today',description:'Deposit'}],verifyFundingReference:async reference=>{checked.push(reference);if(reference==='first-ref')return new Promise(r=>resolve=()=>r({status:'pending',reference}));return {status:'confirmed',reference};}},'?funding_request='+id);await ready(f.app);button(f.app,'View transactions').props.onClick();f.app.render();const history=()=>f.app.nodes().find(n=>n.type==='TransactionHistory').props;assert.equal(history().checkingReference,'first-ref');assert.equal(history().version,0);history().onCheckPayment('second-ref');await ready(f.app);assert.deepEqual(checked,['first-ref','second-ref']);resolve();await ready(f.app);assert.ok(text(f.app.render()).includes('Payment confirmed.'));assert.equal(history().version,1);assert.equal(f.sends.length,0);f.app.unmount();
 });
 test('pending automatic checks stop after six follow-ups and never initialize another payment',async()=>{
  let reads=0;const f=billing({fundingReturn:()=>({kind:'valid',reference:'forever-pending'}),verifyFundingReference:async reference=>{reads++;return {status:'pending',reference};}});await ready(f.app);for(let i=0;i<10;i++){f.app.fireTimers();await ready(f.app);}assert.equal(reads,7);assert.equal(f.sends.length,0);assert.ok(text(f.app.render()).includes('Payment is still pending'));f.app.unmount();
@@ -233,4 +233,64 @@ test('PLAN0219 an unclear saved-card payment is only checked again, and a later 
 test('PLAN0219 a lost answer retries the same request and card',async()=>{
  const sends=[];const f=billing({cards:[savedCard],startFunding:async(_amount,_save,requestId,cardId)=>{sends.push(requestId+cardId);throw new FundingStartError('Unknown',true);}});
  (await pickCard(f)).props.onClick();await ready(f.app);f.app.render();button(f.app,'Retry same request').props.onClick();await ready(f.app);assert.equal(sends.length,2);assert.equal(sends[0],sends[1]);f.app.unmount();
+});
+
+// PLAN-0232: the full transaction history.
+const historyLib={};
+function loadHistoryLib(request){
+ const load=(file,deps)=>{const out={};vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.resolve(__dirname,'../../../web/billing/src/lib',file),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports:out,require:name=>deps[name]??{},URL:Object.assign(function(){}, {createObjectURL:()=>'blob:x',revokeObjectURL(){}}),URLSearchParams,Date,Error,setTimeout:()=>0,document:{createElement:()=>historyLib.link={click(){this.clicked=true;}}}});return out;};
+ const session={sessionFetch:request},billing=load('billing-api.ts',{'./session':session}),copy=load('billing-copy.ts',{});
+ return load('transaction-history.ts',{'./session':session,'./billing-api':billing,'./billing-copy':copy,'./funding-api':load('funding-api.ts',{'./session':session,'./billing-api':billing})});
+}
+const plain=value=>JSON.parse(JSON.stringify(value));
+test('history dates follow Lagos days over month, year and leap-day edges',()=>{
+ const {periodDates}=loadHistoryLib();const at=(period,now)=>plain(periodDates(period,new Date(now)));
+ assert.deepEqual(at('month','2026-12-31T22:59:00Z'),{from:'2026-12-01',to:'2026-12-31'});
+ assert.deepEqual(at('month','2026-12-31T23:00:00Z'),{from:'2027-01-01',to:'2027-01-01'});
+ assert.deepEqual(at('last-month','2027-01-02T12:00:00Z'),{from:'2026-12-01',to:'2026-12-31'});
+ assert.deepEqual(at('last-month','2028-03-31T12:00:00Z'),{from:'2028-02-01',to:'2028-02-29'});
+ assert.deepEqual(at('3-months','2027-01-02T12:00:00Z'),{from:'2026-10-03',to:'2027-01-02'});
+ assert.deepEqual(at('12-months','2027-01-02T12:00:00Z'),{from:'2026-01-03',to:'2027-01-02'});
+ assert.deepEqual(at('all','2027-01-02T12:00:00Z'),{from:'',to:''});
+});
+test('history sends the filters, and reads the rate, label and direction',async()=>{
+ const asked=[];const row={id:'a',type:'internal_debit',status:'completed',provider:'internal',description:'INTERNAL DEBIT',reference:null,amountUsdCents:2500,amountNgnKobo:null,createdAt:'2026-12-10T10:00:00.000Z',exchangeRateNumeric:'1550.000000',label:'Campaign budget set aside',direction:'none',parsedMetadata:{}};
+ const lib=loadHistoryLib(async path=>{asked.push(path);return Response.json({status:'success',data:{items:[row,{...row,id:'b',label:undefined,direction:'sideways',exchangeRateNumeric:null,parsedMetadata:{description:'Budget'}}],total:45}});});
+ const page=plain(await lib.loadHistory({type:'internal_debit,internal_credit',from:'2026-12-01',to:''},20));
+ assert.deepEqual(asked,['/api/v1/transactions?type=internal_debit%2Cinternal_credit&from=2026-12-01&limit=20&offset=20']);
+ assert.equal(page.total,45);
+ assert.deepEqual(page.rows.map(r=>[r.label,r.details,r.direction,r.rate]),[['Campaign budget set aside',null,'none',1550],['Internal debit','Budget','none',null]]);
+});
+test('a download needs dates, explains a refusal, and never saves an error as a file',async()=>{
+ let answer;const asked=[];const lib=loadHistoryLib(async path=>{asked.push(path);if(!answer)throw Error('offline');return answer;});
+ const filters={type:'',from:'2026-12-01',to:'2026-12-31'};historyLib.link=null;
+ await assert.rejects(lib.downloadHistory({...filters,from:''}),/Choose dates first/);assert.equal(asked.length,0);
+ await assert.rejects(lib.downloadHistory(filters),/Please try again/);
+ answer=Response.json({code:'EXPORT_TOO_LONG'},{status:400});await assert.rejects(lib.downloadHistory(filters),/too long for one file/);
+ answer=new Response('<html>',{headers:{'content-type':'text/html'}});await assert.rejects(lib.downloadHistory(filters),/Please try again/);
+ assert.equal(historyLib.link,null);
+ answer=new Response('Date',{headers:{'content-type':'text/csv; charset=utf-8'}});await lib.downloadHistory(filters);
+ assert.equal(asked.at(-1),'/api/v1/transactions/export?from=2026-12-01&to=2026-12-31');
+ assert.deepEqual([historyLib.link.download,historyLib.link.clicked],['crimfig-transactions-2026-12-01-to-2026-12-31.csv',true]);
+});
+function history(loadHistory){
+ const lib=loadHistoryLib();return mount('billing/src/components/console/TransactionHistory.tsx',{'../../lib/transaction-history':{...lib,loadHistory}},{version:0,checkingReference:null,findingRequest:null,onCheckPayment(){},onFindCheckout(){}});
+}
+const shown=app=>app.nodes().filter(n=>n.type?.name==='Row').map(n=>n.props.row.id);
+const rowsFrom=(first,count)=>Array.from({length:count},(_,i)=>({id:`t${first+i}`}));
+test('older pages are added once, and a failed page keeps what is shown',async()=>{
+ const asked=[];let fail=false;const app=history(async(_filters,offset)=>{asked.push(offset);if(fail)throw Error('down');return offset?{rows:rowsFrom(19,20),total:41}:{rows:rowsFrom(0,20),total:40};});
+ await ready(app);assert.equal(shown(app).length,20);
+ fail=true;button(app,'Show older').props.onClick();await ready(app);assert.equal(shown(app).length,20);assert.match(text(app.render()),/Older transactions could not be loaded/);
+ fail=false;button(app,'Show older').props.onClick();await ready(app);
+ assert.deepEqual(asked,[0,20,20]);assert.equal(shown(app).length,39);assert.equal(new Set(shown(app)).size,39);assert.ok(button(app,'Show older'));app.unmount();
+});
+test('a slow answer for an old filter never replaces the new one; no match offers to clear',async()=>{
+ const waiting=[];const app=history(filters=>new Promise(resolve=>waiting.push({filters,resolve})));
+ app.render();app.render();const type=()=>app.nodes().find(n=>n.type==='select'&&n.props['aria-label']==='Type');
+ type().props.onChange({target:{value:'ads_spend'}});app.render();app.render();
+ assert.deepEqual(waiting.map(w=>w.filters.type),['','ads_spend']);
+ waiting[1].resolve({rows:[],total:0});await ready(app);waiting[0].resolve({rows:rowsFrom(0,3),total:3});await ready(app);
+ assert.deepEqual(shown(app),[]);assert.match(text(app.render()),/No transactions match these filters/);
+ button(app,'Clear filters').props.onClick();app.render();app.render();assert.equal(waiting.at(-1).filters.type,'');waiting.at(-1).resolve({rows:rowsFrom(0,3),total:3});await ready(app);assert.equal(shown(app).length,3);app.unmount();
 });
