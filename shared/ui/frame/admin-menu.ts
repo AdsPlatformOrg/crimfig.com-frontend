@@ -62,7 +62,7 @@ const ADMIN: Entry[] = [
     { id: 'admin_reports', site: 'ads', path: '/admin/reports', name: 'Admin reports', tab: 'Reports', words: 'contacts finance' },
     { id: 'ad_feedback', site: 'ads', path: '/admin/ad-feedback', name: 'Ad feedback', words: 'reports' }] },
   { id: 'rewards', label: 'Rewards', group: 'Ads', icon: BadgeDollarSign, pages: [
-    { id: 'admin_rewards_controls', site: 'ads', path: '/admin/rewards/controls', name: 'Program switches', words: 'rewards' },
+    { id: 'admin_rewards_controls', site: 'ads', path: '/admin/rewards/controls', name: 'Program switches', words: 'rewards money pots refills' },
     { id: 'admin_cfig', site: 'ads', path: '/admin/rewards/cfig', name: 'House ad rewards' },
     { id: 'cfig_policies', site: 'ads', path: '/admin/rewards/cfig/policies', name: 'Reward policies', tab: 'Policies' },
     { id: 'cfig_reserve', site: 'ads', path: '/admin/rewards/cfig/reserve', name: 'Funding status', words: 'rewards' }] },
