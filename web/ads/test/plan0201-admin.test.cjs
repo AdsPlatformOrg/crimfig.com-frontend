@@ -127,7 +127,7 @@ test('the House ad form asks for one size and an upload, and offers samples only
 
 test('removed pages are gone from the menu and old addresses lead somewhere useful', () => {
   const { workspaceNavigation } = loadSource('lib/workspace-navigation.ts', { 'lucide-react': new Proxy({}, { get: () => () => null }) });
-  assert.doesNotMatch(JSON.stringify(workspaceNavigation('admin', ['super_admin', 'ads_admin', 'ads_finance'])), /disputes|Traffic Adjustments/);
+  assert.doesNotMatch(JSON.stringify(workspaceNavigation('admin')), /disputes|Traffic Adjustments/);
   for (const [page, target] of [['admin/disputes', '/admin/traffic-quality'], ['marketplace', '/dashboard'], ['publisher/marketplace', '/publisher']]) {
     let to;
     loadSource(adsPage + page + '/page.tsx', { 'next/navigation': { redirect: value => { to = value; } } }).default();

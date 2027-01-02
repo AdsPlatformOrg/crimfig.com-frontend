@@ -92,7 +92,9 @@ test('the dashboard menu waits for the session, unless this browser signed in be
     const hint = compile(path.join(adsRoot, 'src/lib/signed-in-hint.ts'));
     const { ProtectedWorkspace } = compile(path.join(adsRoot, 'src/components/ProtectedWorkspace.tsx'), {
       'next/navigation': { usePathname: () => '/dashboard', useSearchParams: () => new URLSearchParams() },
-      './AdminGuard': { AdminGuard: ({ children }) => children },
+      './AdminPage': { AdminPage: ({ children }) => children },
+      '../../../../shared/ui/admin-access': { AdminAccessProvider: ({ children }) => children },
+      '../lib/session': { sessionFetch: async () => { throw new Error('offline'); } },
       './SessionGate': { SessionGate: ({ loadingShell }) => loadingShell },
       './console/AdsConsoleShell': { AdsConsoleShell: ({ children }) => React.createElement('div', {}, React.createElement('nav', {}, 'Menu'), children) },
       './WorkspaceLoading.module.css': { __esModule: true, default: {} },

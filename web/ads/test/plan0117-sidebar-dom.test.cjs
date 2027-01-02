@@ -44,7 +44,7 @@ test('Ads phone menu, switcher, page tabs and staff link work, and the menu clos
     if (name.endsWith('/account-menu')) return { AccountMenu: () => null };
     if (name.endsWith('/ConfirmEmailNotice')) return { ConfirmEmailNotice: () => null };
     if (name === '../CrimFigLogo') return { CrimFigLogo: () => null };
-    if (name === '../../lib/api-data') return { apiData: async () => ({ isStaff, roles: isStaff ? ['super_admin'] : [] }) };
+    if (name.endsWith('/admin-access')) return { useAdminAccess: () => ({ access: { open: isStaff ? ['admin_overview', 'moderation', 'admin_support', 'admin_websites', 'admin_slots', 'admin_adstation'] : [] } }) };
     if (name === '../../lib/start-place') return { placeOf: () => null };
     if (name === '../../lib/session') return { dashboardSession: () => ({ getProfile: async () => { throw new Error('offline'); } }), sessionFetch: async () => ({ ok: true, json: async () => ({ data: { count: 3 } }) }) };
     if (name === '@/lib/utils') return load.call(this, path.resolve(__dirname, '../src/lib/utils.ts'), parent, isMain);

@@ -45,7 +45,7 @@ const usd = (cents: unknown) => new Intl.NumberFormat('en-US', { style: 'currenc
 const areas: Record<string, string> = { ads: 'Ads', auth: 'Accounts', billing: 'Billing', auth_finance: 'Withdrawal approvals' };
 /** Title and one sentence for each kind of entry. */
 export function noticeCopy({ kind, detail, actor }: Pick<SecurityNotice, 'kind' | 'detail' | 'actor'>): [string, string] {
-  const who = actor ? actor.you ? 'You' : actor.name : 'An administrator', area = areas[String(detail.scope)] ?? 'CrimFig';
+  const who = actor ? actor.you ? 'You' : actor.name : 'An administrator', area = areas[String(detail.scope)] ?? 'CrimFig', given = detail.access ?? detail.role ?? `${area} admin`;
   const copy: Record<string, [string, string]> = {
     protection_outage: ['Safety checks stopped', 'Withdrawals stopped until the checks are healthy again.'], unmatched_outflow: ['Money left Paystack without an approved withdrawal', 'Withdrawals stopped. Check the transfer in Paystack.'],
     authorization_bypass: ['A withdrawal skipped approval', 'Withdrawals stopped. Check the transfer in Paystack.'],
@@ -65,7 +65,7 @@ export function noticeCopy({ kind, detail, actor }: Pick<SecurityNotice, 'kind' 
     approval_needed: ['A withdrawal is waiting for approval', `${detail.amountUsdCents ? `${usd(detail.amountUsdCents)}. ` : ''}Open Money to review.`], approval_reminder: ['Withdrawals are still waiting for approval', 'Open Money to review.'],
     computer_waiting: ['An approval computer is waiting for you', 'Approve or refuse it on this page, under Approval computers.'], computer_refused: ['Your approval computer was refused', 'You can ask again from the computer you want to use.'],
     computer_expired: ['Your approval computer request expired', 'You can ask again from the computer you want to use.'], computer_failed: ['Your approval computer could not be registered', 'Ask again from that computer.'],
-    admin_access_given: ['Admin access given', `An account received ${area} admin access.`], admin_access_removed: ['Admin access removed', `An account lost ${area} admin access.`],
+    admin_access_given: [detail.role ? 'Staff access given' : 'Admin access given', `An account received ${given} access.`], admin_access_removed: [detail.role ? 'Staff access removed' : 'Admin access removed', `An account lost ${given} access.`],
     admin_password_changed: ['An admin password changed', 'An administrator changed their password.'],
     admin_two_step_on: ['Two-step sign-in turned on', 'An administrator turned on two-step sign-in.'], admin_two_step_off: ['Two-step sign-in turned off', 'An administrator turned off two-step sign-in.'],
   };

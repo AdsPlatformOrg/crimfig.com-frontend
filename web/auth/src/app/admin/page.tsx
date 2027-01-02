@@ -2,15 +2,15 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { AuthAdminGuard } from '../../components/AuthAdminGuard';
+import { AUTH_ADMIN_PAGES, AuthAdminGuard } from '../../components/AuthAdminGuard';
 import { ShieldCheck, ArrowLeft, Activity } from 'lucide-react';
 import { Badge, Button, Card } from '../../components/ui';
 
 export default function AuthAdminPage() {
   return (
-    <AuthAdminGuard>
-      {(staff) => {
-        const isSuperAdmin = Array.isArray(staff?.roles) && staff.roles.includes('super_admin');
+    <AuthAdminGuard page={AUTH_ADMIN_PAGES}>
+      {(open) => {
+        const canMonitor = open.includes('error_monitor');
         return (
       <div
         style={{
@@ -61,14 +61,14 @@ export default function AuthAdminPage() {
             </div>
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'center' }}>
-            {staff.roles.some(role => role === 'super_admin' || role === 'support_agent') && <><Button asChild><Link href="/admin/support">Support Center</Link></Button>
-              <Button asChild variant="outline"><Link href="/admin/deletions">Account deletions</Link></Button></>}
-            {isSuperAdmin && (
+            {open.includes('admin_support') && <Button asChild><Link href="/admin/support">Support Center</Link></Button>}
+            {open.includes('deletions') && <Button asChild variant="outline"><Link href="/admin/deletions">Account deletions</Link></Button>}
+            {open.includes('email_templates') && (
               <Button asChild variant="outline">
                 <Link href="/admin/email-templates">Email Templates</Link>
               </Button>
             )}
-            {isSuperAdmin && (
+            {canMonitor && (
               <Button asChild>
                 <Link href="/admin/error-monitor">
                   <Activity size={14} />
@@ -96,8 +96,8 @@ export default function AuthAdminPage() {
             gap: '24px',
           }}
         >
-          {/* Platform Error Monitor (super_admin only) */}
-          {isSuperAdmin && (
+          {/* Platform Error Monitor */}
+          {canMonitor && (
             <Card
               style={{
                 padding: '24px',
