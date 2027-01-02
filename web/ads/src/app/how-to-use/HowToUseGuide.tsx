@@ -45,7 +45,7 @@ export const ADVERTISER_GUIDE_STEPS: readonly GuideStep[] = [
     screenshotSrc: '/guides/advertiser/02-create-campaign.png',
     clipSrc: '/guides/advertiser/02-create-campaign.webp',
     imageAlt:
-      'CrimFig Ads 5-step Create campaign wizard on the Budget step, showing the CPM and CPC choices, total budget, and wallet balance',
+      'CRIMFIG Ads 5-step Create campaign wizard on the Budget step, showing the CPM and CPC choices, total budget, and wallet balance',
     caption: 'Step 1 — Set your budget, then save your campaign.',
     actionLabel: 'Create Campaign',
     actionHref: '/campaigns/new',
@@ -64,7 +64,7 @@ export const ADVERTISER_GUIDE_STEPS: readonly GuideStep[] = [
     screenshotSrc: '/guides/advertiser/01-wallet-funding.png',
     clipSrc: '/guides/advertiser/01-wallet-funding.webp',
     imageAlt:
-      'CrimFig Ads Wallet screen showing the available wallet balance, Fund Wallet button, and recent transactions',
+      'CRIMFIG Ads Wallet screen showing the available wallet balance, Fund Wallet button, and recent transactions',
     caption: 'Step 2 — Click Fund Wallet on the Wallet page.',
     actionLabel: 'Open Wallet',
     actionHref: '/billing',
@@ -82,7 +82,7 @@ export const ADVERTISER_GUIDE_STEPS: readonly GuideStep[] = [
     screenshotSrc: '/guides/advertiser/03-creatives-preview.png',
     clipSrc: '/guides/advertiser/03-creatives-preview.webp',
     imageAlt:
-      'CrimFig Ads Add an Advert screen showing an uploaded image, Ad sizes, Destination URL, and the Submit new Advert for review button',
+      'CRIMFIG Ads Add an Advert screen showing an uploaded image, Ad sizes, Destination URL, and the Submit new Advert for review button',
     caption: 'Step 3 — Upload your image and click Submit new Advert for review.',
     actionLabel: 'View Campaigns',
     actionHref: '/campaigns',
@@ -100,7 +100,7 @@ export const ADVERTISER_GUIDE_STEPS: readonly GuideStep[] = [
     screenshotSrc: '/guides/advertiser/04-performance-ratings.png',
     clipSrc: '/guides/advertiser/04-performance-ratings.webp',
     imageAlt:
-      'CrimFig Advertising report showing event spend, billable impressions, and billed clicks for the last 7 days',
+      'CRIMFIG Advertising report showing event spend, billable impressions, and billed clicks for the last 7 days',
     caption: 'Step 4 — Check your spend, impressions, and clicks.',
     actionLabel: 'View Reports',
     actionHref: '/reports',
@@ -121,7 +121,7 @@ export const PROMOTER_GUIDE_STEPS: readonly GuideStep[] = [
     screenshotSrc: '/guides/promoter/01-add-verify-site.png',
     clipSrc: '/guides/promoter/01-add-verify-site.webp',
     imageAlt:
-      'CrimFig Publisher Hub Your websites table showing + Add Website button, a verified domain, its website approval, and HTML and DNS TXT checks',
+      'CRIMFIG Publisher Hub Your websites table showing + Add Website button, a verified domain, its website approval, and HTML and DNS TXT checks',
     caption: 'Step 1 — + Add Website and verify ownership.',
     actionLabel: 'Open Websites',
     actionHref: '/publisher/websites',
@@ -139,7 +139,7 @@ export const PROMOTER_GUIDE_STEPS: readonly GuideStep[] = [
     screenshotSrc: '/guides/promoter/02-create-ad-slot.png',
     clipSrc: '/guides/promoter/02-create-ad-slot.webp',
     imageAlt:
-      'CrimFig Publisher Create ad slot form showing Slot name, the Automatic size option, and Create ad slot button',
+      'CRIMFIG Publisher Create ad slot form showing Slot name, the Automatic size option, and Create ad slot button',
     caption: 'Step 2 — Name your slot, keep Automatic size, and click Create ad slot.',
     actionLabel: 'Open Websites',
     actionHref: '/publisher/websites',
@@ -157,7 +157,7 @@ export const PROMOTER_GUIDE_STEPS: readonly GuideStep[] = [
     screenshotSrc: '/guides/promoter/03-install-embed.png',
     clipSrc: '/guides/promoter/03-install-embed.webp',
     imageAlt:
-      'CrimFig Publisher ad slot page showing the Check installation button, the three steps, and the website code with its Copy button',
+      'CRIMFIG Publisher ad slot page showing the Check installation button, the three steps, and the website code with its Copy button',
     caption: 'Step 3 — Copy the code, add it to your website, and click Check installation.',
     actionLabel: 'Open Websites',
     actionHref: '/publisher/websites',
@@ -175,7 +175,7 @@ export const PROMOTER_GUIDE_STEPS: readonly GuideStep[] = [
     screenshotSrc: '/guides/promoter/04-earnings-payouts.png',
     clipSrc: '/guides/promoter/04-earnings-payouts.webp',
     imageAlt:
-      'CrimFig Publisher Earnings report showing confirmed earnings, pending earnings, and the earnings trend',
+      'CRIMFIG Publisher Earnings report showing confirmed earnings, pending earnings, and the earnings trend',
     caption: 'Step 4 — Check your earnings, then withdraw in Billing.',
     actionLabel: 'View Earnings',
     actionHref: '/reports?workspace=promoter',
@@ -422,17 +422,17 @@ export function HowToUseGuide() {
       <div className="cf-marketing-frame" style={{ maxWidth: '68rem' }}>
         <div className="cf-marketing-copy" style={{ textAlign: 'left', maxWidth: 'none' }}>
           <h1 style={{ fontSize: 'clamp(1.75rem, 4vw, 2.5rem)', lineHeight: 1.2 }}>
-            How to Use CrimFig Ads
+            How to Use CRIMFIG Ads
           </h1>
           <p style={{ marginInline: 0, maxWidth: '48rem' }}>
-            Use CrimFig Ads as an <strong>Advertiser</strong> to upload and run paid adverts, or as a{' '}
+            Use CRIMFIG Ads as an <strong>Advertiser</strong> to upload and run paid adverts, or as a{' '}
             <strong>Publisher</strong> to place ad slots on your website so approved adverts can appear there.{' '}
             <strong>Advertisers pay; Publishers earn.</strong>
           </p>
         </div>
 
         <section
-          aria-label="How CrimFig Ads works for Advertisers and Publishers"
+          aria-label="How CRIMFIG Ads works for Advertisers and Publishers"
           style={{
             marginTop: '1.25rem',
             display: 'grid',

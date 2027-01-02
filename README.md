@@ -1,4 +1,4 @@
-# Crimfig frontend
+# CRIMFIG frontend
 
 Start with the [repository guide](AGENTS.md). For UI work, also read [TYPOGRAPHY.md](TYPOGRAPHY.md) and [STYLING.md](STYLING.md).
 

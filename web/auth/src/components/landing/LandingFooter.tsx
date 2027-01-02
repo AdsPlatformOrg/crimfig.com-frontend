@@ -40,7 +40,7 @@ export function LandingFooter() {
               style={{ marginBottom: '14px' }}
             />
             <p style={{ fontSize: '13px', lineHeight: 1.6, color: 'var(--text-muted)' }}>
-              One account for CrimFig Ads and Billing.
+              One account for CRIMFIG Ads and Billing.
             </p>
           </div>
 
@@ -61,18 +61,18 @@ export function LandingFooter() {
           {/* Ecosystem Links */}
           <div>
             <h4 style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)', textTransform: 'uppercase', marginBottom: '16px', letterSpacing: '0.5px' }}>
-              CrimFig
+              CRIMFIG
             </h4>
             <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px' }}>
               <li>
                 <a href={ecosystemOrigin('ads', process.env.NEXT_PUBLIC_ADS_WEB_URL, process.env.NEXT_PUBLIC_AUTH_WEB_URL)} style={{ color: 'var(--text-secondary)', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                  <span>CrimFig Ads</span>
+                  <span>CRIMFIG Ads</span>
                   <ArrowUpRight style={{ width: 12, height: 12 }} />
                 </a>
               </li>
               <li>
                 <a href={ecosystemOrigin('billing', process.env.NEXT_PUBLIC_BILLING_WEB_URL, process.env.NEXT_PUBLIC_AUTH_WEB_URL)} style={{ color: 'var(--text-secondary)', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                  <span>CrimFig Billing</span>
+                  <span>CRIMFIG Billing</span>
                   <ArrowUpRight style={{ width: 12, height: 12 }} />
                 </a>
               </li>

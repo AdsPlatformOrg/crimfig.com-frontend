@@ -3,10 +3,10 @@ import { LegalDocumentPage } from '../../../../../shared/ui/legal/LegalPages';
 import { PublicPage } from '../../components/landing/PublicPage';
 
 export const metadata: Metadata = {
-  title: 'Ad Content & Traffic Policy — CrimFig',
+  title: 'Ad Content & Traffic Policy — CRIMFIG',
   description: 'Allowed and prohibited ad content, HTTPS landing page requirements, and traffic quality rules.',
 };
 
 export default function AuthAdPolicyPage() {
-  return <PublicPage><LegalDocumentPage kind="ad-policy" appName="CrimFig Auth" /></PublicPage>;
+  return <PublicPage><LegalDocumentPage kind="ad-policy" appName="CRIMFIG Auth" /></PublicPage>;
 }

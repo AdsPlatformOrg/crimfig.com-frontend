@@ -1,8 +1,8 @@
 <?php
 /**
- * Plugin Name: Crimfig Ads
- * Description: Connect a publisher website and place Crimfig ad slots.
- * Version: 0.1.3
+ * Plugin Name: CRIMFIG Ads
+ * Description: Connect a publisher website and place CRIMFIG ad slots.
+ * Version: 0.1.4
  * Requires at least: 6.3
  * Requires PHP: 8.1
  * License: GPL-2.0-or-later
@@ -35,7 +35,7 @@ function crimfig_ads_request(string $method, string $path, string $token = '', ?
     }
     $response = wp_safe_remote_request(CRIMFIG_ADS_API_ORIGIN . '/api/v1/' . $path, $args);
     if (is_wp_error($response)) {
-        return new WP_Error('unavailable', 'Crimfig could not be reached. Please try again.');
+        return new WP_Error('unavailable', 'CRIMFIG could not be reached. Please try again.');
     }
     $status = wp_remote_retrieve_response_code($response);
     $payload = json_decode(wp_remote_retrieve_body($response), true);
@@ -43,7 +43,7 @@ function crimfig_ads_request(string $method, string $path, string $token = '', ?
         return new WP_Error('unauthorized', 'The pairing code or connection is invalid.');
     }
     if ($status < 200 || $status >= 300 || ($payload['status'] ?? null) !== 'success') {
-        return new WP_Error('unavailable', 'Crimfig could not confirm the request. Please try again.');
+        return new WP_Error('unavailable', 'CRIMFIG could not confirm the request. Please try again.');
     }
     return $payload['data'] ?? null;
 }
@@ -165,14 +165,14 @@ function crimfig_ads_admin_page(): void {
         'invalid_slot' => 'Select an available slot and try again.',
         'disconnected' => 'This WordPress installation was disconnected.',
         'unauthorized' => 'The pairing code or connection is invalid.',
-        'unavailable' => 'Crimfig could not confirm the request. Please try again.',
+        'unavailable' => 'CRIMFIG could not confirm the request. Please try again.',
         'invalid' => 'Enter a valid pairing code.',
     ];
     $result = isset($_GET['crimfig_result']) && is_string($_GET['crimfig_result'])
         ? sanitize_key(wp_unslash($_GET['crimfig_result'])) : '';
     ?>
     <div class="wrap">
-        <h1>Crimfig Ads</h1>
+        <h1>CRIMFIG Ads</h1>
         <?php if (isset($messages[$result])) : ?>
             <p role="status"><?php echo esc_html($messages[$result]); ?></p>
         <?php endif; ?>
@@ -180,7 +180,7 @@ function crimfig_ads_admin_page(): void {
             <input type="hidden" name="action" value="crimfig_ads_installation">
             <?php wp_nonce_field('crimfig_ads_installation'); ?>
             <?php if (empty($installation['connectionToken'])) : ?>
-                <p>In Crimfig, open Publisher Hub → Websites &amp; Ad Slots and generate a pairing code for this site. Pairing sends this site's public URL to Crimfig.</p>
+                <p>In CRIMFIG, open Publisher Hub → Websites &amp; Ad Slots and generate a pairing code for this site. Pairing sends this site's public URL to CRIMFIG.</p>
                 <label for="crimfig-pairing-code">Pairing code</label>
                 <input id="crimfig-pairing-code" name="crimfig_pairing_code" type="text" autocomplete="off" required>
                 <button class="button button-primary" name="crimfig_operation" value="pair">Connect website</button>
@@ -188,14 +188,14 @@ function crimfig_ads_admin_page(): void {
                 <p>Connected website: <?php echo esc_html($installation['domain']); ?></p>
                 <p>Ownership: <?php echo esc_html($installation['verificationStatus'] ?? 'pending'); ?></p>
                 <p>Website approval: <?php echo esc_html($installation['policyStatus'] ?? 'pending'); ?></p>
-                <p><a href="<?php echo esc_url('https://ads.crimfig.com/publisher/websites/' . rawurlencode($installation['websiteId'])); ?>">Open website reporting in Crimfig</a></p>
+                <p><a href="<?php echo esc_url('https://ads.crimfig.com/publisher/websites/' . rawurlencode($installation['websiteId'])); ?>">Open website reporting in CRIMFIG</a></p>
                 <p>Verify ownership after your public homepage shows the verification tag. Clear your page cache if verification fails.</p>
                 <p>
                     <button class="button button-primary" name="crimfig_operation" value="verify">Verify ownership</button>
                     <button class="button" name="crimfig_operation" value="refresh">Refresh slots and status</button>
                 </p>
                 <h2>Ad slots</h2>
-                <p>Create slots in Crimfig, refresh this list, then select a slot in the Crimfig Ad Slot block or paste its shortcode.</p>
+                <p>Create slots in CRIMFIG, refresh this list, then select a slot in the CRIMFIG Ad Slot block or paste its shortcode.</p>
                 <ul>
                     <?php foreach (($installation['slots'] ?? []) as $slot) : ?>
                         <li><?php echo esc_html($slot['name']); ?> · <?php echo esc_html($slot['installationStatus']); ?>
@@ -240,7 +240,7 @@ function crimfig_ads_admin_page(): void {
 }
 
 add_action('admin_menu', static function (): void {
-    add_options_page('Crimfig Ads', 'Crimfig Ads', 'manage_options', 'crimfig-ads', 'crimfig_ads_admin_page');
+    add_options_page('CRIMFIG Ads', 'CRIMFIG Ads', 'manage_options', 'crimfig-ads', 'crimfig_ads_admin_page');
 });
 
 add_action('wp_head', static function (): void {
@@ -275,7 +275,7 @@ function crimfig_ads_render_slot(string $tag): string {
 
 add_action('init', static function (): void {
     wp_register_script('crimfig-ads-sdk', CRIMFIG_ADS_API_ORIGIN . '/api/v1/delivery/embed.js', [], null, ['in_footer' => true, 'strategy' => 'async']);
-    wp_register_script('crimfig-ads-block', plugins_url('block.js', __FILE__), ['wp-blocks', 'wp-components', 'wp-element', 'wp-block-editor'], '0.1.3', true);
+    wp_register_script('crimfig-ads-block', plugins_url('block.js', __FILE__), ['wp-blocks', 'wp-components', 'wp-element', 'wp-block-editor'], '0.1.4', true);
     register_block_type(__DIR__, [
         'render_callback' => static function (array $attributes): string {
             return empty($attributes['paused']) ? crimfig_ads_render_slot($attributes['slot'] ?? '') : '';

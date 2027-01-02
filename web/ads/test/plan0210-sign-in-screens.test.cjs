@@ -46,7 +46,7 @@ async function open(app, first, check) {
     '../lib/login-return': { safeExplicitLoginReturnUrl: (value) => value },
     '../../../../shared/ui/origins': { returnAddress: (href) => href },
     './ui/button': { Button: ({ asChild, ...props }) => (asChild ? props.children : React.createElement('button', props)) },
-    './CrimFigLogo': { CrimFigLogo: () => React.createElement('img', { alt: 'CrimFig' }) },
+    './CrimFigLogo': { CrimFigLogo: () => React.createElement('img', { alt: 'CRIMFIG' }) },
     '../../../../shared/ui/session-notice': compile(path.resolve(web, '../shared/ui/session-notice.tsx'), react),
   }, {
     location: { origin: new URL(page).origin, href: page, replace: (url) => redirects.push(url) },

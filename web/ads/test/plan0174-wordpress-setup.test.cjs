@@ -65,7 +65,7 @@ test('WordPress setup exposes actions for the current state and reports failures
     assert.equal(button('Revoke access'), undefined);
     assert.equal(button('Check connection'), undefined);
     const download = document.querySelector('a[download]');
-    assert.equal(download.getAttribute('href'), '/downloads/crimfig-ads-0.1.3.zip');
+    assert.equal(download.getAttribute('href'), '/downloads/crimfig-ads-0.1.4.zip');
     const archive = fs.readFileSync(path.join(__dirname, '../public', download.getAttribute('href')));
     assert.equal(archive.subarray(0, 4).toString('hex'), '504b0304');
 

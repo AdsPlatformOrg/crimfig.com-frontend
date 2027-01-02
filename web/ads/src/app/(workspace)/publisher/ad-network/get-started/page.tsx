@@ -12,7 +12,7 @@ export default function CrimFigAdNetworkGetStartedPage() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
         <div>
           <h1 style={{ margin: 0, fontSize: '22px', fontWeight: 800, color: 'var(--text-primary)' }}>
-            Get started with CrimFig Ad Network
+            Get started with CRIMFIG Ad Network
           </h1>
           <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-secondary)' }}>
             Choose where you want to show ads and earn.

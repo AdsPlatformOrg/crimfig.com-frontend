@@ -136,7 +136,7 @@ export function PromoterRewards() {
       <header className={styles.header}>
         <div>
           <h1>Earn Points &amp; $cfig</h1>
-          <p>Track Redeemable Points from eligible paid activity and virtual $cfig from CrimFig Promo Ads.</p>
+          <p>Track Redeemable Points from eligible paid activity and virtual $cfig from CRIMFIG Promo Ads.</p>
         </div>
         <Button variant="outline" loading={loading} onClick={() => {
           setAnnouncement("");

@@ -63,10 +63,10 @@ export function clientInstructions({ slotName, domain, slotSnippet, sdkSnippet, 
 }) {
   return [
     'Hello,',
-    `Here is the Crimfig ad code for "${slotName}"${domain ? ` on ${domain}` : ''}.`,
+    `Here is the CRIMFIG ad code for "${slotName}"${domain ? ` on ${domain}` : ''}.`,
     `1. Paste this where the ad should show:\n\n${slotSnippet}`,
-    `2. Paste this once on the same page, just before </body>. Add it only once, even if the page has several Crimfig ads:\n\n${sdkSnippet}`,
-    ...(shortcode ? [`If your website uses WordPress with the Crimfig Ads plugin, use only this shortcode instead:\n\n${shortcode}`] : []),
+    `2. Paste this once on the same page, just before </body>. Add it only once, even if the page has several CRIMFIG ads:\n\n${sdkSnippet}`,
+    ...(shortcode ? [`If your website uses WordPress with the CRIMFIG Ads plugin, use only this shortcode instead:\n\n${shortcode}`] : []),
     'Then open the page once and let us know, so we can check that the ad shows.',
   ].join('\n\n');
 }

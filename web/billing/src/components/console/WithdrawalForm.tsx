@@ -24,7 +24,7 @@ const reasons: Record<NonNullable<WithdrawalAvailability['reason']>, string> = {
   email_not_verified: 'Verify your email address before you withdraw.', bank_account_needed: 'Add a bank account in the Bank Accounts tab first.', waiting_period: 'You recently added a bank account or changed your sign-in details.',
   below_minimum: 'You do not have enough money available to withdraw yet.', contact_support: 'Your account cannot withdraw right now.',
 };
-const statusText = (item: { status: string; confirmAgain?: boolean; refused?: boolean }) => item.confirmAgain ? 'The CrimFig rate changed. Confirm the new amount.'
+const statusText = (item: { status: string; confirmAgain?: boolean; refused?: boolean }) => item.confirmAgain ? 'The CRIMFIG rate changed. Confirm the new amount.'
   : item.refused ? 'Not approved. The money is back in your wallet.' : ({ pending: 'Waiting for approval', processing: 'On its way to your bank', completed: 'Paid', cancelled: 'Cancelled',
     failed: 'Not paid. The money is back in your wallet.', reversed: 'Returned by your bank. The money is back in your wallet.' } as Record<string, string>)[item.status] ?? 'Being checked';
 
@@ -133,7 +133,7 @@ export function WithdrawalForm({ banks, availableUsd, onRefresh }: { banks: Bank
       <Card role="region" aria-label="Withdrawal details" variant="outline" style={{ padding: 16 }}>
         <dl style={{ margin: 0, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) fit-content(55%)', gap: 8 }}>
           <dt>From your wallet</dt><dd style={money}>{usd(quote.amountUsdCents)}</dd>
-          {payoutRates(quote).map((part, _, all) => <React.Fragment key={part.rate}><dt>{all.length === 1 ? 'CrimFig rate for $1' : `${usd(part.amountUsdCents)} at ${part.rate < quote.rate ? 'the rate when you added it' : 'today’s rate'}`}</dt><dd style={money}>{ngn(Math.round(part.rate * 100))}</dd></React.Fragment>)}
+          {payoutRates(quote).map((part, _, all) => <React.Fragment key={part.rate}><dt>{all.length === 1 ? 'CRIMFIG rate for $1' : `${usd(part.amountUsdCents)} at ${part.rate < quote.rate ? 'the rate when you added it' : 'today’s rate'}`}</dt><dd style={money}>{ngn(Math.round(part.rate * 100))}</dd></React.Fragment>)}
           <dt>Fees</dt><dd style={money}>{ngn(quote.totalFeeKobo)}</dd>
           <dt><strong>You receive about</strong></dt><dd style={money}><strong>{ngn(quote.netKobo)}</strong></dd>
           {bank && <><dt>Bank account</dt><dd style={money}>{bank.bankName} {bank.accountNumber}</dd></>}
@@ -141,7 +141,7 @@ export function WithdrawalForm({ banks, availableUsd, onRefresh }: { banks: Bank
       </Card>
       <MoreInfo>
         {payoutRates(quote).some(part => part.rate < quote.rate) && <p>Earnings are paid at today’s rate. Money you added and did not spend is paid at the rate you added it at, when that is lower than today’s rate of {ngn(Math.round(quote.rate * 100))}.</p>}
-        <p>We use the CrimFig rate on the day we send it. If you would get over 2% less than this, we ask you first.</p>
+        <p>We use the CRIMFIG rate on the day we send it. If you would get over 2% less than this, we ask you first.</p>
         <p>If your bank returns the money, we take off any bank charges we cannot get back.</p>
       </MoreInfo>
       <Button type="button" loading={busy} disabled={busy} onClick={() => void sendCode()}>{busy ? 'Please wait…' : 'Email me a code'}</Button>

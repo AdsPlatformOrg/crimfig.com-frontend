@@ -7,7 +7,7 @@
       const choices = window.crimfigAdsSlots || [];
       return createElement('div', wp.blockEditor.useBlockProps(),
         createElement(SelectControl, {
-          label: 'Crimfig ad slot',
+          label: 'CRIMFIG ad slot',
           value: attributes.slot,
           options: [{ label: 'Choose a slot', value: '' }, ...choices],
           onChange: (slot) => setAttributes({ slot }),

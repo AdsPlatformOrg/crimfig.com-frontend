@@ -1032,9 +1032,9 @@ function ErrorMonitorAuthedConsole() {
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>CrimFig Platform Monitor</span>
+          <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>CRIMFIG Platform Monitor</span>
           <span> • </span>
-          <span>© {new Date().getFullYear()} CrimFig Ecosystem</span>
+          <span>© {new Date().getFullYear()} CRIMFIG Ecosystem</span>
         </div>
         <ThemeSwitcher showLabel labelPrefix="Theme:" />
       </footer>

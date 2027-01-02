@@ -126,7 +126,7 @@ export function PromoterDashboard() {
             Publisher Hub
           </h1>
           <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-secondary)' }}>
-            Your earnings, views and clicks from CrimFig Ad Network and AdStation.
+            Your earnings, views and clicks from CRIMFIG Ad Network and AdStation.
           </p>
         </div>
 
@@ -301,7 +301,7 @@ export function PromoterDashboard() {
         <Card>
           <CardContent style={{ padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ fontWeight: 700, fontSize: '14px' }}>CrimFig Ad Network</span>
+              <span style={{ fontWeight: 700, fontSize: '14px' }}>CRIMFIG Ad Network</span>
               <Globe size={16} style={{ color: 'var(--color-crimson)' }} />
             </div>
             <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-secondary)' }}>
