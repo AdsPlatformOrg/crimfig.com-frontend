@@ -100,7 +100,7 @@ test('an admin checks the rate by hand, confirms a sudden change simply, and all
     await page.press('Check rate now'); assert.equal(api.posts('/check').length, 1); assert.match(page.text(), /Payments: ₦1,490\.00 to ₦1,506\.91\. Withdrawals: ₦1,446\.00 to ₦1,462\.37/);
     next = { before: null, status: jump }; await page.press('Check rate now'); assert.match(page.text(), /₦1,506\.91 to ₦1,700\.00 \(up 12\.8%\)/); assert.match(page.text(), /Use this new rate now\?/); assert.equal(api.posts('/accept').length, 0);
     await page.press('Cancel'); await page.press('Use new rate'); await page.press('Confirm'); assert.equal(api.posts('/accept').length, 1); assert.match(page.text(), /The new rate is in use/); assert.doesNotMatch(page.text(), /paused/);
-    await page.press('Allow withdrawals'); await page.write('We won the dispute'); await page.press('Allow withdrawals'); assert.equal(api.posts('/lift')[0].body.reason, 'We won the dispute'); assert.match(page.text(), /No accounts are stopped/);
+    await page.press('Allow withdrawals'); assert.match(page.text(), /withdraw again\? \(optional\)/); await page.press('Allow withdrawals'); assert.equal(api.posts('/lift')[0].body.reason, 'No reason given'); assert.match(page.text(), /No accounts are stopped/);
   });
   now = jump; holds = [{ ...hold, own: true }];
   await show('WithdrawalPauses', { canDecide: false }, handlers, async page => { assert.equal(page.button('Use new rate'), undefined); assert.equal(page.button('Check rate now'), undefined); assert.equal(page.button('Allow withdrawals'), undefined); });

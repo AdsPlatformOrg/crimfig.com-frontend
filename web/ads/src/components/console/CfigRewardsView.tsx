@@ -2,6 +2,7 @@
 import { ActionFeedback } from '@/components/ui/action-feedback';
 import { PromoterRewards } from "./PromoterRewards";
 import { CfigFundedControls } from "./CfigFundedControls";
+import { ConsequentialConfirmDialog } from "./ConsequentialConfirmDialog";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { sessionFetch } from "@/lib/session";
@@ -17,6 +18,7 @@ import {
   Badge,
 } from "../ui";
 import { DateTime } from "../../../../../shared/ui/datetime/DateTime";
+import { optionalReason } from "../../../../../shared/ui/reason/optionalReason";
 type Mode = "promoter" | "admin" | "policies" | "reserve";
 type Row = Record<string, any>;
 async function read(path: string, options?: RequestInit) {
@@ -26,6 +28,12 @@ async function read(path: string, options?: RequestInit) {
     throw new Error(body?.message || `Rewards unavailable (${res.status})`);
   return body.data;
 }
+/** Steps that take a reward away or close a day ask once more before anything is sent. */
+const CONFIRM = {
+  reject: { title: "Reject this view or click?", description: "The publisher earns no $cfig for it.", label: "Reject" },
+  invalidate: { title: "Cancel this reward?", description: "The publisher loses this $cfig. This cannot be undone.", label: "Cancel reward" },
+  finalize: { title: "Close this day?", description: "Rewards for this day are decided now. A closed day cannot be opened again.", label: "Close day" },
+};
 const label = "grid gap-1 text-sm",
   action = "min-h-11";
 export function CfigRewardsView({ mode }: { mode: Mode }) {
@@ -54,7 +62,8 @@ function CfigOperations({ mode }: { mode: Mode }) {
     [reason, setReason] = useState(""),
     [clickAudit, setClickAudit] = useState(false),
     [effective, setEffective] = useState(""),
-    [day, setDay] = useState("");
+    [day, setDay] = useState(""),
+    [confirming, setConfirming] = useState<{ step: keyof typeof CONFIRM; path: string; payload: Row } | null>(null);
   const generation = useRef(0),
     writing = useRef(false),
     pending = useRef<{ fingerprint: string; requestId: string } | null>(null);
@@ -173,6 +182,22 @@ function CfigOperations({ mode }: { mode: Mode }) {
   const policy = data?.housePolicy;
   return (
     <div className="mx-auto max-w-6xl space-y-5 p-4 md:p-6">
+      <ConsequentialConfirmDialog
+        open={Boolean(confirming)}
+        onOpenChange={(open) => {
+          if (!open) setConfirming(null);
+        }}
+        title={confirming ? CONFIRM[confirming.step].title : ""}
+        description={confirming ? CONFIRM[confirming.step].description : ""}
+        confirmLabel={confirming ? CONFIRM[confirming.step].label : ""}
+        confirmVariant="destructive"
+        isPending={busy}
+        onConfirm={async () => {
+          if (!confirming) return;
+          await write(confirming.path, confirming.payload);
+          setConfirming(null);
+        }}
+      />
       <header className="flex flex-wrap justify-between gap-3">
         <div>
           <p className="text-xs font-medium uppercase tracking-wide">
@@ -344,7 +369,7 @@ function CfigOperations({ mode }: { mode: Mode }) {
                         termsVersion: policy.policyVersion,
                         effectiveFrom: effective,
                       },
-                      reason,
+                      reason: optionalReason(reason),
                     });
                 }}
               >
@@ -358,10 +383,8 @@ function CfigOperations({ mode }: { mode: Mode }) {
                   />
                 </label>
                 <label className={label}>
-                  Proposal reason
+                  Reason (optional)
                   <Input
-                    required
-                    minLength={3}
                     maxLength={500}
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
@@ -443,15 +466,14 @@ function CfigOperations({ mode }: { mode: Mode }) {
                   onSubmit={(e) => {
                     e.preventDefault();
                     void write("/policies/" + selected + "/approve", {
-                      reason,
+                      reason: optionalReason(reason),
                     });
                   }}
                 >
                   <label className={label}>
-                    Reason
+                    Reason (optional)
                     <Input
-                      required
-                      minLength={3}
+                      maxLength={500}
                       value={reason}
                       onChange={(e) => setReason(e.target.value)}
                     />
@@ -582,9 +604,8 @@ function CfigOperations({ mode }: { mode: Mode }) {
                   </>
                 )}
                 <label className={label}>
-                  Audit reason
+                  Reason (optional)
                   <Input
-                    minLength={3}
                     maxLength={500}
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
@@ -611,19 +632,22 @@ function CfigOperations({ mode }: { mode: Mode }) {
                       disabled={
                         busy ||
                         !detail ||
-                        reason.trim().length < 3 ||
                         (choice === "accrue" &&
                           (!data?.earningEnabled ||
                             !detail.evidenceChecksPassed ||
                             (detail.item.type === "click" && !clickAudit)))
                       }
-                      onClick={() =>
-                        void write("/reviews/" + selected + "/decision", {
-                          action: choice,
-                          reason,
-                          clickAudit,
-                        })
-                      }
+                      onClick={() => {
+                        const path = "/reviews/" + selected + "/decision",
+                          payload = {
+                            action: choice,
+                            reason: optionalReason(reason),
+                            clickAudit,
+                          };
+                        if (choice === "reject" || choice === "invalidate")
+                          setConfirming({ step: choice, path, payload });
+                        else void write(path, payload);
+                      }}
                     >
                       {choice === "accrue"
                         ? "Record eligible review"
@@ -662,7 +686,11 @@ function CfigOperations({ mode }: { mode: Mode }) {
                 className="grid gap-3 sm:grid-cols-2"
                 onSubmit={(e) => {
                   e.preventDefault();
-                  void write("/finalizations/" + day, { reason });
+                  setConfirming({
+                    step: "finalize",
+                    path: "/finalizations/" + day,
+                    payload: { reason: optionalReason(reason) },
+                  });
                 }}
               >
                 <label className={label}>
@@ -675,10 +703,9 @@ function CfigOperations({ mode }: { mode: Mode }) {
                   />
                 </label>
                 <label className={label}>
-                  Finalization reason
+                  Reason (optional)
                   <Input
-                    required
-                    minLength={3}
+                    maxLength={500}
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
                   />

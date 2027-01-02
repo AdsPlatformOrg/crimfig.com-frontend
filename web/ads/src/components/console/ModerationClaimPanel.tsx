@@ -5,6 +5,7 @@ import {adsApi} from '../../lib/ads-api-client';
 import {ApiError} from '@crimfig/api-client';
 import {Button} from '../ui/button';
 import { DateTime } from '../../../../../shared/ui/datetime/DateTime';
+import { optionalReason } from '../../../../../shared/ui/reason/optionalReason';
 type State=Awaited<ReturnType<ReturnType<typeof adsApi>['moderationClaim']>>;
 type Action='acquire'|'renew'|'release'|'takeover';
 type Body=Parameters<ReturnType<typeof adsApi>['changeModerationClaim']>[3];
@@ -19,8 +20,8 @@ export function ModerationClaimPanel({type,id,submissionId,revision,stage,actorI
   if(flight.current)return;
   if(!canReview||!state?.enabled||!submissionId||!Number.isSafeInteger(revision)){setError('Current review eligibility is required to change a claim.');return;}
   if(uncertain&&!retry){setError('Retry the original claim request before changing its action.');return;}
-  if(action==='takeover'&&(!isAdmin||!reason.trim()||reason.length>2000)){setError('Administrative takeover requires a recorded reason of at most 2,000 characters.');return;}
-  const saved=retry?intent.current:{action,body:{stage,submissionId,expectedRevision:revision!,requestId:crypto.randomUUID(),...(action!=='acquire'?{claimId:state.claim?.id}:{}),...(action==='takeover'?{reason:reason.trim()}:{} )}};
+  if(action==='takeover'&&(!isAdmin||reason.length>2000)){setError('Only an administrator can take over a claim. A reason can have at most 2,000 characters.');return;}
+  const saved=retry?intent.current:{action,body:{stage,submissionId,expectedRevision:revision!,requestId:crypto.randomUUID(),...(action!=='acquire'?{claimId:state.claim?.id}:{}),...(action==='takeover'?{reason:optionalReason(reason)}:{} )}};
   if(!saved)return;intent.current=saved;flight.current=true;setBusy(true);setError('');setNotice(undefined);
   try{const result=await adsApi().changeModerationClaim(type,id,saved.action,saved.body);if(!alive.current)return;
    if (result.outcome === 'held_by_other') setNotice({ variant: 'info', title: 'Another moderator holds this claim. You may still review.' });
@@ -40,7 +41,7 @@ export function ModerationClaimPanel({type,id,submissionId,revision,stage,actorI
     {!state.claim&&<Button disabled={!canReview||busy||uncertain} onClick={()=>void run('acquire')}>Claim review</Button>}
     {own&&<><Button variant="outline" disabled={!canReview||busy||uncertain} onClick={()=>void run('renew')}>Renew claim</Button><Button variant="outline" disabled={!canReview||busy||uncertain} onClick={()=>void run('release')}>Release claim</Button></>}
    </div>
-   {state.claim&&!own&&isAdmin&&canReview&&<div><label htmlFor={`claim-reason-${id}`}>Takeover audit reason</label><textarea id={`claim-reason-${id}`} aria-label="Takeover audit reason" maxLength={2000} value={reason} disabled={busy||uncertain} onChange={event=>setReason(event.target.value)}/><Button variant="outline" disabled={busy||uncertain||!reason.trim()} onClick={()=>void run('takeover')}>Take over claim</Button></div>}
+   {state.claim&&!own&&isAdmin&&canReview&&<div><label htmlFor={`claim-reason-${id}`}>Reason (optional)</label><textarea id={`claim-reason-${id}`} maxLength={2000} value={reason} disabled={busy||uncertain} onChange={event=>setReason(event.target.value)}/><Button variant="outline" disabled={busy||uncertain} onClick={()=>void run('takeover')}>Take over claim</Button></div>}
    {!canReview&&<p>Your current role or review eligibility does not permit claim changes.</p>}
   </>}
   {uncertain&&<Button variant="outline" disabled={busy} onClick={()=>intent.current&&void run(intent.current.action,true)}>Retry original claim request</Button>}

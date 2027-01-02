@@ -86,7 +86,7 @@ test('setup needs the password, a working code and saved backup codes', async ()
   });
 });
 
-test('an administrator cannot decide their own reset, and needs a reason and a code', async () => {
+test('an administrator cannot decide their own reset, and needs a check and a code to reset, but no reason to reject', async () => {
   const calls = [], row = (id, user_id) => ({ id, user_id, email: id + '@example.test', requested_at: '2026-01-01T00:00:00Z', expires_at: '2026-01-02T00:00:00Z' });
   const sessionFetch = async (url, init) => { calls.push({ url, init }); return Response.json({ status: 'success', data: init?.method === 'POST' ? {} : [row('own', 'me'), row('other', 'them')] }); };
   await browser(async page => {
@@ -94,5 +94,7 @@ test('an administrator cannot decide their own reset, and needs a reason and a c
     const approve = [...document.querySelectorAll('button')].filter(b => b.textContent === 'Reset two-step sign-in'); assert.equal(approve.length, 1); assert.equal(approve[0].disabled, true); assert.match(page.text(), /different Platform Admin must decide/);
     await page.type('input[inputmode=numeric]', '123456'); assert.equal(approve[0].disabled, true); await page.type('input[maxlength="500"]', 'Video call'); await page.type('input[inputmode=numeric]', '12345'); await page.type('input[inputmode=numeric]', '123456'); assert.equal(calls.some(c => c.init?.method === 'POST'), false, 'approving waits for the button'); await page.click('Reset two-step sign-in');
     const sent = calls.find(c => c.init?.method === 'POST'); assert.match(sent.url, /mfa-resets\/other\/decision$/); assert.deepEqual(JSON.parse(sent.init.body), { decision: 'approve', code: '123456', reason: 'Video call' });
+    calls.length = 0; await page.type('input[maxlength="500"]', ''); await page.type('input[inputmode=numeric]', '654321'); assert.equal([...document.querySelectorAll('button')].find(b => b.textContent === 'Reset two-step sign-in').disabled, true);
+    await page.click('Reject'); assert.deepEqual(JSON.parse(calls.find(c => c.init?.method === 'POST').init.body), { decision: 'reject', code: '654321', reason: 'No reason given' });
   });
 });

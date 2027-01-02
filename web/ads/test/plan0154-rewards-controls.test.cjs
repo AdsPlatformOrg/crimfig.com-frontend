@@ -297,18 +297,18 @@ test('PLAN-0168 Manual Pool Commitment enforces super_admin capability, rejects 
     assert.match(doc.body.textContent, /at least 3 characters/);
 
     const refInput = doc.querySelector('input[aria-label="Commitment reference"]');
-    const reasonInput = doc.querySelector('input[aria-label="Commitment reason"]');
+    assert.ok(doc.querySelector('input[aria-label="Commitment reason (optional)"]'));
     const setReactVal = async (el, val) => {
       const key = Object.keys(el).find((k) => k.startsWith('__reactProps'));
       await React.act(async () => el[key].onChange({ target: { value: val } }));
     };
     await setReactVal(refInput, 'founder-seed-1');
-    await setReactVal(reasonInput, 'Initial $200 points seed');
     await React.act(async () => submitBtn.closest('form').dispatchEvent(new win.Event('submit', { bubbles: true, cancelable: true })));
     assert.equal(seedPostCalls, 1, `Expected 1 POST call; body text: ${doc.body.textContent}`);
     assert.equal(lastSeedPayload.targetPool, 'rewards_fund_available');
     assert.equal(lastSeedPayload.amountCents, 20000);
     assert.equal(lastSeedPayload.commitmentRef, 'founder-seed-1');
+    assert.equal(lastSeedPayload.reason, 'No reason given');
     assert.match(doc.body.textContent, /Recorded \$200\.00 Owner Seed Commitment/);
   } finally {
     await superCtx.cleanup();
