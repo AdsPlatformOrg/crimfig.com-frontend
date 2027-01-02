@@ -23,6 +23,7 @@ import {
   redeemRewardsPoints,
   RewardsMeData,
 } from '../../lib/rewards-api';
+import { AVAILABLE_AFTER, activityLabel, pointsStateLabel, showsPointsNotStarted } from '../../lib/rewards-words';
 import { DateTime } from '../../../../../shared/ui/datetime/DateTime';
 
 interface RewardsHubProps {
@@ -75,7 +76,7 @@ export function RewardsHub({ onReturnToWallet, onRefreshWalletBalance }: Rewards
     try {
       const idempotencyKey = `red-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
       const res = await redeemRewardsPoints(redeemPointsAmount, idempotencyKey);
-      setRedeemSuccess(`Successfully redeemed ${res.pointsRedeemed.toLocaleString()} points for $${(res.creditedUsdCents / 100).toFixed(2)} USD cash credit in your wallet!`);
+      setRedeemSuccess(`Successfully redeemed ${res.pointsRedeemed.toLocaleString()} points for $${(res.creditedUsdCents / 100).toFixed(2)} to spend on ads.`);
       await loadData();
       if (onRefreshWalletBalance) onRefreshWalletBalance();
     } catch (err: any) {
@@ -110,6 +111,7 @@ export function RewardsHub({ onReturnToWallet, onRefreshWalletBalance }: Rewards
     );
   }
 
+  const notStarted = showsPointsNotStarted(rewards);
   const availableUsd = (rewards.availablePoints / 100).toFixed(2);
   const pendingUsd = (rewards.pendingPoints / 100).toFixed(2);
 
@@ -119,10 +121,10 @@ export function RewardsHub({ onReturnToWallet, onRefreshWalletBalance }: Rewards
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px' }}>
         <div>
           <h2 style={{ fontSize: '24px', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
-            Redeemable Points
+            Points
           </h2>
           <p style={{ fontSize: '13px', color: 'var(--text-secondary)', marginTop: '4px', maxWidth: '640px' }}>
-            Turn the points you earn into money in your wallet. 100 points = $1.00.
+            {notStarted ? 'Points have not started yet. When they start, yours will show here.' : 'Turn your points into money to spend on ads. 100 points = $1.00. You can’t withdraw it.'}
           </p>
         </div>
 
@@ -144,6 +146,7 @@ export function RewardsHub({ onReturnToWallet, onRefreshWalletBalance }: Rewards
         </Alert>
       )}
 
+      {!notStarted && <>
       {/* Primary Metric Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px' }}>
         {/* Available Points */}
@@ -161,7 +164,7 @@ export function RewardsHub({ onReturnToWallet, onRefreshWalletBalance }: Rewards
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>Available to Redeem</span>
+            <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>Points you can use</span>
             <Coins style={{ width: 18, height: 18, color: 'var(--color-crimson)' }} />
           </div>
           <div>
@@ -169,11 +172,11 @@ export function RewardsHub({ onReturnToWallet, onRefreshWalletBalance }: Rewards
               {rewards.availablePoints.toLocaleString()} <span style={{ fontSize: '16px', fontWeight: 600, color: 'var(--text-muted)' }}>pts</span>
             </div>
             <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--text-primary)', marginTop: '2px' }}>
-              ≈ ${availableUsd} USD redemption value
+              ${availableUsd} to spend on ads
             </div>
           </div>
           <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: 'auto' }}>
-            {rewards.isSuspended ? 'Rewards account suspended.' : rewards.paidEarningEnabled === false ? 'Paid ad earning is paused.' : 'Redeem eligible points through Billing.'}
+            {rewards.isSuspended ? 'Rewards account suspended.' : rewards.paidEarningEnabled === false ? 'Earning is paused.' : 'You need at least 1,000 points to use them.'}
           </div>
         </Card>
 
@@ -200,11 +203,11 @@ export function RewardsHub({ onReturnToWallet, onRefreshWalletBalance }: Rewards
               {rewards.pendingPoints.toLocaleString()} <span style={{ fontSize: '16px', fontWeight: 600, color: 'var(--text-muted)' }}>pts</span>
             </div>
             <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--text-secondary)', marginTop: '2px' }}>
-              ≈ ${pendingUsd} USD after checks
+              ${pendingUsd} after checks
             </div>
           </div>
           <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: 'auto' }}>
-            Pending points become available after the required checks clear.
+            {AVAILABLE_AFTER}
           </div>
         </Card>
 
@@ -232,16 +235,16 @@ export function RewardsHub({ onReturnToWallet, onRefreshWalletBalance }: Rewards
               <strong style={{ color: 'var(--text-primary)' }}>{rewards.lifetimeEarned.toLocaleString()} pts</strong>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px' }}>
-              <span style={{ color: 'var(--text-secondary)' }}>Lifetime Redeemed:</span>
+              <span style={{ color: 'var(--text-secondary)' }}>Lifetime Used:</span>
               <strong style={{ color: 'var(--text-primary)' }}>{rewards.lifetimeRedeemed.toLocaleString()} pts</strong>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px' }}>
-              <span style={{ color: 'var(--text-secondary)' }}>Prestige Badges:</span>
-              <strong style={{ color: 'var(--color-crimson)' }}>{rewards.badges.length} Unlocked</strong>
+              <span style={{ color: 'var(--text-secondary)' }}>Badges:</span>
+              <strong style={{ color: 'var(--color-crimson)' }}>{rewards.badges.length}</strong>
             </div>
           </div>
           <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: 'auto' }}>
-            Points expire after 365 days of inactivity. Prestige badges are permanent.
+            You keep your badges forever.
           </div>
         </Card>
       </div>
@@ -263,11 +266,11 @@ export function RewardsHub({ onReturnToWallet, onRefreshWalletBalance }: Rewards
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <Gift style={{ width: 20, height: 20, color: 'var(--color-crimson)' }} />
           <h3 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>
-            Turn points into money
+            Turn points into ad money
           </h3>
         </div>
         <p style={{ fontSize: '12px', color: 'var(--text-secondary)', margin: 0 }}>
-          Turn your available points into money you can spend or withdraw. You need at least 1,000 points.
+          This money is for your ads on CRIMFIG. You can’t withdraw it. You need at least 1,000 points.
         </p>
 
         {redeemSuccess && (
@@ -314,6 +317,9 @@ export function RewardsHub({ onReturnToWallet, onRefreshWalletBalance }: Rewards
         </Button>
       </Card>
 
+      </>}
+
+      {(!notStarted || rewards.badges.length > 0) && <>
       {/* Prestige Badges Showcase */}
       <Card
         className="theme-card"
@@ -341,7 +347,7 @@ export function RewardsHub({ onReturnToWallet, onRefreshWalletBalance }: Rewards
             <Award style={{ width: 28, height: 28, color: 'var(--text-muted)', margin: '0 auto 8px' }} />
             <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)' }}>No milestone badges unlocked yet</div>
             <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
-              Start sharing ads or running campaigns to unlock your first Bronze Pioneer badge!
+              Your badges will show here.
             </div>
           </div>
         ) : (
@@ -359,11 +365,11 @@ export function RewardsHub({ onReturnToWallet, onRefreshWalletBalance }: Rewards
                   gap: '12px',
                 }}
               >
-                <div style={{ fontSize: '24px' }}>{b.badgeIcon}</div>
+                <Award size={24} aria-hidden="true" />
                 <div>
                   <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)' }}>{b.badgeTitle}</div>
                   <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                    Tier {b.tier ?? '—'} • <DateTime value={b.achievedAt} />
+                    <DateTime value={b.achievedAt} />
                   </div>
                 </div>
               </div>
@@ -372,6 +378,9 @@ export function RewardsHub({ onReturnToWallet, onRefreshWalletBalance }: Rewards
         )}
       </Card>
 
+      </>}
+
+      {!notStarted && <>
       {/* Rewards Ledger History */}
       <Card
         className="theme-card"
@@ -423,10 +432,10 @@ export function RewardsHub({ onReturnToWallet, onRefreshWalletBalance }: Rewards
                   </div>
                   <div>
                     <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)' }}>
-                      {item.activityCode}
+                      {activityLabel(item.activityCode, item.deltaPoints)}
                     </div>
                     <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                      <DateTime value={item.createdAt} time /> • State: {item.state}
+                      <DateTime value={item.createdAt} time /> • {pointsStateLabel(item.state)}
                     </div>
                   </div>
                 </div>
@@ -450,6 +459,7 @@ export function RewardsHub({ onReturnToWallet, onRefreshWalletBalance }: Rewards
           </div>
         )}
       </Card>
+      </>}
     </div>
   );
 }

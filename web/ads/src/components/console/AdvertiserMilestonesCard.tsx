@@ -2,6 +2,7 @@
 
 import { ActionFeedback } from '@/components/ui/action-feedback';
 import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { Award, Coins, Trophy } from 'lucide-react';
 import { sessionFetch } from '../../lib/session';
 import { Badge } from '../ui/badge';
@@ -20,7 +21,6 @@ interface MilestoneDefinition {
   isPrestige?: boolean;
   cumulativeSpendTargetCents?: number;
   bonusCreditCents?: number;
-  maxPromoterEarningsCents?: number;
 }
 
 interface Rewards {
@@ -30,7 +30,6 @@ interface Rewards {
     status: string;
     bonusClaimsEnabled?: boolean;
     bonusDeliveryEnabled?: boolean;
-    promotionalReserveAvailableCents?: number;
     reason: string;
   };
   progress: {
@@ -91,6 +90,9 @@ const milestoneStates: Record<string, string> = {
 };
 
 const creditStates: Record<string, string> = { available: 'Available', exhausted: 'Used up' };
+
+/** A campaign needs at least this much credit. */
+const MIN_CAMPAIGN_CREDIT_CENTS = 500;
 
 const completedStates = ['CLAIMED', 'CLAIMABLE', 'EARNED', 'QUALIFIED'];
 
@@ -244,6 +246,11 @@ export function AdvertiserMilestonesCard() {
                     <dd>{usd(rewards.bonusWallet.lifetimeClaimedCents)}</dd>
                   </div>
                 </dl>
+                {rewards.bonusWallet.availableBonusCreditCents >= MIN_CAMPAIGN_CREDIT_CENTS ? (
+                  <Button asChild><Link href="/campaigns/new?credit=1">Use it on a campaign</Link></Button>
+                ) : rewards.bonusWallet.availableBonusCreditCents > 0 && (
+                  <p>A campaign needs at least {usd(MIN_CAMPAIGN_CREDIT_CENTS)} of credit.</p>
+                )}
               </CardContent>
             </Card>
           )}

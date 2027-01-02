@@ -31,7 +31,6 @@ interface Overview {
   actorCapabilities?: {
     canManualSeedCommitment: boolean;
     canTransferReserves?: boolean;
-    canRecordOperatingProceeds?: boolean;
     canTurnSwitchesOn?: boolean;
   };
   limits?: { perActionCents: number; perDayCents: number; confirmationRequired: boolean };
@@ -144,11 +143,6 @@ export function AdminRewardsControlsView() {
   const [seedRef, setSeedRef] = useState<string>('');
   const [seedReason, setSeedReason] = useState<string>('');
   const pendingSeedId = useRef<string | null>(null);
-
-  const [proceedsAmountUsd, setProceedsAmountUsd] = useState<string>('');
-  const [proceedsSourceRef, setProceedsSourceRef] = useState<string>('');
-  const [proceedsReason, setProceedsReason] = useState<string>('');
-  const pendingProceedsId = useRef<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -300,35 +294,6 @@ export function AdminRewardsControlsView() {
         kind: 'seed_commitment',
         title: 'Confirm seed entry',
         rows: [['Amount', usd(amountCents)], ['To', reserveLabel(seedPool)], ['Reference', commitmentRef], ['Reason', reason]],
-        details,
-        requestId,
-      },
-    );
-  }
-
-  function handleOperatingProceeds(e: React.FormEvent) {
-    e.preventDefault();
-    const at = 'proceeds';
-    const amountCents = readAmount(at, proceedsAmountUsd, false);
-    if (amountCents === null) return;
-    const sourceRef = proceedsSourceRef.trim(), reason = proceedsReason.trim();
-    if (sourceRef.length < 3 || reason.length < 3) return refuse(at, 'Source reference and reason require at least 3 characters.');
-    const requestId = pendingProceedsId.current ?? (pendingProceedsId.current = crypto.randomUUID());
-    const details = { amountCents, sourceRef, reason };
-    begin(
-      {
-        at,
-        url: '/api/v1/admin/rewards/controls/reserves/operating-proceeds',
-        body: { ...details, requestId },
-        fallback: 'The proceeds entry was not confirmed. Try again. The same entry is never recorded twice.',
-        success: `Recorded ${usd(amountCents)} into Platform Operating Reserve.`,
-        reset: () => { setProceedsAmountUsd(''); setProceedsSourceRef(''); setProceedsReason(''); },
-        renew: () => { pendingProceedsId.current = null; },
-      },
-      {
-        kind: 'operating_proceeds',
-        title: 'Confirm platform proceeds',
-        rows: [['Amount', usd(amountCents)], ['Settlement batch', sourceRef], ['Reason', reason]],
         details,
         requestId,
       },
@@ -601,50 +566,6 @@ export function AdminRewardsControlsView() {
               ) : (
                 <div style={{ fontSize: 12, color: 'var(--text-secondary)', padding: 12, borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
                   Inter-pool reserve transfers require a single <code>super_admin</code> role.
-                </div>
-              )}
-
-              {data.actorCapabilities?.canRecordOperatingProceeds !== false && data.actorCapabilities?.canManualSeedCommitment !== false ? (
-                <>
-                {confirmation('proceeds')}
-                <form onSubmit={handleOperatingProceeds} style={{ display: pending?.at === 'proceeds' ? 'none' : 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 10, padding: 14, borderRadius: 10, border: '1px solid var(--border-subtle)' }}>
-                  <div style={{ fontWeight: 600 }}>Record Verified Platform Proceeds to Operating Reserve (Super Admin)</div>
-                  <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
-                    Requires a completed settlement batch UUID or batch number with unallocated retained platform revenue.
-                  </div>
-                  <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-                    <Input
-                      type="number"
-                      step="0.01"
-                      min="0.01"
-                      aria-label="Proceeds amount USD"
-                      placeholder="Amount USD"
-                      value={proceedsAmountUsd}
-                      onChange={e => setProceedsAmountUsd(e.target.value)}
-                      style={{ maxWidth: 140 }}
-                    />
-                    <Input
-                      aria-label="Completed settlement batch"
-                      placeholder="Completed batch ID or batch number"
-                      value={proceedsSourceRef}
-                      onChange={e => setProceedsSourceRef(e.target.value)}
-                      style={{ maxWidth: 260 }}
-                    />
-                    <Input
-                      aria-label="Proceeds reason"
-                      placeholder="Reason"
-                      value={proceedsReason}
-                      onChange={e => setProceedsReason(e.target.value)}
-                      style={{ maxWidth: 260 }}
-                    />
-                    <Button type="submit" variant="outline" disabled={locked}>Record Proceeds</Button>
-                  </div>
-                  {feedback('proceeds')}
-                </form>
-                </>
-              ) : (
-                <div style={{ fontSize: 12, color: 'var(--text-secondary)', padding: 12, borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
-                  Recording realized platform proceeds requires a single <code>super_admin</code> role.
                 </div>
               )}
 
