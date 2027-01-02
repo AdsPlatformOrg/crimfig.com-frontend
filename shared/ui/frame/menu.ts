@@ -10,7 +10,7 @@ export interface FrameItem {
   badge?: string | number;
   /** Says what the badge counts, for example "3 unread messages". */
   badgeLabel?: string;
-  /** Support and Help sit at the bottom of the side menu. */
+  /** Help & Support sits at the bottom of the side menu. */
   low?: boolean;
 }
 

@@ -44,8 +44,7 @@ const advertiser: WorkspaceItem[] = [
   { id: "reports", label: "Reports", icon: ChartNoAxesCombined, href: "/reports" },
   { id: "billing_escrow", label: "Wallet", icon: Wallet, href: "/billing" },
   { id: "advertiser_rewards", label: "Rewards", icon: Trophy, href: "/advertiser/rewards" },
-  { id: "support", label: "Support", icon: Headphones, href: "/support", low: true },
-  { id: "how_to_use", label: "Help", icon: CircleHelp, href: "/how-to-use", low: true },
+  { id: "support", label: "Help & Support", shortLabel: "Help", icon: CircleHelp, href: "/support", low: true },
 ];
 
 const promoter = ({ billing }: AppOrigins): WorkspaceItem[] => [
@@ -65,8 +64,7 @@ const promoter = ({ billing }: AppOrigins): WorkspaceItem[] => [
   ...(billing ? [{ id: "payouts", label: "Payouts", icon: Landmark, href: `${billing}/payouts` }] : []),
   { id: "adstation", label: "AdStation", icon: SlidersHorizontal, href: "/publisher/adstation" },
   { id: "promoter_cfig", label: "Rewards", icon: Trophy, href: "/publisher/rewards" },
-  { id: "support", label: "Support", icon: Headphones, href: "/support?workspace=promoter", low: true },
-  { id: "how_to_use", label: "Help", icon: CircleHelp, href: "/how-to-use#publishers", low: true },
+  { id: "support", label: "Help & Support", shortLabel: "Help", icon: CircleHelp, href: "/support?workspace=promoter", low: true },
 ];
 
 // Each id is in the server's list of admin pages (shared/ui/admin-access.tsx), which decides what shows.
