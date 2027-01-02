@@ -13,6 +13,7 @@ type Message = {
   is_staff_reply: boolean;
   is_internal_note: boolean;
   created_at: string;
+  sender_name?: string | null;
 };
 
 type Ticket = {
@@ -21,13 +22,23 @@ type Ticket = {
   subject: string;
   category: string;
   status: string;
-  priority: string;
   created_at: string;
   updated_at: string;
-  assigned_to_staff_id?: string;
+  last_message_at?: string;
+  /** False when the customer has not confirmed their email, so nothing can be sent to it. */
+  email_updates?: boolean;
   messages?: Message[];
-  audit?: { actor_id: string; action: string; created_at: string }[];
+  // Staff only.
+  priority?: string;
+  assigned_to_staff_id?: string | null;
+  assigned_name?: string | null;
+  customer_name?: string | null;
+  customer_email?: string;
+  waiting_since?: string | null;
+  audit?: { actor_id: string; actor_name?: string | null; action: string; created_at: string }[];
 };
+type Draft = { text: string; note: string; internal: boolean };
+type Staff = { id: string; name: string };
 
 const statuses = ['open', 'in_progress', 'waiting_on_user', 'resolved', 'closed'] as const;
 const categories: readonly SupportCategory[] = [
@@ -60,7 +71,28 @@ const staffStatus: Record<string, string> = {
   resolved: 'Solved',
   closed: 'Closed',
 };
-const queueLabels = { new: 'New', assigned: 'Assigned to me', waiting: 'Waiting for customer', resolved: 'Solved' };
+const queues = [
+  ['needs_reply', 'Needs a reply'],
+  ['mine', 'Mine'],
+  ['waiting', 'Replied'],
+  ['resolved', 'Solved'],
+] as const;
+const priorities = ['low', 'medium', 'high', 'urgent'];
+const historyText: Record<string, string> = {
+  created: 'Wrote to us',
+  public_reply: 'Replied',
+  reply_and_solved: 'Replied and marked it solved',
+  internal_note: 'Added a private note',
+  updated: 'Changed the details',
+  solved_by_customer: 'Said it is solved',
+};
+const lastMessage = (t: Ticket) => new Date(t.last_message_at ?? t.updated_at).toLocaleString();
+function waitText(since: string): string {
+  const minutes = Math.max(0, Math.floor((Date.now() - new Date(since).getTime()) / 60000));
+  const [n, unit] =
+    minutes < 60 ? [minutes, 'minute'] : minutes < 2880 ? [Math.floor(minutes / 60), 'hour'] : [Math.floor(minutes / 1440), 'day'];
+  return n === 0 ? 'Waiting since just now' : `Waiting ${n} ${unit}${n === 1 ? '' : 's'}`;
+}
 
 /** Where a result shows: beside the button or list it belongs to. */
 type Place = 'list' | 'new' | 'reply' | 'manage';
@@ -70,12 +102,17 @@ const failed: Record<Place, string> = {
   reply: 'We could not send this. What you wrote is still here. Please try again.',
   manage: 'We could not save the changes. Please try again.',
 };
-function errorText(place: Place, status: number): string {
+const codeText: Record<string, string> = {
+  SUPPORT_LIMIT: 'Confirm your email to send more new messages, or write in one you already have.',
+  SUPPORT_CLOSED: 'This request is closed. Please send a new message if you still need help.',
+  SUPPORT_NEW_MESSAGE: 'Not sent: the customer has written again. Read the new message, then send.',
+  SUPPORT_TAKEN: 'Someone else has taken this request.',
+};
+function errorText(place: Place, status: number, code = ''): string {
+  if (codeText[code]) return codeText[code];
   if (status === 429) return 'You have tried too many times. Wait a minute, then try again.';
   if (status === 403) {
-    return place === 'new'
-      ? `We could not send your message. If you have not confirmed your email yet, do that first, or write to ${SUPPORT_EMAIL}.`
-      : 'You do not have access to do this.';
+    return 'You do not have access to do this.';
   }
   if (status === 409 && place !== 'list') return 'This request has changed. Refresh the page, then try again.';
   return failed[place];
@@ -102,11 +139,12 @@ const problemText: Record<OpenProblem, { title: string; text: string }> = {
 };
 
 class SupportError extends Error {
-  constructor(readonly status: number) {
+  constructor(readonly status: number, readonly code = '') {
     super('Support request failed');
   }
 }
 const statusOf = (e: unknown) => (e instanceof SupportError ? e.status : 0);
+const codeOf = (e: unknown) => (e instanceof SupportError ? e.code : '');
 
 const readable = (s?: string) => (s ?? '').replaceAll('_', ' ');
 
@@ -153,13 +191,15 @@ export function SupportCenter({
   const [body, setBody] = useState('');
   const [category, setCategory] = useState<SupportCategory>(defaultCategory);
   // Kept for each request, so words written for one person never show under another's.
-  const [drafts, setDrafts] = useState<Record<string, { text: string; internal: boolean }>>({});
+  const [drafts, setDrafts] = useState<Record<string, Draft>>({});
 
   const [filterCategory, setFilterCategory] = useState('');
-  const [status, setStatus] = useState('');
   const [priority, setPriority] = useState('');
   const [search, setSearch] = useState('');
-  const [queue, setQueue] = useState('');
+  /** The words being searched for now. Typing alone does not search. */
+  const [found, setFound] = useState('');
+  const [queue, setQueue] = useState<string>('needs_reply');
+  const [staff, setStaff] = useState<Staff[]>([]);
   const [offset, setOffset] = useState(0);
 
   const [assign, setAssign] = useState('');
@@ -178,14 +218,18 @@ export function SupportCenter({
     : null;
   // Only what belongs to the address shows, so one request never appears under another's link.
   const selected = opened && opened.id === ticketId ? opened : null;
-  const { text: reply, internal } = (ticketId && drafts[ticketId]) || { text: '', internal: false };
-  const setDraft = (change: Partial<{ text: string; internal: boolean }>) => {
-    if (ticketId) setDrafts((all) => ({ ...all, [ticketId]: { text: reply, internal, ...change } }));
+  // A private note has its own text, so it can never be sent as a reply.
+  const draft: Draft = (ticketId && drafts[ticketId]) || { text: '', note: '', internal: false };
+  const { internal } = draft;
+  const reply = internal ? draft.note : draft.text;
+  const setDraft = (change: Partial<Draft>) => {
+    if (ticketId) setDrafts((all) => ({ ...all, [ticketId]: { ...draft, ...change } }));
   };
   const statusText = admin ? staffStatus : customerStatus;
   const problem = openProblem && openProblem.id === ticketId ? openProblem.kind : null;
   const heading = useRef<HTMLHeadingElement>(null);
   const list = useRef<HTMLDivElement>(null);
+  const listHeading = useRef<HTMLHeadingElement>(null);
   const shownId = useRef<string | null>(null);
 
   const base = '/api/v1/auth/support/' + (admin ? 'admin/' : '') + 'tickets';
@@ -194,7 +238,8 @@ export function SupportCenter({
     async (path: string, init?: RequestInit) => {
       const res = await request(path, init);
       if (!res.ok) {
-        throw new SupportError(res.status);
+        const problem = await res.json().catch(() => null);
+        throw new SupportError(res.status, typeof problem?.code === 'string' ? problem.code : '');
       }
       return (await res.json()).data;
     },
@@ -206,15 +251,20 @@ export function SupportCenter({
     setLoading(true);
     setError((now) => (now?.place === 'list' ? null : now));
     try {
-      const q = new URLSearchParams({ offset: String(offset) });
+      const q: Record<string, string> = { offset: String(offset) };
       if (admin) {
-        if (status) q.set('status', status);
-        if (priority) q.set('priority', priority);
-        if (filterCategory) q.set('category', filterCategory);
-        if (search) q.set('search', search);
-        if (queue) q.set('queue', queue);
+        if (priority) q.priority = priority;
+        if (filterCategory) q.category = filterCategory;
+        if (!found) q.queue = queue;
       }
-      const list = await api(base + '?' + q);
+      // An email address goes in the body, never in the address of the page or request.
+      const list = admin && found
+        ? await api(base + '/search', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ...q, text: found }),
+          })
+        : await api(base + '?' + new URLSearchParams(q));
       if (current === generation.current) setTickets(list);
     } catch (e) {
       if (current === generation.current) {
@@ -224,7 +274,7 @@ export function SupportCenter({
     } finally {
       if (current === generation.current) setLoading(false);
     }
-  }, [api, base, offset, status, priority, filterCategory, search, queue, admin]);
+  }, [api, base, offset, priority, filterCategory, found, queue, admin]);
 
   useEffect(() => {
     void load();
@@ -232,6 +282,14 @@ export function SupportCenter({
       generation.current++;
     };
   }, [load]);
+
+  useEffect(() => {
+    if (!admin) return;
+    let active = true;
+    // Without the names, staff can still take a request themselves.
+    api('/api/v1/auth/support/admin/staff').then((people) => active && setStaff(people), () => {});
+    return () => { active = false; };
+  }, [admin, api]);
 
   const openRequest = useRef(0);
   useEffect(() => () => { openRequest.current++; }, []);
@@ -322,7 +380,8 @@ export function SupportCenter({
       heading.current?.focus();
     } else if (!ticketId && shownId.current) {
       const rows = list.current?.querySelectorAll<HTMLElement>('a[data-ticket]') ?? [];
-      Array.from(rows).find((row) => row.dataset.ticket === shownId.current)?.focus();
+      // A request that was just answered may have left this list.
+      (Array.from(rows).find((row) => row.dataset.ticket === shownId.current) ?? listHeading.current)?.focus();
       shownId.current = null;
     }
   }, [settled, ticketId]);
@@ -331,7 +390,8 @@ export function SupportCenter({
     place: Place,
     path: string,
     payload: Record<string, unknown>,
-    method = 'POST',
+    method: 'POST' | 'PATCH' = 'POST',
+    retryKey = method === 'POST',
   ) => {
     if (busy.current) return;
     busy.current = true;
@@ -349,13 +409,14 @@ export function SupportCenter({
         method,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(
-          method === 'PATCH' ? payload : { ...payload, requestId: key },
+          retryKey ? { ...payload, requestId: key } : payload,
         ),
       });
       keys.current.delete(fingerprint);
       return data;
     } catch (e) {
-      setError({ place, text: errorText(place, statusOf(e)) });
+      setError({ place, text: errorText(place, statusOf(e), codeOf(e)) });
+      if (codeOf(e) && ticketId) void open(ticketId);
       return null;
     } finally {
       busy.current = false;
@@ -384,27 +445,61 @@ export function SupportCenter({
       setNotice({
         place: 'new',
         id: data.id,
-        text: `Thank you, we have your message. We will look into it and email you as soon as we reply. Your number is ${data.ticket_number}.`,
+        text: `Thank you, we have your message. ${
+          data.email_updates === false
+            ? 'We will look into it. Please come back here to read our reply.'
+            : 'We will look into it and email you as soon as we reply.'
+        } Your number is ${data.ticket_number}.`,
       });
       window.history.pushState(null, '', address(data.id));
       await load();
     }
   }
 
-  async function sendReply(e: React.FormEvent) {
+  async function sendReply(e: React.SyntheticEvent, solve = false) {
     e.preventDefault();
     if (!selected || !reply.trim()) return;
     const data = await mutation('reply', base + '/' + selected.id + '/replies', {
       body: reply,
       ...(admin ? { internal } : {}),
+      ...(solve ? { solve, lastSeenMessageId: customerMessages.at(-1)?.id } : {}),
     });
     if (data) {
-      setDrafts((all) => ({ ...all, [selected.id]: { text: '', internal } }));
+      setDrafts((all) => ({
+        ...all,
+        [selected.id]: { ...draft, internal: false, ...(internal ? { note: '' } : { text: '' }) },
+      }));
       setNotice({
         place: 'reply',
         id: selected.id,
-        text: internal ? 'Private note saved.' : admin ? 'Reply sent.' : 'Reply sent. We will email you when we reply.',
+        text: internal
+          ? 'Private note saved.'
+          : solve
+            ? 'Reply sent and marked solved.'
+            : admin
+              ? 'Reply sent.'
+              : selected.email_updates === false
+                ? 'Reply sent. Please come back here to read our answer.'
+                : 'Reply sent. We will email you when we reply.',
       });
+      await open(selected.id);
+      await load();
+    }
+  }
+
+  async function change(payload: Record<string, unknown>, text: string) {
+    if (!selected) return;
+    if (await mutation('manage', base + '/' + selected.id, payload, 'PATCH')) {
+      setNotice({ place: 'manage', id: selected.id, text });
+      await open(selected.id);
+      await load();
+    }
+  }
+
+  async function solved() {
+    if (!selected) return;
+    if (await mutation('reply', base + '/' + selected.id + '/solved', {}, 'POST', false)) {
+      setNotice({ place: 'reply', id: selected.id, text: 'Marked as solved. Write here again if you still need help.' });
       await open(selected.id);
       await load();
     }
@@ -484,6 +579,8 @@ export function SupportCenter({
       </p>
     );
   const listFailed = error?.place === 'list';
+  const customerMessages = (selected?.messages ?? []).filter((m) => !m.is_staff_reply && !m.is_internal_note);
+  const isSolved = !!selected && ['resolved', 'closed'].includes(selected.status);
 
   return (
     <section className={ticketId ? `${styles.root} ${styles.oneRequest}` : styles.root} aria-busy={pending}>
@@ -524,95 +621,98 @@ export function SupportCenter({
               onSubmit={(e) => {
                 e.preventDefault();
                 setOffset(0);
-                void load();
+                if (search.trim() === found) void load();
+                else setFound(search.trim());
               }}
             >
               <label>
-                Ticket number
+                Find by number, full email or title
                 <input
+                  type="search"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="#01"
-                  maxLength={40}
+                  maxLength={255}
                 />
-              </label>
-              <label>
-                Queue
-                <select
-                  value={queue}
-                  onChange={(e) => {
-                    setQueue(e.target.value);
-                    setOffset(0);
-                  }}
-                >
-                  <option value="">All</option>
-                  {Object.entries(queueLabels).map(([s, label]) => (
-                    <option key={s} value={s}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Status
-                <select
-                  value={status}
-                  onChange={(e) => {
-                    setStatus(e.target.value);
-                    setOffset(0);
-                  }}
-                >
-                  <option value="">All</option>
-                  {statuses.map((s) => (
-                    <option key={s} value={s}>
-                      {staffStatus[s]}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Category
-                <select
-                  value={filterCategory}
-                  onChange={(e) => {
-                    setFilterCategory(e.target.value);
-                    setOffset(0);
-                  }}
-                >
-                  <option value="">All</option>
-                  {categories.map((s) => (
-                    <option key={s} value={s}>
-                      {categoryLabels[s] ?? readable(s)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Priority
-                <select
-                  value={priority}
-                  onChange={(e) => {
-                    setPriority(e.target.value);
-                    setOffset(0);
-                  }}
-                >
-                  <option value="">All</option>
-                  {['low', 'medium', 'high', 'urgent'].map((s) => (
-                    <option key={s} value={s}>
-                      {s}
-                    </option>
-                  ))}
-                </select>
               </label>
               <button type="submit" className={styles.primaryButton}>
                 Search
               </button>
+              <details className={styles.moreFilters}>
+                <summary>Topic and priority{filterCategory || priority ? ' (on)' : ''}</summary>
+                <label>
+                  Topic
+                  <select
+                    value={filterCategory}
+                    onChange={(e) => {
+                      setFilterCategory(e.target.value);
+                      setOffset(0);
+                    }}
+                  >
+                    <option value="">All</option>
+                    {categories.map((s) => (
+                      <option key={s} value={s}>
+                        {categoryLabels[s]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  Priority
+                  <select
+                    value={priority}
+                    onChange={(e) => {
+                      setPriority(e.target.value);
+                      setOffset(0);
+                    }}
+                  >
+                    <option value="">All</option>
+                    {priorities.map((s) => (
+                      <option key={s} value={s}>
+                        {s}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </details>
             </form>
           )}
 
           <div className={styles.panel}>
+            {admin && !found && (
+              <div role="group" aria-label="Show" className={styles.views}>
+                {queues.map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    aria-pressed={queue === key}
+                    className={styles.viewButton}
+                    onClick={() => {
+                      setQueue(key);
+                      setOffset(0);
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
+            {admin && found && (
+              <button
+                type="button"
+                className={styles.secondaryButton}
+                onClick={() => {
+                  setSearch('');
+                  setFound('');
+                  setOffset(0);
+                }}
+              >
+                Clear search
+              </button>
+            )}
             <div className={styles.panelHeader}>
-              <h2>{admin ? 'Requests' : 'My requests'}</h2>
+              <h2 ref={listHeading} tabIndex={-1} className={styles.requestHeading}>
+                {!admin ? 'My requests' : found ? 'Search results' : queues.find(([key]) => key === queue)?.[1]}
+              </h2>
               <span className={styles.countMeta}>
                 {loading || listFailed ? '' : `${tickets.length} shown`}
               </span>
@@ -628,7 +728,9 @@ export function SupportCenter({
                 {offset > 0
                   ? 'There are no more requests.'
                   : admin
-                    ? 'No requests match these filters.'
+                    ? found || filterCategory || priority
+                      ? 'Nothing matches. Check the words, or clear the topic and priority.'
+                      : 'Nothing here.'
                     : 'You have no requests yet. Write to us below.'}
               </p>
             ) : (
@@ -660,8 +762,10 @@ export function SupportCenter({
                         </span>
                       </div>
                       <span className={styles.ticketMeta}>
+                        {admin && `${t.customer_name ?? t.customer_email ?? 'No name'} · `}
                         {categoryLabels[t.category] ?? readable(t.category)} ·{' '}
-                        {new Date(t.updated_at).toLocaleString()}
+                        {admin && t.waiting_since ? waitText(t.waiting_since) : lastMessage(t)}
+                        {admin && t.assigned_to_staff_id && ` · With ${t.assigned_name ?? 'a staff member'}`}
                       </span>
                     </a>
                   </li>
@@ -727,7 +831,7 @@ export function SupportCenter({
               </label>
               {field('subject', 'Short title', subject, setSubject, 200)}
               {field('body', 'What happened?', body, setBody, 10000, true)}
-              <p className={styles.helperText}>{SAFETY} We will email you when we reply.</p>
+              <p className={styles.helperText}>{SAFETY}</p>
               {errorAt('new')}
               <button
                 disabled={pending}
@@ -766,9 +870,20 @@ export function SupportCenter({
               <p className={styles.detailMeta}>
                 {categoryLabels[selected.category] ??
                   readable(selected.category)}{' '}
-                · Last update:{' '}
-                {new Date(selected.updated_at).toLocaleString()}
+                · Last message:{' '}
+                {lastMessage(selected)}
               </p>
+              {admin && (
+                <p className={styles.detailMeta}>
+                  From {selected.customer_name ?? 'someone with no name saved'} ({selected.customer_email})
+                  {selected.waiting_since && ` · ${waitText(selected.waiting_since)}`}
+                </p>
+              )}
+              {admin && selected.email_updates === false && (
+                <p className={styles.detailMeta}>
+                  This person has not confirmed their email, so we cannot email them. They can read your reply on their Support page.
+                </p>
+              )}
               <div className={styles.linkRow}>
                 <button
                   type="button"
@@ -797,9 +912,9 @@ export function SupportCenter({
                     <div className={styles.messageHeader}>
                       <strong>
                         {m.is_internal_note
-                          ? 'Private note'
+                          ? 'Private note' + (m.sender_name ? ` (${m.sender_name})` : '')
                           : m.is_staff_reply
-                            ? 'CrimFig Support'
+                            ? 'CrimFig Support' + (admin && m.sender_name ? ` (${m.sender_name})` : '')
                             : admin
                               ? 'Customer'
                               : 'You'}
@@ -816,26 +931,31 @@ export function SupportCenter({
               {admin && (
                 <form
                   className={styles.manageForm}
-                  onSubmit={async (e) => {
+                  onSubmit={(e) => {
                     e.preventDefault();
-                    const data = await mutation(
-                      'manage',
-                      base + '/' + selected.id,
+                    const now = selected.assigned_to_staff_id ?? '';
+                    void change(
                       {
-                        status: editStatus,
-                        priority: editPriority,
-                        ...(assign ? { assignedTo: assign } : { unassign: true }),
+                        // Only what changed, so an older screen does not undo someone else's work.
+                        ...(editStatus !== selected.status ? { status: editStatus } : {}),
+                        ...(editPriority !== selected.priority ? { priority: editPriority } : {}),
+                        ...(assign !== now ? (assign ? { assignedTo: assign } : { unassign: true }) : {}),
                       },
-                      'PATCH',
+                      'Changes saved.',
                     );
-                    if (data) {
-                      setNotice({ place: 'manage', id: selected.id, text: 'Changes saved.' });
-                      await open(selected.id);
-                      await load();
-                    }
                   }}
                 >
                   <h3>Manage request</h3>
+                  {!selected.assigned_to_staff_id && (
+                    <button
+                      type="button"
+                      disabled={pending}
+                      className={styles.secondaryButton}
+                      onClick={() => void change({ take: true }, 'This request is yours.')}
+                    >
+                      Take this
+                    </button>
+                  )}
                   <label>
                     <span className={styles.fieldLabel}>Status</span>
                     <select
@@ -855,7 +975,7 @@ export function SupportCenter({
                       value={editPriority}
                       onChange={(e) => setEditPriority(e.target.value)}
                     >
-                      {['low', 'medium', 'high', 'urgent'].map((s) => (
+                      {priorities.map((s) => (
                         <option key={s} value={s}>
                           {s}
                         </option>
@@ -863,19 +983,29 @@ export function SupportCenter({
                     </select>
                   </label>
                   <label>
-                    <span className={styles.fieldLabel}>
-                      Assigned staff UUID (blank to unassign)
-                    </span>
-                    <input
-                      value={assign}
-                      onChange={(e) => setAssign(e.target.value)}
-                    />
+                    <span className={styles.fieldLabel}>Who is helping</span>
+                    <select value={assign} onChange={(e) => setAssign(e.target.value)}>
+                      <option value="">Nobody yet</option>
+                      {assign && !staff.some((person) => person.id === assign) && (
+                        <option value={assign}>{selected.assigned_name ?? 'A staff member'}</option>
+                      )}
+                      {staff.map((person) => (
+                        <option key={person.id} value={person.id}>
+                          {person.name}
+                        </option>
+                      ))}
+                    </select>
                   </label>
                   {errorAt('manage')}
                   {noticeAt('manage')}
                   <button
                     type="submit"
-                    disabled={pending}
+                    disabled={
+                      pending ||
+                      (editStatus === selected.status &&
+                        editPriority === selected.priority &&
+                        assign === (selected.assigned_to_staff_id ?? ''))
+                    }
                     className={styles.secondaryButton}
                   >
                     Save changes
@@ -883,35 +1013,37 @@ export function SupportCenter({
                 </form>
               )}
 
-              {admin || !['resolved', 'closed'].includes(selected.status) ? (
-                <form onSubmit={sendReply} className={styles.replyForm}>
+              {admin || selected.status !== 'closed' ? (
+                <form
+                  onSubmit={sendReply}
+                  className={internal ? `${styles.replyForm} ${styles.noteForm}` : styles.replyForm}
+                >
                   {admin && (
-                    <label>
-                      <span className={styles.fieldLabel}>
-                        Who can see this
-                      </span>
-                      <select
-                        value={internal ? 'internal' : 'public'}
-                        onChange={(e) =>
-                          setDraft({ internal: e.target.value === 'internal' })
-                        }
-                      >
-                        <option value="public">
-                          Reply to the customer
-                        </option>
-                        <option value="internal">
-                          Private note, staff only
-                        </option>
-                      </select>
-                    </label>
+                    <div role="group" aria-label="What to write" className={styles.views}>
+                      {[false, true].map((note) => (
+                        <button
+                          key={String(note)}
+                          type="button"
+                          aria-pressed={internal === note}
+                          disabled={pending}
+                          className={styles.viewButton}
+                          onClick={() => setDraft({ internal: note })}
+                        >
+                          {note ? 'Private note' : 'Reply'}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {!admin && isSolved && (
+                    <p className={styles.helperText}>This is marked as solved. Still need help? Write here to open it again.</p>
                   )}
                   <label>
                     <span className={styles.fieldLabel}>
-                      {internal ? 'Private note' : 'Your reply'}
+                      {internal ? 'Private note, staff only' : admin ? 'Reply to the customer' : 'Your reply'}
                     </span>
                     <textarea
                       value={reply}
-                      onChange={(e) => setDraft({ text: e.target.value })}
+                      onChange={(e) => setDraft(internal ? { note: e.target.value } : { text: e.target.value })}
                       maxLength={10000}
                       required
                       rows={5}
@@ -932,10 +1064,30 @@ export function SupportCenter({
                         ? 'Save private note'
                         : 'Send reply'}
                   </button>
+                  {admin && !internal && customerMessages.length > 0 && (
+                    <button
+                      type="button"
+                      disabled={pending || !reply.trim()}
+                      className={styles.secondaryButton}
+                      onClick={(e) => void sendReply(e, true)}
+                    >
+                      Send and mark solved
+                    </button>
+                  )}
+                  {!admin && !isSolved && (
+                    <button
+                      type="button"
+                      disabled={pending}
+                      className={styles.secondaryButton}
+                      onClick={() => void solved()}
+                    >
+                      This is solved
+                    </button>
+                  )}
                 </form>
               ) : (
                 <p className={styles.closedNotice}>
-                  This request is solved. Still need help?{' '}
+                  This request is closed. Still need help?{' '}
                   <a href={listPath} onClick={follow(null)}>Send a new message</a> or email{' '}
                   <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.
                 </p>
@@ -949,7 +1101,7 @@ export function SupportCenter({
                   <ul>
                     {selected.audit?.map((a, i) => (
                       <li key={i}>
-                        {a.action} · {a.actor_id} ·{' '}
+                        {historyText[a.action] ?? readable(a.action)} · {a.actor_name ?? 'No name'} ·{' '}
                         {new Date(a.created_at).toLocaleString()}
                       </li>
                     ))}

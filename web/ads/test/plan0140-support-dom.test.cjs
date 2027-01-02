@@ -14,7 +14,7 @@ test('support validates before writes, retains draft on failure and reuses retry
  await input(win,el.querySelector('#support-subject'),'A problem');await input(win,el.querySelector('#support-body'),'Please help with this issue.');await React.act(()=>form.dispatchEvent(new win.Event('submit',{bubbles:true,cancelable:true})));assert.equal(writes.length,1);assert.equal(el.querySelector('#support-body').value,'Please help with this issue.');assert.match(form.querySelector('[role="alert"]').textContent,/What you wrote is still here/);
  fail=false;await React.act(()=>form.dispatchEvent(new win.Event('submit',{bubbles:true,cancelable:true})));assert.equal(writes[0].requestId,writes[1].requestId);assert.match(el.querySelector('article [role="status"]').textContent,/Thank you, we have your message\. We will look into it and email you as soon as we reply\. Your number is #01\./);
 }));
-test('support admin separates public reply and private note controls',async()=>fixture(async(root,el)=>{await React.act(()=>root.render(React.createElement(component(),{admin:true,request:async()=>response([])})));assert.match(el.textContent,/They never see private notes/);assert.ok([...el.querySelectorAll('label')].some(x=>x.textContent.startsWith('Category')));assert.doesNotMatch(el.textContent,/New request/);assert.doesNotMatch(el.textContent,/in progress|waiting on user/);}));
+test('support admin separates public reply and private note controls',async()=>fixture(async(root,el)=>{await React.act(()=>root.render(React.createElement(component(),{admin:true,request:async()=>response([])})));assert.match(el.textContent,/They never see private notes/);assert.ok([...el.querySelectorAll('label')].some(x=>x.textContent.startsWith('Topic')));assert.doesNotMatch(el.textContent,/New request/);assert.doesNotMatch(el.textContent,/in progress|waiting on user/);}));
 test('support displays active support@crimfig.com email and honors defaultCategory without fake data',async()=>fixture(async(root,el,win)=>{
  const writes=[];const request=async(url,init)=>{if(init?.method==='POST'){writes.push(JSON.parse(init.body));return response({id:OTHER,ticket_number:'#0000002'});}return url.includes('/'+OTHER)?response({id:OTHER,ticket_number:'#0000002',subject:'Payout help',category:'billing',status:'open',updated_at:new Date().toISOString(),messages:[]}):response([]);};
  await React.act(()=>root.render(React.createElement(component(),{request,defaultCategory:'billing'})));
@@ -154,10 +154,10 @@ test('a reply being written stays with its own request', async () => fixture(asy
 
 test('a refused message says what to do, and a failed list never looks empty', async () => {
  await fixture(async (root, el, win) => {
-  await showPage(root, { request: async (url, init) => init?.method === 'POST' ? response(null, 403) : response([]) });
+  await showPage(root, { request: async (url, init) => init?.method === 'POST' ? { ...response(null, 409), json: async () => ({ code: 'SUPPORT_LIMIT' }) } : response([]) });
   await input(win, el.querySelector('#support-subject'), 'A problem'); await input(win, el.querySelector('#support-body'), 'Please help with this issue.');
   await React.act(() => el.querySelector('form').dispatchEvent(new win.Event('submit', { bubbles: true, cancelable: true })));
-  assert.match(el.querySelector('form [role="alert"]').textContent, /confirmed your email/);
+  assert.match(el.querySelector('form [role="alert"]').textContent, /Confirm your email to send more/);
   assert.equal(el.querySelector('#support-body').value, 'Please help with this issue.');
  });
  await fixture(async (root, el) => {
@@ -166,3 +166,98 @@ test('a refused message says what to do, and a failed list never looks empty', a
   assert.doesNotMatch(el.textContent, /no requests yet/);
  });
 });
+
+const button = (el, words) => [...el.querySelectorAll('button')].find(node => node.textContent === words);
+const press = async (el, words) => { await React.act(() => button(el, words).click()); await settle(); };
+const desk = (change = {}, answers = {}) => {
+ const sent = [];
+ const ticket = { ...row(TICKET, '#01'), customer_name: 'Ada Obi', customer_email: 'a•••@example.test', email_updates: true, waiting_since: new Date(Date.now() - 3 * 36e5).toISOString(), assigned_to_staff_id: null,
+  messages: [{ id: 'first', body: 'Hello', created_at: new Date().toISOString() }, { id: 'newest', body: 'Any news?', created_at: new Date().toISOString() }], ...change };
+ const request = async (url, init) => {
+  const body = init?.body ? JSON.parse(init.body) : undefined;
+  if (!url.endsWith('/read')) sent.push({ url, method: init?.method ?? 'GET', body });
+  for (const [end, answer] of Object.entries(answers)) if (url.endsWith(end) && init?.method) return answer;
+  if (url.endsWith('/staff')) return response([{ id: OTHER, name: 'Sam' }]);
+  if (url.endsWith('/' + TICKET) && !init?.method) return response(ticket);
+  return init?.method && !url.endsWith('/search') ? response({ id: TICKET, ticket_number: '#01', email_updates: change.email_updates }) : response([ticket]);
+ };
+ return { request, sent };
+};
+const ADMIN = 'https://ads.example.test/admin/support';
+
+test('a private note keeps its own text and can never be sent as a reply', async () => fixture(async (root, el, win) => {
+ const { request, sent } = desk();
+ await showPage(root, { request, admin: true });
+ const box = () => el.querySelector('article textarea');
+ await press(el, 'Private note'); await input(win, box(), 'Looks like fraud');
+ assert.equal(button(el, 'Send reply'), undefined); assert.equal(button(el, 'Send and mark solved'), undefined);
+ await press(el, 'Reply'); assert.equal(box().value, '');
+ await press(el, 'Private note'); assert.equal(box().value, 'Looks like fraud');
+ await press(el, 'Save private note');
+ const { body } = sent.find(call => call.url.endsWith('/replies'));
+ assert.equal(body.internal, true); assert.equal(body.solve, undefined);
+ assert.ok(button(el, 'Send reply'), 'goes back to Reply after saving');
+}, `${ADMIN}/${TICKET}`));
+
+test('send and mark solved names the newest message, and a refusal keeps the text', async () => fixture(async (root, el, win) => {
+ const { request, sent } = desk({}, { '/replies': { ...response(null, 409), json: async () => ({ code: 'SUPPORT_NEW_MESSAGE' }) } });
+ await showPage(root, { request, admin: true });
+ await input(win, el.querySelector('article textarea'), 'It is fixed'); await press(el, 'Send and mark solved');
+ const { body } = sent.find(call => call.url.endsWith('/replies'));
+ assert.equal(body.solve, true); assert.equal(body.lastSeenMessageId, 'newest'); assert.equal(body.internal, false);
+ assert.match(el.querySelector('article [role="alert"]').textContent, /customer has written again/);
+ assert.equal(el.querySelector('article textarea').value, 'It is fixed');
+ assert.equal(sent.at(-1).method, 'GET', 'shows the new message');
+}, `${ADMIN}/${TICKET}`));
+
+test('staff see who waits and how long, and take or give a request by name', async () => fixture(async (root, el, win) => {
+ const { request, sent } = desk({ email_updates: false });
+ await showPage(root, { request, admin: true });
+ assert.match(sent[0].url, /queue=needs_reply/);
+ assert.match(el.querySelector('a[data-ticket]').textContent, /Ada Obi.*Waiting 3 hours/);
+ assert.match(el.textContent, /has not confirmed their email/);
+ await press(el, 'Take this');
+ assert.deepEqual(sent.find(call => call.method === 'PATCH').body, { take: true });
+ const who = [...el.querySelectorAll('article select')].find(node => node.textContent.includes('Sam'));
+ await React.act(() => { who.value = OTHER; who.dispatchEvent(new win.Event('change', { bubbles: true })); });
+ await press(el, 'Save changes');
+ assert.deepEqual(sent.filter(call => call.method === 'PATCH').at(-1).body, { assignedTo: OTHER });
+}, `${ADMIN}/${TICKET}`));
+
+test('a searched email address stays out of every address', async () => fixture(async (root, el, win) => {
+ const { request, sent } = desk();
+ await showPage(root, { request, admin: true });
+ const before = sent.length;
+ await input(win, el.querySelector('input[type="search"]'), 'ada@example.test'); await settle();
+ assert.equal(sent.length, before, 'typing alone does not search');
+ await press(el, 'Search');
+ assert.deepEqual(sent.at(-1).body, { offset: '0', text: 'ada@example.test' });
+ assert.ok(sent.every(call => !call.url.includes('ada')) && !win.location.href.includes('ada'));
+ await press(el, 'Clear search'); assert.match(sent.at(-1).url, /queue=needs_reply/);
+}, ADMIN));
+
+test('a customer can solve, write again on a solved request, but not on a closed one', async () => {
+ const at = `https://ads.example.test/support/${TICKET}`;
+ await fixture(async (root, el) => {
+  const { request, sent } = desk();
+  await showPage(root, { request }); await press(el, 'This is solved');
+  assert.deepEqual(sent.find(call => call.method === 'POST').body, {});
+  assert.match(el.querySelector('article [role="status"].undefined, article form [role="status"]').textContent, /Marked as solved/);
+ }, at);
+ await fixture(async (root, el) => {
+  await showPage(root, { request: desk({ status: 'resolved' }).request });
+  assert.match(el.textContent, /Write here to open it again/); assert.ok(el.querySelector('article textarea')); assert.equal(button(el, 'This is solved'), undefined);
+ }, at);
+ await fixture(async (root, el) => {
+  await showPage(root, { request: desk({ status: 'closed' }).request });
+  assert.match(el.textContent, /This request is closed/); assert.equal(el.querySelector('article textarea'), null);
+ }, at);
+});
+
+test('someone with an unconfirmed email is asked to come back, not promised an email', async () => fixture(async (root, el, win) => {
+ await showPage(root, { request: desk({ email_updates: false }).request });
+ await input(win, el.querySelector('#support-subject'), 'No email'); await input(win, el.querySelector('#support-body'), 'The email did not arrive.');
+ await press(el, 'Send message');
+ const note = el.querySelector('article [role="status"]').textContent;
+ assert.match(note, /Please come back here to read our reply/); assert.doesNotMatch(note, /email you/);
+}));
