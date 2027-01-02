@@ -42,7 +42,7 @@ export function WithdrawalPauses({ canDecide }: { canDecide: boolean }) {
     {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
     {done && <Alert variant="success"><AlertDescription>{done}</AlertDescription></Alert>}
 
-    <h3 id="rate" className={`${css.subheading} ${css.anchor}`}>CrimFig rate for $1</h3>
+    <h3 id="rate" className={`${css.subheading} ${css.anchor}`}>CRIMFIG rate for $1</h3>
     {failed.rate ? <p className={css.text}>The rate could not be loaded. Refresh to try again.</p> : !rate ? <p role="status" className={css.quiet}>Loading the rate…</p> : <>
       {rate.buyRate === null ? <Alert variant="destructive"><AlertDescription>New payments and withdrawals are paused. {rateReason(rate.last ? 'last_rate_too_old' : 'no_rate')} They start again when a good rate arrives{rate.proposal ? ' or when the waiting rate is approved' : rate.canSet ? ' or when two Platform Admins set one' : ''}.</AlertDescription></Alert>
         : rate.problem && !waiting && <Alert variant="warning"><AlertDescription>{rateReason(rate.problem)} Payments and withdrawals continue at the last good rate until it is 5 days old.</AlertDescription></Alert>}

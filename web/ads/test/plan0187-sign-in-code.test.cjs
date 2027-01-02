@@ -69,7 +69,7 @@ test('setup needs the password, a working code and saved backup codes', async ()
     status = { ...status, mfaEnabled: false }; return Response.json({ success: true });
   } };
   const mount = page => page.render(h(loadSource('../../auth/src/components/MfaSettings.tsx', { consent: { consentSession: () => session }, LocalizationProvider: language, 'ui/alert': { Alert: tag('div') }, 'ui/button': { Button: tag('button') }, 'ui/input': { Input: tag('input') } }).MfaSettings));
-  await browser(async page => { await mount(page); assert.match(page.text(), /Only CrimFig administrators use one/); assert.equal(document.querySelector('button'), null); });
+  await browser(async page => { await mount(page); assert.match(page.text(), /Only CRIMFIG administrators use one/); assert.equal(document.querySelector('button'), null); });
   status.enrollmentAvailable = true;
   await browser(async page => {
     await mount(page); await page.click('Set up');

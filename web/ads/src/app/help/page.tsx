@@ -8,8 +8,8 @@ import styles from './help.module.css';
 const SUPPORT_EMAIL = 'support@crimfig.com';
 
 export const metadata: Metadata = {
-  title: 'Help & Support — CrimFig Ads',
-  description: 'Answers about campaigns, websites, money and your CrimFig account. No sign-in needed.',
+  title: 'Help & Support — CRIMFIG Ads',
+  description: 'Answers about campaigns, websites, money and your CRIMFIG account. No sign-in needed.',
 };
 
 export default function HelpPage() {

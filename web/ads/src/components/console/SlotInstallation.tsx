@@ -119,7 +119,7 @@ export function SlotInstallation({ embed, error, onRetry, slotTagId, wordPressSe
       </TabsContent>
       <TabsContent value="wordpress">
         <p>{wordPressSetup}</p>
-        <p>In WordPress, refresh slots under <strong>Settings → Crimfig Ads</strong>. Select this slot in the <strong>Crimfig Ad Slot</strong> block or paste the shortcode into a Shortcode block.</p>
+        <p>In WordPress, refresh slots under <strong>Settings → CRIMFIG Ads</strong>. Select this slot in the <strong>CRIMFIG Ad Slot</strong> block or paste the shortcode into a Shortcode block.</p>
         {shortcode ? <InstallationSnippet label="WordPress shortcode" code={shortcode} /> : <p>A WordPress shortcode is unavailable for this slot.</p>}
       </TabsContent>
     </Tabs>}

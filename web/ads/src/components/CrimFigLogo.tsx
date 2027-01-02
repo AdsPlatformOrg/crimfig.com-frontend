@@ -11,11 +11,11 @@ export function CrimFigLogo({variant='icon',size=40,app,centered=false,href,prio
   const artwork = variant==='brand'||variant==='full';
   const image = (src:string, cls='', aspectRatio=artwork ? 685 / 235 : variant==='red-badge' ? 370 / 145 : 1) => (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt={href ? '' : 'CrimFig'} width={Math.round(size * aspectRatio)} height={size}
+    <img src={src} alt={href ? '' : 'CRIMFIG'} width={Math.round(size * aspectRatio)} height={size}
       loading={priority ? 'eager' : 'lazy'} className={cls} onError={()=>setFailed(true)}
       style={{height:size,width:'auto',objectFit:'contain'}} />
   );
-  const content=failed ? <span>CrimFig</span> : artwork ? <>{image('/img/logo.png','cf-brand-light')}{image('/img/logo-red.png','cf-brand-dark', 370 / 145)}</> : image(variant==='red-badge'?'/img/logo-red.png':'/img/logo-icon.png');
+  const content=failed ? <span>CRIMFIG</span> : artwork ? <>{image('/img/logo.png','cf-brand-light')}{image('/img/logo-red.png','cf-brand-dark', 370 / 145)}</> : image(variant==='red-badge'?'/img/logo-red.png':'/img/logo-icon.png');
   const props={className:`cf-brand ${className}`,style:{...style,margin:centered?'0 auto':undefined}};
-  return href ? <Link {...props} href={href} aria-label={`CrimFig${app ? ` ${app}` : ''} home`}>{content}</Link> : <span {...props}>{content}</span>;
+  return href ? <Link {...props} href={href} aria-label={`CRIMFIG${app ? ` ${app}` : ''} home`}>{content}</Link> : <span {...props}>{content}</span>;
 }

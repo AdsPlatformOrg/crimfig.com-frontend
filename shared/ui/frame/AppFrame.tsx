@@ -152,7 +152,7 @@ export function AppFrame({ children, Link, logo, places, placeId, items, activeI
       <div ref={switcherRoot} className="tw:relative tw:z-10 tw:mb-3"
         onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setSwitcher(false); }}
         onKeyDown={event => { if (event.key === 'Escape' && switcher) { event.stopPropagation(); setSwitcher(false); switcherButton.current?.focus(); } }}>
-        <button ref={switcherButton} type="button" aria-expanded={switcher} aria-controls={`${id}-places`} aria-label={`Change app. Now in ${place?.label ?? 'CrimFig'}`}
+        <button ref={switcherButton} type="button" aria-expanded={switcher} aria-controls={`${id}-places`} aria-label={`Change app. Now in ${place?.label ?? 'CRIMFIG'}`}
           onClick={() => setSwitcher(!switcher)}
           className={`tw:flex tw:min-h-14 tw:w-full tw:flex-col tw:items-center tw:justify-center tw:gap-1 tw:rounded-control tw:p-2 tw:hover:bg-sunken ${button} ${full('tw:lg:flex-row tw:lg:gap-3 tw:lg:border tw:lg:border-solid tw:lg:border-line tw:lg:text-start')}`}>
           {place && <place.icon className="tw:size-5 tw:shrink-0" aria-hidden="true" />}
@@ -176,7 +176,7 @@ export function AppFrame({ children, Link, logo, places, placeId, items, activeI
 
     <div className="tw:flex tw:min-w-0 tw:flex-1 tw:flex-col">
       <header className="tw:sticky tw:top-0 tw:z-20 tw:flex tw:h-15 tw:items-center tw:gap-2 tw:border-0 tw:border-b tw:border-solid tw:border-line tw:bg-page tw:px-4 tw:md:h-16 tw:md:gap-3 tw:md:px-6 tw:lg:px-8">
-        <button type="button" onClick={() => setSheet(true)} aria-haspopup="dialog" aria-label={`Change app. Now in ${place?.label ?? 'CrimFig'}`}
+        <button type="button" onClick={() => setSheet(true)} aria-haspopup="dialog" aria-label={`Change app. Now in ${place?.label ?? 'CRIMFIG'}`}
           className={`tw:flex tw:min-h-11 tw:min-w-0 tw:items-center tw:gap-1 tw:rounded-control tw:p-0 tw:text-reading tw:font-semibold tw:md:hidden ${button}`}>
           <span className="tw:truncate">{place?.label}</span><ChevronsUpDown className="tw:size-4 tw:shrink-0 tw:text-ink-secondary" aria-hidden="true" />
         </button>

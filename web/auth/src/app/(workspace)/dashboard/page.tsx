@@ -82,7 +82,7 @@ export default function AuthDashboardPage() {
               </div>
             </div>
             <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.5 }}>
-              Use the same account for CrimFig Ads and CrimFig Billing.
+              Use the same account for CRIMFIG Ads and CRIMFIG Billing.
             </p>
             <div style={{ display: 'flex', gap: '16px', marginTop: 'auto', paddingTop: '10px' }}>
               <Link href="/apps" style={{ fontSize: '13px', fontWeight: 600, color: 'var(--color-crimson)', textDecoration: 'none' }}>

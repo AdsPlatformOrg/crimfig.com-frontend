@@ -112,7 +112,7 @@ const ADVANCED: { key: Choice; label: string; danger: string }[] = [
   {
     key: "approve_withdrawals",
     label: "Approve withdrawals",
-    danger: "Can send money out of CrimFig. It cannot be called back.",
+    danger: "Can send money out of CRIMFIG. It cannot be called back.",
   },
   {
     key: "manage_access",
@@ -584,7 +584,7 @@ export function PlatformAccessView() {
             Platform access
           </h1>
           <p>
-            See who can manage CrimFig. Every change needs a second admin.
+            See who can manage CRIMFIG. Every change needs a second admin.
           </p>
         </div>
         <div className="cf-report-actions">
@@ -1189,7 +1189,7 @@ export function PlatformAccessView() {
                       <div className={styles.summary}>
                         <strong>What this includes</strong>
                         <ul className={styles.list}>
-                          <li>Every Ads admin page, and CrimFig&apos;s own funds</li>
+                          <li>Every Ads admin page, and CRIMFIG&apos;s own funds</li>
                           <li>Billing pages, to see withdrawals but not approve them</li>
                           <li>Support, error monitor and email templates</li>
                         </ul>

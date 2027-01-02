@@ -48,7 +48,7 @@ export const canSelect = (item: WaitingWithdrawal) => item.blocked === null && !
 export async function startApproval(chosen: WaitingWithdrawal[]): Promise<StartedApproval> {
   if (!chosen.length || chosen.length > APPROVAL_LIMIT) throw new Error(`Choose 1 to ${APPROVAL_LIMIT} withdrawals.`);
   const data = await step<any>('/api/v1/financial-authorizations/withdrawal-reviews', post({ items: chosen.map(({ reference, digest }) => ({ reference, digest })) }),
-    { 403: 'You cannot approve yet. Set up your authenticator app under Security in your CrimFig account. You can approve 48 hours after that, or after a password change.' });
+    { 403: 'You cannot approve yet. Set up your authenticator app under Security in your CRIMFIG account. You can approve 48 hours after that, or after a password change.' });
   if (!leftOut(data?.leftOut) || !Array.isArray(data.items)) throw new Error('The approval could not be started. Refresh the list.');
   const items = data.items.map((item: WaitingWithdrawal) => {
     const shown = chosen.find(c => c.reference === item.reference && c.digest === item.digest && c.amountUsdCents === item.amountUsdCents);

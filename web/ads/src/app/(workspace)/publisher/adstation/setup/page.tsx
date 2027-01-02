@@ -60,7 +60,7 @@ export default function AdStationChooseSlotPage() {
     <header className={styles.header}>
       <div>
         <h1 className="cf-page-title">Choose a slot</h1>
-        <p className="cf-muted">Turn on AdStation for an ad slot you already use. It can show your sponsor ads and CrimFig Network ads with the same code.</p>
+        <p className="cf-muted">Turn on AdStation for an ad slot you already use. It can show your sponsor ads and CRIMFIG Network ads with the same code.</p>
       </div>
       <Button asChild variant="outline"><Link href={'/publisher/adstation' + (websiteId ? '?websiteId=' + encodeURIComponent(websiteId) : '')}>Back to AdStation</Link></Button>
     </header>

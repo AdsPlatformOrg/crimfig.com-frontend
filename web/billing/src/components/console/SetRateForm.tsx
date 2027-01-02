@@ -15,7 +15,7 @@ export function AuthenticatorNote({ access }: { access: Authenticator | null }) 
   return access && access.authenticator !== 'ready' ? <Alert variant="warning"><AlertDescription>{access.authenticator === 'waiting' ? <>Your authenticator app is too new. You can do this from <DateTime value={access.readyFrom!} time />.</> : blocked[access.authenticator]}</AlertDescription></Alert> : null;
 }
 const blocked: Record<string, string> = {
-  missing: 'Set up your authenticator app under Security in your CrimFig account first. You can do this 48 hours after that.',
+  missing: 'Set up your authenticator app under Security in your CRIMFIG account first. You can do this 48 hours after that.',
   not_allowed: 'Your account cannot use an authenticator app yet. Ask another Platform Admin to do this.',
 };
 

@@ -66,10 +66,10 @@ export function LandingFooter() {
             <li><a href="/publisher">Publisher Hub</a></li>
           </FooterList>
 
-          <FooterList title="CrimFig">
-            <li><Link href={adsPreviewHref('/about', locale)}>{copy('About CrimFig')}</Link></li>
+          <FooterList title="CRIMFIG">
+            <li><Link href={adsPreviewHref('/about', locale)}>{copy('About CRIMFIG')}</Link></li>
             <li><Link href={adsPreviewHref('/how-to-use', locale)}>{copy('How to Use')}</Link></li>
-            <li><a href={ecosystemOrigin('auth', process.env.NEXT_PUBLIC_AUTH_WEB_URL, process.env.NEXT_PUBLIC_AUTH_WEB_URL)}>{copy('CrimFig Account')}</a></li>
+            <li><a href={ecosystemOrigin('auth', process.env.NEXT_PUBLIC_AUTH_WEB_URL, process.env.NEXT_PUBLIC_AUTH_WEB_URL)}>{copy('CRIMFIG Account')}</a></li>
             <li><Link href={adsPreviewHref('/help', locale)}>{copy('Help & Support')}</Link></li>
             <li><a href="mailto:support@crimfig.com">support@crimfig.com</a></li>
           </FooterList>

@@ -103,7 +103,7 @@ test('Negative & Positive: HowToUseGuide rejects broken/missing local guide asse
 
     await React.act(async () => root.render(React.createElement(HowToUseGuide)));
 
-    assert.match(el.textContent, /How to Use CrimFig Ads/);
+    assert.match(el.textContent, /How to Use CRIMFIG Ads/);
     assert.match(el.textContent, /Advertisers pay; Publishers earn/);
     assert.match(el.textContent, /Create Your Campaign.*Add Money & Submit for Review/);
     assert.match(el.textContent, /Fund Wallet/);

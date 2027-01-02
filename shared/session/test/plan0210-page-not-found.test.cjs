@@ -12,7 +12,7 @@ test('a wrong address keeps the menu on every site, and policy pages have it too
     for (const page of ['terms', 'privacy', 'cookies', 'ad-policy', 'refund-policy', 'data-deletion']) {
       const source = read(`${app}/src/app/${page}/page.tsx`);
       assert.match(source, /<PublicPage><LegalDocumentPage/, `${app}/${page}`);
-      assert.match(source, /title: '[^']*CrimFig/, `${app}/${page}`);
+      assert.match(source, /title: '[^']*CRIMFIG/, `${app}/${page}`);
     }
   }
 });

@@ -67,7 +67,7 @@ export function LandingFooter({ onLaunchConsole }: LandingFooterProps) {
           {/* Column 2: Ecosystem Apps */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-              CrimFig
+              CRIMFIG
             </div>
             <a
               href={ecosystemOrigin('ads', process.env.NEXT_PUBLIC_ADS_WEB_URL, process.env.NEXT_PUBLIC_AUTH_WEB_URL)}
@@ -75,7 +75,7 @@ export function LandingFooter({ onLaunchConsole }: LandingFooterProps) {
               rel="noreferrer"
               style={{ color: 'var(--text-secondary)', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '4px' }}
             >
-              <span>CrimFig Ads</span>
+              <span>CRIMFIG Ads</span>
               <ExternalLink style={{ width: 12, height: 12 }} />
             </a>
             <a
@@ -84,7 +84,7 @@ export function LandingFooter({ onLaunchConsole }: LandingFooterProps) {
               rel="noreferrer"
               style={{ color: 'var(--text-secondary)', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '4px' }}
             >
-              <span>CrimFig Account</span>
+              <span>CRIMFIG Account</span>
               <ExternalLink style={{ width: 12, height: 12 }} />
             </a>
             <a href={helpUrl()} style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>

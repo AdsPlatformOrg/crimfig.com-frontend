@@ -41,7 +41,7 @@ export function MfaResetRequests({ actorId, onCount }: { actorId: string; onCoun
     <Card>
       <CardContent className={styles.card}>
         <h2>Lost authenticator requests</h2>
-        <p>Check who the person is outside CrimFig, for example by video call, before you approve.</p>
+        <p>Check who the person is outside CRIMFIG, for example by video call, before you approve.</p>
         {error && <div id="mfa-reset-error"><ActionFeedback variant="destructive" title={error} /></div>}
         {message && <ActionFeedback variant="success" title={message} />}
         {!requests && !error && <p role="status">Loading requests…</p>}

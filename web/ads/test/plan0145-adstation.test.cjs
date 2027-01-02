@@ -148,8 +148,8 @@ test('AdStation scopes data and feedback to the selected website and confirms sa
     const requestCount = requests.length;
     await tab('Performance');
     assert.equal(requests.length, requestCount);
-    assert.match(document.body.textContent, /Direct Deals · 0% CrimFig fee.*Unavailable/);
-    assert.match(document.body.textContent, /CrimFig Network Ads.*10%/);
+    assert.match(document.body.textContent, /Direct Deals · 0% CRIMFIG fee.*Unavailable/);
+    assert.match(document.body.textContent, /CRIMFIG Network Ads.*10%/);
     await render('site-c');
     assert.doesNotMatch(document.body.textContent, /Delivery preference saved|Current slot/);
   } finally {

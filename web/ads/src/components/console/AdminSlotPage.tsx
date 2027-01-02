@@ -151,7 +151,7 @@ function AdCode({ slot, website }: { slot: SlotSubject; website?: WebsiteSubject
     {copied && <ActionFeedback variant={copied.variant} title={copied.title} />}
     {message && <textarea className={styles.message} readOnly rows={10} value={message} aria-label="Instructions for client" onFocus={event => event.target.select()} />}
     <SlotInstallation embed={embed} error={error} onRetry={retry} slotTagId={slot.slotTagId}
-      wordPressSetup="The website owner connects the Crimfig Ads plugin from their website page in Crimfig." />
+      wordPressSetup="The website owner connects the CRIMFIG Ads plugin from their website page in CRIMFIG." />
   </section>;
 }
 

@@ -151,7 +151,7 @@ export function AdsConsoleShell({ children, role, activeNavId, pendingSession = 
           : <AccountMenu session={dashboardSession()} signOutWarning={signOutWarning} links={[{ label: 'Profile & Avatar', href: `${origins.auth}/profile` }, { label: 'Ads Settings', href: `/settings?workspace=${role}` }, { label: 'Account Security', href: `${origins.auth}/security` }]} />}
       </>}
       footer={<div className="tw:mx-auto tw:flex tw:max-w-[1200px] tw:flex-wrap tw:items-center tw:justify-between tw:gap-4 tw:text-caption tw:text-ink-secondary">
-        <span><strong className="tw:font-semibold tw:text-ink">CrimFig Ads</strong> © {new Date().getFullYear()} CrimFig Ecosystem</span>
+        <span><strong className="tw:font-semibold tw:text-ink">CRIMFIG Ads</strong> © {new Date().getFullYear()} CRIMFIG Ecosystem</span>
         <ThemeSwitcher showLabel labelPrefix="Theme:" />
       </div>}
     >

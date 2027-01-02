@@ -62,7 +62,7 @@ export function CookieConsent() {
     <section className="cf-cookie-popup" aria-labelledby="cookie-popup-title">
       <h2 id="cookie-popup-title" ref={title} tabIndex={-1}>{copy('Can we use advertising cookies?')}</h2>
       <p>
-        {copy('Sadly, not the kind you eat. They show us which of our ads work, and show you CrimFig ads on other sites. You can say no.')}{' '}
+        {copy('Sadly, not the kind you eat. They show us which of our ads work, and show you CRIMFIG ads on other sites. You can say no.')}{' '}
         <a href="/cookies">{copy('Cookie Policy')}</a>{' '}
         <button type="button" className="cf-cookie-popup-more" aria-expanded={details} aria-controls={details ? 'cookie-popup-details' : undefined} onClick={() => setDetails(!details)}>
           {copy(details ? 'Hide details' : 'See details')}

@@ -23,7 +23,7 @@ export const HELP_TOPICS: readonly { id: HelpTopic; label: string }[] = [
 
 export const HELP_ANSWERS: readonly HelpAnswer[] = [
   {
-    id: 'start-advertising', topic: 'campaigns', question: 'How do I advertise on CrimFig?', words: 'begin create new campaign ad advert promote',
+    id: 'start-advertising', topic: 'campaigns', question: 'How do I advertise on CRIMFIG?', words: 'begin create new campaign ad advert promote',
     answer: 'Create an account and confirm your email. Then make your campaign, add money and send it to us for review.',
     link: { label: 'See every step, with pictures', app: 'ads', path: '/how-to-use' },
   },
@@ -70,7 +70,7 @@ export const HELP_ANSWERS: readonly HelpAnswer[] = [
   },
   {
     id: 'adstation', topic: 'websites', question: 'Can I sell ad space to my own sponsors?', words: 'adstation direct deals sponsor',
-    answer: 'Yes, with AdStation. Your sponsors’ ads and CrimFig ads can share one ad slot, so you add the code only once.',
+    answer: 'Yes, with AdStation. Your sponsors’ ads and CRIMFIG ads can share one ad slot, so you add the code only once.',
     link: { label: 'Open AdStation', app: 'ads', path: '/publisher/adstation' },
   },
   {
@@ -103,11 +103,11 @@ export const HELP_ANSWERS: readonly HelpAnswer[] = [
   },
   {
     id: 'which-rate', topic: 'money', question: 'Which naira rate do you use?', words: 'exchange dollar conversion currency usd ngn',
-    answer: 'The CrimFig rate. You see it before you pay or withdraw. The rate for withdrawals is a little lower than the rate for payments.',
+    answer: 'The CRIMFIG rate. You see it before you pay or withdraw. The rate for withdrawals is a little lower than the rate for payments.',
   },
   {
     id: 'refund', topic: 'money', question: 'How do I ask for a refund?', words: 'money back return',
-    answer: 'Send us a message. It can take up to 30 days. Approved refunds go to your CrimFig wallet.',
+    answer: 'Send us a message. It can take up to 30 days. Approved refunds go to your CRIMFIG wallet.',
   },
   {
     id: 'forgot-password', topic: 'account', question: 'I forgot my password', common: true, words: 'reset sign in log in login cannot access recover locked',
