@@ -29,8 +29,8 @@ export function customerPages({ ads, billing, account }: Record<'ads' | 'billing
       ['Rewards', '/advertiser/rewards', 'points cfig'],
       ['Notifications', '/notifications', 'alerts messages'],
       ['Settings', '/settings', 'preferences'],
-      ['Support', '/support', 'contact message ticket'],
-      ['Help', '/how-to-use', 'guide how to use'],
+      ['Help & Support', '/support', 'contact message ticket faq questions answers'],
+      ['How to Use', '/how-to-use', 'guide help steps pictures'],
     ]),
     group('promoter', ads, [
       ['Home', '/publisher', 'dashboard overview earnings'],
@@ -47,7 +47,7 @@ export function customerPages({ ads, billing, account }: Record<'ads' | 'billing
       ['Payouts', '/payouts', 'withdraw withdrawal bank account'],
       ['Rewards', '/rewards', 'points cfig leaderboard'],
       ['Saved cards', '/cards', 'payment methods'],
-      ['Support', '/support', 'contact message ticket'],
+      ['Help & Support', '/support', 'contact message ticket faq questions answers'],
     ]),
     group('account', account, [
       ['Profile', '/profile', 'avatar picture name time zone'],
@@ -55,7 +55,7 @@ export function customerPages({ ads, billing, account }: Record<'ads' | 'billing
       ['Security overview', '/dashboard', 'activity'],
       ['Devices', '/sessions', 'sessions sign out phone computer'],
       ['Connected apps', '/apps', 'access permissions'],
-      ['Support', '/support', 'contact message ticket'],
+      ['Help & Support', '/support', 'contact message ticket faq questions answers'],
     ]),
   ];
 }

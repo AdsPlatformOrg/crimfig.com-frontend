@@ -71,7 +71,7 @@ test('the public pages never start a session, because the home page can carry th
 
 test('public pages do not promise share links, app setup or sites that do not open', () => {
   const files = ['src/components/landing/LandingPage.tsx', 'src/components/landing/LandingFooter.tsx', 'src/components/landing/landing-preview-messages.json',
-    'src/app/about/AboutContent.tsx', 'src/app/about/about-messages.json', 'src/app/faq/FaqContent.tsx', 'src/app/how-to-use/HowToUseGuide.tsx'];
+    'src/app/about/AboutContent.tsx', 'src/app/about/about-messages.json', '../../shared/ui/help/answers.ts', 'src/app/how-to-use/HowToUseGuide.tsx'];
   for (const file of files) {
     assert.doesNotMatch(fs.readFileSync(path.join(adsRoot, file), 'utf8'),
       /tracked link|share link|liens de suivi|enlaces de seguimiento|SDK Setup|website or app|Acquisitions|(?:shop|reels|stream)\.crimfig\.com/i, file);

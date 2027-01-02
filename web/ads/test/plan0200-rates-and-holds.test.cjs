@@ -1,10 +1,10 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const React = require('react');
-const { page: open, source } = require('./fixtures/dom.cjs');
+const { link, page: open, source } = require('./fixtures/dom.cjs');
 
 const id = '12345678-1234-4234-8234-123456789099', other = '22345678-1234-4234-8234-123456789099', lib = '../../billing/src/lib/', console_ = '../../billing/src/components/console/';
-const dates = { DateTime: { DateTime: ({ value }) => value }, LocalizationProvider: { useLanguage: () => ({ locale: 'en' }) } };
+const dates = { 'next/link': link, DateTime: { DateTime: ({ value }) => value }, LocalizationProvider: { useLanguage: () => ({ locale: 'en' }) } };
 const refused = (status, message, code) => Response.json({ status: 'error', message, code }, { status });
 /** A stand-in Billing server. Handlers are matched by the end of the path. */
 function server(handlers) {
@@ -73,7 +73,7 @@ test('card money goes back once: a lost reply repeats the same request', async (
     '/cancel': () => { list = [row({ status: 'cancelled', canCancel: false })]; return list[0]; },
     '/card-returns': c => { if (c.method === 'GET') return list; if (lost) { lost = false; return refused(503, 'raw'); } list = [row({ id: c.body.requestId })]; return list[0]; },
   }, async (page, api) => {
-    assert.match(page.text(), /Contact support to return this money/); await page.press('Return $10.00 to card'); assert.match(page.text(), /₦14,482\.01.*Card fee: ₦587\.09/); assert.equal(api.posts('/card-returns').length, 0);
+    assert.match(page.text(), /Ask us to return this money/); await page.press('Return $10.00 to card'); assert.match(page.text(), /₦14,482\.01.*Card fee: ₦587\.09/); assert.equal(api.posts('/card-returns').length, 0);
     await page.press('Return to my card'); assert.doesNotMatch(page.text(), /raw|We received/); await page.press('Return to my card'); assert.match(page.text(), /We received your request/); assert.equal(changed, 1);
     const [first, second] = api.posts('/card-returns').map(c => c.body); assert.deepEqual(first, second); assert.equal(first.returnKobo, 1448201); assert.match(page.text(), /Waiting for approval/);
     list = [row()];

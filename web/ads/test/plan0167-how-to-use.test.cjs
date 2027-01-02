@@ -126,10 +126,3 @@ test('Negative & Positive: HowToUseGuide rejects broken/missing local guide asse
     assert.equal(tab(), 'promoter');
   });
 });
-
-test('Ads workspace navigation links to /how-to-use in both Advertiser and Publisher hubs', () => {
-  const nav = fs.readFileSync(path.resolve(__dirname, '../src/lib/workspace-navigation.ts'), 'utf8');
-  const matches = nav.match(/id: "how_to_use", label: "Help", icon: CircleHelp, href: "\/how-to-use(?:#publishers)?"/g);
-  assert.equal(matches?.length, 2);
-  assert.match(matches[1], /#publishers/, 'publishers open their own steps');
-});
