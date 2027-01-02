@@ -55,10 +55,10 @@ export async function confirmDeletionLink(token: string, smallBalanceAgreed: boo
 }
 
 export const STEP_LABELS: Record<string, string> = {
-  sign_in: 'Sign-in details', profile: 'Profile', support: 'Support tickets', activity: 'Activity history', saved_cards: 'Saved cards', bank_accounts: 'Bank accounts', payment_details: 'Personal details on payments',
+  sign_in: 'Sign-in details', profile: 'Profile', support: 'Support tickets', activity: 'Activity history', newsletter: 'CRIMFIG news: remove from Mailchimp', saved_cards: 'Saved cards', bank_accounts: 'Bank accounts', payment_details: 'Personal details on payments',
   files: 'Uploaded files', campaigns: 'Campaigns and ads', publisher: 'Websites and apps', email_sender: 'Brevo: delete the contact and its email logs', mailbox: 'Support mailbox: delete emails from this person', address: 'Email address (last)',
 };
-const STEP_PROBLEMS: Record<string, string> = { PAYSTACK_NOT_CONFIRMED: 'Paystack did not confirm. Trying again.', STORAGE_NOT_CONFIRMED: 'File storage did not confirm. Trying again.', LEGAL_HOLD: 'A campaign is on legal hold.', CARD_PROVIDER_UNKNOWN: 'This card type cannot be switched off here. Contact a developer.' };
+const STEP_PROBLEMS: Record<string, string> = { PAYSTACK_NOT_CONFIRMED: 'Paystack did not confirm. Trying again.', STORAGE_NOT_CONFIRMED: 'File storage did not confirm. Trying again.', MAILCHIMP_NOT_CONFIRMED: 'Mailchimp did not confirm. Trying again.', MAILCHIMP_BUSY: 'A change is still being sent. Trying again.', MAILCHIMP_NOT_SET: 'Mailchimp is not connected here. Contact a developer.', LEGAL_HOLD: 'A campaign is on legal hold.', CARD_PROVIDER_UNKNOWN: 'This card type cannot be switched off here. Contact a developer.' };
 export const stepStatus = (step: DeletionStep): string => step.state === 'done' ? 'Done' : step.service === 'outside' ? 'To do by hand' : step.lastErrorCode ? STEP_PROBLEMS[step.lastErrorCode] ?? 'It did not finish. Trying again.' : 'Waiting';
 export const STATE_LABELS: Record<DeletionState, string> = { waiting_for_owner: 'Waiting for the owner', to_review: 'To review', approved_once: 'Needs a second admin', deleting: 'Deleting', done: 'Deleted', refused: 'Refused', cancelled: 'Cancelled' };
 export function daysLeft(dueAt: string, now = Date.now()): string {

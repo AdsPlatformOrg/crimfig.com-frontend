@@ -309,6 +309,21 @@ export function createSessionClient(options: SessionOptions) {
     if (typeof window !== 'undefined') window.dispatchEvent(new Event('crimfig-profile-updated'));
   }
 
+  /** Reads or saves the choice about news by email. The answer is always what Auth has saved. */
+  async function emailNews(wants?: boolean): Promise<{ wants: boolean; emailConfirmed: boolean }> {
+    const bearer = await accessToken(), started = generation, saving = wants !== undefined;
+    const response = await fetcher(`${authOrigin}/api/v1/auth/email-news`, {
+      method: saving ? 'PUT' : 'GET', headers: { Authorization: `Bearer ${bearer}`, ...(saving ? { 'Content-Type': 'application/json' } : {}) },
+      ...(saving ? { body: JSON.stringify({ wants }) } : {}), cache: 'no-store', credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(timeoutMs),
+    });
+    if (started !== generation || signOut) throw new SessionError('cancelled', 'Session changed');
+    if (!response.ok) throw new SessionError('temporary', 'Email news choice is not available');
+    const data = (await response.json())?.data;
+    if (started !== generation || signOut) throw new SessionError('cancelled', 'Session changed');
+    if (typeof data?.wants !== 'boolean' || typeof data.emailConfirmed !== 'boolean' || (saving && data.wants !== wants)) throw new SessionError('temporary', 'Invalid email news response');
+    return { wants: data.wants, emailConfirmed: data.emailConfirmed };
+  }
+
   async function request(input: string | URL, init: RequestInit = {}): Promise<Response> {
     const url = new URL(input);
     if (url.username || url.password || !apiOrigins.has(url.origin)) {
@@ -415,6 +430,8 @@ export function createSessionClient(options: SessionOptions) {
     getProfile,
     updatePreferredLocale,
     updateTimeZone,
+    getEmailNews: () => emailNews(),
+    updateEmailNews: (wants: boolean) => emailNews(wants),
     logout,
     clearSession,
     dispose() {

@@ -5,6 +5,7 @@ import { Palette, ShieldAlert, LogOut } from 'lucide-react';
 import { signOutWarning } from '../../../lib/campaign-draft';
 import { dashboardSession } from '../../../lib/session';
 import { Button } from '@/components/ui/button';
+import { EmailNewsSetting } from './EmailNewsSetting';
 
 export function AccountSettingsView() {
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
@@ -35,7 +36,7 @@ export function AccountSettingsView() {
           Account Settings
         </h1>
         <p style={{ fontSize: '14px', color: 'var(--text-secondary)', marginTop: '4px' }}>
-          Choose your display appearance or sign out of this browser session.
+          Choose how CRIMFIG looks, whether you get our news, or sign out.
         </p>
       </div>
 
@@ -68,6 +69,8 @@ export function AccountSettingsView() {
           </Button>
         </div>
       </section>
+
+      <EmailNewsSetting />
 
       <section className="theme-card" style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '16px', border: '1px solid rgba(220, 38, 38, 0.2)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
