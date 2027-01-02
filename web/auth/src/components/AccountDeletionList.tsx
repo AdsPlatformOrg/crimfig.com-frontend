@@ -27,8 +27,7 @@ export function AccountDeletionList() {
     } catch (problem) { setError(problem instanceof DeletionError ? problem.message : 'The request could not be added. Try again.'); }
     finally { setBusy(false); }
   }
-  return <main className="tw:mx-auto tw:flex tw:w-full tw:max-w-[960px] tw:flex-col tw:gap-5 tw:px-4 tw:py-6 tw:sm:px-6">
-    <div><Button asChild variant="outline" size="sm"><Link href="/admin">Back to Admin</Link></Button></div>
+  return <div className="tw:flex tw:w-full tw:max-w-[960px] tw:flex-col tw:gap-5">
     <header className="tw:flex tw:flex-wrap tw:items-end tw:justify-between tw:gap-3"><div><h1 className="tw:m-0 tw:text-title tw:font-semibold tw:text-ink">Account deletions</h1>
       <p className="tw:mb-0 tw:mt-1 tw:text-body tw:text-ink-secondary">Each request must be finished within 28 days. Two admins must approve it.</p></div>
       {!adding && <Button type="button" onClick={() => { setAdding(true); setNotice(''); }}>Add a request</Button>}</header>
@@ -50,5 +49,5 @@ export function AccountDeletionList() {
         <div className="tw:flex tw:flex-wrap tw:items-center tw:gap-3"><Badge variant={row.state === 'approved_once' || row.state === 'to_review' ? 'default' : 'secondary'}>{STATE_LABELS[row.state]}</Badge>
           <Button asChild size="sm" variant="outline"><Link href={`/admin/deletions/${row.id}`} aria-label={`Open the request for ${row.email ?? row.userId}`}>Open</Link></Button></div>
       </Card></li>)}</ul>}
-  </main>;
+  </div>;
 }

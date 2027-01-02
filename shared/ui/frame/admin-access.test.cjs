@@ -77,5 +77,6 @@ test('names read naturally', () => {
 test('Find a page lists only the admin pages the server opens, in the right app', () => {
   const origins = { ads: '', billing: 'https://billing.test', account: 'https://auth.test' };
   assert.deepEqual(staffPages(origins, []), []); assert.deepEqual(staffPages(origins, ['report_finance']), []);
-  assert.deepEqual(staffPages(origins, ['error_monitor', 'billing_admin', 'admin_support'])[0].pages.map(page => page.href), ['/admin/support', 'https://billing.test/admin', 'https://auth.test/admin/error-monitor']);
+  assert.deepEqual(staffPages(origins, ['error_monitor', 'billing_admin', 'admin_support']).map(group => [group.label, group.pages.map(page => page.href)]),
+    [['Admin', ['/admin/support']], ['Admin: Billing', ['https://billing.test/admin/review', 'https://billing.test/admin']], ['Admin: Account', ['https://auth.test/admin/error-monitor']]]);
 });

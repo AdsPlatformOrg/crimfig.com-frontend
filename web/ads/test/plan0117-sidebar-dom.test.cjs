@@ -116,7 +116,7 @@ test('Ads phone menu, switcher, page tabs and staff link work, and the menu clos
     const tabs = 'nav[aria-label="Websites and slots pages"]';
     assert.deepEqual(hrefs(tabs), ['/admin/websites?range=30d', '/admin/ad-slots?range=30d', '/admin/adstation']);
     assert.equal($(`${tabs} [aria-current="page"]`).textContent, 'Websites');
-    assert.deepEqual(hrefs(bar), ['/admin/overview', '/admin/moderation', '/admin/support', '/admin/websites']);
+    assert.deepEqual(hrefs(bar), ['/admin/overview', '/admin/support', '/admin/moderation', '/admin/websites']);
     assert.match($(`${bar} a[href="/admin/support"]`).textContent, /3 unread messages/);
     assert.ok(hrefs('nav[aria-label="Change app"]').includes('/campaigns'));
   } finally {

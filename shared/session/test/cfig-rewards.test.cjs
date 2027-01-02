@@ -32,8 +32,10 @@ function compile(file, imports = {}, globals = {}) {
   return exports;
 }
 const format = compile("web/ads/src/lib/cfig-format.ts");
+const icons = { "lucide-react": new Proxy({}, { get: (_, key) => key }) };
 const navigation = compile("web/ads/src/lib/workspace-navigation.ts", {
-  "lucide-react": new Proxy({}, { get: (_, key) => key }),
+  ...icons,
+  "../../../../shared/ui/frame/admin-menu": compile("shared/ui/frame/admin-menu.ts", icons),
 });
 test("reward navigation requires financial grants and remains workspace-specific", () => {
   const links = (items) =>

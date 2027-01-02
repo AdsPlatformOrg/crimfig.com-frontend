@@ -2,11 +2,9 @@
 import { ErrorRequestDiagnostics } from './ErrorRequestDiagnostics';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
 import {
   Activity,
   AlertTriangle,
-  ArrowLeft,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
@@ -323,16 +321,7 @@ function ErrorMonitorAuthedConsole() {
   };
 
   return (
-    <div
-      style={{
-        maxWidth: '1240px',
-        width: '100%',
-        boxSizing: 'border-box',
-        margin: '0 auto',
-        padding: '28px 16px 48px',
-        fontFamily: "'Poppins', Arial, Helvetica, sans-serif",
-      }}
-    >
+    <div className="tw:w-full tw:font-sans">
       {/* Header */}
       <div
         style={{
@@ -384,12 +373,6 @@ function ErrorMonitorAuthedConsole() {
           >
             <RefreshCw size={14} />
             <span>Refresh</span>
-          </Button>
-          <Button asChild variant="outline">
-            <Link href="/admin">
-              <ArrowLeft size={14} />
-              <span>Admin Overview</span>
-            </Link>
           </Button>
         </div>
       </div>

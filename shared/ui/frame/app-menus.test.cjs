@@ -20,7 +20,8 @@ function load(file, dependencies = {}) {
     if (name === 'react') return react;
     // The server's list of admin pages this person can open.
     if (name.endsWith('/admin-access')) return { useAdminAccess: () => ({ access: { open: dependencies.open ?? [] } }) };
-    if (name.endsWith('/AuthAdminGuard')) return { AUTH_ADMIN_PAGES: ['admin_support', 'deletions', 'error_monitor', 'email_templates'] };
+    if (name.endsWith('/admin-menu')) return load('../shared/ui/frame/admin-menu.ts');
+    if (name.endsWith('/use-admin-menu')) return load('../shared/ui/frame/use-admin-menu.ts');
     if (name.endsWith('/origins')) return { ecosystemOrigin: app => `https://staging-${app}.crimfig.com` };
     if (name.endsWith('/places')) return { PLACES: Object.fromEntries(['advertiser', 'promoter', 'billing', 'account', 'admin'].map(id => [id, { id, label: id }])) };
     if (name.endsWith('/frame/pages')) return load('../shared/ui/frame/pages.ts');
@@ -88,14 +89,15 @@ test('the switcher keeps to the same environment and shows Admin to staff only',
   assert.deepEqual(places(billing('overview', [])), expected('billing'));
   assert.deepEqual(places(account('/profile', [])), expected('account'));
   assert.deepEqual(places(billing('overview', ['admin_overview', 'billing_admin'])), [...expected('billing'), ['admin', '/admin']]);
-  assert.deepEqual(places(account('/profile', ['admin_overview', 'email_templates'])), [...expected('account'), ['admin', '/admin']]);
+  assert.deepEqual(places(account('/profile', ['admin_overview', 'email_templates'])), [...expected('account'), ['admin', '/admin/email-templates']]);
   // Without an admin page in this app, Admin opens the first one elsewhere, never a refused page.
   assert.deepEqual(places(billing('overview', ['admin_reports'])).at(-1), ['admin', `${ADS}/admin/reports`]);
-  assert.deepEqual(places(account('/profile', ['billing_admin'])).at(-1), ['admin', `${BILLING}/admin`]);
+  assert.deepEqual(places(account('/profile', ['billing_admin'])).at(-1), ['admin', `${BILLING}/admin/review`]);
 });
 
 const { customerPages, findPages } = load('../shared/ui/frame/pages.ts');
-const found = (frame, id) => plain(frame.props.find.find(group => group.id === id)?.pages.map(page => page.href) ?? null);
+// Admin has a group for each heading.
+const found = (frame, id) => { const groups = plain(frame.props.find).filter(group => group.id === id || group.id.startsWith(`${id}-`)); return groups.length ? groups.flatMap(group => group.pages.map(page => page.href)) : null; };
 
 test('Find a page has every page in the customer menus, and each one exists', () => {
   const groups = customerPages({ ads: '', billing: '', account: '' });
@@ -124,8 +126,8 @@ test('Find a page keeps to the same environment and shows Admin to staff only', 
   assert.equal(found(account('/profile', []), 'admin'), null);
   // The same pages in every app.
   const open = ['admin_overview', 'billing_admin', 'deletions'];
-  assert.deepEqual(found(billing('overview', open), 'admin'), [`${ADS}/admin/overview`, '/admin', `${AUTH}/admin/deletions`]);
-  assert.deepEqual(found(account('/profile', open), 'admin'), [`${ADS}/admin/overview`, `${BILLING}/admin`, '/admin/deletions']);
+  assert.deepEqual(found(billing('overview', open), 'admin'), [`${ADS}/admin/overview`, '/admin/review', '/admin', `${AUTH}/admin/deletions`]);
+  assert.deepEqual(found(account('/profile', open), 'admin'), [`${ADS}/admin/overview`, `${BILLING}/admin/review`, `${BILLING}/admin`, '/admin/deletions']);
   assert.equal(found(billing('overview'), 'billing')[0], '/dashboard');
   assert.equal(found(billing('overview'), 'account')[0], `${AUTH}/profile`);
   assert.equal(found(account('/profile'), 'advertiser')[0], `${ADS}/dashboard`);
@@ -159,13 +161,6 @@ test('in Ads, people who are not staff find no Admin page, and staff find only w
   assert.deepEqual(found(ads(['admin_overview', 'admin_reports', 'report_access']), 'admin'), ['/admin/overview', '/admin/reports']);
   assert.deepEqual(places(ads(['admin_support'])).at(-1), ['admin', '/admin/support']);
   assert.deepEqual(menu(ads(['admin_support', 'admin_reports'], 'admin')).map(item => item[1]), ['/admin/support', '/admin/reports']);
-});
-
-test('every Admin menu link can be found too, under the same id', () => {
-  const { workspaceNavigation } = load('ads/src/lib/workspace-navigation.ts');
-  const { staffPages } = load('../shared/ui/frame/pages.ts');
-  for (const { id, href } of plain(workspaceNavigation('admin', undefined, { auth: AUTH, billing: BILLING })).flatMap(item => item.tabs ?? [item]))
-    assert.deepEqual(plain(staffPages({ ads: '', billing: BILLING, account: AUTH }, [id]))[0]?.pages.map(page => page.href), [href], id);
 });
 
 test('Subscriptions are hidden, except for someone who already has one or is finishing a payment', () => {

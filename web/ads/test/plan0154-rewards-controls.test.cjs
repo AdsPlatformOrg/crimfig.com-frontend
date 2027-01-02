@@ -57,7 +57,7 @@ function loadTsx(relPath, deps = {}) {
     crypto: global.crypto,
     URLSearchParams: global.URLSearchParams,
     require: (n) => deps[n] ?? baseDeps[n] ?? (
-      n === '@/components/ui/action-feedback' ? require('./fixtures/action-feedback.cjs') : require('./fixtures/dates.cjs')(n) ?? require(n)
+      n === '@/components/ui/action-feedback' ? require('./fixtures/action-feedback.cjs') : require('./fixtures/dates.cjs')(n) ?? require('./fixtures/admin-menu.cjs')(n) ?? require(n)
     ),
   });
   return exports;
