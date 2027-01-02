@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { cancelUndispatchedWithdrawal, confirmFinancialCode, type EmailedCode, emailWithdrawalCode, listWithdrawals, payoutRates, prepareWithdrawalAuthorization, quoteWithdrawal, recoverWithdrawal, requestWithdrawal,
   type WithdrawalAvailability, withdrawalAvailability, type WithdrawalQuote, withdrawalRequest, type WithdrawalRow, type WithdrawalStatus } from '../../lib/withdrawal-api';
 import { Alert, AlertDescription } from '../ui/alert';
+import Link from 'next/link';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { Input } from '../ui/input';
@@ -147,7 +148,7 @@ export function WithdrawalForm({ banks, availableUsd, onRefresh }: { banks: Bank
       <Button type="button" variant="outline" disabled={busy} onClick={() => { restart(); setError(null); }}>Change details</Button>
     </div> : <form onSubmit={start} noValidate style={stack}>
       {!access ? <p role="status" style={quiet}>Loading…</p> : <>
-        {access.reason && <Alert variant="info"><AlertDescription>{reasons[access.reason]}{access.reason === 'waiting_period' && access.readyAt && <> You can withdraw from <DateTime value={access.readyAt} time />.</>}{access.reason === 'below_minimum' && ` The minimum is ${minimum}.`}{(access.reason === 'account_not_active' || access.reason === 'contact_support') && <> <a href="/support">Ask us for help</a>.</>}</AlertDescription></Alert>}
+        {access.reason && <Alert variant="info"><AlertDescription>{reasons[access.reason]}{access.reason === 'waiting_period' && access.readyAt && <> You can withdraw from <DateTime value={access.readyAt} time />.</>}{access.reason === 'below_minimum' && ` The minimum is ${minimum}.`}{(access.reason === 'account_not_active' || access.reason === 'contact_support') && <> <Link href="/support">Ask us for help</Link>.</>}</AlertDescription></Alert>}
         {access.availableUsdCents !== null && <p style={{ margin: 0 }}>You can withdraw: <strong>{usd(access.availableUsdCents)}</strong></p>}
         {access.availableUsdCents !== null && availableUsd !== null && Math.round(availableUsd * 100) > access.availableUsdCents && <MoreInfo><p>Your wallet has {usd(Math.round(availableUsd * 100))}. Only released earnings and money you added more than 7 days ago can be withdrawn.</p></MoreInfo>}
         {access.waiting.length > 0 && <ul aria-label="Money you can withdraw later" className={css.list}>{access.waiting.map((item, i) => <li key={`${item.readyAt}${i}`} className={css.quiet}>{usd(item.amountUsdCents)} can be withdrawn from <DateTime value={item.readyAt} time /></li>)}</ul>}
@@ -174,7 +175,7 @@ export function WithdrawalForm({ banks, availableUsd, onRefresh }: { banks: Bank
         {item.canCancel && <div style={row}>{item.confirmAgain && <Button type="button" size="sm" disabled={busy || !item.bankAccount} onClick={() => void again(item)}>See the new amount</Button>}
           <Button type="button" size="sm" variant="outline" disabled={busy} aria-label={`Cancel withdrawal of ${usd(item.amountUsdCents)}`} onClick={() => void cancel(item)}>Cancel request</Button></div>}
       </li>)}</ul>
-      <p className="tw:m-0 tw:text-sm">Problem with a withdrawal? <a href="/support">Ask us for help</a></p>
+      <p className="tw:m-0 tw:text-sm">Problem with a withdrawal? <Link href="/support">Ask us for help</Link></p>
     </section>}
   </div>;
 }

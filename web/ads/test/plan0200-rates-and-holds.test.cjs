@@ -1,10 +1,10 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const React = require('react');
-const { page: open, source } = require('./fixtures/dom.cjs');
+const { link, page: open, source } = require('./fixtures/dom.cjs');
 
 const id = '12345678-1234-4234-8234-123456789099', other = '22345678-1234-4234-8234-123456789099', lib = '../../billing/src/lib/', console_ = '../../billing/src/components/console/';
-const dates = { DateTime: { DateTime: ({ value }) => value }, LocalizationProvider: { useLanguage: () => ({ locale: 'en' }) } };
+const dates = { 'next/link': link, DateTime: { DateTime: ({ value }) => value }, LocalizationProvider: { useLanguage: () => ({ locale: 'en' }) } };
 const refused = (status, message, code) => Response.json({ status: 'error', message, code }, { status });
 /** A stand-in Billing server. Handlers are matched by the end of the path. */
 function server(handlers) {

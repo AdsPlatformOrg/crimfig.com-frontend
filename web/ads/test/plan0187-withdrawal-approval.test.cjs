@@ -74,7 +74,7 @@ const lang = { LocalizationProvider: { useLanguage: () => ({ locale: 'en' }) } }
 async function promoter(handlers, run, url) {
   const api = server(handlers);
   await browser(async page => {
-    const { WithdrawalForm } = loadSource('../../billing/src/components/console/WithdrawalForm.tsx', { session: { sessionFetch: api.sessionFetch }, ...lang });
+    const { WithdrawalForm } = loadSource('../../billing/src/components/console/WithdrawalForm.tsx', { session: { sessionFetch: api.sessionFetch }, ...lang, 'next/link': require('./fixtures/dom.cjs').link });
     await page.render(React.createElement(WithdrawalForm, formProps)); await run(page, api);
   }, url);
 }
