@@ -855,10 +855,7 @@ function ErrorMonitorAuthedConsole() {
                         marginTop: '8px',
                       }}
                     >
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                        <Clock size={13} aria-hidden="true" />
-                        <span>Last seen <strong><DateTime value={group.lastSeenAt} time /></strong></span>
-                      </span>
+                      <span>Last seen <strong><DateTime value={group.lastSeenAt} time /></strong></span>
                       {group.occurrenceCount > 1 && (
                         <span>First seen <DateTime value={group.firstSeenAt} time /></span>
                       )}
