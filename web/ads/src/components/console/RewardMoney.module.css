@@ -1,0 +1,164 @@
+.title,
+.row,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.row {
+  justify-content: space-between;
+}
+
+.content,
+.section,
+.request,
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.content {
+  gap: 24px;
+  font-size: .875rem;
+}
+
+.content h3,
+.content h4,
+.content p,
+.content dl,
+.content dd {
+  margin: 0;
+}
+
+.content h3,
+.content h4 {
+  font-size: 1rem;
+}
+
+.content p {
+  overflow-wrap: anywhere;
+}
+
+.pots,
+.requests,
+.history ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.requests,
+.history ul {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.loading {
+  min-height: 190px;
+}
+
+.pot,
+.request,
+.history li {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+}
+
+.pot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 12px;
+}
+
+.pot > button {
+  justify-self: start;
+}
+
+.pot progress {
+  width: 100%;
+  accent-color: var(--color-crimson);
+}
+
+.left strong {
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.pot dl {
+  display: grid;
+  gap: 6px;
+}
+
+.pot dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pot dt,
+.history p,
+.request p {
+  color: var(--text-secondary);
+}
+
+.pot dd {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.pot [data-low] dd {
+  color: var(--text-link);
+}
+
+.section {
+  padding-top: 24px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.impact {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.impact th,
+.impact td {
+  padding: 8px 8px 8px 0;
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: start;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.impact thead th {
+  color: var(--text-secondary);
+}
+
+.impact [data-changed] td:last-child {
+  font-weight: 700;
+}
+
+.history summary {
+  padding: 8px 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.history li {
+  display: grid;
+  gap: 8px;
+}
+
+@media (min-width: 768px) {
+  .fields {
+    max-width: 480px;
+  }
+}

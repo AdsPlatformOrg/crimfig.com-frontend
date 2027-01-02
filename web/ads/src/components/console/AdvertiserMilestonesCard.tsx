@@ -81,6 +81,7 @@ const usd = (cents: number) =>
 const milestoneStates: Record<string, string> = {
   CLAIMED: 'Credit claimed',
   CLAIMABLE: 'Ready to claim',
+  WAITING: 'You can claim this soon',
   EARNED: 'Earned Badge',
   QUALIFIED: 'Qualification verified',
   IN_PROGRESS: 'In Progress',
@@ -94,7 +95,7 @@ const creditStates: Record<string, string> = { available: 'Available', exhausted
 /** A campaign needs at least this much credit. */
 const MIN_CAMPAIGN_CREDIT_CENTS = 500;
 
-const completedStates = ['CLAIMED', 'CLAIMABLE', 'EARNED', 'QUALIFIED'];
+const completedStates = ['CLAIMED', 'CLAIMABLE', 'WAITING', 'EARNED', 'QUALIFIED'];
 
 /** Only spend is measured here. A milestone can still need account age or a clean record after its target is reached. */
 function SpendProgress({ title, spend, target }: { title: string; spend: number | null; target: number }) {
@@ -115,6 +116,7 @@ export function AdvertiserMilestonesCard() {
   const [claimingTier, setClaimingTier] = useState<string | null>(null);
   const [claimError, setClaimError] = useState<string | null>(null);
   const [claimSuccess, setClaimSuccess] = useState<string | null>(null);
+  const [claimWaiting, setClaimWaiting] = useState(false);
   const claimRequestIds = useRef<Record<string, string>>({});
 
   useEffect(() => {
@@ -153,6 +155,7 @@ export function AdvertiserMilestonesCard() {
     }
     setClaimError(null);
     setClaimSuccess(null);
+    setClaimWaiting(false);
     setClaimingTier(milestoneId);
     const requestId =
       claimRequestIds.current[milestoneId] ??
@@ -165,6 +168,11 @@ export function AdvertiserMilestonesCard() {
         body: JSON.stringify({ milestoneId, requestId, acceptTerms: true }),
       });
       const result = await response.json().catch(() => null);
+      if (result?.code === 'CLAIM_WAITING') {
+        setClaimWaiting(true);
+        setRewards(current => current && { ...current, definitions: current.definitions.map(item => item.tier === milestoneId ? { ...item, state: 'WAITING' } : item) });
+        return;
+      }
       if (!response.ok || result?.status !== 'success' || !result.data) {
         throw new Error(result?.message || `Claim failed (${response.status})`);
       }
@@ -280,6 +288,9 @@ export function AdvertiserMilestonesCard() {
               )}
               {claimSuccess && (
                 <ActionFeedback variant="success" title="Bonus Ad Credit claimed">{claimSuccess}</ActionFeedback>
+              )}
+              {claimWaiting && (
+                <ActionFeedback variant="info" title="You can claim this soon">We saved your place and will email you when it is ready.</ActionFeedback>
               )}
               <ul className={styles.list} role="list">
                 {rewards.definitions.map(({
