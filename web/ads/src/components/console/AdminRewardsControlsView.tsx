@@ -1,9 +1,10 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowRightLeft, Bell, Power, ShieldCheck } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { Bell, Power } from 'lucide-react';
 import { ActionFeedback } from '@/components/ui/action-feedback';
 import { sessionFetch } from '@/lib/session';
+import { RewardMoney } from './RewardMoney';
 import { ActionError, MoneyActionConfirm, postAction, type MoneyAction } from './MoneyActionConfirm';
 import {
   Badge,
@@ -29,8 +30,6 @@ interface SwitchRow {
 
 interface Overview {
   actorCapabilities?: {
-    canManualSeedCommitment: boolean;
-    canTransferReserves?: boolean;
     canTurnSwitchesOn?: boolean;
   };
   limits?: { perActionCents: number; perDayCents: number; confirmationRequired: boolean };
@@ -43,36 +42,6 @@ interface Overview {
     reason: string;
     createdAt: string;
   }[];
-  reserves: {
-    promotionalAdReserve: {
-      totalAllocatedCents: number;
-      issuedBonusCreditsCents: number;
-      consumedBonusCreditsCents: number;
-      remainingPromoBudgetCents: number;
-      reservedLiabilityCents: number;
-      paidPromoterEarningsCents: number;
-      transferableCents: number;
-    } | null;
-    rewardsFund: {
-      cashBalanceUsdCents: number;
-      availableUsdCents: number;
-      allocatedUsdCents: number;
-      fundedPendingUsdCents: number;
-      spentUsdCents: number;
-      reserveFloorUsdCents: number;
-      transferableCents: number;
-    } | null;
-    platformOperatingReserve: {
-      availableCents: number;
-      transferableCents: number;
-    } | null;
-    cfigConversionReserve: {
-      availableCents: number;
-      reservedCents: number;
-      spentCents: number;
-      transferableCents: number;
-    } | null;
-  };
   transfers: {
     id: string;
     fromReserve: string;
@@ -90,21 +59,6 @@ interface Overview {
     createdAt: string;
   }[];
 }
-
-const usd = (cents: number) =>
-  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format((cents || 0) / 100);
-
-const RESERVE_OPTIONS = [
-  { value: 'rewards_fund_available', label: 'Rewards Fund (Redeemable Points)' },
-  { value: 'cfig_conversion_reserve', label: '$cfig Conversion & Backing Pool' },
-  { value: 'promotional_ad_reserve', label: 'Promotional Ad Reserve' },
-  { value: 'platform_operating_reserve', label: 'Platform Operating Reserve' },
-] as const;
-
-const reserveLabel = (key: string) =>
-  key === 'owner_seed_commitment'
-    ? 'Owner Seed Commitment (Manual)'
-    : RESERVE_OPTIONS.find(o => o.value === key)?.label ?? key;
 
 /** Labels saved before Promoters became Publishers (PLAN-0203). */
 const switchLabel = (label: string) => label.replace(/\bPromoter\b/g, 'Publisher');
@@ -131,18 +85,6 @@ export function AdminRewardsControlsView() {
   const [notice, setNotice] = useState<{ at: string; variant: 'success' | 'destructive' | 'warning'; title: string } | null>(null);
   const [pending, setPending] = useState<(PendingAction & { action: MoneyAction }) | null>(null);
   const [switchReasons, setSwitchReasons] = useState<Record<string, string>>({});
-
-  const [fromReserve, setFromReserve] = useState<string>('platform_operating_reserve');
-  const [toReserve, setToReserve] = useState<string>('promotional_ad_reserve');
-  const [transferAmountUsd, setTransferAmountUsd] = useState<string>('');
-  const [transferReason, setTransferReason] = useState<string>('');
-  const pendingTransferId = useRef<string | null>(null);
-
-  const [seedPool, setSeedPool] = useState<string>('rewards_fund_available');
-  const [seedAmountUsd, setSeedAmountUsd] = useState<string>('200.00');
-  const [seedRef, setSeedRef] = useState<string>('');
-  const [seedReason, setSeedReason] = useState<string>('');
-  const pendingSeedId = useRef<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -204,20 +146,6 @@ export function AdminRewardsControlsView() {
     setPending(null);
   }
 
-  /** Whole cents, or null after telling the administrator what to fix. */
-  function readAmount(at: string, value: string, limited = true): number | null {
-    const amountCents = Math.round(Number(value) * 100);
-    if (!Number.isSafeInteger(amountCents) || amountCents <= 0) {
-      refuse(at, 'Enter a positive USD amount.');
-      return null;
-    }
-    if (limited && data?.limits && amountCents > data.limits.perActionCents) {
-      refuse(at, `One entry can be at most ${usd(data.limits.perActionCents)}.`);
-      return null;
-    }
-    return amountCents;
-  }
-
   function handleToggle(sw: SwitchRow) {
     const at = `switch:${sw.key}`;
     const next = sw.enabled ? 'OFF' : 'ON';
@@ -242,64 +170,6 @@ export function AdminRewardsControlsView() {
     });
   }
 
-  function handleTransfer(e: React.FormEvent) {
-    e.preventDefault();
-    const at = 'transfer';
-    const amountCents = readAmount(at, transferAmountUsd);
-    if (amountCents === null) return;
-    if (fromReserve === toReserve) return refuse(at, 'Source and destination reserves must be different.');
-    const reason = optionalReason(transferReason);
-    const requestId = pendingTransferId.current ?? (pendingTransferId.current = crypto.randomUUID());
-    const details = { fromReserve, toReserve, amountCents, reason };
-    begin(
-      {
-        at,
-        url: '/api/v1/admin/rewards/controls/reserves/transfer',
-        body: { ...details, requestId },
-        fallback: 'The transfer was not confirmed. Try again. The same transfer never moves money twice.',
-        success: `Transferred ${usd(amountCents)} from ${reserveLabel(fromReserve)} to ${reserveLabel(toReserve)}.`,
-        reset: () => { setTransferAmountUsd(''); setTransferReason(''); },
-        renew: () => { pendingTransferId.current = null; },
-      },
-      {
-        kind: 'reserve_transfer',
-        title: 'Confirm transfer',
-        rows: [['Amount', usd(amountCents)], ['From', reserveLabel(fromReserve)], ['To', reserveLabel(toReserve)], ['Reason', reason]],
-        details,
-        requestId,
-      },
-    );
-  }
-
-  function handleManualCommitment(e: React.FormEvent) {
-    e.preventDefault();
-    const at = 'seed';
-    const amountCents = readAmount(at, seedAmountUsd);
-    if (amountCents === null) return;
-    const commitmentRef = seedRef.trim(), reason = optionalReason(seedReason);
-    if (commitmentRef.length < 3) return refuse(at, 'Commitment reference requires at least 3 characters.');
-    const requestId = pendingSeedId.current ?? (pendingSeedId.current = crypto.randomUUID());
-    const details = { targetPool: seedPool, amountCents, commitmentRef, reason };
-    begin(
-      {
-        at,
-        url: '/api/v1/admin/rewards/controls/reserves/manual-commitment',
-        body: { ...details, requestId },
-        fallback: 'The seed entry was not confirmed. Try again. The same entry is never recorded twice.',
-        success: `Recorded ${usd(amountCents)} Owner Seed Commitment into ${reserveLabel(seedPool)}.`,
-        reset: () => { setSeedRef(''); setSeedReason(''); },
-        renew: () => { pendingSeedId.current = null; },
-      },
-      {
-        kind: 'seed_commitment',
-        title: 'Confirm seed entry',
-        rows: [['Amount', usd(amountCents)], ['To', reserveLabel(seedPool)], ['Reference', commitmentRef], ['Reason', reason]],
-        details,
-        requestId,
-      },
-    );
-  }
-
   async function handleAckAlert(id: string) {
     setBusy(true);
     setNotice(null);
@@ -320,19 +190,18 @@ export function AdminRewardsControlsView() {
   );
   /** The other forms wait while one action is being confirmed. */
   const locked = busy || !!pending;
-  const limitText = data?.limits && `Up to ${usd(data.limits.perActionCents)} per entry and ${usd(data.limits.perDayCents)} in 24 hours, for all transfers and seed entries together.`;
 
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 20, maxWidth: 1100 }}>
       <div>
-        <h1 style={{ fontSize: '1.5rem', margin: 0 }}>Program Switches &amp; Reserves</h1>
+        <h1 style={{ fontSize: '1.5rem', margin: 0 }}>Program switches and reward money</h1>
         <p style={{ color: 'var(--text-secondary)', marginTop: 4, fontSize: '0.875rem' }}>
-          Manage rewards program switches, inspect Promotional Ad Reserve alongside other CRIMFIG reserves, move funds cleanly across reserves, and review silent safety notices.
+          Turn reward programs on or off, watch the money behind them, and read safety notices.
         </p>
       </div>
 
       {loadError && <ActionFeedback variant="destructive" title={loadError} action={<Button variant="outline" disabled={loading} onClick={() => void load()}>{loading ? 'Loading…' : 'Try again'}</Button>} />}
-      {loading && !data && <p>Loading program switches &amp; reserves…</p>}
+      {loading && !data && <p>Loading program switches…</p>}
 
       {data && (
         <>
@@ -399,190 +268,7 @@ export function AdminRewardsControlsView() {
             </CardContent>
           </Card>
 
-          {/* Reserves Snapshot & Inter-Reserve Transfers */}
-          <Card>
-            <CardHeader>
-              <CardTitle style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <ShieldCheck size={18} aria-hidden="true" /> Reserves Overview
-              </CardTitle>
-              <CardDescription>
-                View Promotional Ad Reserve, Rewards Fund cash backing, and Platform Operating Reserve balances side-by-side.
-              </CardDescription>
-            </CardHeader>
-            <CardContent style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16 }}>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: 12 }}>
-                <div style={{ padding: 14, borderRadius: 10, border: '1px solid var(--border-subtle)' }}>
-                  <div style={{ fontWeight: 600 }}>Rewards Fund (Redeemable Points)</div>
-                  <div style={{ fontSize: '1.25rem', fontWeight: 700, marginTop: 6 }}>
-                    {usd(data.reserves.rewardsFund?.cashBalanceUsdCents ?? 0)}
-                  </div>
-                  <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 6 }}>
-                    Unallocated Available: {usd(data.reserves.rewardsFund?.availableUsdCents ?? 0)}<br />
-                    Safety Floor Locked: {usd(data.reserves.rewardsFund?.reserveFloorUsdCents ?? 10000)}<br />
-                    Usable Above Floor: {usd(data.reserves.rewardsFund?.transferableCents ?? 0)}<br />
-                    Backing Allocated Points: {usd(data.reserves.rewardsFund?.allocatedUsdCents ?? 0)}<br />
-                    Pending 72h Hold: {usd(data.reserves.rewardsFund?.fundedPendingUsdCents ?? 0)}
-                  </div>
-                </div>
-
-                <div style={{ padding: 14, borderRadius: 10, border: '1px solid var(--border-subtle)' }}>
-                  <div style={{ fontWeight: 600 }}>$cfig Conversion &amp; Backing Pool</div>
-                  <div style={{ fontSize: '1.25rem', fontWeight: 700, marginTop: 6 }}>
-                    {usd(data.reserves.cfigConversionReserve?.availableCents ?? 0)}
-                  </div>
-                  <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 6 }}>
-                    Available USD Backing: {usd(data.reserves.cfigConversionReserve?.availableCents ?? 0)}<br />
-                    Reserved for Cohorts: {usd(data.reserves.cfigConversionReserve?.reservedCents ?? 0)}<br />
-                    Settled Conversions: {usd(data.reserves.cfigConversionReserve?.spentCents ?? 0)}
-                  </div>
-                </div>
-
-                <div style={{ padding: 14, borderRadius: 10, border: '1px solid var(--border-subtle)' }}>
-                  <div style={{ fontWeight: 600 }}>Promotional Ad Reserve</div>
-                  <div style={{ fontSize: '1.25rem', fontWeight: 700, marginTop: 6 }}>
-                    {usd(data.reserves.promotionalAdReserve?.remainingPromoBudgetCents ?? 0)}
-                  </div>
-                  <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 6 }}>
-                    Transferable (after pending liability): {usd(data.reserves.promotionalAdReserve?.transferableCents ?? 0)}<br />
-                    72h Pending Publisher Liability: {usd(data.reserves.promotionalAdReserve?.reservedLiabilityCents ?? 0)}<br />
-                    Paid to Publishers: {usd(data.reserves.promotionalAdReserve?.paidPromoterEarningsCents ?? 0)}<br />
-                    Claimed Bonus Credits: {usd(data.reserves.promotionalAdReserve?.issuedBonusCreditsCents ?? 0)}
-                  </div>
-                </div>
-
-                <div style={{ padding: 14, borderRadius: 10, border: '1px solid var(--border-subtle)' }}>
-                  <div style={{ fontWeight: 600 }}>Platform Operating Reserve</div>
-                  <div style={{ fontSize: '1.25rem', fontWeight: 700, marginTop: 6 }}>
-                    {usd(data.reserves.platformOperatingReserve?.availableCents ?? 0)}
-                  </div>
-                  <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 6 }}>
-                    Central reserve available to allocate into Promotional Ad Reserve, Rewards Fund, or $cfig Pool.
-                  </div>
-                </div>
-              </div>
-
-              {data.actorCapabilities?.canManualSeedCommitment !== false ? (
-                <>
-                {confirmation('seed')}
-                <form onSubmit={handleManualCommitment} style={{ display: pending?.at === 'seed' ? 'none' : 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 10, padding: 14, borderRadius: 10, border: '1px solid var(--border-subtle)' }}>
-                  <div style={{ fontWeight: 600 }}>Manual Pool Commitment (Super Admin Owner Seed — No Paystack Checkout)</div>
-                  <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
-                    Records an explicit owner seed commitment into the selected pool. Rewards Fund enforces a $100.00 safety floor (commit e.g. $200.00 to leave $100.00 usable above floor); $20.00 fits the remaining pools cleanly.
-                  </div>
-                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-                    <select
-                      aria-label="Target seed pool"
-                      value={seedPool}
-                      onChange={e => {
-                        const val = e.target.value;
-                        setSeedPool(val);
-                        setSeedAmountUsd(val === 'rewards_fund_available' ? '200.00' : '20.00');
-                      }}
-                      style={{ minHeight: 40, maxWidth: '100%', padding: '0 10px', borderRadius: 8, border: '1px solid var(--border-subtle)' }}
-                    >
-                      {RESERVE_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-                    </select>
-                    <Input
-                      type="number"
-                      step="0.01"
-                      min="0.01"
-                      aria-label="Seed commitment amount USD"
-                      placeholder="Amount USD"
-                      value={seedAmountUsd}
-                      onChange={e => setSeedAmountUsd(e.target.value)}
-                      style={{ maxWidth: 130 }}
-                    />
-                    <Button type="button" size="sm" variant="outline" disabled={locked} onClick={() => setSeedAmountUsd('20.00')}>
-                      $20
-                    </Button>
-                    <Button type="button" size="sm" variant="outline" disabled={locked} onClick={() => setSeedAmountUsd('200.00')}>
-                      $200
-                    </Button>
-                    <Input
-                      aria-label="Commitment reference"
-                      placeholder="Commitment ref (e.g. founder-seed-2026-11)"
-                      value={seedRef}
-                      onChange={e => setSeedRef(e.target.value)}
-                      style={{ maxWidth: 230 }}
-                    />
-                    <Input
-                      aria-label="Commitment reason (optional)"
-                      placeholder="Reason (optional)"
-                      maxLength={500}
-                      value={seedReason}
-                      onChange={e => setSeedReason(e.target.value)}
-                      style={{ maxWidth: 240 }}
-                    />
-                    <Button type="submit" disabled={locked}>Commit Seed Funds</Button>
-                  </div>
-                  {limitText && <p style={{ margin: 0, fontSize: 12, color: 'var(--text-secondary)' }}>{limitText}</p>}
-                  {feedback('seed')}
-                </form>
-                </>
-              ) : (
-                <div style={{ fontSize: 12, color: 'var(--text-secondary)', padding: 12, borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
-                  Manual owner seed commitments require a single <code>super_admin</code> role.
-                </div>
-              )}
-
-              {data.actorCapabilities?.canTransferReserves !== false && data.actorCapabilities?.canManualSeedCommitment !== false ? (
-                <>
-                {confirmation('transfer')}
-                <form onSubmit={handleTransfer} style={{ display: pending?.at === 'transfer' ? 'none' : 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 10, padding: 14, borderRadius: 10, border: '1px solid var(--border-subtle)' }}>
-                  <div style={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <ArrowRightLeft size={16} aria-hidden="true" /> Move Funds Between Reserves (Super Admin)
-                  </div>
-                  <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-                    <select aria-label="From reserve" value={fromReserve} onChange={e => setFromReserve(e.target.value)} style={{ minHeight: 40, maxWidth: '100%', padding: '0 10px', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
-                      {RESERVE_OPTIONS.map(o => <option key={o.value} value={o.value}>From: {o.label}</option>)}
-                    </select>
-                    <select aria-label="To reserve" value={toReserve} onChange={e => setToReserve(e.target.value)} style={{ minHeight: 40, maxWidth: '100%', padding: '0 10px', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
-                      {RESERVE_OPTIONS.map(o => <option key={o.value} value={o.value}>To: {o.label}</option>)}
-                    </select>
-                    <Input
-                      type="number"
-                      step="0.01"
-                      min="0.01"
-                      aria-label="Transfer amount USD"
-                      placeholder="Amount USD"
-                      value={transferAmountUsd}
-                      onChange={e => setTransferAmountUsd(e.target.value)}
-                      style={{ maxWidth: 140 }}
-                    />
-                    <Input
-                      aria-label="Transfer reason (optional)"
-                      placeholder="Reason (optional)"
-                      maxLength={500}
-                      value={transferReason}
-                      onChange={e => setTransferReason(e.target.value)}
-                      style={{ maxWidth: 320 }}
-                    />
-                    <Button type="submit" disabled={locked}>Transfer</Button>
-                  </div>
-                  {limitText && <p style={{ margin: 0, fontSize: 12, color: 'var(--text-secondary)' }}>{limitText}</p>}
-                  {feedback('transfer')}
-                </form>
-                </>
-              ) : (
-                <div style={{ fontSize: 12, color: 'var(--text-secondary)', padding: 12, borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
-                  Inter-pool reserve transfers require a single <code>super_admin</code> role.
-                </div>
-              )}
-
-              {data.transfers.length > 0 && (
-                <div>
-                  <h3 style={{ fontSize: '0.95rem', marginBottom: 8 }}>Recent Reserve Transfers</h3>
-                  <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 6 }}>
-                    {data.transfers.slice(0, 10).map(t => (
-                      <li key={t.id} style={{ fontSize: 13, padding: '8px 10px', border: '1px solid var(--border-subtle)', borderRadius: 8 }}>
-                        <strong>{usd(t.amountCents)}</strong> · {reserveLabel(t.fromReserve)} → {reserveLabel(t.toReserve)} · {t.reason} (<DateTime value={t.createdAt} time />)
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+          <RewardMoney transfers={data.transfers} />
 
           {/* Silent Platform Safety Alerts */}
           <Card>
