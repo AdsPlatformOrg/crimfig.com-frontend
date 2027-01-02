@@ -17,6 +17,7 @@ import {
   Badge,
 } from "../ui";
 import { DateTime } from "../../../../../shared/ui/datetime/DateTime";
+import { optionalReason } from "../../../../../shared/ui/reason/optionalReason";
 type Mode = "promoter" | "admin" | "policies" | "reserve";
 type Row = Record<string, any>;
 async function read(path: string, options?: RequestInit) {
@@ -344,7 +345,7 @@ function CfigOperations({ mode }: { mode: Mode }) {
                         termsVersion: policy.policyVersion,
                         effectiveFrom: effective,
                       },
-                      reason,
+                      reason: optionalReason(reason),
                     });
                 }}
               >
@@ -358,10 +359,8 @@ function CfigOperations({ mode }: { mode: Mode }) {
                   />
                 </label>
                 <label className={label}>
-                  Proposal reason
+                  Reason (optional)
                   <Input
-                    required
-                    minLength={3}
                     maxLength={500}
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
@@ -443,15 +442,14 @@ function CfigOperations({ mode }: { mode: Mode }) {
                   onSubmit={(e) => {
                     e.preventDefault();
                     void write("/policies/" + selected + "/approve", {
-                      reason,
+                      reason: optionalReason(reason),
                     });
                   }}
                 >
                   <label className={label}>
-                    Reason
+                    Reason (optional)
                     <Input
-                      required
-                      minLength={3}
+                      maxLength={500}
                       value={reason}
                       onChange={(e) => setReason(e.target.value)}
                     />
@@ -582,9 +580,8 @@ function CfigOperations({ mode }: { mode: Mode }) {
                   </>
                 )}
                 <label className={label}>
-                  Audit reason
+                  Reason (optional)
                   <Input
-                    minLength={3}
                     maxLength={500}
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
@@ -611,7 +608,6 @@ function CfigOperations({ mode }: { mode: Mode }) {
                       disabled={
                         busy ||
                         !detail ||
-                        reason.trim().length < 3 ||
                         (choice === "accrue" &&
                           (!data?.earningEnabled ||
                             !detail.evidenceChecksPassed ||
@@ -620,7 +616,7 @@ function CfigOperations({ mode }: { mode: Mode }) {
                       onClick={() =>
                         void write("/reviews/" + selected + "/decision", {
                           action: choice,
-                          reason,
+                          reason: optionalReason(reason),
                           clickAudit,
                         })
                       }
@@ -662,7 +658,9 @@ function CfigOperations({ mode }: { mode: Mode }) {
                 className="grid gap-3 sm:grid-cols-2"
                 onSubmit={(e) => {
                   e.preventDefault();
-                  void write("/finalizations/" + day, { reason });
+                  void write("/finalizations/" + day, {
+                    reason: optionalReason(reason),
+                  });
                 }}
               >
                 <label className={label}>
@@ -675,10 +673,9 @@ function CfigOperations({ mode }: { mode: Mode }) {
                   />
                 </label>
                 <label className={label}>
-                  Finalization reason
+                  Reason (optional)
                   <Input
-                    required
-                    minLength={3}
+                    maxLength={500}
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
                   />

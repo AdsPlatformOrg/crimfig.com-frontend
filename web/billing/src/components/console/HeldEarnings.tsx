@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { decideHeldEarning, heldReason, type HeldEarning, loadHeldEarnings } from '../../lib/held-earnings';
 import { DateTime } from '../../../../../shared/ui/datetime/DateTime';
+import { optionalReason } from '../../../../../shared/ui/reason/optionalReason';
 import { Alert, AlertDescription } from '../ui/alert';
 import { Button } from '../ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
@@ -14,7 +15,7 @@ type Action = 'reject' | 'approve' | 'dismiss';
 const words: Record<Action, [string, string, string]> = {
   reject: ['Why should this be rejected?', 'Ask to reject', 'Asked. Another approver decides.'],
   approve: ['Reject these earnings? The advertiser gets the money back. This cannot be undone.', 'Reject earnings', 'Rejected. The money went back to the advertiser.'],
-  dismiss: ['Why should these earnings be kept?', 'Keep earnings', 'Kept. They are checked again and released when they pass.'],
+  dismiss: ['Why should these earnings be kept? (optional)', 'Keep earnings', 'Kept. They are checked again and released when they pass.'],
 };
 
 /** Earnings that failed a check after 72 hours. Clean ones are released without anyone acting. */
@@ -32,7 +33,7 @@ export function HeldEarnings({ onCount }: { onCount: (count: number) => void }) 
     flight.current = true; setBusy(true); setError(null); const { item, action } = open;
     try {
       const draftId = item.rejection?.draftId;
-      await (action === 'reject' ? decideHeldEarning(item, '', { evidenceId: reason.trim() }) : action === 'approve' ? decideHeldEarning(item, '/approve', { draftId }) : decideHeldEarning(item, '/dismiss', { draftId, evidenceId: reason.trim() }));
+      await (action === 'reject' ? decideHeldEarning(item, '', { evidenceId: reason.trim() }) : action === 'approve' ? decideHeldEarning(item, '/approve', { draftId }) : decideHeldEarning(item, '/dismiss', { draftId, evidenceId: optionalReason(reason) }));
       setOpen(null); setDone(words[action][2]);
     } catch (e) { setError(e instanceof Error ? e.message : 'This could not be confirmed. Refresh to check.'); }
     finally { await load(); flight.current = false; setBusy(false); }
@@ -54,10 +55,10 @@ export function HeldEarnings({ onCount }: { onCount: (count: number) => void }) 
         : item.rejection?.preparedByYou ? <p className={css.quiet}>You asked to reject. Waiting for another approver.</p>
         : open?.item.itemId === item.itemId ? <form onSubmit={send} className={`${css.stack} ${css.narrow}`}>
           {open.action === 'approve' ? <p className={css.text}><strong>{words.approve[0]}</strong></p>
-            : <><label htmlFor="held-reason">{words[open.action][0]}</label><Textarea id="held-reason" required minLength={3} maxLength={200} autoFocus value={reason} disabled={busy} onChange={e => setReason(e.target.value)} /></>}
+            : <><label htmlFor="held-reason">{words[open.action][0]}</label><Textarea id="held-reason" required={open.action === 'reject'} minLength={open.action === 'reject' ? 3 : undefined} maxLength={200} autoFocus value={reason} disabled={busy} onChange={e => setReason(e.target.value)} /></>}
           <p className={css.quiet}>This covers all of this publisher’s held earnings from this campaign budget.</p>
           <div className={css.row}><Button type="button" variant="outline" disabled={busy} onClick={() => setOpen(null)}>Cancel</Button>
-            <Button type="submit" variant={open.action === 'dismiss' ? 'default' : 'destructive'} loading={busy} disabled={busy || (open.action !== 'approve' && reason.trim().length < 3)}>{words[open.action][1]}</Button></div>
+            <Button type="submit" variant={open.action === 'dismiss' ? 'default' : 'destructive'} loading={busy} disabled={busy || (open.action === 'reject' && reason.trim().length < 3)}>{words[open.action][1]}</Button></div>
         </form>
         : <div className={css.row}>{item.rejection ? <><Button type="button" variant="outline" disabled={busy} onClick={() => start(item, 'dismiss')}>Keep earnings</Button><Button type="button" variant="destructive" disabled={busy} onClick={() => start(item, 'approve')}>Approve rejection</Button></>
           : <Button type="button" variant="outline" disabled={busy} onClick={() => start(item, 'reject')}>Reject</Button>}</div>}
