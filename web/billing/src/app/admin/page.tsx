@@ -9,7 +9,7 @@ import css from '../../components/console/AdminPages.module.css';
 
 const links = [
   { href: '/admin/review', title: 'Money to review', text: 'Withdrawals waiting for approval, and earnings that failed a check.', icon: Banknote },
-  { href: '/admin/security', title: 'Security', text: 'What is stopped and why, security notifications, and registering your computer.', icon: ShieldAlert },
+  { href: '/admin/security', title: 'Security', text: 'What is stopped and why, security notifications, and registering your device.', icon: ShieldAlert },
 ];
 export default function BillingAdminPage() {
   return <>

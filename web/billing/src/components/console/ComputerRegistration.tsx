@@ -53,11 +53,11 @@ export function ComputerRegistration({ ownOnly = false, optional = false }: { ow
   if (optional && !overview) return null;
   return <div id={COMPUTERS_ID} ref={section} className={css.anchor}>
     <Card className={css.section}>
-      <CardHeader><div className={`${css.row} ${css.spread}`}><CardTitle>This computer</CardTitle>
-        <Button type="button" size="sm" variant="outline" disabled={busy} aria-label="Refresh this computer" onClick={() => void run(load)}>Refresh</Button></div></CardHeader>
+      <CardHeader><div className={`${css.row} ${css.spread}`}><CardTitle>This device</CardTitle>
+        <Button type="button" size="sm" variant="outline" disabled={busy} aria-label="Refresh this device" onClick={() => void run(load)}>Refresh</Button></div></CardHeader>
       <CardContent className={css.loose}>
         {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
-        {!checked ? <p role="status" className={css.quiet}>Checking this computer…</p> : <ApprovalComputer device={device} computers={computers} overview={overview} busy={busy}
+        {!checked ? <p role="status" className={css.quiet}>Checking this device…</p> : <ApprovalComputer device={device} computers={computers} overview={overview} busy={busy}
           onSetUp={() => askFor(() => createReviewerDevice())} onRequest={() => askFor(async () => device!)} onReplace={() => askFor(() => replaceReviewerDevice())}
           onCancel={id => void run(() => change(cancelComputer(id)))} onRemove={id => void run(() => change(removeComputer(id)))} />}
       </CardContent>

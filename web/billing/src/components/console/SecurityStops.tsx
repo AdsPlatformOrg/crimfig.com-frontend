@@ -26,7 +26,7 @@ export function SecurityStops({ status, onChanged }: { status: SecurityStatus; o
     flight.current = true; setBusy(true); setError(null);
     try {
       const device = await reviewerDevice();
-      if (!device || !you.personId || !you.keyIds.includes(device.keyId)) throw new Error('Use your registered approval computer for this.');
+      if (!device || !you.personId || !you.keyIds.includes(device.keyId)) throw new Error('Use your registered approval device for this.');
       const [text, good] = results[await sendSecurityAction(await signAdminAction(device, { actorId: you.actorId, personId: you.personId, action: choice.action, resource: choice.resource, requestId: choice.requestId }))];
       setChoice(null); if (good) setDone(text); else setError(text);
       await onChanged();
@@ -67,7 +67,7 @@ export function SecurityStops({ status, onChanged }: { status: SecurityStatus; o
     </div>)}
     {status.unconfirmedPayouts > 0 && <p className={css.text}><strong>{status.unconfirmedPayouts === 1 ? 'One withdrawal result is' : `${status.unconfirmedPayouts} withdrawal results are`} not confirmed.</strong> The money stays locked and nothing is sent again. Check the transfer in Paystack.</p>}
     {status.lowBalanceSince && <p className={css.text}><strong>The Paystack balance is too low.</strong> An approved withdrawal is waiting. Add money to Paystack and it is sent by itself while its approval is valid.</p>}
-    {!you.canReview && <p className={css.quiet}>You can see this, but only an approver on a registered computer can act. Your missing steps are under Setup.</p>}
+    {!you.canReview && <p className={css.quiet}>You can see this, but only an approver on a registered device can act. Your missing steps are under Setup.</p>}
     {you.canReview && !status.stops.some(s => s.scope === 'global') && <div>{button('Stop all withdrawals', { action: 'freeze', resource: 'global', question: 'Stop all new withdrawals now? Two people are needed to allow them again.' }, 'destructive')}{asking('global')}</div>}
   </CardContent></Card>;
 }
