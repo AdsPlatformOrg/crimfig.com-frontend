@@ -2,6 +2,7 @@
 import { ActionFeedback } from '@/components/ui/action-feedback';
 import { PromoterRewards } from "./PromoterRewards";
 import { CfigFundedControls } from "./CfigFundedControls";
+import { ConsequentialConfirmDialog } from "./ConsequentialConfirmDialog";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { sessionFetch } from "@/lib/session";
@@ -27,6 +28,12 @@ async function read(path: string, options?: RequestInit) {
     throw new Error(body?.message || `Rewards unavailable (${res.status})`);
   return body.data;
 }
+/** Steps that take a reward away or close a day ask once more before anything is sent. */
+const CONFIRM = {
+  reject: { title: "Reject this view or click?", description: "The publisher earns no $cfig for it.", label: "Reject" },
+  invalidate: { title: "Cancel this reward?", description: "The publisher loses this $cfig. This cannot be undone.", label: "Cancel reward" },
+  finalize: { title: "Close this day?", description: "Rewards for this day are decided now. A closed day cannot be opened again.", label: "Close day" },
+};
 const label = "grid gap-1 text-sm",
   action = "min-h-11";
 export function CfigRewardsView({ mode }: { mode: Mode }) {
@@ -55,7 +62,8 @@ function CfigOperations({ mode }: { mode: Mode }) {
     [reason, setReason] = useState(""),
     [clickAudit, setClickAudit] = useState(false),
     [effective, setEffective] = useState(""),
-    [day, setDay] = useState("");
+    [day, setDay] = useState(""),
+    [confirming, setConfirming] = useState<{ step: keyof typeof CONFIRM; path: string; payload: Row } | null>(null);
   const generation = useRef(0),
     writing = useRef(false),
     pending = useRef<{ fingerprint: string; requestId: string } | null>(null);
@@ -174,6 +182,22 @@ function CfigOperations({ mode }: { mode: Mode }) {
   const policy = data?.housePolicy;
   return (
     <div className="mx-auto max-w-6xl space-y-5 p-4 md:p-6">
+      <ConsequentialConfirmDialog
+        open={Boolean(confirming)}
+        onOpenChange={(open) => {
+          if (!open) setConfirming(null);
+        }}
+        title={confirming ? CONFIRM[confirming.step].title : ""}
+        description={confirming ? CONFIRM[confirming.step].description : ""}
+        confirmLabel={confirming ? CONFIRM[confirming.step].label : ""}
+        confirmVariant="destructive"
+        isPending={busy}
+        onConfirm={async () => {
+          if (!confirming) return;
+          await write(confirming.path, confirming.payload);
+          setConfirming(null);
+        }}
+      />
       <header className="flex flex-wrap justify-between gap-3">
         <div>
           <p className="text-xs font-medium uppercase tracking-wide">
@@ -613,13 +637,17 @@ function CfigOperations({ mode }: { mode: Mode }) {
                             !detail.evidenceChecksPassed ||
                             (detail.item.type === "click" && !clickAudit)))
                       }
-                      onClick={() =>
-                        void write("/reviews/" + selected + "/decision", {
-                          action: choice,
-                          reason: optionalReason(reason),
-                          clickAudit,
-                        })
-                      }
+                      onClick={() => {
+                        const path = "/reviews/" + selected + "/decision",
+                          payload = {
+                            action: choice,
+                            reason: optionalReason(reason),
+                            clickAudit,
+                          };
+                        if (choice === "reject" || choice === "invalidate")
+                          setConfirming({ step: choice, path, payload });
+                        else void write(path, payload);
+                      }}
                     >
                       {choice === "accrue"
                         ? "Record eligible review"
@@ -658,8 +686,10 @@ function CfigOperations({ mode }: { mode: Mode }) {
                 className="grid gap-3 sm:grid-cols-2"
                 onSubmit={(e) => {
                   e.preventDefault();
-                  void write("/finalizations/" + day, {
-                    reason: optionalReason(reason),
+                  setConfirming({
+                    step: "finalize",
+                    path: "/finalizations/" + day,
+                    payload: { reason: optionalReason(reason) },
                   });
                 }}
               >
