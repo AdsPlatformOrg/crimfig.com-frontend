@@ -20,7 +20,7 @@ const leftOut = (value: unknown): value is LeftOut[] => Array.isArray(value) && 
 /** Why a withdrawal is waiting or cannot be approved. Staff only: these reasons are never shown to its owner. */
 export const staffReasons: Record<string, string> = {
   changed: 'Something changed since this request. It cannot be approved as it is.', own_request: 'This is your own request. Another admin must decide.',
-  shared_bank_account: 'You have used this bank account. Another admin must decide.', not_covered: 'It was not part of the code you entered.', computer_not_registered: 'This computer is not registered to approve withdrawals.',
+  shared_bank_account: 'You have used this bank account. Another admin must decide.', not_covered: 'It was not part of the code you entered.', computer_not_registered: 'This device is not registered to approve withdrawals.',
   assessment_unavailable: 'Safety checks have not finished yet.', frozen: 'Withdrawals are stopped.', protection_unavailable: 'A safety check is not running.', funds_not_cleared: 'The money is not proven yet.',
   risk_denied: 'Safety checks do not allow this payout.', new_bank_account: 'The bank account is less than 24 hours old.', recent_account_change: 'The account changed in the last 48 hours.', invalid_exposure: 'Limits could not be checked.',
   limit_reached: 'A withdrawal limit is reached. It will be sent when there is room.', stale_policy: 'The rules changed since this request. Refuse it and ask for a new one.', below_minimum: 'The amount is below the minimum.', bank_account_changed: 'The bank account changed since this request.',
@@ -39,7 +39,7 @@ export async function loadWaitingWithdrawals(): Promise<WithdrawalQueue> {
 export interface ApprovalComputers { keyIds: string[]; waiting: { keyId: string; usableFrom: string }[]; canReview: boolean }
 export async function loadApprovalComputers(): Promise<ApprovalComputers> {
   const data = await billingData<ApprovalComputers>('/api/v1/admin/withdrawals/computers');
-  if (typeof data?.canReview !== 'boolean' || !Array.isArray(data.keyIds) || data.keyIds.some(id => typeof id !== 'string')) throw new Error('This computer could not be checked. Refresh to try again.');
+  if (typeof data?.canReview !== 'boolean' || !Array.isArray(data.keyIds) || data.keyIds.some(id => typeof id !== 'string')) throw new Error('This device could not be checked. Refresh to try again.');
   return { keyIds: data.keyIds, waiting: Array.isArray(data.waiting) ? data.waiting.filter(item => typeof item?.keyId === 'string' && Number.isFinite(Date.parse(item.usableFrom))) : [], canReview: data.canReview };
 }
 export const canSelect = (item: WaitingWithdrawal) => item.blocked === null && !item.reviewedByYou && !item.approved;

@@ -35,14 +35,14 @@ async function screen(run, change = {}, handlers = {}, status = { keyIds: [], wa
   try { await React.act(async () => root.render(React.createElement(ComputerRegistration, props))); await settle(); await run(page); } finally { await React.act(async () => root.unmount()); Object.assign(global, prior); dom.window.close(); }
 }
 
-test('setting up this computer sends a signed request and shows only what to read out', () => screen(async page => {
-  await page.click('Set up this computer'); const made = await page.store.read(), [sent] = page.posts();
+test('setting up this device sends a signed request and shows only what to read out', () => screen(async page => {
+  await page.click('Set up this device'); const made = await page.store.read(), [sent] = page.posts();
   assert.deepEqual(Object.keys(sent.body).sort(), ['publicKey', 'requestId', 'signature']); const key = createPublicKey({ key: Buffer.from(made.publicKey, 'base64'), format: 'der', type: 'spki' });
   assert.ok(verify(null, Buffer.from(JSON.stringify(['approval-computer-request-v1', sent.body.requestId, 'actor', made.keyId])), key, Buffer.from(sent.body.signature, 'base64url')));
   assert.match(page.text(), /Waiting for approval/); assert.ok(page.text().includes(made.keyId.slice(-8))); assert.ok(!page.text().includes(made.keyId)); assert.ok(!page.text().includes(made.publicKey)); assert.equal(page.button('Copy both'), undefined);
 }));
 test('each state says what happens next', () => screen(async page => {
-  await page.click('Set up this computer'); const { keyId } = await page.store.read(), own = page.view.overview.own[0], show = async (state, status = { keyIds: [], waiting: [], canReview: false }) => { page.view.overview.own = [{ ...own, state }]; page.view.status = status; await page.click('Refresh'); };
+  await page.click('Set up this device'); const { keyId } = await page.store.read(), own = page.view.overview.own[0], show = async (state, status = { keyIds: [], waiting: [], canReview: false }) => { page.view.overview.own = [{ ...own, state }]; page.view.status = status; await page.click('Refresh'); };
   await show('approved'); assert.match(page.text(), /registering it now/);
   for (const [state, text] of [['refused', /did not approve/], ['expired', /within 3 days/], ['failed', /could not be registered/], ['cancelled', /You cancelled/]]) { await show(state); assert.match(page.text(), text); assert.ok(page.button('Ask again')); }
   await show('registered', { keyIds: [], waiting: [{ keyId, usableFrom: soon }], canReview: false }); assert.match(page.text(), /You can approve withdrawals from/); assert.equal(page.button('Ask again'), undefined);
@@ -50,46 +50,46 @@ test('each state says what happens next', () => screen(async page => {
   await show('removed'); await page.click('Set up a new key'); assert.notEqual((await page.store.read()).keyId, keyId); assert.match(page.text(), /Waiting for approval/);
 }));
 test('nothing is sent when it could not work', async () => {
-  await screen(async page => { assert.match(page.text(), /cannot be registered right now/); assert.equal(page.button('Set up this computer').disabled, true); }, { registrationRunning: false });
-  await screen(async page => assert.match(page.text(), /Nobody can approve your computer yet/), { otherApprovers: 0 });
-  await screen(async page => { assert.match(page.text(), /Withdrawal approvals/); assert.equal(page.button('Set up this computer'), undefined); }, { canRequest: false });
-  await screen(async page => { assert.match(page.text(), /could not check this computer/); assert.equal(page.button('Set up this computer'), undefined); }, {}, { [base]: () => refused(500, 'raw') });
+  await screen(async page => { assert.match(page.text(), /cannot be registered right now/); assert.equal(page.button('Set up this device').disabled, true); }, { registrationRunning: false });
+  await screen(async page => assert.match(page.text(), /Nobody can approve your device yet/), { otherApprovers: 0 });
+  await screen(async page => { assert.match(page.text(), /Withdrawal approvals/); assert.equal(page.button('Set up this device'), undefined); }, { canRequest: false });
+  await screen(async page => { assert.match(page.text(), /could not check this device/); assert.equal(page.button('Set up this device'), undefined); }, {}, { [base]: () => refused(500, 'raw') });
 });
 test('another admin approves with the key ID ending and a code, and a wrong try keeps the form', async () => {
   let answer = () => refused(403, 'The key ID does not match. Ask them to read it again.');
   await screen(async page => {
-    assert.match(page.text(), /Ada Obi, ada@example\.test/); await page.click('Approve the computer for ada@example.test'); const dialog = document.querySelector('[role=dialog]'); assert.equal(dialog.getAttribute('aria-modal'), 'true');
+    assert.match(page.text(), /Ada Obi, ada@example\.test/); await page.click('Approve the device for ada@example.test'); const dialog = document.querySelector('[role=dialog]'); assert.equal(dialog.getAttribute('aria-modal'), 'true');
     assert.equal(dialog.querySelector('button[type=submit]').disabled, true); await page.type('#computer-ending', 'AB12 CD34'); await page.type('#computer-code', '123456'); assert.equal(page.posts().length, 0, 'a full code waits for the button'); await page.submit();
-    assert.deepEqual(page.posts()[0].body, { decision: 'approve', code: '123456', keyIdEnding: 'ab12cd3' + '4' }); assert.match(page.text(), /does not match/); assert.equal(document.activeElement.id, 'computer-ending', 'focus goes to what was wrong'); assert.equal(document.querySelector('#computer-ending').value, 'ab12cd34'); assert.equal(document.querySelector('#computer-code').value, '123456', 'the code was not used up'); assert.doesNotMatch(page.text(), /Approved the computer/);
-    answer = () => ({ id, state: 'approved' }); page.view.overview.waiting = []; await page.type('#computer-code', '654321'); await page.submit(); assert.equal(document.querySelector('[role=dialog]'), null); assert.match(page.text(), /Approved the computer for ada@example\.test/);
+    assert.deepEqual(page.posts()[0].body, { decision: 'approve', code: '123456', keyIdEnding: 'ab12cd3' + '4' }); assert.match(page.text(), /does not match/); assert.equal(document.activeElement.id, 'computer-ending', 'focus goes to what was wrong'); assert.equal(document.querySelector('#computer-ending').value, 'ab12cd34'); assert.equal(document.querySelector('#computer-code').value, '123456', 'the code was not used up'); assert.doesNotMatch(page.text(), /Approved the device/);
+    answer = () => ({ id, state: 'approved' }); page.view.overview.waiting = []; await page.type('#computer-code', '654321'); await page.submit(); assert.equal(document.querySelector('[role=dialog]'), null); assert.match(page.text(), /Approved the device for ada@example\.test/);
   }, { waiting: [other()] }, { [`/${id}/decision`]: () => answer() });
 });
 test('refusing and removing your own need no code, and an unexpected answer is never called success', async () => {
-  await screen(async page => { await page.click('Refuse the computer for ada@example.test'); assert.equal(document.querySelector('[role=dialog] input'), null); await page.submit(); assert.deepEqual(page.posts()[0].body, { decision: 'refuse' }); assert.match(page.text(), /Refused the computer/); }, { waiting: [other()] }, { [`/${id}/decision`]: () => ({ id, state: 'refused' }) });
-  await screen(async page => { await page.click('Remove the computer for ada@example.test'); await page.type('#computer-code', '123456'); await page.submit(); assert.match(page.text(), /could not be confirmed/); assert.doesNotMatch(page.text(), /Removing the computer/); }, { registered: [registered()] }, { [`/${id}/removal`]: () => ({ id, state: 'registered' }) });
-  await screen(async page => { await page.click('Remove the computer for ada@example.test'); assert.equal(document.querySelector('#computer-code'), null); await page.submit(); assert.deepEqual(page.posts()[0].body, {}); assert.match(page.text(), /Removing the computer/); }, { registered: [registered({ own: true })], authenticator: 'missing' }, { [`/${id}/removal`]: () => ({ id, state: 'removing' }) });
-  await screen(async page => assert.ok(page.button('Remove again the computer for ada@example.test')), { registered: [registered({ state: 'removing' })] });
+  await screen(async page => { await page.click('Refuse the device for ada@example.test'); assert.equal(document.querySelector('[role=dialog] input'), null); await page.submit(); assert.deepEqual(page.posts()[0].body, { decision: 'refuse' }); assert.match(page.text(), /Refused the device/); }, { waiting: [other()] }, { [`/${id}/decision`]: () => ({ id, state: 'refused' }) });
+  await screen(async page => { await page.click('Remove the device for ada@example.test'); await page.type('#computer-code', '123456'); await page.submit(); assert.match(page.text(), /could not be confirmed/); assert.doesNotMatch(page.text(), /Removing the device/); }, { registered: [registered()] }, { [`/${id}/removal`]: () => ({ id, state: 'registered' }) });
+  await screen(async page => { await page.click('Remove the device for ada@example.test'); assert.equal(document.querySelector('#computer-code'), null); await page.submit(); assert.deepEqual(page.posts()[0].body, {}); assert.match(page.text(), /Removing the device/); }, { registered: [registered({ own: true })], authenticator: 'missing' }, { [`/${id}/removal`]: () => ({ id, state: 'removing' }) });
+  await screen(async page => assert.ok(page.button('Remove again the device for ada@example.test')), { registered: [registered({ state: 'removing' })] });
 });
 test('an admin who cannot decide is told why', async () => {
-  await screen(async page => { assert.match(page.text(), /your own other account/); assert.equal(page.button('Approve the computer for ada@example.test'), undefined); }, { waiting: [other({ samePerson: true })] });
-  await screen(async page => { assert.match(page.text(), /too new/); assert.equal(page.button('Approve the computer for ada@example.test').disabled, true); assert.equal(page.button('Refuse the computer for ada@example.test').disabled, false); }, { waiting: [other()], authenticator: 'waiting', authenticatorReadyFrom: soon });
+  await screen(async page => { assert.match(page.text(), /your own other account/); assert.equal(page.button('Approve the device for ada@example.test'), undefined); }, { waiting: [other({ samePerson: true })] });
+  await screen(async page => { assert.match(page.text(), /too new/); assert.equal(page.button('Approve the device for ada@example.test').disabled, true); assert.equal(page.button('Refuse the device for ada@example.test').disabled, false); }, { waiting: [other()], authenticator: 'waiting', authenticatorReadyFrom: soon });
 });
 test('PLAN-0220: an admin without Withdrawal approvals access can register, and is told what is missing', () => screen(async page => {
-  assert.match(page.text(), /You can register this computer now\. To approve withdrawals you also need Withdrawal approvals access\./); await page.click('Set up this computer'); assert.equal(page.posts().length, 1); assert.match(page.text(), /Waiting for approval/);
+  assert.match(page.text(), /You can register this device now\. To approve withdrawals you also need Withdrawal approvals access\./); await page.click('Set up this device'); assert.equal(page.posts().length, 1); assert.match(page.text(), /Waiting for approval/);
   const own = page.view.overview.own[0]; page.view.overview.own = [{ ...own, state: 'registered', usableFrom: past }]; await page.click('Refresh');
   assert.match(page.text(), /You can approve 48 hours after you get it\./); assert.doesNotMatch(page.text(), /Ready to approve|not before/);
-  await page.click('Remove this computer'); assert.equal(page.posts().length, 1, 'asks first'); await page.click('Keep it'); await page.click('Remove this computer'); await page.click('Remove it'); assert.ok(page.posts()[1].url.endsWith(`${own.id}/removal`)); assert.deepEqual(page.posts()[1].body, {});
+  await page.click('Remove this device'); assert.equal(page.posts().length, 1, 'asks first'); await page.click('Keep it'); await page.click('Remove this device'); await page.click('Remove it'); assert.ok(page.posts()[1].url.endsWith(`${own.id}/removal`)); assert.deepEqual(page.posts()[1].body, {});
 }, { withdrawalAccess: { given: false, readyFrom: null } }, { '/removal': c => ({ id: c.url.split('/').at(-2), state: 'removing' }) }));
 test('PLAN-0220: the later of the two waits is shown', () => screen(async page => {
-  await page.click('Set up this computer'); const { keyId } = await page.store.read(), own = page.view.overview.own[0], when = () => [...document.querySelectorAll('time')].map(t => t.getAttribute('datetime'));
+  await page.click('Set up this device'); const { keyId } = await page.store.read(), own = page.view.overview.own[0], when = () => [...document.querySelectorAll('time')].map(t => t.getAttribute('datetime'));
   const show = async (usableFrom, readyFrom) => { page.view.overview.own = [{ ...own, state: 'registered', usableFrom }]; page.view.overview.withdrawalAccess = { given: true, readyFrom }; page.view.status = { keyIds: Date.parse(usableFrom) > Date.now() ? [] : [keyId], waiting: Date.parse(usableFrom) > Date.now() ? [{ keyId, usableFrom }] : [], canReview: false }; await page.click('Refresh'); };
   await show(past, later); assert.deepEqual(when(), [later]); assert.match(page.text(), /You can approve withdrawals from/); await show(soon, later); assert.deepEqual(when(), [later]); await show(later, soon); assert.deepEqual(when(), [later]);
   await show(past, null); assert.deepEqual(when(), []); assert.match(page.text(), /cannot approve yet\. Check that/);
 }));
-test('PLAN-0220: an admin without Billing access sees only their own computer', () => screen(async page => {
-  assert.ok(page.button('Set up this computer')); assert.doesNotMatch(page.text(), /ada@example|Approval computers/); assert.ok(page.calls.every(c => c.url.endsWith(base)), 'no Billing request');
+test('PLAN-0220: an admin without Billing access sees only their own device', () => screen(async page => {
+  assert.ok(page.button('Set up this device')); assert.doesNotMatch(page.text(), /ada@example|Approval devices/); assert.ok(page.calls.every(c => c.url.endsWith(base)), 'no Billing request');
 }, { waiting: [other()], registered: [registered()] }, {}, undefined, { ownOnly: true }));
 test('PLAN-0220: an older server still lets an approver register, and other staff see nothing', async () => {
-  await screen(async page => { await page.click('Set up this computer'); assert.match(page.text(), /Waiting for approval/); assert.doesNotMatch(page.text(), /also need Withdrawal approvals/); }, { withdrawalAccess: undefined });
+  await screen(async page => { await page.click('Set up this device'); assert.match(page.text(), /Waiting for approval/); assert.doesNotMatch(page.text(), /also need Withdrawal approvals/); }, { withdrawalAccess: undefined });
   await screen(async page => assert.equal(document.getElementById('root').textContent, ''), {}, { [base]: () => refused(403, 'x') }, undefined, { optional: true });
 });

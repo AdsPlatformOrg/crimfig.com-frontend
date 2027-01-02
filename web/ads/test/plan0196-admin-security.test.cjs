@@ -66,7 +66,7 @@ test('approvers ask first, join the open request, and never see success early', 
   let reply = () => ({ state: 'recorded' }), changed = 0;
   await browser({ '/incidents/actions': () => reply() }, async page => {
     const next = over => status({ stops: [stop(over)] }), show = async over => stops(page, over, async () => { changed++; });
-    await show(next()); await page.click('Ask to allow withdrawals again'); assert.equal(page.posts('/actions').length, 0); await page.click('Confirm'); assert.match(page.text(), /registered approval computer/); assert.equal(page.posts('/actions').length, 0);
+    await show(next()); await page.click('Ask to allow withdrawals again'); assert.equal(page.posts('/actions').length, 0); await page.click('Confirm'); assert.match(page.text(), /registered approval device/); assert.equal(page.posts('/actions').length, 0);
     const made = await page.register(), ready = { actorId: 'actor', personId: 'person', keyIds: [made.keyId], canReview: true };
     await show({ ...next(), you: ready }); await page.click('Confirm'); let { proof } = page.posts('/actions')[0].body;
     assert.deepEqual([proof.action, proof.resource, proof.personId], ['unfreeze', 'environment:live', 'person']); assert.ok(proof.expiresAt - proof.issuedAt === 1_800_000); assert.match(page.text(), /Another approver has 30 minutes/); assert.equal(changed, 1);
@@ -102,17 +102,17 @@ test('Money to review keeps every count, and two people decide on held earnings'
     await page.click('Approve rejection'); await page.submit(); assert.deepEqual(page.posts('/approve')[0].body, { draftId: id }); assert.ok(page.button('Held earnings (0)')); assert.match(page.text(), /went back to the advertiser/);
   });
 });
-test('PLAN-0220: on Security alone, an admin without Billing access can register a computer and sees nothing else', async () => {
+test('PLAN-0220: on Security alone, an admin without Billing access can register a device and sees nothing else', async () => {
   const computers = { actorId: 'actor', canRequest: true, registrationRunning: true, otherApprovers: 1, authenticator: 'ready', authenticatorReadyFrom: null, own: [], waiting: [], registered: [], withdrawalAccess: { given: false, readyFrom: null } };
   const open = (path, answer, run) => browser({ '/platform-access/me': () => ({ staff: true, open: ['platform_access'], needs: { security: 'Platform Admin', billing_admin: 'Platform Admin' }, givers: ['Ada'] }), '/approval-computers': answer }, async page => {
     const { BillingAdminShell } = page.load('billing/src/components/console/BillingAdminShell.tsx', { 'next/navigation': { usePathname: () => path, useRouter: () => ({ push() {} }) }, SessionGate: { SessionGate: ({ children }) => children } });
     await page.render(React.createElement(BillingAdminShell, null, 'private details')); assert.doesNotMatch(page.text(), /private details/); await run(page);
   });
   await open('/admin/security', () => computers, async page => {
-    assert.match(page.text(), /You can register this computer now/); assert.ok(page.button('Set up this computer')); assert.doesNotMatch(page.text(), /You need|Money to review|Overview/); assert.equal(document.querySelector('nav'), null);
+    assert.match(page.text(), /You can register this device now/); assert.ok(page.button('Set up this device')); assert.doesNotMatch(page.text(), /You need|Money to review|Overview/); assert.equal(document.querySelector('nav'), null);
     assert.ok(page.calls.every(c => /platform-access\/me|approval-computers/.test(c.url)), 'no security details are asked for');
   });
-  await open('/admin/security', () => refused(403, 'x'), async page => { assert.match(page.text(), /You need Platform Admin\. Ada can give it to you/); assert.equal(page.button('Set up this computer'), undefined); });
+  await open('/admin/security', () => refused(403, 'x'), async page => { assert.match(page.text(), /You need Platform Admin\. Ada can give it to you/); assert.equal(page.button('Set up this device'), undefined); });
   await open('/admin/review', () => computers, async page => { assert.match(page.text(), /You need Platform Admin\. Ada can give it to you/); assert.equal(page.calls.length, 1); });
 });
 test('PLAN-0220: computer notices and the setup list point to this page', async () => {

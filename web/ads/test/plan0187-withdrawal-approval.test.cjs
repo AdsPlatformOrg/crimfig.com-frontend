@@ -133,7 +133,7 @@ const waiting = (over = {}) => ({ reference, digest: 'd'.repeat(64), environment
 const queue = items => ({ actorId: 'actor', personId: 'person', total: items.length, items });
 async function admin(handlers, run) {
   const store = memory();
-  // By default this computer counts as registered as soon as it is set up.
+  // By default this device counts as registered as soon as it is set up.
   const computers = async () => ({ keyIds: [(await store.read())?.keyId].filter(Boolean), canReview: true });
   const api = server({ '/admin/withdrawals/computers': computers, ...handlers }), real = loadSource(lib + 'reviewer-device.ts', { 'withdrawal-api': {} });
   await browser(async page => {
@@ -151,8 +151,8 @@ test('an admin sees who and where, and approves several with one code', async ()
     [`/challenges/${id}/confirm`]: () => proofFor('independent_review'), '/withdrawals/approvals': () => { items = []; return { approved: [reference], leftOut: [] }; } }, async (page, api, store) => {
     for (const shown of ['owner@example.test', 'Owner Name, Test Bank, account ending 1234', '$5.00', 'Available: $9.00', 'Real money', 'Account changed recently', 'Another admin must decide']) assert.ok(page.text().includes(shown), shown);
     assert.equal(document.querySelectorAll('input[type=checkbox]')[2].disabled, true);
-    await page.pick(0); await page.pick(1); assert.equal(document.querySelector('#approval-code'), null, 'this computer must be set up first');
-    assert.match(page.text(), /not ready to approve/); assert.equal(document.querySelector('a').getAttribute('href'), '/admin/security#computers'); assert.equal(page.button('Set up this computer'), undefined, 'registration is on Security');
+    await page.pick(0); await page.pick(1); assert.equal(document.querySelector('#approval-code'), null, 'this device must be set up first');
+    assert.match(page.text(), /not ready to approve/); assert.equal(document.querySelector('a').getAttribute('href'), '/admin/security#computers'); assert.equal(page.button('Set up this device'), undefined, 'registration is on Security');
     assert.match(page.text(), /must be registered before you can approve/); assert.equal(page.button('Approve 2 withdrawals, $12.00'), undefined);
     await page.register(); await page.click('Refresh'); assert.doesNotMatch(page.text(), /not ready to approve/);
     await page.click('Approve 2 withdrawals, $12.00');
