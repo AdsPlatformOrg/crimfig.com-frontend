@@ -18,6 +18,7 @@ export function CampaignNextStep({ campaign, state, returnTo }: {
 }) {
   const live = campaign.moderationStatus === 'approved' && ['active', 'paused'].includes(campaign.status);
   const second = campaign.moderationStatus === 'pending_manager_approval' || campaign.status === 'pending_manager_approval';
+  const help = `/support?about=campaign:${campaign.id}`;
   const messages: Record<Exclude<CampaignState, 'unconfirmed'>, Message> = {
     draft: { variant: 'info', title: 'Finish your campaign', text: 'Your ads will not run until you submit the campaign and we approve it.' },
     review: {
@@ -25,14 +26,14 @@ export function CampaignNextStep({ campaign, state, returnTo }: {
       text: <>This is the {second ? 'second' : 'first'} of two checks. {REVIEW_TIME} You do not need to do anything. Your ads can start
         {campaign.startsAt && new Date(campaign.startsAt) > new Date() ? <> on <DateTime value={campaign.startsAt} time /></> : ''} once we approve the campaign. Come back to this page to see the result.</>,
     },
-    rejected: { variant: 'destructive', title: 'Your campaign was not approved', text: 'Your ads are not running. Choose “Fix and resubmit” to make changes and send it for a new review.' },
+    rejected: { variant: 'destructive', title: 'Your campaign was not approved', text: <>Your ads are not running. Choose “Fix and resubmit” to make changes and send it for a new review. <Link href={help}>Ask us for help</Link> if the reason is not clear.</> },
     scheduled: { variant: 'success', title: 'Your campaign is approved', text: <>Your ads can start on <DateTime value={campaign.startsAt} time />. You do not need to do anything.</> },
     on: { variant: 'success', title: 'Your campaign is on', text: 'Your approved ads can show to the people you chose.' },
     noAds: { variant: 'warning', title: 'None of your ads can run', text: 'Your campaign is on, but it has no approved ad that is switched on. Open an ad group below to check your ads.' },
     paused: { variant: 'info', title: 'Your campaign is paused', text: <>Your ads are not showing. Resume it from <Link href={returnTo}>My Ad Campaigns</Link>.</> },
     ended: { variant: 'info', title: 'Your campaign has ended', text: live ? 'To run it again, set a new end date in the settings below.' : 'Your ads are not showing. Create a new campaign to advertise again.' },
     spent: { variant: 'info', title: 'Your campaign has used its budget', text: 'Your ads are not showing. Create a new campaign to keep advertising.' },
-    suspended: { variant: 'destructive', title: 'Your campaign is suspended', text: <>Your ads are not showing, and you cannot change this campaign. <Link href="/support">Contact support</Link> for help.</> },
+    suspended: { variant: 'destructive', title: 'Your campaign is suspended', text: <>Your ads are not showing, and you cannot change this campaign. <Link href={help}>Ask us for help</Link>.</> },
     closed: { variant: 'info', title: campaign.status === 'trash' ? 'This campaign is in the trash' : 'This campaign was cancelled', text: 'Your ads are not showing.' },
   };
   const message = state === 'unconfirmed' ? undefined : messages[state];

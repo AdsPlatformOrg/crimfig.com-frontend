@@ -14,6 +14,7 @@ const nextConfig: NextConfig = {
       { source: '/promoter/:path*', destination: '/publisher/:path*', permanent: false },
       // The old Docs page is part of How to Use (PLAN-0210). The rest are old short addresses.
       { source: '/docs', destination: '/how-to-use', permanent: false },
+      { source: '/faq', destination: '/help', permanent: false },
       { source: '/websites', destination: '/publisher/websites', permanent: false },
       // Account status is a Publisher Hub page. Advertiser Studio had a second copy.
       { source: '/quality', destination: '/publisher/quality', permanent: false },

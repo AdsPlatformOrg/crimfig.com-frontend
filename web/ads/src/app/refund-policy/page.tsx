@@ -3,10 +3,10 @@ import { LegalDocumentPage } from '../../../../../shared/ui/legal/LegalPages';
 import { PublicPage } from '../../components/landing/PublicPage';
 
 export const metadata: Metadata = {
-  title: 'Refund, Escrow & Payout Policy — CrimFig Ads',
+  title: 'Refund, Escrow & Payout Policy — CRIMFIG Ads',
   description: 'Wallet refund processing, escrow release, fees, and chargeback recovery terms for CRIMFIG.',
 };
 
 export default function AdsRefundPolicyPage() {
-  return <PublicPage><LegalDocumentPage kind="refund-policy" appName="CrimFig Ads" /></PublicPage>;
+  return <PublicPage><LegalDocumentPage kind="refund-policy" appName="CRIMFIG Ads" /></PublicPage>;
 }

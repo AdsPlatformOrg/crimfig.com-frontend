@@ -1,7 +1,7 @@
 {
   "apiVersion": 3,
   "name": "crimfig/ad-slot",
-  "title": "Crimfig Ad Slot",
+  "title": "CRIMFIG Ad Slot",
   "category": "widgets",
   "attributes": {
     "slot": { "type": "string", "default": "" },

@@ -1,5 +1,7 @@
 "use client";
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { HelpAnswers } from '../help/HelpAnswers';
+import { aboutFromAddress, aboutText, titleFrom, type SupportAbout } from './support-about';
 import styles from './SupportCenter.module.css';
 
 export const SUPPORT_EMAIL = 'support@crimfig.com';
@@ -27,6 +29,8 @@ type Ticket = {
   last_message_at?: string;
   /** False when the customer has not confirmed their email, so nothing can be sent to it. */
   email_updates?: boolean;
+  /** The campaign, website, ad slot or payment the message is about. */
+  about?: { kind: string; name: string } | null;
   messages?: Message[];
   // Staff only.
   priority?: string;
@@ -165,6 +169,7 @@ function statusBadgeClass(status: string, admin: boolean): string {
 export function SupportCenter({
   request,
   path,
+  app = 'ads',
   admin = false,
   defaultCategory = 'technical',
   ticketAction,
@@ -172,6 +177,8 @@ export function SupportCenter({
   request: Request;
   /** The page address now, from the app's router. It decides which request is open. */
   path: string;
+  /** The site this page is on. */
+  app?: 'ads' | 'billing' | 'auth';
   admin?: boolean;
   defaultCategory?: SupportCategory;
   /** One more staff action on the open ticket, supplied by the app. */
@@ -187,7 +194,7 @@ export function SupportCenter({
   const [openProblem, setOpenProblem] = useState<{ id: string; kind: OpenProblem } | null>(null);
   const [linkStatus, setLinkStatus] = useState('');
 
-  const [subject, setSubject] = useState('');
+  const [about, setAbout] = useState<SupportAbout | null>(null);
   const [body, setBody] = useState('');
   const [category, setCategory] = useState<SupportCategory>(defaultCategory);
   // Kept for each request, so words written for one person never show under another's.
@@ -229,6 +236,7 @@ export function SupportCenter({
   const problem = openProblem && openProblem.id === ticketId ? openProblem.kind : null;
   const heading = useRef<HTMLHeadingElement>(null);
   const list = useRef<HTMLDivElement>(null);
+  const formHeading = useRef<HTMLHeadingElement>(null);
   const listHeading = useRef<HTMLHeadingElement>(null);
   const shownId = useRef<string | null>(null);
 
@@ -335,7 +343,7 @@ export function SupportCenter({
   const address = useCallback(
     (id: string | null) => {
       const query = new URLSearchParams(window.location.search);
-      query.delete('ticket');
+      for (const name of ['ticket', 'about', 'topic']) query.delete(name);
       return listPath + (id ? '/' + id : '') + (query.size ? '?' + query : '');
     },
     [listPath],
@@ -361,6 +369,29 @@ export function SupportCenter({
     const timer = setTimeout(() => window.history.replaceState(null, '', address(id)), 0);
     return () => clearTimeout(timer);
   }, [address, ticketId]);
+
+  // A page with a problem links here with the item, such as `?about=campaign:<id>`, or only the topic.
+  useEffect(() => {
+    if (admin) return;
+    const linked = aboutFromAddress(window.location.search);
+    if (!linked) return;
+    setCategory(linked.category);
+    if (linked.item) setAbout({ kind: linked.kind, item: linked.item });
+    // Once the page has its full height, so the form really comes into view.
+    const timer = setTimeout(() => {
+      formHeading.current?.focus();
+      formHeading.current?.scrollIntoView?.();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [admin]);
+  /** Forgets the item, so a refresh or the next message is not about it. */
+  const clearAbout = () => {
+    setAbout(null);
+    const query = new URLSearchParams(window.location.search);
+    query.delete('about');
+    query.delete('topic');
+    window.history.replaceState(null, '', window.location.pathname + (query.size ? '?' + query : ''));
+  };
 
   useEffect(() => {
     openRequest.current++;
@@ -427,9 +458,6 @@ export function SupportCenter({
   async function create(e: React.FormEvent) {
     e.preventDefault();
     const errors: Record<string, string> = {};
-    if (subject.trim().length < 3) {
-      errors.subject = 'Write a short title of at least 3 characters.';
-    }
     if (body.trim().length < 10) {
       errors.body = 'Tell us what happened in at least 10 characters.';
     }
@@ -438,10 +466,16 @@ export function SupportCenter({
       setTimeout(() => summary.current?.focus(), 0);
       return;
     }
-    const data = await mutation('new', base, { category, subject, body });
+    const data = await mutation('new', base, {
+      category,
+      subject: titleFrom(body),
+      body,
+      app,
+      ...(about ? { about: about.item } : {}),
+    });
     if (data) {
-      setSubject('');
       setBody('');
+      clearAbout();
       setNotice({
         place: 'new',
         id: data.id,
@@ -582,6 +616,65 @@ export function SupportCenter({
   const customerMessages = (selected?.messages ?? []).filter((m) => !m.is_staff_reply && !m.is_internal_note);
   const isSolved = !!selected && ['resolved', 'closed'].includes(selected.status);
 
+  /** Help & Support itself, with no message open. */
+  const home = !admin && !ticketId;
+  const replied = tickets.filter((t) => t.status === 'waiting_on_user');
+  const messageForm = (
+    <form onSubmit={create} noValidate className={styles.formCard}>
+      <h2 ref={formHeading} tabIndex={-1} id="support-message" className={styles.requestHeading}>
+        Send us a message
+      </h2>
+      {Object.keys(fieldErrors).length > 0 && (
+        <div
+          ref={summary}
+          tabIndex={-1}
+          role="alert"
+          className={styles.alertError}
+        >
+          {Object.entries(fieldErrors).map(([key, message]) => (
+            <p key={key}>
+              <a href={'#support-' + key}>{message}</a>
+            </p>
+          ))}
+        </div>
+      )}
+      <label>
+        <span className={styles.fieldLabel}>What do you need help with?</span>
+        <select
+          value={category}
+          onChange={(e) =>
+            setCategory(e.target.value as SupportCategory)
+          }
+          disabled={pending}
+        >
+          {categories.map((c) => (
+            <option key={c} value={c}>
+              {categoryLabels[c] ?? readable(c)}
+            </option>
+          ))}
+        </select>
+      </label>
+      {about && (
+        <p className={styles.aboutItem}>
+          <span>{`About the ${aboutText[about.kind]} you came from`}</span>
+          <button type="button" className={styles.linkButton} disabled={pending} onClick={clearAbout}>
+            Remove
+          </button>
+        </p>
+      )}
+      {field('body', 'What happened?', body, setBody, 10000, true)}
+      <p className={styles.helperText}>{SAFETY}</p>
+      {errorAt('new')}
+      <button
+        disabled={pending}
+        type="submit"
+        className={styles.primaryButton}
+      >
+        {pending ? 'Sending...' : 'Send message'}
+      </button>
+    </form>
+  );
+
   return (
     <section className={ticketId ? `${styles.root} ${styles.oneRequest}` : styles.root} aria-busy={pending}>
       <header className={styles.header}>
@@ -590,7 +683,7 @@ export function SupportCenter({
           <p className={styles.subtitle}>
             {admin
               ? 'Reply to customers. They never see private notes.'
-              : 'Send us a message and read our replies here.'}
+              : 'Find an answer, or send us a message.'}
           </p>
         </div>
         <div className={styles.contactCard}>
@@ -613,7 +706,19 @@ export function SupportCenter({
         </div>
       </header>
 
+      {home && replied.length > 0 && (
+        <p className={styles.alertNotice}>
+          We replied to you.{' '}
+          <a href={listPath + '/' + replied[0].id} onClick={follow(replied[0].id)}>
+            {replied[0].subject}
+          </a>
+          {replied.length > 1 && ` and ${replied.length - 1} more below.`}
+        </p>
+      )}
+      {home && <div className={styles.helpArea}><HelpAnswers messageHref="#support-message" /></div>}
+
       <div className={styles.layout}>
+        {home && <div className={styles.column}>{messageForm}</div>}
         <div ref={list} className={`${styles.column} ${styles.listColumn}`}>
           {admin && (
             <form
@@ -711,7 +816,7 @@ export function SupportCenter({
             )}
             <div className={styles.panelHeader}>
               <h2 ref={listHeading} tabIndex={-1} className={styles.requestHeading}>
-                {!admin ? 'My requests' : found ? 'Search results' : queues.find(([key]) => key === queue)?.[1]}
+                {!admin ? 'Your messages' : found ? 'Search results' : queues.find(([key]) => key === queue)?.[1]}
               </h2>
               <span className={styles.countMeta}>
                 {loading || listFailed ? '' : `${tickets.length} shown`}
@@ -731,7 +836,7 @@ export function SupportCenter({
                     ? found || filterCategory || priority
                       ? 'Nothing matches. Check the words, or clear the topic and priority.'
                       : 'Nothing here.'
-                    : 'You have no requests yet. Write to us below.'}
+                    : 'You have no messages yet.'}
               </p>
             ) : (
               <ul className={styles.list}>
@@ -795,59 +900,12 @@ export function SupportCenter({
               </div>
             )}
           </div>
-
-          {!admin && (
-            <form onSubmit={create} noValidate className={styles.formCard}>
-              <h2>New request</h2>
-              {Object.keys(fieldErrors).length > 0 && (
-                <div
-                  ref={summary}
-                  tabIndex={-1}
-                  role="alert"
-                  className={styles.alertError}
-                >
-                  {Object.entries(fieldErrors).map(([key, message]) => (
-                    <p key={key}>
-                      <a href={'#support-' + key}>{message}</a>
-                    </p>
-                  ))}
-                </div>
-              )}
-              <label>
-                <span className={styles.fieldLabel}>What do you need help with?</span>
-                <select
-                  value={category}
-                  onChange={(e) =>
-                    setCategory(e.target.value as SupportCategory)
-                  }
-                  disabled={pending}
-                >
-                  {categories.map((c) => (
-                    <option key={c} value={c}>
-                      {categoryLabels[c] ?? readable(c)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              {field('subject', 'Short title', subject, setSubject, 200)}
-              {field('body', 'What happened?', body, setBody, 10000, true)}
-              <p className={styles.helperText}>{SAFETY}</p>
-              {errorAt('new')}
-              <button
-                disabled={pending}
-                type="submit"
-                className={styles.primaryButton}
-              >
-                {pending ? 'Sending...' : 'Send message'}
-              </button>
-            </form>
-          )}
         </div>
 
-        <div className={styles.column}>
+        {!home && <div className={styles.column}>
           {ticketId && (
-            <a href={listPath} className={styles.backLink} onClick={follow(null)}>
-              {admin ? 'Back to requests' : 'Back to my requests'}
+            <a href={listPath} className={admin ? `${styles.backLink} ${styles.staffBack}` : styles.backLink} onClick={follow(null)}>
+              {admin ? 'Back to requests' : 'Back to Help & Support'}
             </a>
           )}
           {!selected && noticeAt('new', 'reply', 'manage')}
@@ -873,6 +931,11 @@ export function SupportCenter({
                 · Last message:{' '}
                 {lastMessage(selected)}
               </p>
+              {selected.about && (
+                <p className={styles.detailMeta}>
+                  {`About the ${aboutText[selected.about.kind] ?? 'item'}${selected.about.name ? `: ${selected.about.name}` : ''}`}
+                </p>
+              )}
               {admin && (
                 <p className={styles.detailMeta}>
                   From {selected.customer_name ?? 'someone with no name saved'} ({selected.customer_email})
@@ -881,7 +944,7 @@ export function SupportCenter({
               )}
               {admin && selected.email_updates === false && (
                 <p className={styles.detailMeta}>
-                  This person has not confirmed their email, so we cannot email them. They can read your reply on their Support page.
+                  This person has not confirmed their email, so we cannot email them. They can read your reply on their Help & Support page.
                 </p>
               )}
               <div className={styles.linkRow}>
@@ -914,7 +977,7 @@ export function SupportCenter({
                         {m.is_internal_note
                           ? 'Private note' + (m.sender_name ? ` (${m.sender_name})` : '')
                           : m.is_staff_reply
-                            ? 'CrimFig Support' + (admin && m.sender_name ? ` (${m.sender_name})` : '')
+                            ? 'CRIMFIG Support' + (admin && m.sender_name ? ` (${m.sender_name})` : '')
                             : admin
                               ? 'Customer'
                               : 'You'}
@@ -1139,7 +1202,7 @@ export function SupportCenter({
               </p>
             </div>
           )}
-        </div>
+        </div>}
       </div>
     </section>
   );

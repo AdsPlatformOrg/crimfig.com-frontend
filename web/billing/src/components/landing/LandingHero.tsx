@@ -8,7 +8,7 @@ export function LandingHero({ onLaunchConsole }: { onLaunchConsole: () => void }
     <section className="cf-marketing-section">
       <div className="cf-marketing-frame">
         <div className="cf-marketing-copy">
-          <h1>CrimFig Billing.</h1>
+          <h1>CRIMFIG Billing.</h1>
           <p>Add money for your ads, see where it goes, and withdraw what you earn.</p>
           <div className="cf-marketing-actions">
             <Button size="lg" onClick={onLaunchConsole}>Open Billing</Button>

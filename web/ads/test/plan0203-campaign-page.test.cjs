@@ -69,7 +69,7 @@ test('every campaign state has one clear message', async () => {
     [approved({ endsAt: '2020-01-01T00:00:00Z' }), /Your campaign has ended.*set a new end date/],
     [approved({ remainingBudgetUsdCents: 0 }), /has used its budget/],
     [approved({ creatives: [ad({ reviewStatus: 'approved', status: 'paused' })] }), /None of your ads can run/],
-    [approved({ status: 'suspended' }), /Your campaign is suspended.*Contact support/],
+    [approved({ status: 'suspended' }), /Your campaign is suspended.*Ask us for help/],
     [approved({ status: 'cancelled' }), /This campaign was cancelled/],
     [approved({ status: 'trash' }), /This campaign is in the trash/],
   ];

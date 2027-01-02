@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { AuthAdminGuard } from '../../../components/AuthAdminGuard';
 import { Button, Card } from '../../../components/ui';
 import { consentSession } from '../../../lib/consent';
@@ -75,8 +74,7 @@ function EmailTemplateList() {
   const selected = templates?.find(({ id }) => id === selectedId) ?? templates?.[0];
 
   return (
-    <main className={styles.page}>
-      <Button asChild variant="outline"><Link href="/admin">Back to Platform Admin</Link></Button>
+    <div className={styles.page}>
       <header>
         <h1>Email Templates</h1>
         <p>Read-only previews using sample data.</p>
@@ -102,7 +100,7 @@ function EmailTemplateList() {
           <TemplatePreview template={selected} />
         </Card>
       )}
-    </main>
+    </div>
   );
 }
 

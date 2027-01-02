@@ -40,7 +40,7 @@ export default function CrimFigAdNetworkDashboardPage() {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px' }}>
           <div>
             <h1 style={{ margin: 0, fontSize: '22px', fontWeight: 800, color: 'var(--text-primary)' }}>
-              CrimFig Ad Network — Dashboard
+              CRIMFIG Ad Network — Dashboard
             </h1>
             <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-secondary)' }}>
               Manage your websites, apps and ad slots. See how ads perform on them.

@@ -19,9 +19,9 @@ const seoLogo = '/img/logo-seo.webp';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://auth.crimfig.com'),
-  title: 'Your CrimFig account',
-  description: 'Sign in or create an account. One account for CrimFig Ads and Billing.',
-  applicationName: 'CrimFig Auth',
+  title: 'Your CRIMFIG account',
+  description: 'Sign in or create an account. One account for CRIMFIG Ads and Billing.',
+  applicationName: 'CRIMFIG Auth',
   icons: {
     icon: [
       { url: '/favicon.ico' },
@@ -34,11 +34,11 @@ export const metadata: Metadata = {
   },
   openGraph: {
     url: 'https://auth.crimfig.com',
-    siteName: 'CrimFig',
+    siteName: 'CRIMFIG',
     images: [
       {
         url: seoLogo,
-        alt: 'CrimFig',
+        alt: 'CRIMFIG',
       },
     ],
     locale: 'en_US',

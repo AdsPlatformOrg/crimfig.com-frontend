@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { cancelUndispatchedWithdrawal, confirmFinancialCode, type EmailedCode, emailWithdrawalCode, listWithdrawals, payoutRates, prepareWithdrawalAuthorization, quoteWithdrawal, recoverWithdrawal, requestWithdrawal,
   type WithdrawalAvailability, withdrawalAvailability, type WithdrawalQuote, withdrawalRequest, type WithdrawalRow, type WithdrawalStatus } from '../../lib/withdrawal-api';
 import { Alert, AlertDescription } from '../ui/alert';
+import Link from 'next/link';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { Input } from '../ui/input';
@@ -19,11 +20,11 @@ const usd = (cents: number) => new Intl.NumberFormat('en-US', { style: 'currency
 const stack = { display: 'flex', flexDirection: 'column', gap: 12 } as const, row = { display: 'flex', gap: 12, flexWrap: 'wrap' } as const;
 const quiet = { margin: 0, fontSize: 13, color: 'var(--text-secondary)' } as const, money = { margin: 0, textAlign: 'right', overflowWrap: 'anywhere' } as const;
 const reasons: Record<NonNullable<WithdrawalAvailability['reason']>, string> = {
-  not_open: 'Withdrawals are not open yet.', temporarily_unavailable: 'Withdrawals are not available right now. Try again later.', account_not_active: 'Your account cannot withdraw right now. Contact support.',
+  not_open: 'Withdrawals are not open yet.', temporarily_unavailable: 'Withdrawals are not available right now. Try again later.', account_not_active: 'Your account cannot withdraw right now.',
   email_not_verified: 'Verify your email address before you withdraw.', bank_account_needed: 'Add a bank account in the Bank Accounts tab first.', waiting_period: 'You recently added a bank account or changed your sign-in details.',
-  below_minimum: 'You do not have enough money available to withdraw yet.', contact_support: 'Your account cannot withdraw right now. Contact support.',
+  below_minimum: 'You do not have enough money available to withdraw yet.', contact_support: 'Your account cannot withdraw right now.',
 };
-const statusText = (item: { status: string; confirmAgain?: boolean; refused?: boolean }) => item.confirmAgain ? 'The CrimFig rate changed. Confirm the new amount.'
+const statusText = (item: { status: string; confirmAgain?: boolean; refused?: boolean }) => item.confirmAgain ? 'The CRIMFIG rate changed. Confirm the new amount.'
   : item.refused ? 'Not approved. The money is back in your wallet.' : ({ pending: 'Waiting for approval', processing: 'On its way to your bank', completed: 'Paid', cancelled: 'Cancelled',
     failed: 'Not paid. The money is back in your wallet.', reversed: 'Returned by your bank. The money is back in your wallet.' } as Record<string, string>)[item.status] ?? 'Being checked';
 
@@ -132,7 +133,7 @@ export function WithdrawalForm({ banks, availableUsd, onRefresh }: { banks: Bank
       <Card role="region" aria-label="Withdrawal details" variant="outline" style={{ padding: 16 }}>
         <dl style={{ margin: 0, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) fit-content(55%)', gap: 8 }}>
           <dt>From your wallet</dt><dd style={money}>{usd(quote.amountUsdCents)}</dd>
-          {payoutRates(quote).map((part, _, all) => <React.Fragment key={part.rate}><dt>{all.length === 1 ? 'CrimFig rate for $1' : `${usd(part.amountUsdCents)} at ${part.rate < quote.rate ? 'the rate when you added it' : 'today’s rate'}`}</dt><dd style={money}>{ngn(Math.round(part.rate * 100))}</dd></React.Fragment>)}
+          {payoutRates(quote).map((part, _, all) => <React.Fragment key={part.rate}><dt>{all.length === 1 ? 'CRIMFIG rate for $1' : `${usd(part.amountUsdCents)} at ${part.rate < quote.rate ? 'the rate when you added it' : 'today’s rate'}`}</dt><dd style={money}>{ngn(Math.round(part.rate * 100))}</dd></React.Fragment>)}
           <dt>Fees</dt><dd style={money}>{ngn(quote.totalFeeKobo)}</dd>
           <dt><strong>You receive about</strong></dt><dd style={money}><strong>{ngn(quote.netKobo)}</strong></dd>
           {bank && <><dt>Bank account</dt><dd style={money}>{bank.bankName} {bank.accountNumber}</dd></>}
@@ -140,14 +141,14 @@ export function WithdrawalForm({ banks, availableUsd, onRefresh }: { banks: Bank
       </Card>
       <MoreInfo>
         {payoutRates(quote).some(part => part.rate < quote.rate) && <p>Earnings are paid at today’s rate. Money you added and did not spend is paid at the rate you added it at, when that is lower than today’s rate of {ngn(Math.round(quote.rate * 100))}.</p>}
-        <p>We use the CrimFig rate on the day we send it. If you would get over 2% less than this, we ask you first.</p>
+        <p>We use the CRIMFIG rate on the day we send it. If you would get over 2% less than this, we ask you first.</p>
         <p>If your bank returns the money, we take off any bank charges we cannot get back.</p>
       </MoreInfo>
       <Button type="button" loading={busy} disabled={busy} onClick={() => void sendCode()}>{busy ? 'Please wait…' : 'Email me a code'}</Button>
       <Button type="button" variant="outline" disabled={busy} onClick={() => { restart(); setError(null); }}>Change details</Button>
     </div> : <form onSubmit={start} noValidate style={stack}>
       {!access ? <p role="status" style={quiet}>Loading…</p> : <>
-        {access.reason && <Alert variant="info"><AlertDescription>{reasons[access.reason]}{access.reason === 'waiting_period' && access.readyAt && <> You can withdraw from <DateTime value={access.readyAt} time />.</>}{access.reason === 'below_minimum' && ` The minimum is ${minimum}.`}</AlertDescription></Alert>}
+        {access.reason && <Alert variant="info"><AlertDescription>{reasons[access.reason]}{access.reason === 'waiting_period' && access.readyAt && <> You can withdraw from <DateTime value={access.readyAt} time />.</>}{access.reason === 'below_minimum' && ` The minimum is ${minimum}.`}{(access.reason === 'account_not_active' || access.reason === 'contact_support') && <> <Link href="/support">Ask us for help</Link>.</>}</AlertDescription></Alert>}
         {access.availableUsdCents !== null && <p style={{ margin: 0 }}>You can withdraw: <strong>{usd(access.availableUsdCents)}</strong></p>}
         {access.availableUsdCents !== null && availableUsd !== null && Math.round(availableUsd * 100) > access.availableUsdCents && <MoreInfo><p>Your wallet has {usd(Math.round(availableUsd * 100))}. Only released earnings and money you added more than 7 days ago can be withdrawn.</p></MoreInfo>}
         {access.waiting.length > 0 && <ul aria-label="Money you can withdraw later" className={css.list}>{access.waiting.map((item, i) => <li key={`${item.readyAt}${i}`} className={css.quiet}>{usd(item.amountUsdCents)} can be withdrawn from <DateTime value={item.readyAt} time /></li>)}</ul>}
@@ -174,6 +175,7 @@ export function WithdrawalForm({ banks, availableUsd, onRefresh }: { banks: Bank
         {item.canCancel && <div style={row}>{item.confirmAgain && <Button type="button" size="sm" disabled={busy || !item.bankAccount} onClick={() => void again(item)}>See the new amount</Button>}
           <Button type="button" size="sm" variant="outline" disabled={busy} aria-label={`Cancel withdrawal of ${usd(item.amountUsdCents)}`} onClick={() => void cancel(item)}>Cancel request</Button></div>}
       </li>)}</ul>
+      <p className="tw:m-0 tw:text-sm">Problem with a withdrawal? <Link href="/support">Ask us for help</Link></p>
     </section>}
   </div>;
 }

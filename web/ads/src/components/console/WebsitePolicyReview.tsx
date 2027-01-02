@@ -9,7 +9,7 @@ import { ReasonFields, emptyReason, reasonText } from "./ReasonFields";
 type Decision = "approved" | "rejected" | "testing" | "suspended";
 const STOP_ACTIONS: { decision: Exclude<Decision, "approved">; label: string; effect: string }[] = [
   { decision: "rejected", label: "Reject", effect: "The website gets no paid ads. Its owner sees your reason and can ask again." },
-  { decision: "testing", label: "House ads only", effect: "The website shows only Crimfig house ads." },
+  { decision: "testing", label: "House ads only", effect: "The website shows only CRIMFIG house ads." },
   { decision: "suspended", label: "Suspend", effect: "The website shows no ads at all. Its owner cannot ask again." },
 ];
 const REASONS = [

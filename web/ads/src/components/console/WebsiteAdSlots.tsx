@@ -70,7 +70,7 @@ function installationLabel(slot: Slot) {
 
 function slotNextStep(slot: Slot, website?: WebsiteStatus) {
   if (slot.retiredAt || ['paused', 'suspended', 'disabled'].includes(slot.lifecycleStatus)) return installationLabel(slot);
-  if (sponsorAdsBlocked(slot)) return 'Sponsor ads blocked by CrimFig';
+  if (sponsorAdsBlocked(slot)) return 'Sponsor ads blocked by CRIMFIG';
   if (slot.installationStatus !== 'verified') return installationLabel(slot);
   return websiteNextStep(website) ?? installationLabel(slot);
 }
@@ -245,9 +245,10 @@ export function WebsiteAdSlots({websiteId,slotId,mode='list',created=false}:{web
           </dl>
           {!slot.retiredAt&&websiteStep&&<p><strong>{websiteStep}.</strong> <Link href={`/publisher/websites/${websiteId}`}>View website status</Link></p>}
           {!slot.retiredAt&&websiteStatus?.policyStatus==='pending_approval'&&!websiteStatus.isSuspended&&websiteStatus.verificationStatus==='verified'&&
-            <p>You can add your code now. We email you when your website is approved. Until then, only CrimFig’s own ads show, and paid ads cannot earn.</p>}
+            <p>You can add your code now. We email you when your website is approved. Until then, only CRIMFIG’s own ads show, and paid ads cannot earn.</p>}
           {!slot.retiredAt&&!installationResult&&slot.installationStatus!=='verified'&&
             <p>{slot.installationStatus==='missing'?'We haven’t detected an ad displaying yet. Load the page with the ad, then check again.':'Add the code to your website and open that page. Then come back and press Check installation.'}</p>}
+          {!slot.retiredAt&&<p>Something wrong with this slot? <Link href={`/support?workspace=promoter&about=slot:${slot.id}`}>Get help</Link></p>}
           {installationResult&&<ActionFeedback variant={installationResult.variant} title={installationResult.title}>{installationResult.detail}</ActionFeedback>}
           <div className={styles.installationSummary}>
             <dl>
@@ -282,9 +283,9 @@ export function WebsiteAdSlots({websiteId,slotId,mode='list',created=false}:{web
         </section>
         {slot.slotType!=='consideration'&&<section className={styles.confirm} aria-labelledby={installationId+'-sponsors'}>
           <h2 id={installationId+'-sponsors'}>Sell this space to your own sponsors</h2>
-          {slot.slotType==='network'?<p>AdStation is off. Turn it on to show your sponsor ads here alongside CrimFig Network ads. You keep the same code.</p>
+          {slot.slotType==='network'?<p>AdStation is off. Turn it on to show your sponsor ads here alongside CRIMFIG Network ads. You keep the same code.</p>
             :<p>AdStation is on. <Link href={`/publisher/adstation?websiteId=${websiteId}`}>Manage sponsor ads</Link></p>}
-          {sponsorAdsBlocked(slot)&&<ActionFeedback variant="warning" title="CrimFig blocked sponsor ads in this slot.">{slot.reviewReason} <a href="mailto:support@crimfig.com">Contact support</a> to request a review.</ActionFeedback>}
+          {sponsorAdsBlocked(slot)&&<ActionFeedback variant="warning" title="CRIMFIG blocked sponsor ads in this slot.">{slot.reviewReason} <Link href={`/support?workspace=promoter&about=slot:${slot.id}`}>Ask us to check it again</Link>.</ActionFeedback>}
           {canSell(slot.slotType)&&<AdStationSlotAds websiteId={websiteId} slot={slot} />}
           <AdStationSlotSwitch key={slot.id+':'+slot.updatedAt} slot={slot} disabled={locked} onSaved={enabled=>{setNotice(enabled?'AdStation is on for this slot.':'AdStation is off for this slot.');void load();}} />
         </section>}
@@ -313,7 +314,7 @@ export function WebsiteAdSlots({websiteId,slotId,mode='list',created=false}:{web
 function OwnerSlotInstallation({slotId, slotTagId, websiteId}: {slotId: string; slotTagId: string; websiteId: string}) {
   const {embed, error, retry} = useSlotEmbed(`/api/v1/publisher/slots/${slotId}/embed`);
   return <SlotInstallation embed={embed} error={error} onRetry={retry} slotTagId={slotTagId}
-    wordPressSetup={<>Connect the Crimfig Ads plugin in <Link href={`/publisher/websites/${encodeURIComponent(websiteId)}#wordpress-setup`}>WordPress setup for this website</Link>.</>} />;
+    wordPressSetup={<>Connect the CRIMFIG Ads plugin in <Link href={`/publisher/websites/${encodeURIComponent(websiteId)}#wordpress-setup`}>WordPress setup for this website</Link>.</>} />;
 }
 
 function SlotForm({slot,textOpen,otherSlots,busy,onSave}:{slot?:Slot;textOpen:boolean;otherSlots:Slot[];busy:boolean;onSave:(value:Record<string,unknown>)=>void}){

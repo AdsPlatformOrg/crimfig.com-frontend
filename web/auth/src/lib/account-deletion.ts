@@ -50,7 +50,7 @@ export const openClosedRecord = (id: string, reason: string): Promise<ClosedReco
 export async function confirmDeletionLink(token: string, smallBalanceAgreed: boolean): Promise<void> {
   let response: Response;
   try { response = await fetch(getApiUrl('/api/v1/auth/account-deletion/confirm'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token, smallBalanceAgreed }) }); }
-  catch { throw new DeletionError('We could not reach CrimFig. Check your connection, then try again.', null, 0); }
+  catch { throw new DeletionError('We could not reach CRIMFIG. Check your connection, then try again.', null, 0); }
   await read(response);
 }
 

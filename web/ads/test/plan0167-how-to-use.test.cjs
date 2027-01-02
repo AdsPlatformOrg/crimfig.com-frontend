@@ -103,7 +103,7 @@ test('Negative & Positive: HowToUseGuide rejects broken/missing local guide asse
 
     await React.act(async () => root.render(React.createElement(HowToUseGuide)));
 
-    assert.match(el.textContent, /How to Use CrimFig Ads/);
+    assert.match(el.textContent, /How to Use CRIMFIG Ads/);
     assert.match(el.textContent, /Advertisers pay; Publishers earn/);
     assert.match(el.textContent, /Create Your Campaign.*Add Money & Submit for Review/);
     assert.match(el.textContent, /Fund Wallet/);
@@ -125,11 +125,4 @@ test('Negative & Positive: HowToUseGuide rejects broken/missing local guide asse
     await React.act(async () => { window.location.hash = '#publishers'; window.dispatchEvent(new window.Event('hashchange')); });
     assert.equal(tab(), 'promoter');
   });
-});
-
-test('Ads workspace navigation links to /how-to-use in both Advertiser and Publisher hubs', () => {
-  const nav = fs.readFileSync(path.resolve(__dirname, '../src/lib/workspace-navigation.ts'), 'utf8');
-  const matches = nav.match(/id: "how_to_use", label: "Help", icon: CircleHelp, href: "\/how-to-use(?:#publishers)?"/g);
-  assert.equal(matches?.length, 2);
-  assert.match(matches[1], /#publishers/, 'publishers open their own steps');
 });

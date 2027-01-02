@@ -2,11 +2,12 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { CircleHelp, Headphones, KeyRound, LayoutGrid, Smartphone, UserRound } from 'lucide-react';
+import { CircleHelp, KeyRound, LayoutGrid, Smartphone, UserRound } from 'lucide-react';
 import { AccountMenu } from '../../../../shared/ui/account-menu';
 import { AppFrame } from '../../../../shared/ui/frame/AppFrame';
 import { FrameTabs } from '../../../../shared/ui/frame/FrameTabs';
 import { useAdminAccess } from '../../../../shared/ui/admin-access';
+import { adminHome } from '../../../../shared/ui/frame/admin-menu';
 import { customerPages, staffPages } from '../../../../shared/ui/frame/pages';
 import { PLACES } from '../../../../shared/ui/frame/places';
 import type { FrameItem } from '../../../../shared/ui/frame/menu';
@@ -14,7 +15,6 @@ import { LanguagePicker } from '../../../../shared/ui/localization/LanguagePicke
 import { publishedLocales } from '../../../../shared/ui/localization/locale';
 import { ecosystemOrigin } from '../../../../shared/ui/origins';
 import { consentSession } from '../lib/consent';
-import { AUTH_ADMIN_PAGES } from './AuthAdminGuard';
 import { CrimFigLogo } from './CrimFigLogo';
 import { ThemeSwitcher } from './ThemeSwitcher';
 
@@ -28,6 +28,20 @@ const SECURITY_TABS = [
   { id: 'dashboard', label: 'Overview', href: '/dashboard' },
 ];
 
+/** The account menu, for the account pages and the admin pages. */
+export function AccountTools() {
+  return <>
+    {publishedLocales.length > 1 && <LanguagePicker publishedOnly />}
+    <AccountMenu session={consentSession()} links={[{ label: 'Profile & Avatar', href: '/profile' }, { label: 'Account Security', href: '/security' }, { label: 'Switch Account', href: '/login' }]} />
+  </>;
+}
+export function AccountFooter() {
+  return <div className="tw:mx-auto tw:flex tw:max-w-[1200px] tw:flex-wrap tw:items-center tw:justify-between tw:gap-4 tw:text-caption tw:text-ink-secondary">
+    <span><strong className="tw:font-semibold tw:text-ink">CRIMFIG Account</strong> © {new Date().getFullYear()} CRIMFIG Ecosystem</span>
+    <ThemeSwitcher showLabel labelPrefix="Theme:" />
+  </div>;
+}
+
 /** Account's menu, in the shared frame. */
 export function AuthConsoleShell({ children, activePath = '/dashboard' }: AuthConsoleShellProps) {
   const ads = ecosystemOrigin('ads', process.env.NEXT_PUBLIC_ADS_WEB_URL || process.env.NEXT_PUBLIC_ADS_URL);
@@ -40,8 +54,7 @@ export function AuthConsoleShell({ children, activePath = '/dashboard' }: AuthCo
     { id: 'security', label: 'Security', href: '/security', icon: KeyRound },
     { id: 'sessions', label: 'Devices', href: '/sessions', icon: Smartphone },
     { id: 'apps', label: 'Connected apps', shortLabel: 'Apps', href: '/apps', icon: LayoutGrid },
-    { id: 'support', label: 'Support', href: '/support', icon: Headphones, low: true },
-    { id: 'faq', label: 'Help', href: `${ads}/faq`, icon: CircleHelp, low: true },
+    { id: 'support', label: 'Help & Support', shortLabel: 'Help', href: '/support', icon: CircleHelp, low: true },
   ];
   const page = activePath.split('/')[1] || 'dashboard';
   const inSecurity = SECURITY_TABS.some(tab => tab.id === page);
@@ -55,7 +68,7 @@ export function AuthConsoleShell({ children, activePath = '/dashboard' }: AuthCo
         { ...PLACES.promoter, href: `${ads}/publisher` },
         { ...PLACES.billing, href: `${billing}/dashboard` },
         { ...PLACES.account, href: '/profile' },
-        ...(admin[0] ? [{ ...PLACES.admin, href: AUTH_ADMIN_PAGES.some(id => open.includes(id)) ? '/admin' : admin[0].pages[0].href }] : []),
+        ...(admin[0] ? [{ ...PLACES.admin, href: adminHome('account', { ads, billing, account: '' }, open)! }] : []),
       ]}
       placeId="account"
       items={items}
@@ -64,14 +77,8 @@ export function AuthConsoleShell({ children, activePath = '/dashboard' }: AuthCo
         ...customerPages({ ads, billing, account: '' }),
         ...admin,
       ]}
-      tools={<>
-        {publishedLocales.length > 1 && <LanguagePicker publishedOnly />}
-        <AccountMenu session={consentSession()} links={[{ label: 'Profile & Avatar', href: '/profile' }, { label: 'Account Security', href: '/security' }, { label: 'Switch Account', href: '/login' }]} />
-      </>}
-      footer={<div className="tw:mx-auto tw:flex tw:max-w-[1200px] tw:flex-wrap tw:items-center tw:justify-between tw:gap-4 tw:text-caption tw:text-ink-secondary">
-        <span><strong className="tw:font-semibold tw:text-ink">CrimFig Account</strong> © {new Date().getFullYear()} CrimFig Ecosystem</span>
-        <ThemeSwitcher showLabel labelPrefix="Theme:" />
-      </div>}
+      tools={<AccountTools />}
+      footer={<AccountFooter />}
     >
       {inSecurity && <FrameTabs Link={Link} label="Security" tabs={SECURITY_TABS} activeId={page} />}
       {/* The pages centre themselves, so they need a full-width block around them. */}

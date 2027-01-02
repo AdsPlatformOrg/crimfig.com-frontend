@@ -48,7 +48,7 @@ export function AccountSettingsView() {
           </h2>
         </div>
         <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: 0 }}>
-          CrimFig defaults to a crisp light theme. Active theme: <strong>{theme === 'dark' ? 'Dark' : 'Light'}</strong>.
+          CRIMFIG defaults to a crisp light theme. Active theme: <strong>{theme === 'dark' ? 'Dark' : 'Light'}</strong>.
         </p>
         <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
           <Button
@@ -80,7 +80,7 @@ export function AccountSettingsView() {
           </h2>
         </div>
         <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: 0 }}>
-          Sign out and return to CrimFig sign-in.
+          Sign out and return to CRIMFIG sign-in.
         </p>
         {warning && <p role="alert" className="tw:m-0 tw:text-label tw:text-ink">{warning}</p>}
         <div className="tw:flex tw:flex-wrap tw:gap-3">

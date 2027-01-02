@@ -23,7 +23,7 @@ function loadWorkspaceNavigation() {
     exports: moduleExports,
     require: (id) => {
       if (id === 'lucide-react') return iconProxy;
-      return {};
+      return require('./fixtures/admin-menu.cjs')(id) ?? {};
     },
   });
   return moduleExports;
@@ -33,10 +33,10 @@ const labels = items => Array.from(items, item => item.label);
 const pages = items => Array.from(items).flatMap(item => Array.from(item.tabs ?? [item]));
 const origins = { auth: 'https://auth.example.test', billing: 'https://billing.example.test' };
 
-test('Advertiser Studio has seven menu items, and none is an action or a coming soon page', () => {
+test('Advertiser Studio has six menu items, and none is an action or a coming soon page', () => {
   const { workspaceNavigation, resolveWorkspaceContext } = loadWorkspaceNavigation();
   const items = workspaceNavigation('advertiser');
-  assert.deepEqual(labels(items), ['Home', 'Campaigns', 'Reports', 'Wallet', 'Rewards', 'Support', 'Help']);
+  assert.deepEqual(labels(items), ['Home', 'Campaigns', 'Reports', 'Wallet', 'Rewards', 'Help & Support']);
   for (const href of ['/campaigns/new', '/conversions', '/notifications', '/publisher/rewards']) assert.equal(pages(items).some(page => page.href === href), false, href);
   assert.deepEqual(Array.from(resolveWorkspaceContext('/dashboard')), ['advertiser', 'dashboard']);
   assert.deepEqual(Array.from(resolveWorkspaceContext('/campaigns/123/edit')), ['advertiser', 'campaigns']);
@@ -44,10 +44,10 @@ test('Advertiser Studio has seven menu items, and none is an action or a coming 
   assert.deepEqual(Array.from(resolveWorkspaceContext('/settings')), ['advertiser', ''], 'a page outside the menu marks nothing');
 });
 
-test('Publisher Hub has eight menu items and keeps its other pages under the right one', () => {
+test('Publisher Hub has seven menu items and keeps its other pages under the right one', () => {
   const { workspaceNavigation, resolveWorkspaceContext } = loadWorkspaceNavigation();
   const items = workspaceNavigation('promoter', undefined, origins);
-  assert.deepEqual(labels(items), ['Home', 'Websites', 'Reports', 'Payouts', 'AdStation', 'Rewards', 'Support', 'Help']);
+  assert.deepEqual(labels(items), ['Home', 'Websites', 'Reports', 'Payouts', 'AdStation', 'Rewards', 'Help & Support']);
   assert.equal(items.find(item => item.id === 'payouts').href, 'https://billing.example.test/payouts');
   for (const [path, page] of [['/publisher', 'promoter_dashboard'], ['/publisher/quality', 'quality'], ['/publisher/ad-network/get-started', 'promoter_dashboard'],
     ['/publisher/websites/1/slots/new', 'websites'], ['/publisher/adstation/setup', 'adstation']]) {
@@ -58,8 +58,9 @@ test('Publisher Hub has eight menu items and keeps its other pages under the rig
 test('Admin shows exactly the pages the server opens', () => {
   const { workspaceNavigation, resolveWorkspaceContext } = loadWorkspaceNavigation();
   const all = workspaceNavigation('admin', undefined, origins);
-  assert.deepEqual(labels(all), ['Home', 'Reviews', 'Support', 'Websites and slots', 'House ads', 'Ad checks', 'Reports', 'Rewards', 'Access', 'Billing admin', 'Security', 'System']);
-  for (const { id } of pages(all)) assert.deepEqual(pages(workspaceNavigation('admin', [id], origins)).map(page => page.id), [id]);
+  assert.deepEqual(labels(all), ['Home', 'Support', 'Reviews', 'Websites and slots', 'House ads', 'Ad checks', 'Reports', 'Rewards', 'Money to review', 'Security', 'Account deletions', 'Access', 'System']);
+  // Money to review and Billing overview open with the same access.
+  for (const { id } of pages(all).filter(page => page.id !== 'money_review')) assert.deepEqual(pages(workspaceNavigation('admin', [id], origins)).map(page => page.id), id === 'billing_admin' ? ['money_review', id] : [id]);
   assert.equal(workspaceNavigation('admin', [], origins).length, 0);
   // An item opens the first tab this person may see.
   assert.equal(workspaceNavigation('admin', ['admin_traffic_quality'], origins).find(item => item.id === 'ad_checks').href, '/admin/traffic-quality');

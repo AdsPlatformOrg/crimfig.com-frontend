@@ -377,6 +377,7 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
               : website.policyStatus === 'rejected'
               ? 'This website was not approved for paid ads.'
               : 'This website needs approval to show paid ads.'}
+            {(wasRejected || website.isSuspended) && <> <Link href={`/support?workspace=promoter&about=website:${website.id}`} className="tw:text-[var(--text-link)] tw:underline">Ask us for help</Link></>}
           </p>
         </div>
 
@@ -724,7 +725,7 @@ function WebsiteDetail({ websiteId }: { websiteId: string }) {
             <p style={{ fontSize: '12px', color: 'var(--text-secondary)', margin: '4px 0 0' }}>
               {wasRejected
                 ? 'Fix the problem on your website, then ask again.'
-                : 'Your ownership is verified. Send your website to Crimfig for approval to show paid ads.'}
+                : 'Your ownership is verified. Send your website to CRIMFIG for approval to show paid ads.'}
             </p>
             {wasRejected && website.reviewNote && (
               <p style={{ fontSize: '14px', margin: '8px 0 0', overflowWrap: 'anywhere' }}><strong>Reason:</strong> {website.reviewNote}</p>

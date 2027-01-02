@@ -44,7 +44,7 @@ test('a refused page says what is missing and who can give it, and announces it'
 test('someone who is not staff sees no name and no access', async () => {
   // Even if an answer carried them.
   await show(ok(answer({ staff: false, open: [] })), { page: 'approve_withdrawals' });
-  assert.match(text(), /This page is for CrimFig staff\./); assert.doesNotMatch(text(), /Ada|Ben|Approve|PRIVATE/);
+  assert.match(text(), /This page is for CRIMFIG staff\./); assert.doesNotMatch(text(), /Ada|Ben|Approve|PRIVATE/);
 });
 test('any one of several pages is enough, and a page can replace the refusal', async () => {
   await show(ok(answer()), { page: ['error_monitor', 'admin_reports'] }); assert.match(text(), /PRIVATE/);
@@ -77,5 +77,6 @@ test('names read naturally', () => {
 test('Find a page lists only the admin pages the server opens, in the right app', () => {
   const origins = { ads: '', billing: 'https://billing.test', account: 'https://auth.test' };
   assert.deepEqual(staffPages(origins, []), []); assert.deepEqual(staffPages(origins, ['report_finance']), []);
-  assert.deepEqual(staffPages(origins, ['error_monitor', 'billing_admin', 'admin_support'])[0].pages.map(page => page.href), ['/admin/support', 'https://billing.test/admin', 'https://auth.test/admin/error-monitor']);
+  assert.deepEqual(staffPages(origins, ['error_monitor', 'billing_admin', 'admin_support']).map(group => [group.label, group.pages.map(page => page.href)]),
+    [['Admin', ['/admin/support']], ['Admin: Billing', ['https://billing.test/admin/review', 'https://billing.test/admin']], ['Admin: Account', ['https://auth.test/admin/error-monitor']]]);
 });

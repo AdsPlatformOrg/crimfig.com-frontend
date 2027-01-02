@@ -42,7 +42,7 @@ function loadTsx(relPath, deps = {}) {
     window: global.window,
     URLSearchParams: global.URLSearchParams,
     process: { env: { NODE_ENV: 'production' } },
-    require: (n) => deps[n] ?? baseDeps[n] ?? require(n),
+    require: (n) => deps[n] ?? baseDeps[n] ?? require('./fixtures/admin-menu.cjs')(n) ?? require(n),
   });
   return exports;
 }

@@ -1,10 +1,10 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const React = require('react');
-const { page: open, source } = require('./fixtures/dom.cjs');
+const { link, page: open, source } = require('./fixtures/dom.cjs');
 
 const id = '12345678-1234-4234-8234-123456789099', other = '22345678-1234-4234-8234-123456789099', lib = '../../billing/src/lib/', console_ = '../../billing/src/components/console/';
-const dates = { DateTime: { DateTime: ({ value }) => value }, LocalizationProvider: { useLanguage: () => ({ locale: 'en' }) } };
+const dates = { 'next/link': link, DateTime: { DateTime: ({ value }) => value }, LocalizationProvider: { useLanguage: () => ({ locale: 'en' }) } };
 const refused = (status, message, code) => Response.json({ status: 'error', message, code }, { status });
 /** A stand-in Billing server. Handlers are matched by the end of the path. */
 function server(handlers) {
@@ -23,7 +23,7 @@ async function show(name, props, handlers, run) {
   const write = async value => view.set(view.window.document.querySelector('textarea'), value);
   try { await view.open(console_ + name + '.tsx', name, props, api.stubs); await view.settle(); await run({ ...view, press, write }, api); } finally { await view.close(); }
 }
-const wallet = { usd: { availableCents: 5000, lockedCents: 0, totalCents: 5000 }, ngnEquivalent: { exchangeRate: 1462.37, rateSource: 'CrimFig rate' }, buyRate: 1506.91, withdrawalsPaused: false, updatedAt: '2026-12-31T00:00:00Z' };
+const wallet = { usd: { availableCents: 5000, lockedCents: 0, totalCents: 5000 }, ngnEquivalent: { exchangeRate: 1462.37, rateSource: 'CRIMFIG rate' }, buyRate: 1506.91, withdrawalsPaused: false, updatedAt: '2026-12-31T00:00:00Z' };
 
 test('the wallet opens in dollars during a pause and keeps the rate for payments', () => {
   const { walletView } = source(lib + 'wallet-view.ts');
@@ -60,7 +60,7 @@ test('the withdrawal form says when each deposit is ready and shows every rate t
     assert.match(page.text(), /\$5\.00 at today’s rate₦1,462\.37/); assert.match(page.text(), /\$5\.00 at the rate when you added it₦1,396\.69/); assert.match(page.text(), /lower than today’s rate of ₦1,462\.37/); assert.doesNotMatch(page.text(), /monierate/i);
   });
   await withdraw({ '/quote': quote([{ depositId: null, amountUsdCents: 1000, rate: '1462.37' }]) }, async page => {
-    await page.set(page.window.document.querySelector('#billing-withdraw-amount'), '10'); await page.press('Continue'); assert.match(page.text(), /CrimFig rate for \$1₦1,462\.37/); assert.doesNotMatch(page.text(), /lower than today/);
+    await page.set(page.window.document.querySelector('#billing-withdraw-amount'), '10'); await page.press('Continue'); assert.match(page.text(), /CRIMFIG rate for \$1₦1,462\.37/); assert.doesNotMatch(page.text(), /lower than today/);
   });
   await withdraw({ '/quote': quote([{ depositId: null, amountUsdCents: 900, rate: '1462.37' }]) }, async page => { await page.set(page.window.document.querySelector('#billing-withdraw-amount'), '10'); await page.press('Continue'); assert.match(page.text(), /could not be confirmed/); });
   const { waiting: _, cardDeposits: __, ...older } = access; await withdraw({ '/availability': () => older }, async page => assert.match(page.text(), /You can withdraw: \$20\.00/));
@@ -73,7 +73,7 @@ test('card money goes back once: a lost reply repeats the same request', async (
     '/cancel': () => { list = [row({ status: 'cancelled', canCancel: false })]; return list[0]; },
     '/card-returns': c => { if (c.method === 'GET') return list; if (lost) { lost = false; return refused(503, 'raw'); } list = [row({ id: c.body.requestId })]; return list[0]; },
   }, async (page, api) => {
-    assert.match(page.text(), /Contact support to return this money/); await page.press('Return $10.00 to card'); assert.match(page.text(), /₦14,482\.01.*Card fee: ₦587\.09/); assert.equal(api.posts('/card-returns').length, 0);
+    assert.match(page.text(), /Ask us to return this money/); await page.press('Return $10.00 to card'); assert.match(page.text(), /₦14,482\.01.*Card fee: ₦587\.09/); assert.equal(api.posts('/card-returns').length, 0);
     await page.press('Return to my card'); assert.doesNotMatch(page.text(), /raw|We received/); await page.press('Return to my card'); assert.match(page.text(), /We received your request/); assert.equal(changed, 1);
     const [first, second] = api.posts('/card-returns').map(c => c.body); assert.deepEqual(first, second); assert.equal(first.returnKobo, 1448201); assert.match(page.text(), /Waiting for approval/);
     list = [row()];

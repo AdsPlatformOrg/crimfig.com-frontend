@@ -3,9 +3,9 @@ import { AboutFooter, AboutNavigation } from '../about/AboutNavigation';
 import { HowToUseGuide } from './HowToUseGuide';
 
 export const metadata: Metadata = {
-  title: 'How to Use — CrimFig Ads',
+  title: 'How to Use — CRIMFIG Ads',
   description:
-    'Step-by-step visual guide with screenshots and walkthrough clips for funding wallets, launching campaigns, verifying websites, and tracking earnings on CrimFig Ads.',
+    'Step-by-step visual guide with screenshots and walkthrough clips for funding wallets, launching campaigns, verifying websites, and tracking earnings on CRIMFIG Ads.',
 };
 
 export default function HowToUsePage() {

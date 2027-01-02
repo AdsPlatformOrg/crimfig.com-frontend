@@ -74,7 +74,7 @@ const lang = { LocalizationProvider: { useLanguage: () => ({ locale: 'en' }) } }
 async function promoter(handlers, run, url) {
   const api = server(handlers);
   await browser(async page => {
-    const { WithdrawalForm } = loadSource('../../billing/src/components/console/WithdrawalForm.tsx', { session: { sessionFetch: api.sessionFetch }, ...lang });
+    const { WithdrawalForm } = loadSource('../../billing/src/components/console/WithdrawalForm.tsx', { session: { sessionFetch: api.sessionFetch }, ...lang, 'next/link': require('./fixtures/dom.cjs').link });
     await page.render(React.createElement(WithdrawalForm, formProps)); await run(page, api);
   }, url);
 }
@@ -111,7 +111,7 @@ test('a wrong code moves no money; a lost reply is checked, never sent again', a
   found = false; await promoter(handlers, async page => { await page.click('Check my request'); assert.match(page.text(), /no money was set aside/); assert.ok(document.querySelector('#billing-withdraw-amount')); assert.equal(window.location.search, ''); }, url);
 });
 test('publishers see why they cannot ask, and never a staff reason', async () => {
-  for (const [state, shown] of [[{ reason: 'below_minimum', availableUsdCents: 100 }, /enough money.*minimum is \$5\.00/], [{ reason: 'waiting_period', readyAt: '2026-01-03T00:00:00Z' }, /You can withdraw from/], [{ reason: 'contact_support' }, /Contact support/], [{ reason: 'not_open' }, /not open yet/], [{ reason: 'made_up' }, /not available right now/]])
+  for (const [state, shown] of [[{ reason: 'below_minimum', availableUsdCents: 100 }, /enough money.*minimum is \$5\.00/], [{ reason: 'waiting_period', readyAt: '2026-01-03T00:00:00Z' }, /You can withdraw from/], [{ reason: 'contact_support' }, /Ask us for help/], [{ reason: 'not_open' }, /not open yet/], [{ reason: 'made_up' }, /not available right now/]])
     await promoter(asking({ '/withdrawals/availability': () => ({ ...openNow, available: false, ...state }) }), async page => { assert.match(page.text(), shown); assert.equal(document.querySelector('#billing-withdraw-amount').disabled, true); assert.equal(page.button('Continue').disabled, true); });
   await promoter(asking({ '/api/v1/withdrawals': () => [{ ...row, status: 'cancelled', refused: true, canCancel: false, reason: 'risk_denied', refusalReason: 'suspected fraud' }] }), async page => { assert.match(page.text(), /Not approved\. The money is back/); assert.doesNotMatch(page.text(), /risk|fraud/i); });
 });
@@ -122,7 +122,7 @@ test('a waiting request can be cancelled, or confirmed again at the new rate', a
   current = row; await promoter({ ...handlers, [`/withdrawals/${reference}/cancel`]: () => refused(409, 'raw') }, async page => { await page.click('Cancel withdrawal of $5.00'); assert.match(page.text(), /no longer be cancelled/); assert.doesNotMatch(page.text(), /back in your wallet/); });
   current = { ...row, confirmAgain: true };
   await promoter(handlers, async (page, api) => {
-    assert.match(page.text(), /CrimFig rate changed/); await page.click('See the new amount');
+    assert.match(page.text(), /CRIMFIG rate changed/); await page.click('See the new amount');
     assert.deepEqual(api.calls.filter(c => c.method === 'POST').map(c => c.url.split('/').pop()), ['cancel', 'quote'], 'the old request ends first'); assert.equal(api.posts('/quote')[0].body.amountUsd, 5); assert.match(page.text(), /You receive about/);
   });
 });

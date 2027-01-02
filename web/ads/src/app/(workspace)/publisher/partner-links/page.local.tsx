@@ -178,7 +178,7 @@ export default function PartnerPage() {
         : me.idCheck === 'waiting' ? <Card>
           <CardHeader>
             <div className={styles.heading}><CardTitle>We are checking your ID</CardTitle><Badge variant="warning">Waiting</Badge></div>
-            <p className="cf-muted">CrimFig staff check your details. You can get links after they pass.</p>
+            <p className="cf-muted">CRIMFIG staff check your details. You can get links after they pass.</p>
           </CardHeader>
           <CardContent><Button type="button" variant="outline" onClick={() => void load()}>Check again</Button></CardContent>
         </Card>

@@ -13,7 +13,7 @@ const status = (over = {}) => ({ available: true, stops: [], problems: [], uncon
   setup: [{ you: true, name: 'Ada', permission: true, twoStep: false, onHold: false, computer: false, readyAt: null }], ...over });
 
 async function browser(handlers, run) {
-  const dom = new JSDOM('<title>CrimFig Billing</title><div id="root"></div>', { url: 'https://billing.example.test/admin/security' });
+  const dom = new JSDOM('<title>CRIMFIG Billing</title><div id="root"></div>', { url: 'https://billing.example.test/admin/security' });
   const prior = { window: global.window, document: global.document, IS_REACT_ACT_ENVIRONMENT: global.IS_REACT_ACT_ENVIRONMENT }, calls = [];
   Object.defineProperty(dom.window, 'crypto', { value: webcrypto, configurable: true });
   Object.assign(global, { window: dom.window, document: dom.window.document, IS_REACT_ACT_ENVIRONMENT: true });
@@ -45,7 +45,7 @@ test('the bar shows on admin screens, counts in the tab title, and says when the
     const { useSecurityWatch, SecurityAlertBar } = page.load('../shared/ui/security-alert.tsx');
     const Demo = () => React.createElement(SecurityAlertBar, { watch: useSecurityWatch(page.sessionFetch, '/api/v1/ads/billing/security-status', true), href: '/admin/security' });
     const again = async next => { reply = next; await React.act(async () => window.dispatchEvent(new window.Event('focus'))); await page.settle(); };
-    await page.render(React.createElement(Demo)); assert.match(page.text(), /Withdrawals are stopped\. Ada asked to allow them again\.Open Security/); assert.equal(document.title, '(3) CrimFig Billing');
+    await page.render(React.createElement(Demo)); assert.match(page.text(), /Withdrawals are stopped\. Ada asked to allow them again\.Open Security/); assert.equal(document.title, '(3) CRIMFIG Billing');
     document.title = 'Another page'; await page.settle(); assert.equal(document.title, '(3) Another page');
     for (const failure of [() => refused(500, 'x'), () => ({ available: false }), () => { throw Error('offline'); }, () => ({})]) { await again(failure); assert.match(page.text(), /could not be loaded\. Withdrawals may be stopped/); }
     await again(() => status()); assert.equal(document.getElementById('root').textContent, ''); assert.equal(document.title, 'Another page');
@@ -105,11 +105,13 @@ test('Money to review keeps every count, and two people decide on held earnings'
 test('PLAN-0220: on Security alone, an admin without Billing access can register a device and sees nothing else', async () => {
   const computers = { actorId: 'actor', canRequest: true, registrationRunning: true, otherApprovers: 1, authenticator: 'ready', authenticatorReadyFrom: null, own: [], waiting: [], registered: [], withdrawalAccess: { given: false, readyFrom: null } };
   const open = (path, answer, run) => browser({ '/platform-access/me': () => ({ staff: true, open: ['platform_access'], needs: { security: 'Platform Admin', billing_admin: 'Platform Admin' }, givers: ['Ada'] }), '/approval-computers': answer }, async page => {
-    const { BillingAdminShell } = page.load('billing/src/components/console/BillingAdminShell.tsx', { 'next/navigation': { usePathname: () => path, useRouter: () => ({ push() {} }) }, SessionGate: { SessionGate: ({ children }) => children } });
+    const { BillingAdminShell } = page.load('billing/src/components/console/BillingAdminShell.tsx', { 'next/navigation': { usePathname: () => path, useRouter: () => ({ push() {} }) }, SessionGate: { SessionGate: ({ children }) => children }, BillingShell: { BillingTools: () => null, BillingFooter: () => null } });
     await page.render(React.createElement(BillingAdminShell, null, 'private details')); assert.doesNotMatch(page.text(), /private details/); await run(page);
   });
   await open('/admin/security', () => computers, async page => {
-    assert.match(page.text(), /You can register this device now/); assert.ok(page.button('Set up this device')); assert.doesNotMatch(page.text(), /You need|Money to review|Overview/); assert.equal(document.querySelector('nav'), null);
+    assert.match(page.text(), /You can register this device now/); assert.ok(page.button('Set up this device')); assert.doesNotMatch(page.text(), /You need|Money to review|Overview/);
+    // Their own menu, with only the page the server opens (PLAN-0235).
+    assert.deepEqual([...document.querySelectorAll('nav[aria-label="Admin"] a')].map(link => link.textContent), ['AccessAccess']);
     assert.ok(page.calls.every(c => /platform-access\/me|approval-computers/.test(c.url)), 'no security details are asked for');
   });
   await open('/admin/security', () => refused(403, 'x'), async page => { assert.match(page.text(), /You need Platform Admin\. Ada can give it to you/); assert.equal(page.button('Set up this device'), undefined); });

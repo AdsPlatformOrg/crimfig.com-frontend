@@ -5,7 +5,7 @@ import { Check, ChevronsUpDown, Menu, PanelLeftClose, PanelLeftOpen, Search, X }
 import { activateDialog } from '../dialog';
 import { FindPage, useFindShortcut } from './FindPage';
 import type { FindGroup } from './pages';
-import { splitForPhone, type FrameItem, type FramePlace } from './menu';
+import { byHeading, splitForPhone, type FrameItem, type FramePlace } from './menu';
 
 type LinkType = React.ElementType<React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }>;
 
@@ -91,9 +91,12 @@ export function AppFrame({ children, Link, logo, places, placeId, items, activeI
   const switcherRoot = React.useRef<HTMLDivElement>(null);
   const switcherButton = React.useRef<HTMLButtonElement>(null);
   const sheetRef = React.useRef<HTMLDivElement>(null);
+  const sideNav = React.useRef<HTMLElement>(null);
   const keyboard = useKeyboardOpen();
   const id = React.useId();
   const place = places.find(entry => entry.id === placeId);
+  const heading = items.find(item => item.id === activeId)?.group;
+  const here = `${place?.label ?? 'CRIMFIG'}${heading ? `, ${heading}` : ''}`;
   const showBar = !hidePhoneBar && !keyboard;
   const { bar, more } = splitForPhone(items);
   // Without the bar, its pages are in the sheet, so every page can still be reached.
@@ -102,6 +105,14 @@ export function AppFrame({ children, Link, logo, places, placeId, items, activeI
   React.useEffect(() => {
     try { setNarrow(localStorage.getItem(STORAGE) === '1'); } catch { /* Storage can be blocked. The full menu is shown. */ }
   }, []);
+  // A long menu keeps the current page in view. Only the menu moves, never the page.
+  React.useEffect(() => {
+    const nav = sideNav.current, current = nav?.querySelector('[aria-current="page"]');
+    if (!nav || !current) return;
+    const box = nav.getBoundingClientRect(), item = current.getBoundingClientRect();
+    if (item.bottom > box.bottom) nav.scrollTop += item.bottom - box.bottom;
+    else if (item.top < box.top) nav.scrollTop -= box.top - item.top;
+  }, [activeId, items.length]);
   React.useEffect(() => { setMac(/Mac|iPhone|iPad/.test(navigator.platform)); }, []);
   useFindShortcut(() => setFinding(true));
   const toggleNarrow = () => {
@@ -152,7 +163,7 @@ export function AppFrame({ children, Link, logo, places, placeId, items, activeI
       <div ref={switcherRoot} className="tw:relative tw:z-10 tw:mb-3"
         onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setSwitcher(false); }}
         onKeyDown={event => { if (event.key === 'Escape' && switcher) { event.stopPropagation(); setSwitcher(false); switcherButton.current?.focus(); } }}>
-        <button ref={switcherButton} type="button" aria-expanded={switcher} aria-controls={`${id}-places`} aria-label={`Change app. Now in ${place?.label ?? 'CrimFig'}`}
+        <button ref={switcherButton} type="button" aria-expanded={switcher} aria-controls={`${id}-places`} aria-label={`Change app. Now in ${here}`}
           onClick={() => setSwitcher(!switcher)}
           className={`tw:flex tw:min-h-14 tw:w-full tw:flex-col tw:items-center tw:justify-center tw:gap-1 tw:rounded-control tw:p-2 tw:hover:bg-sunken ${button} ${full('tw:lg:flex-row tw:lg:gap-3 tw:lg:border tw:lg:border-solid tw:lg:border-line tw:lg:text-start')}`}>
           {place && <place.icon className="tw:size-5 tw:shrink-0" aria-hidden="true" />}
@@ -164,8 +175,11 @@ export function AppFrame({ children, Link, logo, places, placeId, items, activeI
           <PlaceList places={places} placeId={placeId} Link={Link} onChoose={() => setSwitcher(false)} />
         </nav>
       </div>
-      <nav aria-label={place?.label ?? 'Main'} className="tw:flex tw:min-h-0 tw:flex-1 tw:flex-col tw:justify-between tw:gap-4 tw:overflow-y-auto">
-        <ul className={list}>{items.filter(item => !item.low).map(sideItem)}</ul>
+      <nav ref={sideNav} aria-label={place?.label ?? 'Main'} className="tw:flex tw:min-h-0 tw:flex-1 tw:flex-col tw:justify-between tw:gap-4 tw:overflow-y-auto">
+        <div>{byHeading(items.filter(item => !item.low)).map(({ group, items: shown }, index) => <React.Fragment key={group ?? index}>
+          {group && <h2 id={`${id}-side-${index}`} className={`tw:m-0 tw:px-1 tw:pt-4 tw:pb-1 tw:text-center tw:text-caption tw:font-semibold tw:text-ink-secondary ${full('tw:lg:px-3 tw:lg:text-start tw:lg:text-label')}`}>{group}</h2>}
+          <ul aria-labelledby={group && `${id}-side-${index}`} className={list}>{shown.map(sideItem)}</ul>
+        </React.Fragment>)}</div>
         <ul className={list}>{items.filter(item => item.low).map(sideItem)}</ul>
       </nav>
       <button type="button" onClick={toggleNarrow} aria-label={narrow ? 'Show full menu' : 'Make menu narrow'}
@@ -176,9 +190,9 @@ export function AppFrame({ children, Link, logo, places, placeId, items, activeI
 
     <div className="tw:flex tw:min-w-0 tw:flex-1 tw:flex-col">
       <header className="tw:sticky tw:top-0 tw:z-20 tw:flex tw:h-15 tw:items-center tw:gap-2 tw:border-0 tw:border-b tw:border-solid tw:border-line tw:bg-page tw:px-4 tw:md:h-16 tw:md:gap-3 tw:md:px-6 tw:lg:px-8">
-        <button type="button" onClick={() => setSheet(true)} aria-haspopup="dialog" aria-label={`Change app. Now in ${place?.label ?? 'CrimFig'}`}
+        <button type="button" onClick={() => setSheet(true)} aria-haspopup="dialog" aria-label={`Change app. Now in ${here}`}
           className={`tw:flex tw:min-h-11 tw:min-w-0 tw:items-center tw:gap-1 tw:rounded-control tw:p-0 tw:text-reading tw:font-semibold tw:md:hidden ${button}`}>
-          <span className="tw:truncate">{place?.label}</span><ChevronsUpDown className="tw:size-4 tw:shrink-0 tw:text-ink-secondary" aria-hidden="true" />
+          <span className="tw:truncate">{place?.label}{heading && <span className="tw:font-medium tw:text-ink-secondary"> · {heading}</span>}</span><ChevronsUpDown className="tw:size-4 tw:shrink-0 tw:text-ink-secondary" aria-hidden="true" />
         </button>
         <div className="tw:hidden tw:md:block">{logo}</div>
         <div className="tw:flex-1 tw:lg:hidden" />
@@ -231,13 +245,15 @@ export function AppFrame({ children, Link, logo, places, placeId, items, activeI
           className={`tw:mt-1 tw:flex tw:min-h-12 tw:w-full tw:items-center tw:gap-3 tw:rounded-control tw:px-3 tw:text-start tw:text-body tw:font-medium tw:hover:bg-sunken tw:min-[360px]:hidden ${button}`}>
           <Search className="tw:size-5 tw:shrink-0" aria-hidden="true" />Find a page
         </button>
-        {sheetItems.length > 0 && <nav aria-label={`More in ${place?.label ?? 'this app'}`}><ul className={`${list} tw:mt-1`}>
-          {sheetItems.map(item => { const current = item.id === activeId; return <li key={item.id}>
+        {sheetItems.length > 0 && <nav aria-label={`More in ${place?.label ?? 'this app'}`}>{byHeading(sheetItems).map(({ group, items: shown }, index) => <React.Fragment key={group ?? index}>
+          {group && <h3 id={`${id}-more-${index}`} className="tw:m-0 tw:px-3 tw:pt-3 tw:pb-1 tw:text-label tw:font-semibold tw:text-ink-secondary">{group}</h3>}
+          <ul aria-labelledby={group && `${id}-more-${index}`} className={`${list} ${group ? '' : 'tw:mt-1'}`}>
+          {shown.map(item => { const current = item.id === activeId; return <li key={item.id}>
             <Link href={item.href} aria-current={current ? 'page' : undefined} onClick={() => setSheet(false)}
               className={`tw:flex tw:min-h-12 tw:items-center tw:gap-3 tw:rounded-control tw:px-3 tw:text-body tw:no-underline ${focus} ${tone(current)}`}>
               <item.icon className="tw:size-5 tw:shrink-0" aria-hidden="true" /><span className="tw:flex-1">{item.label}</span><Badge item={item} />
             </Link></li>; })}
-        </ul></nav>}
+          </ul></React.Fragment>)}</nav>}
         <nav aria-labelledby={`${id}-go`} className="tw:mt-3 tw:border-0 tw:border-t tw:border-solid tw:border-line tw:pt-3">
           <h3 id={`${id}-go`} className="tw:m-0 tw:mb-1 tw:px-2 tw:text-label tw:font-semibold tw:text-ink-secondary">Go to</h3>
           <PlaceList places={places} placeId={placeId} Link={Link} onChoose={() => setSheet(false)} />

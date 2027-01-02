@@ -10,8 +10,10 @@ export interface FrameItem {
   badge?: string | number;
   /** Says what the badge counts, for example "3 unread messages". */
   badgeLabel?: string;
-  /** Support and Help sit at the bottom of the side menu. */
+  /** Help & Support sits at the bottom of the side menu. */
   low?: boolean;
+  /** The heading it sits under. Items with the same one must be next to each other. */
+  group?: string;
 }
 
 export interface FramePlace {
@@ -20,6 +22,17 @@ export interface FramePlace {
   description: string;
   href: string;
   icon: FrameItem['icon'];
+}
+
+/** Items that share a heading, in menu order. Without headings, one list. */
+export function byHeading(items: FrameItem[]) {
+  const sections: { group?: string; items: FrameItem[] }[] = [];
+  for (const item of items) {
+    const last = sections[sections.length - 1];
+    if (last && last.group === item.group) last.items.push(item);
+    else sections.push({ group: item.group, items: [item] });
+  }
+  return sections;
 }
 
 /** The first four main items go in the phone bar. Pass only items this person may open, so a hidden one is replaced by the next. */

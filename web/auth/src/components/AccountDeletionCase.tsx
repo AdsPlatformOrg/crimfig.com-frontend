@@ -46,7 +46,7 @@ export function AccountDeletionCase({ id }: { id: string }) {
     finally { flight.current = false; if (alive.current) { setCode(''); setBusy(''); await load(); } }
   }
   const back = <div><Button asChild variant="outline" size="sm"><Link href="/admin/deletions">Back to requests</Link></Button></div>;
-  const page = (children: ReactNode) => <main className="tw:mx-auto tw:flex tw:w-full tw:max-w-[960px] tw:flex-col tw:gap-5 tw:px-4 tw:py-6 tw:sm:px-6">{back}{children}</main>;
+  const page = (children: ReactNode) => <div className="tw:flex tw:w-full tw:max-w-[960px] tw:flex-col tw:gap-5">{back}{children}</div>;
   if (!row) return page(failed ? <Alert variant="destructive"><span className="tw:flex-1">{failed}</span><Button type="button" variant="outline" size="sm" onClick={() => void load()}>Try again</Button></Alert> : <p role="status" className={body}>Loading…</p>);
   const reviewing = ['waiting_for_owner', 'to_review', 'approved_once'].includes(row.state), blocked = row.blockers.length > 0, decides = row.admin && !row.ownAccount && reviewing;
   return page(<>

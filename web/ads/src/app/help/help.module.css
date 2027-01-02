@@ -6,9 +6,7 @@
 }
 
 .page h1,
-.page h2,
-.page dl,
-.page dd {
+.contact h2 {
   margin: 0;
 }
 
@@ -17,43 +15,27 @@
   line-height: 1.2;
 }
 
-.page h2 {
+.contact h2 {
   font-size: 1.25rem;
+  scroll-margin-top: 6rem;
 }
 
-.page section {
-  width: 100%;
-}
-
-.page p {
+.page .contact p {
   margin: .75rem 0 0;
-}
-
-.page p,
-.page dd {
   color: var(--text-secondary);
   font-size: .9375rem;
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
 
-.page dl {
-  display: grid;
-  gap: 1.25rem;
-  margin-top: 1rem;
-}
-
-.page dt {
-  margin-bottom: .25rem;
-  font-weight: 600;
-}
-
-.page section a {
+.page .contact a:not(:global(.cf-button)) {
   color: var(--text-link);
   font-weight: 600;
 }
 
 .contact {
+  box-sizing: border-box;
+  width: 100%;
   padding: 1.25rem 1.5rem;
   border: 1px solid var(--border-subtle);
   border-radius: .875rem;

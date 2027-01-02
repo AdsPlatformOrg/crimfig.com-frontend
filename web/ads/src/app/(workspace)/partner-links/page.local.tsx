@@ -156,7 +156,7 @@ function TrackingPart({ campaign, onSaved, reload }: PartProps & { reload: () =>
       <div className={styles.heading}><h3>Tracking</h3><Badge variant={state.badge}>{state.name}</Badge></div>
       {offer.tracking.status === 'problem' || offer.tracking.status === 'check'
         ? <ActionFeedback variant={offer.tracking.status === 'problem' ? 'destructive' : 'warning'} title={offer.tracking.message}>
-            {offer.stoppedByStaff ? 'CrimFig stopped this offer. Contact support when it is fixed.' : 'Fix it, then run a test again. Partners can lose pay when results do not arrive.'}
+            {offer.stoppedByStaff ? 'CRIMFIG stopped this offer. Contact support when it is fixed.' : 'Fix it, then run a test again. Partners can lose pay when results do not arrive.'}
           </ActionFeedback>
         : <p className="cf-muted">{offer.tracking.message}</p>}
       <p className="cf-muted">Your server must tell us about each result. A website or app alone cannot confirm one.</p>

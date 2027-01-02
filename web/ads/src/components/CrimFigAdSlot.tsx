@@ -92,9 +92,9 @@ export const CRIMFIG_PLACEMENTS: Record<
   },
   reels_preroll: {
     slotId: 'cf_slot_0010',
-    label: 'CrimFig Reels — Pre-roll (9:16 Video)',
+    label: 'CRIMFIG Reels — Pre-roll (9:16 Video)',
     recommended:
-      'Recommended: Auto-injected by CrimFig Reels platform — no action needed.',
+      'Recommended: Auto-injected by CRIMFIG Reels platform — no action needed.',
   },
 };
 
@@ -198,7 +198,7 @@ export function generateCrimFigDnsTxtRecord(
 export function generateCrimFigVerifyMetaTag(
   verificationToken: string,
 ): string {
-  return `<!-- CrimFig Site Ownership Verification — add inside <head> -->
+  return `<!-- CRIMFIG Site Ownership Verification — add inside <head> -->
 <meta name="crimfig-site-verification" content="${verificationToken}" />`;
 }
 
@@ -231,8 +231,8 @@ export function generateCrimFigEmbedCode({
 
   const commentTitle =
     mode === 'owned_site_direct'
-      ? 'CrimFig Ad Spaces — Owned-Site Direct Deal Slot (Free Barter Tier)'
-      : `CrimFig Publisher Network — ${slotConfig?.label || effectiveSlotId}`;
+      ? 'CRIMFIG Ad Spaces — Owned-Site Direct Deal Slot (Free Barter Tier)'
+      : `CRIMFIG Publisher Network — ${slotConfig?.label || effectiveSlotId}`;
 
   return `<!-- ${commentTitle} -->
 <!-- Place this code inside your <body> where you want the ad to appear. -->
