@@ -90,7 +90,7 @@ export function WithdrawalRequests({ onCount }: { onCount?: (count: number) => v
       {error && <Alert variant="destructive" id="approval-error"><AlertDescription>{error}</AlertDescription></Alert>}
       {done && <Alert variant="success"><AlertDescription>{done}</AlertDescription></Alert>}
       {skipped.length > 0 && <Alert variant="warning"><div><strong>Not included:</strong><ul style={{ margin: 0, paddingInlineStart: 20 }}>{skipped.map(item => <li key={item.reference} style={{ overflowWrap: 'anywhere' }}>{item.name}. {staffReason(item.reason)}</li>)}</ul></div></Alert>}
-      {checked && (computers || !busy) && (!canApprove || computers?.canReview === false) && <p className={css.text}>This computer is not ready to approve. <Link className={css.link} href="/admin/security#computers">Check it in Security</Link></p>}
+      {checked && (computers || !busy) && (!canApprove || computers?.canReview === false) && <p className={css.text}>This device is not ready to approve. <Link className={css.link} href="/admin/security#computers">Check it in Security</Link></p>}
       {computers && !computers.canReview && <p style={{ margin: 0 }}>Withdrawal requests appear here when your account can approve them.</p>}
       {!queue && !error && computers?.canReview !== false && <p role="status" style={quiet}>Loading requests…</p>}
       {queue && !queue.items.length && <p style={{ margin: 0 }}>No withdrawals are waiting.</p>}
@@ -123,7 +123,7 @@ export function WithdrawalRequests({ onCount }: { onCount?: (count: number) => v
         </li>)}
       </ul>}
 
-      {picked.length > 0 && !canApprove && <p style={{ margin: 0 }}>This computer must be registered before you can approve.</p>}
+      {picked.length > 0 && !canApprove && <p style={{ margin: 0 }}>This device must be registered before you can approve.</p>}
       {canApprove && picked.length > 0 && !started && <div><Button type="button" loading={busy} disabled={busy} onClick={() => void begin()}>Approve {many(picked.length)}, {total(picked)}</Button></div>}
       {started && <form onSubmit={approve} style={{ ...stack, maxWidth: 480 }}>
         <p style={{ margin: 0 }}><strong>You are approving {many(started.items.length)}, {total(started.items)} in total.</strong></p>

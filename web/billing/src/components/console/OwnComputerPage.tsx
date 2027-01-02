@@ -18,6 +18,6 @@ export function OwnComputerPage({ denied }: { denied: ReactNode }) {
   return <><header className={styles.head}><div className={styles.top}><p className={styles.title}>Billing administration</p>
     <Button asChild variant="outline" size="sm"><Link href="/dashboard"><ArrowLeft size={16} aria-hidden="true" />Exit admin</Link></Button></div></header>
     <main className={styles.page}><h1 className={css.heading}>Security</h1>
-      <p className={css.lead}>You can register your own computer here. The rest of this page needs Billing access.</p>
+      <p className={css.lead}>You can register your own device here. The rest of this page needs Billing access.</p>
       <ComputerRegistration ownOnly /></main></>;
 }
