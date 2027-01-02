@@ -183,7 +183,7 @@ test('PLAN-0155 dailyReport parser rejects cross-role bonus/promo leakage and pa
   assert.equal(parsedPromo.totals.promoPending, '275000');
 });
 
-test('PLAN-0155 AdminRewardsControlsView gates reserve transfers & proceeds to single super_admin and includes cfig_conversion_reserve', async () => {
+test('PLAN-0155 AdminRewardsControlsView gates reserve transfers to single super_admin and includes cfig_conversion_reserve', async () => {
   let transferPayload = null;
 
   async function renderForRole(canManage) {
@@ -209,7 +209,6 @@ test('PLAN-0155 AdminRewardsControlsView gates reserve transfers & proceeds to s
                 actorCapabilities: {
                   canManualSeedCommitment: canManage,
                   canTransferReserves: canManage,
-                  canRecordOperatingProceeds: canManage,
                 },
                 switches: [],
                 switchAudit: [],
@@ -239,12 +238,12 @@ test('PLAN-0155 AdminRewardsControlsView gates reserve transfers & proceeds to s
     };
   }
 
-  // Negative first: non-super_admin (e.g. ads_finance) sees read-only notices and cannot execute transfers or proceeds
+  // Negative first: non-super_admin (e.g. ads_finance) sees read-only notices and cannot execute transfers
   const financeView = await renderForRole(false);
   try {
     const text = financeView.dom.window.document.body.textContent;
     assert.match(text, /Inter-pool reserve transfers require a single super_admin role/);
-    assert.match(text, /Recording realized platform proceeds requires a single super_admin role/);
+    assert.doesNotMatch(text, /proceeds/i);
     assert.equal(
       [...financeView.dom.window.document.querySelectorAll('button')].some((b) => /^Transfer$/.test(b.textContent)),
       false,
@@ -258,6 +257,7 @@ test('PLAN-0155 AdminRewardsControlsView gates reserve transfers & proceeds to s
   try {
     const doc = superView.dom.window.document;
     const win = superView.dom.window;
+    assert.doesNotMatch(doc.body.textContent, /proceeds/i); // PLAN-0234: nobody can record them by hand
     const selects = [...doc.querySelectorAll('select')];
     assert.ok(selects.some((s) => [...s.options].some((o) => o.value === 'cfig_conversion_reserve')));
 

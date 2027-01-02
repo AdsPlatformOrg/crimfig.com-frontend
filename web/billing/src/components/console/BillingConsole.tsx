@@ -137,7 +137,6 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
   });
 
   // Rewards State
-  const [rewardsPoints, setRewardsPoints] = useState(0);
   const [isRedeemingRewards, setIsRedeemingRewards] = useState(false);
   const [rewardsMessage, setRewardsMessage] = useState<string | null>(null);
   const [rewardsHistory, setRewardsHistory] = useState<RewardItem[]>([]);
@@ -596,7 +595,7 @@ export function BillingConsole({ onReturnToLanding, initialTab = 'overview' }: B
                     variant="link"
                     onClick={() => openTab('rewards')}
                   >
-                    <span>View Rewards ({rewardsPoints.toLocaleString()} pts)</span>
+                    <span>View rewards</span>
                     <ChevronRight style={{ width: 14, height: 14 }} />
                   </Button>
                 </div>

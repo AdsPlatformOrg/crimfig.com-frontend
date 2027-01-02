@@ -216,8 +216,9 @@ test("publisher page reads owner endpoints only and leaves conversion disabled",
   assert.equal(calls.length, 4);
   assert.ok(calls.every(u => u.startsWith("/api/v1/promoter/rewards/cfig") || u === "/api/v1/ads/billing/rewards/me"));
   assert.match(ui.text(), /0 \$cfig/);
-  assert.match(ui.text(), /Earning paused/);
-  assert.match(ui.text(), /Earning checklist/);
+  assert.match(ui.text(), /Not started yet/);
+  assert.doesNotMatch(ui.text(), /Earning is on|Earning paused|conver|fund|redeem|withdrawal|cohort/i);
+  assert.match(ui.text(), /Get your website ready/);
   assert.match(ui.text(), /Add website/);
 });
 test("fixed precision retains fractional and large integers without floating point", () => {
@@ -347,7 +348,7 @@ test("a refresh celebrates an available points award once and ignores pending en
     return response(summary);
   });
   await ui.settle();
-  assert.doesNotMatch(ui.text(), /New Redeemable Points are available/);
+  assert.doesNotMatch(ui.text(), /New points are available/);
   const refresh = async () => {
     ui.nodes().find(n => n.type === "Button" && text(n) === "Refresh").props.onClick();
     ui.render();
@@ -355,12 +356,12 @@ test("a refresh celebrates an available points award once and ignores pending en
   };
   rows = [{ id: "pending", deltaPoints: 1, state: "pending", createdAt: "2026-11-21T00:00:00Z" }, ...rows];
   await refresh();
-  assert.doesNotMatch(ui.text(), /New Redeemable Points are available/);
+  assert.doesNotMatch(ui.text(), /New points are available/);
   rows = [{ id: "cleared", deltaPoints: 1, state: "available", createdAt: "2026-11-21T01:00:00Z" }, ...rows];
   await refresh();
-  assert.match(ui.text(), /New Redeemable Points are available/);
+  assert.match(ui.text(), /New points are available/);
   await refresh();
-  assert.doesNotMatch(ui.text(), /New Redeemable Points are available/);
+  assert.doesNotMatch(ui.text(), /New points are available/);
 });
 
 test("conversion input rejects rounding, negatives and exponents", () => {

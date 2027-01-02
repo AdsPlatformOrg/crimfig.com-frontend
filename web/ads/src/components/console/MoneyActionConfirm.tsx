@@ -11,7 +11,7 @@ import { ecosystemOrigin } from '../../../../../shared/ui/origins';
 const endpoint = '/api/v1/auth/platform-access/action-confirmations';
 
 export interface MoneyAction {
-  kind: 'reserve_transfer' | 'seed_commitment' | 'operating_proceeds' | 'switch_on';
+  kind: 'reserve_transfer' | 'seed_commitment' | 'switch_on';
   title: string;
   rows: [label: string, value: string][];
   /** Exactly what the server compares with the confirmation. */
