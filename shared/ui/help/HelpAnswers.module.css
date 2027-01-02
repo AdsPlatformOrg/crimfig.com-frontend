@@ -1,0 +1,132 @@
+.help {
+  display: grid;
+  gap: 1rem;
+  width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.help h2 {
+  margin: .5rem 0 0;
+  color: var(--text-primary);
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.search {
+  display: grid;
+  gap: .375rem;
+  color: var(--text-primary);
+  font-size: .9375rem;
+  font-weight: 600;
+}
+
+.search input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  padding: .625rem .875rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: .625rem;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font: inherit;
+  /* Smaller text makes iPhones zoom in. */
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.topics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .5rem;
+}
+
+.topic {
+  min-height: 48px;
+  padding: .5rem .75rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: .625rem;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: .9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.topic[aria-pressed="true"] {
+  border-color: var(--text-primary);
+  background: var(--text-primary);
+  color: var(--bg-page);
+}
+
+.help .count {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: .875rem;
+  line-height: 1.5;
+}
+
+.count:empty {
+  display: none;
+}
+
+.noResult {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text-link);
+  font-weight: 600;
+}
+
+.answers {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.answers:empty {
+  display: none;
+}
+
+.answer {
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.answer summary {
+  min-height: 48px;
+  padding: .75rem 0;
+  align-content: center;
+  color: var(--text-primary);
+  font-size: .9375rem;
+  font-weight: 600;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.help .answer p {
+  margin: 0 0 .5rem;
+  color: var(--text-secondary);
+  font-size: .9375rem;
+  line-height: 1.6;
+}
+
+.answer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text-link);
+  font-weight: 600;
+}
+
+.help :is(button, input, summary, a):focus-visible {
+  outline: 2px solid var(--color-crimson);
+  outline-offset: 2px;
+}
+
+@media (min-width: 640px) {
+  .topics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

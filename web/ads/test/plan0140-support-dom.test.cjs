@@ -1,26 +1,28 @@
 const {test}=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');const vm=require('node:vm');const ts=require('typescript');const React=require('react');const {JSDOM}=require('jsdom');
-function load(file,deps={}){const exports={};vm.runInNewContext(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true,target:ts.ScriptTarget.ES2020}}).outputText,{exports,require:n=>deps[n]??require(n),window:global.window,navigator:{clipboard:{writeText:async text=>{copied.push(text);}}},crypto:require('node:crypto').webcrypto,URLSearchParams,setTimeout,clearTimeout});return exports;}
+function load(file,deps={}){const exports={};vm.runInNewContext(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true,target:ts.ScriptTarget.ES2020}}).outputText,{exports,require:n=>deps[n]??require(n),window:global.window,process:{env:{}},navigator:{clipboard:{writeText:async text=>{copied.push(text);}}},crypto:require('node:crypto').webcrypto,URLSearchParams,setTimeout,clearTimeout});return exports;}
 async function fixture(run,url='https://ads.example.test/support'){const dom=new JSDOM('<div id="root"></div>',{url});const old={window:global.window,document:global.document,act:global.IS_REACT_ACT_ENVIRONMENT};global.window=dom.window;global.document=dom.window.document;global.IS_REACT_ACT_ENVIRONMENT=true;const {createRoot}=require('react-dom/client');const root=createRoot(document.getElementById('root'));try{await run(root,document.getElementById('root'),dom.window);}finally{await React.act(()=>root.unmount());global.window=old.window;global.document=old.document;global.IS_REACT_ACT_ENVIRONMENT=old.act;dom.window.close();}}
 const copied=[];
 const TICKET='11111111-1111-4111-8111-111111111111',OTHER='22222222-2222-4222-8222-222222222222';
 const response=(data,status=200)=>({ok:status<400,status,json:async()=>({data})});
-const SupportCenter=()=>load(path.resolve(__dirname,'../../../shared/ui/support/SupportCenter.tsx'),{'./SupportCenter.module.css':{default:{}}}).SupportCenter;
+const shared=file=>path.resolve(__dirname,'../../../shared/ui',file);
+const help=()=>load(shared('help/HelpAnswers.tsx'),{'../origins':{ecosystemOrigin:app=>`https://${app}.example.test`},'./answers':load(shared('help/answers.ts')),'./HelpAnswers.module.css':{default:{}}});
+const SupportCenter=()=>load(shared('support/SupportCenter.tsx'),{'./SupportCenter.module.css':{default:{}},'../help/HelpAnswers':help(),'./support-about':load(shared('support/support-about.ts'))}).SupportCenter;
 /** Follows the address the way the app's router does. */
 const component=()=>{const Center=SupportCenter();return props=>{const [path,setPath]=React.useState(window.location.pathname);React.useEffect(()=>{const sync=()=>setPath(window.location.pathname);const {history}=window;for(const name of ['pushState','replaceState']){const change=history[name].bind(history);history[name]=(...given)=>{change(...given);sync();};}window.addEventListener('popstate',sync);},[]);return React.createElement(Center,{...props,path});};};
 async function input(win,node,value){await React.act(()=>{const setter=Object.getOwnPropertyDescriptor(node.tagName==='TEXTAREA'?win.HTMLTextAreaElement.prototype:win.HTMLInputElement.prototype,'value').set;setter.call(node,value);node.dispatchEvent(new win.Event('input',{bubbles:true}));node.dispatchEvent(new win.Event('change',{bubbles:true}));});}
 test('support validates before writes, retains draft on failure and reuses retry key',async()=>fixture(async(root,el,win)=>{
  const writes=[];let fail=true;const request=async(url,init)=>{if(init?.method==='POST'){writes.push(JSON.parse(init.body));return fail?response(null,503):response({id:TICKET,ticket_number:'#01'});}return url.includes('/'+TICKET)&&!url.includes('?')?response({id:TICKET,ticket_number:'#01',subject:'A problem',status:'open',updated_at:new Date().toISOString(),messages:[]}):response([]);};
- await React.act(()=>root.render(React.createElement(component(),{request})));const form=el.querySelector('form');await React.act(()=>form.dispatchEvent(new win.Event('submit',{bubbles:true,cancelable:true})));assert.equal(writes.length,0);assert.match(el.textContent,/at least 3/);
- await input(win,el.querySelector('#support-subject'),'A problem');await input(win,el.querySelector('#support-body'),'Please help with this issue.');await React.act(()=>form.dispatchEvent(new win.Event('submit',{bubbles:true,cancelable:true})));assert.equal(writes.length,1);assert.equal(el.querySelector('#support-body').value,'Please help with this issue.');assert.match(form.querySelector('[role="alert"]').textContent,/What you wrote is still here/);
+ await React.act(()=>root.render(React.createElement(component(),{request})));const form=el.querySelector('form');await React.act(()=>form.dispatchEvent(new win.Event('submit',{bubbles:true,cancelable:true})));assert.equal(writes.length,0);assert.match(el.textContent,/at least 10/);
+ await input(win,el.querySelector('#support-body'),'Please help with this issue.');await React.act(()=>form.dispatchEvent(new win.Event('submit',{bubbles:true,cancelable:true})));assert.equal(writes.length,1);assert.equal(el.querySelector('#support-body').value,'Please help with this issue.');assert.match(form.querySelector('[role="alert"]').textContent,/What you wrote is still here/);
  fail=false;await React.act(()=>form.dispatchEvent(new win.Event('submit',{bubbles:true,cancelable:true})));assert.equal(writes[0].requestId,writes[1].requestId);assert.match(el.querySelector('article [role="status"]').textContent,/Thank you, we have your message\. We will look into it and email you as soon as we reply\. Your number is #01\./);
 }));
-test('support admin separates public reply and private note controls',async()=>fixture(async(root,el)=>{await React.act(()=>root.render(React.createElement(component(),{admin:true,request:async()=>response([])})));assert.match(el.textContent,/They never see private notes/);assert.ok([...el.querySelectorAll('label')].some(x=>x.textContent.startsWith('Topic')));assert.doesNotMatch(el.textContent,/New request/);assert.doesNotMatch(el.textContent,/in progress|waiting on user/);}));
+test('support admin separates public reply and private note controls',async()=>fixture(async(root,el)=>{await React.act(()=>root.render(React.createElement(component(),{admin:true,request:async()=>response([])})));assert.match(el.textContent,/They never see private notes/);assert.ok([...el.querySelectorAll('label')].some(x=>x.textContent.startsWith('Topic')));assert.doesNotMatch(el.textContent,/Send us a message/);assert.doesNotMatch(el.textContent,/in progress|waiting on user/);}));
 test('support displays active support@crimfig.com email and honors defaultCategory without fake data',async()=>fixture(async(root,el,win)=>{
  const writes=[];const request=async(url,init)=>{if(init?.method==='POST'){writes.push(JSON.parse(init.body));return response({id:OTHER,ticket_number:'#0000002'});}return url.includes('/'+OTHER)?response({id:OTHER,ticket_number:'#0000002',subject:'Payout help',category:'billing',status:'open',updated_at:new Date().toISOString(),messages:[]}):response([]);};
  await React.act(()=>root.render(React.createElement(component(),{request,defaultCategory:'billing'})));
  const mailLink=el.querySelector('a[href="mailto:support@crimfig.com"]');assert.ok(mailLink);assert.equal(mailLink.textContent,'support@crimfig.com');
  const select=el.querySelector('select');assert.equal(select.value,'billing');
- await input(win,el.querySelector('#support-subject'),'Payout help');await input(win,el.querySelector('#support-body'),'Please verify my payout reference.');
+ await input(win,el.querySelector('#support-body'),'Please verify my payout reference.');
  await React.act(()=>el.querySelector('form').dispatchEvent(new win.Event('submit',{bubbles:true,cancelable:true})));
  assert.equal(writes.length,1);assert.equal(writes[0].category,'billing');
 }));
@@ -104,7 +106,7 @@ test('opening a request adds one Back step, and Back returns to its row in the l
  await React.act(() => new Promise(done => { win.addEventListener('popstate', () => done(), { once: true }); win.history.back(); })); await settle();
  assert.equal(win.location.pathname, '/support');
  assert.equal(win.document.activeElement.getAttribute('href'), `/support/${OTHER}`);
- assert.match(el.textContent, /Choose a request/);
+ assert.match(el.textContent, /Find an answer/);
 }, 'https://ads.example.test/support?workspace=promoter'));
 
 test('links in old emails still open the same request', async () => fixture(async (root, el, win) => {
@@ -155,7 +157,7 @@ test('a reply being written stays with its own request', async () => fixture(asy
 test('a refused message says what to do, and a failed list never looks empty', async () => {
  await fixture(async (root, el, win) => {
   await showPage(root, { request: async (url, init) => init?.method === 'POST' ? { ...response(null, 409), json: async () => ({ code: 'SUPPORT_LIMIT' }) } : response([]) });
-  await input(win, el.querySelector('#support-subject'), 'A problem'); await input(win, el.querySelector('#support-body'), 'Please help with this issue.');
+  await input(win, el.querySelector('#support-body'), 'Please help with this issue.');
   await React.act(() => el.querySelector('form').dispatchEvent(new win.Event('submit', { bubbles: true, cancelable: true })));
   assert.match(el.querySelector('form [role="alert"]').textContent, /Confirm your email to send more/);
   assert.equal(el.querySelector('#support-body').value, 'Please help with this issue.');
@@ -256,8 +258,40 @@ test('a customer can solve, write again on a solved request, but not on a closed
 
 test('someone with an unconfirmed email is asked to come back, not promised an email', async () => fixture(async (root, el, win) => {
  await showPage(root, { request: desk({ email_updates: false }).request });
- await input(win, el.querySelector('#support-subject'), 'No email'); await input(win, el.querySelector('#support-body'), 'The email did not arrive.');
+ await input(win, el.querySelector('#support-body'), 'The email did not arrive.');
  await press(el, 'Send message');
  const note = el.querySelector('article [role="status"]').textContent;
  assert.match(note, /Please come back here to read our reply/); assert.doesNotMatch(note, /email you/);
+}));
+test('a problem page fills in the form, and the item goes with the message once', async () => fixture(async (root, el, win) => {
+ const writes = [];
+ const request = async (url, init) => { if (init?.method === 'POST') { writes.push(JSON.parse(init.body)); return response({ id: TICKET, ticket_number: '#01' }); } return /tickets\/1/.test(url) ? response({ ...row(TICKET, '#01'), about: { kind: 'campaign', name: 'Rainy sale' } }) : response([]); };
+ await showPage(root, { request, app: 'ads' });
+ assert.equal(el.querySelector('select').value, 'campaign_moderation');
+ assert.match(el.querySelector('form').textContent, /About the campaign you came from/);
+ assert.equal(win.document.activeElement.textContent.trim(), 'Send us a message');
+ await input(win, el.querySelector('#support-body'), 'My campaign was suspended and I do not know why.');
+ await React.act(() => el.querySelector('form').dispatchEvent(new win.Event('submit', { bubbles: true, cancelable: true }))); await settle();
+ assert.equal(writes[0].about, `campaign:${OTHER}`); assert.equal(writes[0].app, 'ads'); assert.equal(writes[0].subject, 'My campaign was suspended and I do not know why.');
+ assert.match(el.querySelector('article').textContent, /About the campaign: Rainy sale/);
+ assert.equal(win.location.search, '?workspace=advertiser', 'the item leaves the address');
+}, `https://ads.example.test/support?workspace=advertiser&about=campaign:${OTHER}`));
+test('the item can be removed before sending', async () => fixture(async (root, el, win) => {
+ const writes = [];
+ await showPage(root, { request: async (url, init) => { if (init?.method === 'POST') writes.push(JSON.parse(init.body)); return response(init ? { id: TICKET, ticket_number: '#01' } : []); } });
+ await React.act(() => [...el.querySelectorAll('button')].find(node => node.textContent === 'Remove').click());
+ assert.doesNotMatch(el.textContent, /you came from/); assert.equal(win.location.search, '');
+ await input(win, el.querySelector('#support-body'), 'Something else went wrong.');
+ await React.act(() => el.querySelector('form').dispatchEvent(new win.Event('submit', { bubbles: true, cancelable: true }))); await settle();
+ assert.equal('about' in writes[0], false);
+}, `https://ads.example.test/support?about=slot:${OTHER}`));
+test('Help & Support shows our newest reply first, then the answers, the form and the messages', async () => fixture(async (root, el) => {
+ const waiting = { ...row(TICKET, '#01'), status: 'waiting_on_user' };
+ await showPage(root, { request: async () => response([waiting, { ...row(OTHER, '#02'), status: 'waiting_on_user' }]) });
+ assert.match(el.textContent, /We replied to you\. Request #01 and 1 more below\./);
+ const order = [...el.querySelectorAll('h1, h2')].map(node => node.textContent.trim());
+ assert.deepEqual(order, ['Help & Support', 'Common questions', 'Send us a message', 'Your messages']);
+ await React.act(() => el.querySelector(`a[href="/support/${TICKET}"]`).click()); await settle();
+ assert.equal(el.querySelector('input[type="search"]'), null, 'an open message shows alone');
+ assert.ok([...el.querySelectorAll('a')].some(node => node.textContent === 'Back to Help & Support'));
 }));

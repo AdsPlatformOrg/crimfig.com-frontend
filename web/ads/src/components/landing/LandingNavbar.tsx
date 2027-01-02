@@ -54,8 +54,8 @@ export function LandingNavbar() {
           <Link href={adsPreviewHref('/how-to-use', locale)} className="cf-site-nav-link">
             {copy('How to Use')}
           </Link>
-          <Link href={adsPreviewHref('/faq', locale)} className="cf-site-nav-link">
-            FAQs
+          <Link href={adsPreviewHref('/help', locale)} className="cf-site-nav-link">
+            {copy('Help & Support')}
           </Link>
         </nav>
 
@@ -107,11 +107,11 @@ export function LandingNavbar() {
             {copy('How to Use')}
           </Link>
           <Link
-            href={adsPreviewHref('/faq', locale)}
+            href={adsPreviewHref('/help', locale)}
             className="cf-site-nav-link"
             onClick={() => setMobileMenuOpen(false)}
           >
-            FAQs
+            {copy('Help & Support')}
           </Link>
           {actions.map((action) => (
             <Button key={action.label} asChild variant={action.primary ? 'default' : 'outline'} className="cf-mobile-nav-cta"><a href={action.href}>{action.label}</a></Button>

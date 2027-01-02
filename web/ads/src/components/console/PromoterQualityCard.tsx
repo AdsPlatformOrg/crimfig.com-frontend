@@ -29,7 +29,7 @@ export function PromoterQualityCard() {
     </CardHeader>
     <CardContent className="tw:grid tw:justify-items-start tw:gap-4">
       <p>Never click your own ads, or ask or pay others to click them.</p>
-      <Button asChild variant="outline"><Link href="/support?workspace=promoter">Contact Help &amp; Support</Link></Button>
+      <Button asChild variant="outline"><Link href="/support?workspace=promoter&topic=account">Contact Help &amp; Support</Link></Button>
     </CardContent>
   </Card>;
 }
