@@ -9,12 +9,12 @@ import { loadWebsites } from "@/lib/campaigns-api";
 import { formatCfig } from "@/lib/cfig-format";
 import { ecosystemOrigin } from "../../../../../shared/ui/origins";
 import { Button, Card, CardContent, CardHeader, CardTitle } from "../ui";
-import { CfigFundedControls } from "./CfigFundedControls";
 import styles from "./PromoterRewards.module.css";
 import { DateTime } from "../../../../../shared/ui/datetime/DateTime";
 
 type PromoSummary = {
   earningEnabled: boolean;
+  earningStarted?: boolean;
   balances: { pending: string; available: string };
   housePolicy?: { impressionsPerCfig: number; clicksPerCfig: number; dailyCapApprovedCfig: number; monthlyCapPerPromoterCfig: number };
 };
@@ -28,6 +28,7 @@ type Points = {
   availablePoints: number;
   pendingPoints: number;
   paidEarningEnabled?: boolean;
+  earningStarted?: boolean;
   isSuspended: boolean;
   badges: { id: string; badgeTitle: string }[];
   recentLedger: { id: string; deltaPoints: number; state: string; createdAt: string }[];
@@ -66,6 +67,8 @@ const pointsStateLabels: Record<string, string> = {
   pending: 'Pending',
   invalidated: 'Reversed',
 };
+
+const NOT_STARTED = "Not started yet";
 
 export function PromoterRewards() {
   const [revision, setRevision] = useState(0);
@@ -110,8 +113,8 @@ export function PromoterRewards() {
       if (newPointsBadge || newPromoBadge || newPoints || newCfig) {
         setAnnouncement([
           newPointsBadge || newPromoBadge ? "You unlocked a new badge." : "",
-          newPoints ? "New Redeemable Points are available." : "",
-          newCfig ? "New virtual $cfig is available." : "",
+          newPoints ? "New points are available." : "",
+          newCfig ? "New $cfig is available." : "",
         ].filter(Boolean).join(" "));
       }
       setData(next);
@@ -126,8 +129,10 @@ export function PromoterRewards() {
   const approved = verified.some(site => site.policyStatus === "approved");
   const awaiting = verified.some(site => site.policyStatus === "pending_approval");
   const pendingStatus = loading ? "Checking…" : "Unavailable";
-  const promoStatus = data?.promo?.earningEnabled === true ? "Earning is on" : data?.promo?.earningEnabled === false ? "Earning paused" : pendingStatus;
-  const pointsStatus = data?.points?.isSuspended ? "Account suspended" : data?.points?.paidEarningEnabled === true
+  const promoStarted = data?.promo?.earningStarted === true;
+  const pointsStarted = data?.points?.earningStarted === true;
+  const promoStatus = data?.promo && !promoStarted ? NOT_STARTED : data?.promo?.earningEnabled === true ? "Earning is on" : data?.promo?.earningEnabled === false ? "Earning paused" : pendingStatus;
+  const pointsStatus = data?.points?.isSuspended ? "Account suspended" : data?.points && !pointsStarted ? NOT_STARTED : data?.points?.paidEarningEnabled === true
     ? "Earning is on" : data?.points?.paidEarningEnabled === false ? "Earning paused" : pendingStatus;
   const policy = data?.promo?.housePolicy;
 
@@ -136,7 +141,7 @@ export function PromoterRewards() {
       <header className={styles.header}>
         <div>
           <h1>Earn Points &amp; $cfig</h1>
-          <p>Track Redeemable Points from eligible paid activity and virtual $cfig from CRIMFIG Promo Ads.</p>
+          <p>See your points, $cfig and badges.</p>
         </div>
         <Button variant="outline" loading={loading} onClick={() => {
           setAnnouncement("");
@@ -150,32 +155,29 @@ export function PromoterRewards() {
           : refreshResult === 'warning' ? 'Some rewards could not be refreshed' : 'Rewards could not be refreshed'
       }>{announcement}</ActionFeedback>}
       <div className={styles.grid} aria-busy={loading}>
-        <Card><CardHeader><CardTitle><Coins size={17} aria-hidden="true" /> Redeemable Points</CardTitle></CardHeader>
+        <Card><CardHeader><CardTitle><Coins size={17} aria-hidden="true" /> Points</CardTitle></CardHeader>
           <CardContent>
             <p>{pointsStatus}</p>
             <dl className={styles.balances}><div><dt>Available</dt><dd>{pointText(data?.points?.availablePoints)}</dd></div><div><dt>Pending</dt><dd>{pointText(data?.points?.pendingPoints)}</dd></div></dl>
-            <a href={new URL("/rewards", billing).href}>View points and redemption</a>
+            <a href={new URL("/rewards", billing).href}>View points in Billing</a>
           </CardContent>
         </Card>
-        <Card><CardHeader><CardTitle><Sparkles size={17} aria-hidden="true" /> Virtual $cfig</CardTitle></CardHeader>
+        <Card><CardHeader><CardTitle><Sparkles size={17} aria-hidden="true" /> $cfig</CardTitle></CardHeader>
           <CardContent>
             <p>{promoStatus}</p>
             <dl className={styles.balances}><div><dt>Available</dt><dd>{formatCfig(data?.promo?.balances?.available)}</dd></div><div><dt>Pending</dt><dd>{formatCfig(data?.promo?.balances?.pending)}</dd></div></dl>
-            <p>$cfig is promotional and has no guaranteed cash value.</p>
+            <p>$cfig is not money. You can’t withdraw it.</p>
           </CardContent>
         </Card>
       </div>
-      <Card><CardHeader><CardTitle>Earning checklist</CardTitle></CardHeader>
+      <Card><CardHeader><CardTitle>Get your website ready</CardTitle></CardHeader>
         <CardContent>
-          <h3>Website setup for promo ads</h3>
           <ul className={styles.checklist}>
             <li><span>Add a website</span><strong>{sites ? sites.length ? "Complete" : "Action needed" : pendingStatus}</strong>{sites && !sites.length && <Link href="/publisher/websites?action=new">Add website</Link>}</li>
             <li><span>Verify website ownership</span><strong>{sites ? verified.length ? "Complete" : "Action needed" : pendingStatus}</strong>{sites && !verified.length && <Link href="/publisher/websites">Manage websites</Link>}</li>
             <li><span>Get your website approved for paid ads</span><strong>{sites ? approved ? "Complete" : awaiting ? "Awaiting review" : "Action needed" : pendingStatus}</strong>{sites && !approved && <Link href="/publisher/websites">Check website status</Link>}</li>
           </ul>
-          <p>Promo ad activity is checked automatically. Eligibility depends on website approval and current ownership when the ad was served.</p>
-          <h3>Paid activity for Redeemable Points</h3>
-          <p>Points become available after we check the eligible paid ad views and clicks.</p>
+          <p>Your website must be verified and approved when the ad is shown.</p>
         </CardContent>
       </Card>
       <div className={styles.grid}>
@@ -185,7 +187,7 @@ export function PromoterRewards() {
       {!!(data?.badges?.achievements?.length || data?.points?.badges?.length) && (
         <Card><CardHeader><CardTitle>Earned badges</CardTitle></CardHeader>
           <CardContent className={styles.grid}>
-            <section><h3>Redeemable Points</h3><ul>{data?.points?.badges?.map(item =>
+            <section><h3>Paid ads</h3><ul>{data?.points?.badges?.map(item =>
               <li key={item.id}><Award size={14} aria-hidden="true" /> {item.badgeTitle}</li>)}</ul></section>
             <section><h3>Promo ads</h3><ul>{data?.badges?.achievements?.map(item =>
               <li key={item.badge_key}><Award size={14} aria-hidden="true" /> {item.badge_title.replace(/\bHouse\b/gi, "Promo")}{item.achieved_at && <> · <DateTime value={item.achieved_at} /></>}</li>)}</ul></section>
@@ -194,18 +196,17 @@ export function PromoterRewards() {
       )}
       <Card><CardHeader><CardTitle>Recent activity</CardTitle></CardHeader>
         <CardContent className={styles.grid}>
-          <section><h3>Redeemable Points</h3>
+          <section><h3>Points</h3>
             {data?.points?.recentLedger ? data.points.recentLedger.length ? <ul>{data.points.recentLedger.slice(0, 5).map(item => <li key={item.id}><DateTime value={item.createdAt} /> · {item.deltaPoints.toLocaleString()} points · {pointsStateLabels[item.state] ?? 'Status unavailable'}</li>)}</ul> : <p>No points activity yet.</p> : <p>{pendingStatus}</p>}
           </section>
-          <section><h3>Virtual $cfig</h3>
+          <section><h3>$cfig</h3>
             {data?.ledger?.items ? data.ledger.items.length ? <ul>{data.ledger.items.slice(0, 5).map(item => <li key={item.id}><DateTime value={item.created_at} /> · {promoActivityLabels[item.kind] ?? 'Reward activity'}{typeof item.available_delta === "string" && /^-?\d+$/.test(item.available_delta) && BigInt(item.available_delta) !== 0n ? " · " + (item.available_delta.startsWith("-") ? "−" : "+") + formatCfig(item.available_delta.replace(/^-/, "")) : ""}</li>)}</ul> : <p>No $cfig activity yet.</p> : <p>{pendingStatus}</p>}
           </section>
         </CardContent>
       </Card>
-      <details className={styles.details}><summary>Program details and conversion</summary>
-        {policy && <p>Earn 1 $cfig per {policy.impressionsPerCfig.toLocaleString()} qualifying promo ad views or {policy.clicksPerCfig.toLocaleString()} qualifying clicks, up to {policy.dailyCapApprovedCfig} daily and {policy.monthlyCapPerPromoterCfig} monthly.</p>}
-        <CfigFundedControls mode="promoter" />
-      </details>
+      {promoStarted && policy && <details className={styles.details}><summary>How you earn $cfig</summary>
+        <p>Earn 1 $cfig per {policy.impressionsPerCfig.toLocaleString()} qualifying promo ad views or {policy.clicksPerCfig.toLocaleString()} qualifying clicks, up to {policy.dailyCapApprovedCfig} daily and {policy.monthlyCapPerPromoterCfig} monthly.</p>
+      </details>}
     </div>
   );
 }

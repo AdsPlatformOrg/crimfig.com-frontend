@@ -3,6 +3,8 @@ import { sessionFetch } from './session';
 export interface RewardsMeData {
   availablePoints: number;
   paidEarningEnabled?: boolean;
+  /** False until points can really be earned. An older server does not send it. */
+  earningStarted?: boolean;
   pendingPoints: number;
   reservedPoints: number;
   usdValueEquivalent: string;
