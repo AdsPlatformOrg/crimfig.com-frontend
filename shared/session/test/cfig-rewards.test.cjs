@@ -126,6 +126,8 @@ function mount(mode, request, component = "view") {
       "lucide-react": generic,
       "../ui": generic,
       "./CfigFundedControls": { CfigFundedControls: "CfigFundedControls" },
+      "./ConsequentialConfirmDialog": { ConsequentialConfirmDialog: "ConfirmDialog" },
+      "../../../../../shared/ui/reason/optionalReason": compile("shared/ui/reason/optionalReason.ts"),
     },
     { React: react, process: { env: {} }, URL, crypto: { randomUUID: () => "test-request" } },
   );
@@ -506,3 +508,41 @@ test("successful conversion reports actual issued points and exact residual", as
 
 test('disabled funding controls cannot propose or attest cash',async()=>{const writes=[];const ui=mount('reserve',async(url,options)=>{if(options?.method==='POST')writes.push(options);return response({enabled:{funding:false},allocations:[],issues:[],reconciliations:[]});},'controls');await ui.settle();for(const label of ['Prepare source reconciliation','Propose backed allocation']){const button=ui.nodes().find(n=>n.type==='Button'&&text(n)===label);assert.equal(button.props.disabled,true);await button.props.onClick();}assert.equal(writes.length,0);assert.match(ui.text(),/cannot deposit money or issue points/);});
 test('source reconciliation submits identifiers and evidence without an invented amount',async()=>{const writes=[];const data={enabled:{funding:true},allocations:[],issues:[],reconciliations:[]};const ui=mount('reserve',async(url,options)=>{if(options?.method==='POST'){writes.push({url,body:JSON.parse(options.body)});return response({id:'review-id',status:'awaiting_independent_reconciliation'});}return response(data);},'controls');await ui.settle();const inputs=ui.nodes().filter(n=>n.type==='Input');['ledger-id','Independent bank evidence reference','2026-11-10T00:00:00Z'].forEach((value,i)=>inputs[i].props.onChange({target:{value}}));ui.render();await ui.nodes().find(n=>n.type==='Button'&&text(n)==='Prepare source reconciliation').props.onClick();await ui.settle();assert.equal(writes.length,1);assert.match(writes[0].url,/reconciliations$/);assert.equal(writes[0].body.sourceId,'ledger-id');assert.equal(writes[0].body.amountCents,undefined);assert.equal(writes[0].body.kind,'backing');assert.match(ui.text(),/awaiting_independent_reconciliation/);});
+test("closing a day asks once more, needs no reason, and sends nothing if cancelled", async () => {
+  const writes = [];
+  const ui = mount("admin", async (url, options) => {
+    if (options?.method === "POST") {
+      writes.push({ url, body: JSON.parse(options.body) });
+      return response({});
+    }
+    return response(
+      /policies|finalizations/.test(url) ? []
+        : /transactions|allocations|reviews/.test(url) ? { items: [], hasNext: false }
+          : { ...summary, earningEnabled: true },
+    );
+  });
+  await ui.settle();
+  assert.match(ui.text(), /Reason \(optional\)/);
+  const dialog = () => ui.nodes().find((n) => n.type === "ConfirmDialog");
+  const close = () => {
+    ui.nodes().find((n) => n.type === "Input" && n.props.type === "date").props.onChange({ target: { value: "2027-01-01" } });
+    ui.render();
+    ui.nodes().find((n) => n.type === "form").props.onSubmit({ preventDefault() {} });
+    ui.render();
+  };
+  close();
+  assert.equal(dialog().props.open, true);
+  assert.match(dialog().props.description, /cannot be opened again/);
+  assert.equal(writes.length, 0);
+  dialog().props.onOpenChange(false);
+  ui.render();
+  assert.equal(dialog().props.open, false);
+  assert.equal(writes.length, 0);
+  close();
+  await dialog().props.onConfirm();
+  await ui.settle();
+  assert.equal(writes.length, 1);
+  assert.match(writes[0].url, /finalizations\/2027-01-01$/);
+  assert.equal(writes[0].body.reason, "No reason given");
+  assert.equal(dialog().props.open, false);
+});
