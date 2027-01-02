@@ -88,7 +88,7 @@ export function blockerText({ code, count = 0, amountUsdCents }: Blocker): strin
     case 'reward_payout': return 'A reward payout is not finished.';
     case 'subscription': return 'A subscription is active.';
     case 'staff_role': return 'This account has a staff role. It must be removed first.';
-    case 'admin_computer': return 'This account has an approval computer. It must be removed first.';
+    case 'admin_computer': return 'This account has an approval device. It must be removed first.';
     case 'sole_owner': return 'This account is the only owner of an organization with other members. Another owner is needed first.';
     default: return 'Something else must be finished first. Contact support.';
   }

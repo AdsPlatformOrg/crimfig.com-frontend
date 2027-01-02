@@ -21,10 +21,10 @@ const problems = { 400: said, 403: said, 409: said, 429: (message: string) => /a
 const date = (value: unknown) => typeof value === 'string' && Number.isFinite(Date.parse(value));
 
 export async function loadComputers(): Promise<ComputerOverview> {
-  const data = await step<ComputerOverview>(path, undefined, { 403: 'You need Platform Admin access to see approval computers.' });
+  const data = await step<ComputerOverview>(path, undefined, { 403: 'You need Platform Admin access to see approval devices.' });
   if (typeof data.actorId !== 'string' || [data.canRequest, data.registrationRunning].some(v => typeof v !== 'boolean') || !Number.isSafeInteger(data.otherApprovers) || !['missing', 'waiting', 'ready'].includes(data.authenticator)
     || ![data.own, data.waiting, data.registered].every(Array.isArray) || data.own.some(r => !states.includes(r?.state) || typeof r.keyId !== 'string') || data.waiting.some(r => typeof r?.email !== 'string' || !date(r.requestedAt) || !date(r.expiresAt))
-    || data.registered.some(r => typeof r?.email !== 'string' || !['registered', 'removing'].includes(r.state))) throw new Error('Approval computers could not be loaded. Refresh to try again.');
+    || data.registered.some(r => typeof r?.email !== 'string' || !['registered', 'removing'].includes(r.state))) throw new Error('Approval devices could not be loaded. Refresh to try again.');
   const access = data.withdrawalAccess;
   return { ...data, withdrawalAccess: typeof access?.given === 'boolean' ? { given: access.given, readyFrom: date(access.readyFrom) ? access.readyFrom : null } : undefined };
 }
